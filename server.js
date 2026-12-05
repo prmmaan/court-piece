@@ -198,6 +198,13 @@ function deal(table) {
     }
     break;
   }
+  // Deal in two stages: each player first receives 5 cards. The player
+  // clockwise from the dealer chooses the trump colour from those 5 cards,
+  // then the remaining 8 cards are dealt (see doChooseTrump).
+  table.seats.forEach((s) => {
+    s.pending = s.hand.splice(5);
+    sortHand(s.hand);
+  });
   table.notice = redealt ? 'Redealt — a player had no face cards.' : null;
 }
 
@@ -223,6 +230,14 @@ function doChooseTrump(table, seat, suit) {
   if (seat !== table.trumpChooserSeat) return 'Only the trump chooser can pick the colour.';
   if (!SUITS.includes(suit)) return 'Invalid suit.';
   table.trumpSuit = suit;
+  // Trump chosen from the first 5 cards — now deal the remaining 8 to everyone.
+  table.seats.forEach((s) => {
+    if (s.pending && s.pending.length) {
+      s.hand.push(...s.pending);
+      s.pending = [];
+      sortHand(s.hand);
+    }
+  });
   table.status = 'playing';
   table.trickLeader = seat; // trump caller leads the first trick
   table.turnSeat = seat;
