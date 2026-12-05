@@ -13,6 +13,8 @@
  *  - Reconnect-and-resume: rejoin with table code + same name to reclaim your seat.
  *  - Bots exist ONLY for solo testing (host fills empty seats in the lobby).
  *    A table of 4 humans never contains bots.
+ *  - Table chat (last 50 messages kept per table), free virtual gifts, and
+ *    optional WebRTC voice chat (signaling relayed here; media is peer-to-peer).
  */
 
 const express = require('express');
@@ -33,6 +35,18 @@ const TRICK_DELAY_MS = parseInt(process.env.TRICK_DELAY_MS || '1200', 10);
 
 const SUITS = ['S', 'H', 'D', 'C'];
 const SUIT_NAMES = { S: 'Spades', H: 'Hearts', D: 'Diamonds', C: 'Clubs' };
+
+// Free virtual gifts (no money, no coins — just for fun at the table).
+const GIFT_CATALOG = [
+  { id: 'rose', emoji: '🌹', label: 'Rose' },
+  { id: 'coffee', emoji: '☕', label: 'Coffee' },
+  { id: 'beer', emoji: '🍺', label: 'Beer' },
+  { id: 'trophy', emoji: '🏆', label: 'Trophy' },
+  { id: 'bouquet', emoji: '💐', label: 'Bouquet' },
+  { id: 'cake', emoji: '🎂', label: 'Cake' },
+];
+const CHAT_MAX = 50; // messages kept per table
+const CHAT_TEXT_MAX = 200;
 
 function buildDeck() {
   const deck = [];
@@ -104,6 +118,8 @@ function newTable(hostName, rules) {
     matchHistory: [], // completed hands
     lastHandResult: null,
     notice: null,
+    chat: [], // last CHAT_MAX chat messages (incl. gift system lines)
+    voiceMembers: new Set(), // seats currently in voice chat
     botTimer: null,
     trickTimer: null,
   };
@@ -142,6 +158,8 @@ function publicState(table, forSeat) {
     lastHandResult: table.lastHandResult,
     matchHistory: table.matchHistory,
     notice: table.notice,
+    chat: table.chat,
+    voiceSeats: [...table.voiceMembers],
   };
 }
 
@@ -152,6 +170,22 @@ function broadcast(table) {
       io.to(s.socketId).emit('state', publicState(table, i));
     }
   });
+}
+
+// Emit one event to every connected human at the table (chat, gifts, voice).
+function emitToTable(table, event, payload) {
+  table.seats.forEach((s) => {
+    if (s && s.socketId && !s.isBot) io.to(s.socketId).emit(event, payload);
+  });
+}
+
+function pushChat(table, msg) {
+  table.chat.push(msg);
+  if (table.chat.length > CHAT_MAX) table.chat.splice(0, table.chat.length - CHAT_MAX);
+}
+
+function broadcastVoiceState(table) {
+  emitToTable(table, 'voiceState', { seats: [...table.voiceMembers] });
 }
 
 // ---------- Game logic ----------
@@ -501,6 +535,73 @@ io.on('connection', (socket) => {
     ack && ack(err ? { error: err } : { ok: true });
   });
 
+  // ---------- Chat, gifts, voice (social features) ----------
+
+  socket.on('chat', (data, ack) => {
+    const { table, seat } = seatOf(socket);
+    if (!table || seat == null) return ack && ack({ error: 'Not at a table.' });
+    const text = String((data && data.text) || '').trim().slice(0, CHAT_TEXT_MAX);
+    if (!text) return ack && ack({ error: 'Type a message first.' });
+    const msg = { seat, name: table.seats[seat].name, text, ts: Date.now() };
+    pushChat(table, msg);
+    emitToTable(table, 'chat', msg);
+    ack && ack({ ok: true });
+  });
+
+  socket.on('gift', (data, ack) => {
+    const { table, seat } = seatOf(socket);
+    if (!table || seat == null) return ack && ack({ error: 'Not at a table.' });
+    const gift = GIFT_CATALOG.find((g) => g.id === (data && data.giftId));
+    if (!gift) return ack && ack({ error: 'Unknown gift.' });
+    const toSeat = data && data.toSeat;
+    if (!Number.isInteger(toSeat) || toSeat < 0 || toSeat > 3 || toSeat === seat || !table.seats[toSeat]) {
+      return ack && ack({ error: 'Pick another player at the table.' });
+    }
+    const payload = {
+      fromSeat: seat,
+      fromName: table.seats[seat].name,
+      toSeat,
+      toName: table.seats[toSeat].name,
+      giftId: gift.id,
+      emoji: gift.emoji,
+      label: gift.label,
+      ts: Date.now(),
+    };
+    emitToTable(table, 'gift', payload);
+    const line = {
+      seat: null, name: null, system: true,
+      text: `${payload.fromName} sent ${payload.toName} a ${gift.emoji} ${gift.label}`,
+      ts: payload.ts,
+    };
+    pushChat(table, line);
+    emitToTable(table, 'chat', line);
+    ack && ack({ ok: true });
+  });
+
+  socket.on('voiceJoin', (_data, ack) => {
+    const { table, seat } = seatOf(socket);
+    if (!table || seat == null) return ack && ack({ error: 'Not at a table.' });
+    table.voiceMembers.add(seat);
+    broadcastVoiceState(table);
+    ack && ack({ ok: true, seats: [...table.voiceMembers] });
+  });
+
+  socket.on('voiceLeave', () => {
+    const { table, seat } = seatOf(socket);
+    if (!table || seat == null) return;
+    if (table.voiceMembers.delete(seat)) broadcastVoiceState(table);
+  });
+
+  socket.on('voiceSignal', (data) => {
+    const { table, seat } = seatOf(socket);
+    if (!table || seat == null || !data) return;
+    const toSeat = data.toSeat;
+    if (!Number.isInteger(toSeat) || toSeat === seat) return;
+    const target = table.seats[toSeat];
+    if (!target || !target.socketId || target.isBot) return;
+    io.to(target.socketId).emit('voiceSignal', { fromSeat: seat, data: data.data });
+  });
+
   socket.on('nextHand', (_data, ack) => {
     const { table, seat } = seatOf(socket);
     if (!table) return ack && ack({ error: 'Not at a table.' });
@@ -535,6 +636,7 @@ io.on('connection', (socket) => {
       s.connected = false;
       s.socketId = null;
     }
+    if (table.voiceMembers.delete(seat)) broadcastVoiceState(table);
     socket.data.code = null;
     socket.data.seat = null;
     broadcast(table);
@@ -547,6 +649,7 @@ io.on('connection', (socket) => {
     if (s && s.socketId === socket.id) {
       s.connected = false;
       s.socketId = null;
+      if (table.voiceMembers.delete(seat)) broadcastVoiceState(table);
       broadcast(table); // others see "disconnected — waiting"; seat is kept for rejoin
     }
   });

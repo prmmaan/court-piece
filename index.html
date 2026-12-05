@@ -167,6 +167,58 @@
   .btnrow { display: flex; gap: 10px; margin-top: 12px; }
   .btnrow button { margin-top: 0; }
 
+  /* Social: chat, gifts, voice */
+  #socialRow { display: flex; gap: 10px; margin-top: 12px; }
+  #socialRow button { margin-top: 0; }
+  #voiceBtn.on { background: var(--gold); color: #231a00; border-color: var(--gold); }
+  .seatbox.speaking { box-shadow: 0 0 0 2px #4ade80, 0 0 16px rgba(74,222,128,.85); }
+  #giftLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .gift-fly {
+    position: absolute; font-size: 36px; line-height: 1;
+    animation: giftRise 2.5s ease-out forwards;
+  }
+  @keyframes giftRise {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    70% { opacity: 1; }
+    100% { transform: translateY(-110px) scale(1.6); opacity: 0; }
+  }
+  #giftPicker {
+    background: rgba(0,0,0,.28); border: 1px solid rgba(245,197,66,.35);
+    border-radius: 14px; padding: 12px; margin-top: 10px;
+  }
+  .gift-step-label { font-size: 13px; opacity: .85; margin: 4px 0 8px; }
+  .gift-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .gift-row button { width: auto; margin-top: 0; padding: 9px 12px; font-size: 15px; }
+  .gift-row button.sel { background: var(--gold); color: #231a00; }
+  #chatPanel {
+    background: rgba(0,0,0,.28); border: 1px solid rgba(245,197,66,.35);
+    border-radius: 14px; margin-top: 12px; overflow: hidden;
+  }
+  #chatHeader {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 14px; cursor: pointer; font-weight: 700; color: var(--gold);
+  }
+  #chatUnread {
+    background: var(--red); color: #fff; font-size: 12px; font-weight: 700;
+    border-radius: 20px; padding: 1px 8px; margin-left: 8px;
+  }
+  #chatBody { padding: 0 12px 12px; }
+  #chatMessages {
+    max-height: 170px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
+    margin-bottom: 10px;
+  }
+  .chat-msg { font-size: 14px; line-height: 1.4; word-wrap: break-word; }
+  .chat-msg .who { font-weight: 700; color: var(--gold); }
+  .chat-msg.system { text-align: center; font-style: italic; opacity: .8; font-size: 13px; }
+  .emoji-row { display: flex; gap: 6px; margin-bottom: 10px; }
+  .emoji-row button {
+    width: auto; margin-top: 0; padding: 7px 12px; font-size: 18px;
+    background: rgba(255,255,255,.08); color: var(--cream);
+  }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input-row input { flex: 1; }
+  .chat-input-row button { width: auto; margin-top: 0; }
+
   /* Overlays */
   .overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,.72);
@@ -258,7 +310,10 @@
     <div id="turnBanner"></div>
     <div id="statusLine"></div>
     <div id="noticeLine"></div>
-    <div id="tableArea"></div>
+    <div id="tableWrap" style="position:relative">
+      <div id="tableArea"></div>
+      <div id="giftLayer"></div>
+    </div>
 
     <div id="trumpPick" class="hidden">
       <div style="font-weight:700">You choose the trump colour (rang):</div>
@@ -273,6 +328,31 @@
     <div id="myHandWrap">
       <div id="myHandLabel">Your cards</div>
       <div id="myHand"></div>
+    </div>
+
+    <div id="socialRow">
+      <button class="btn-ghost" id="giftBtn">🎁 Send gift</button>
+      <button class="btn-ghost" id="voiceBtn">🎤 Voice: Off</button>
+    </div>
+    <div class="hint" id="voiceHint"></div>
+
+    <div id="giftPicker" class="hidden">
+      <div class="gift-step-label">Send a gift to:</div>
+      <div class="gift-row" id="giftPlayers"></div>
+      <div class="gift-step-label">Pick a gift:</div>
+      <div class="gift-row" id="giftList"></div>
+    </div>
+
+    <div id="chatPanel">
+      <div id="chatHeader"><span>💬 Table chat<span id="chatUnread" class="hidden">0</span></span><span id="chatChevron">▾</span></div>
+      <div id="chatBody">
+        <div id="chatMessages"></div>
+        <div class="emoji-row" id="emojiRow"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Type a message…" maxlength="200" autocomplete="off">
+          <button class="btn-gold" id="chatSendBtn">Send</button>
+        </div>
+      </div>
     </div>
 
     <div class="btnrow">
@@ -316,6 +396,22 @@ let myName = localStorage.getItem('cp_name') || '';
 let lastCode = localStorage.getItem('cp_code') || '';
 let selectedCard = null; // {suit, rank} currently lifted in hand
 
+// Social: chat, gifts, voice
+let chatLog = [];
+let lastChatKey = '';
+let chatCollapsed = false;
+let chatUnread = 0;
+let giftToSeat = null;
+const GIFTS = [ // mirrors the server catalog in server.js
+  { id: 'rose', emoji: '🌹', label: 'Rose' },
+  { id: 'coffee', emoji: '☕', label: 'Coffee' },
+  { id: 'beer', emoji: '🍺', label: 'Beer' },
+  { id: 'trophy', emoji: '🏆', label: 'Trophy' },
+  { id: 'bouquet', emoji: '💐', label: 'Bouquet' },
+  { id: 'cake', emoji: '🎂', label: 'Cake' },
+];
+const QUICK_EMOJIS = ['😂', '👍', '🔥', '😱', '🙏'];
+
 function rankLabel(r) { return RANK_LABEL[r] || String(r); }
 function isRed(suit) { return suit === 'H' || suit === 'D'; }
 function cardHTML(card, small) {
@@ -354,12 +450,17 @@ function currentName() {
 })();
 
 socket.on('connect', () => { $('connDot').classList.add('on'); });
-socket.on('disconnect', () => { $('connDot').classList.remove('on'); });
+socket.on('disconnect', () => {
+  $('connDot').classList.remove('on');
+  if (voiceOn) { voiceOn = false; teardownVoice(); updateVoiceBtn(); }
+});
 
 socket.on('state', (s) => {
   state = s;
   localStorage.setItem('cp_code', s.code);
   lastCode = s.code;
+  if (Array.isArray(s.chat)) { chatLog = s.chat; renderChat(); }
+  if (Array.isArray(s.voiceSeats)) voiceSeats = s.voiceSeats;
   render();
 });
 
@@ -412,7 +513,9 @@ $('startBtn').addEventListener('click', () => socket.emit('startGame', {}, (res)
 }));
 
 function leaveTable() {
+  leaveVoice();
   socket.emit('leaveTable');
+  chatLog = []; lastChatKey = ''; renderChat();
   state = null;
   localStorage.removeItem('cp_code');
   lastCode = '';
@@ -570,7 +673,8 @@ function renderGame() {
     if (seat === state.dealerSeat) badges += '<span class="badge">DEALER</span>';
     if (s.isBot) badges += '<span class="badge bot">🤖 BOT</span>';
     if (!s.connected && !s.isBot) badges += '<span class="badge off">offline</span>';
-    html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''}">` +
+    if (voiceSeats.includes(seat)) badges += '<span class="badge">🎤</span>';
+    html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''}" data-seat="${seat}">` +
       `<div class="nm">${esc(s.name)}${seat === you ? ' (you)' : ''}</div>` +
       `<div>${s.cardCount} cards${badges}</div></div>`;
   }
@@ -664,6 +768,257 @@ function renderResultOverlay() {
   $('resultHint').textContent = isHost ? '' : 'Waiting for the host to continue…';
   overlay.classList.remove('hidden');
 }
+
+// ---------- Table chat ----------
+
+function renderChat() {
+  const last = chatLog[chatLog.length - 1];
+  const key = chatLog.length + ':' + (last ? last.ts + '|' + last.text : '');
+  if (key === lastChatKey) return;
+  lastChatKey = key;
+  $('chatMessages').innerHTML = chatLog.length ? chatLog.map((m) => (m.system
+    ? `<div class="chat-msg system">${esc(m.text)}</div>`
+    : `<div class="chat-msg"><span class="who">${esc(m.name)}:</span> ${esc(m.text)}</div>`
+  )).join('') : '<div class="chat-msg system">No messages yet — say hello!</div>';
+  $('chatMessages').scrollTop = $('chatMessages').scrollHeight;
+}
+
+function updateChatHeader() {
+  const el = $('chatUnread');
+  el.textContent = chatUnread;
+  el.classList.toggle('hidden', chatUnread === 0);
+}
+
+socket.on('chat', (msg) => {
+  chatLog.push(msg);
+  if (chatLog.length > 50) chatLog.splice(0, chatLog.length - 50);
+  if (chatCollapsed) { chatUnread++; updateChatHeader(); }
+  renderChat();
+});
+
+function sendChat(text) {
+  const t = String(text || '').trim();
+  if (!t) return;
+  socket.emit('chat', { text: t }, () => {});
+}
+
+$('chatSendBtn').addEventListener('click', () => {
+  sendChat($('chatInput').value);
+  $('chatInput').value = '';
+});
+$('chatInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { sendChat($('chatInput').value); $('chatInput').value = ''; }
+});
+
+$('emojiRow').innerHTML = QUICK_EMOJIS.map((e) => `<button type="button">${e}</button>`).join('');
+$('emojiRow').querySelectorAll('button').forEach((b) => {
+  b.addEventListener('click', () => sendChat(b.textContent));
+});
+
+$('chatHeader').addEventListener('click', () => {
+  chatCollapsed = !chatCollapsed;
+  $('chatBody').classList.toggle('hidden', chatCollapsed);
+  $('chatChevron').textContent = chatCollapsed ? '▸' : '▾';
+  if (!chatCollapsed) {
+    chatUnread = 0;
+    updateChatHeader();
+    $('chatMessages').scrollTop = $('chatMessages').scrollHeight;
+  }
+});
+
+// ---------- Virtual gifts (free) ----------
+
+$('giftBtn').addEventListener('click', () => {
+  const p = $('giftPicker');
+  p.classList.toggle('hidden');
+  if (!p.classList.contains('hidden')) renderGiftPicker();
+});
+
+function renderGiftPicker() {
+  if (!state) return;
+  $('giftPlayers').innerHTML = state.seats.map((s, i) => {
+    if (!s || i === state.you) return '';
+    return `<button class="btn-ghost${giftToSeat === i ? ' sel' : ''}" data-seat="${i}">${esc(s.name)}</button>`;
+  }).join('');
+  $('giftPlayers').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    giftToSeat = parseInt(b.dataset.seat, 10);
+    renderGiftPicker();
+  }));
+  $('giftList').innerHTML = GIFTS.map((g) =>
+    `<button class="btn-ghost" data-gift="${g.id}">${g.emoji} ${g.label}</button>`).join('');
+  $('giftList').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    if (giftToSeat == null) return; // pick a player first
+    socket.emit('gift', { toSeat: giftToSeat, giftId: b.dataset.gift }, () => {});
+    $('giftPicker').classList.add('hidden');
+  }));
+}
+
+socket.on('gift', (g) => {
+  if (!state) return;
+  const rel = (g.toSeat - state.you + 4) % 4;
+  const el = document.createElement('div');
+  el.className = 'gift-fly';
+  el.textContent = g.emoji;
+  el.style.cssText = [
+    'bottom:46px;left:50%;margin-left:-18px;',
+    'left:46px;top:50%;margin-top:-18px;',
+    'top:46px;left:50%;margin-left:-18px;',
+    'right:46px;top:50%;margin-top:-18px;',
+  ][rel];
+  $('giftLayer').appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+});
+
+// ---------- Voice chat (WebRTC mesh; signaling via Socket.IO) ----------
+
+let voiceOn = false;
+let localStream = null;
+let audioCtx = null;
+let voiceSeats = []; // seats in voice, from the server
+const peers = new Map(); // seat -> RTCPeerConnection
+const analysers = new Map(); // seat -> {an, data} for the speaking highlight
+
+function updateVoiceBtn() {
+  const b = $('voiceBtn');
+  b.textContent = voiceOn ? '🎤 Voice: On' : '🎤 Voice: Off';
+  b.classList.toggle('on', voiceOn);
+}
+
+function setVoiceHint(msg) { $('voiceHint').textContent = msg || ''; }
+
+function setupAnalyser(seat, stream) {
+  try {
+    if (!audioCtx) return;
+    const src = audioCtx.createMediaStreamSource(stream);
+    const an = audioCtx.createAnalyser();
+    an.fftSize = 512;
+    src.connect(an);
+    analysers.set(seat, { an, data: new Uint8Array(an.fftSize) });
+  } catch (e) { /* speaking highlight is best-effort */ }
+}
+
+// Speaking highlight: poll analysers, glow the seatbox of whoever is talking.
+setInterval(() => {
+  analysers.forEach(({ an, data }, seat) => {
+    an.getByteTimeDomainData(data);
+    let sum = 0;
+    for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; sum += v * v; }
+    const el = document.querySelector(`.seatbox[data-seat="${seat}"]`);
+    if (el) el.classList.toggle('speaking', Math.sqrt(sum / data.length) > 0.02);
+  });
+}, 200);
+
+function removeVoiceAudio(seat) {
+  const el = document.getElementById('voice-audio-' + seat);
+  if (el) el.remove();
+}
+
+function createPeer(seat) {
+  const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+  peers.set(seat, pc);
+  if (localStream) localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
+  pc.onicecandidate = (e) => {
+    if (e.candidate) socket.emit('voiceSignal', { toSeat: seat, data: { type: 'ice', candidate: e.candidate } });
+  };
+  pc.ontrack = (e) => {
+    let audio = document.getElementById('voice-audio-' + seat);
+    if (!audio) {
+      audio = document.createElement('audio');
+      audio.id = 'voice-audio-' + seat;
+      audio.autoplay = true;
+      audio.playsInline = true;
+      document.body.appendChild(audio);
+    }
+    audio.srcObject = e.streams[0];
+    audio.play().catch(() => {});
+    setupAnalyser(seat, e.streams[0]);
+  };
+  return pc;
+}
+
+async function offerTo(seat) {
+  try {
+    const pc = createPeer(seat);
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    socket.emit('voiceSignal', { toSeat: seat, data: { type: 'offer', sdp: pc.localDescription } });
+  } catch (e) { /* peer is cleaned up on the next voiceState change */ }
+}
+
+function teardownVoice() {
+  peers.forEach((pc, seat) => { try { pc.close(); } catch (e) {} removeVoiceAudio(seat); });
+  peers.clear();
+  analysers.clear();
+  if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
+}
+
+function leaveVoice() {
+  if (!voiceOn) return;
+  voiceOn = false;
+  socket.emit('voiceLeave');
+  teardownVoice();
+  updateVoiceBtn();
+  setVoiceHint('');
+}
+
+async function toggleVoice() {
+  if (voiceOn) { leaveVoice(); return; }
+  // Create/resume AudioContext inside the tap (user gesture) — required on iOS Safari.
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+  } catch (e) { /* analyser is optional */ }
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+  } catch (e) {
+    setVoiceHint('Microphone not allowed — allow mic access in your browser to use voice chat. (Voice also needs HTTPS or localhost.)');
+    return;
+  }
+  voiceOn = true;
+  updateVoiceBtn();
+  setVoiceHint('');
+  if (state) setupAnalyser(state.you, localStream);
+  // The joining peer offers to everyone already in voice (avoids glare).
+  socket.emit('voiceJoin', {}, (res) => {
+    if (!res || res.error) { leaveVoice(); return; }
+    (res.seats || []).forEach((seat) => {
+      if (state && seat !== state.you && !peers.has(seat)) offerTo(seat);
+    });
+  });
+}
+$('voiceBtn').addEventListener('click', toggleVoice);
+
+socket.on('voiceState', ({ seats }) => {
+  voiceSeats = seats || [];
+  peers.forEach((pc, seat) => {
+    if (!voiceSeats.includes(seat)) {
+      try { pc.close(); } catch (e) {}
+      peers.delete(seat);
+      removeVoiceAudio(seat);
+      analysers.delete(seat);
+    }
+  });
+  render();
+});
+
+socket.on('voiceSignal', async ({ fromSeat, data }) => {
+  if (!voiceOn || !data) return;
+  try {
+    if (data.type === 'offer') {
+      const pc = peers.get(fromSeat) || createPeer(fromSeat);
+      await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      socket.emit('voiceSignal', { toSeat: fromSeat, data: { type: 'answer', sdp: pc.localDescription } });
+    } else if (data.type === 'answer') {
+      const pc = peers.get(fromSeat);
+      if (pc) await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
+    } else if (data.type === 'ice') {
+      const pc = peers.get(fromSeat);
+      if (pc && data.candidate) await pc.addIceCandidate(new RTCIceCandidate(data.candidate));
+    }
+  } catch (e) { /* ignore signaling hiccups */ }
+});
 
 show('screen-home');
 </script>
