@@ -95,6 +95,21 @@
   .badge.bot { background: #7dd3fc; color: #082f49; }
   .badge.off { background: #fca5a5; color: #450a0a; }
 
+  /* Avatar picker (home screen) */
+  .avatar-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .avatar-btn {
+    width: 48px; height: 48px; margin-top: 0; padding: 0; font-size: 26px; line-height: 1;
+    border-radius: 12px; background: rgba(255,255,255,.08); color: var(--cream);
+    border: 1px solid rgba(255,255,255,.25);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .avatar-btn.sel { outline: 3px solid var(--gold); background: rgba(245,197,66,.18); }
+  .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+  .lobby-avatar { font-size: 18px; }
+  .lobby-avatar img {
+    width: 24px; height: 24px; border-radius: 50%; object-fit: cover; vertical-align: middle;
+  }
+
   /* Game */
   #topbar {
     display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
@@ -118,17 +133,43 @@
     padding: 6px 8px; border-radius: 10px; background: rgba(0,0,0,.35);
   }
   .seatbox .nm { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .seatbox.turn { outline: 2px solid var(--gold); box-shadow: 0 0 14px rgba(245,197,66,.7); }
+  .seatbox.turn { outline: 2px solid #4ade80; animation: turnGlow 1s ease-in-out infinite; }
+  @keyframes turnGlow {
+    0%, 100% { box-shadow: 0 0 6px rgba(74,222,128,.55); }
+    50% { box-shadow: 0 0 22px rgba(74,222,128,1); }
+  }
+  .seatbox.turn.urgent { outline-color: #ef4444; animation: urgentFlash .4s steps(2) infinite; }
+  @keyframes urgentFlash {
+    0%, 100% { box-shadow: 0 0 6px rgba(239,68,68,.6); }
+    50% { box-shadow: 0 0 24px rgba(239,68,68,1); }
+  }
+  .seatbox .avatar { font-size: 24px; line-height: 1.15; }
+  .seatbox .avatar img {
+    width: 30px; height: 30px; border-radius: 50%; object-fit: cover;
+    display: block; margin: 0 auto; border: 1px solid rgba(255,255,255,.4);
+  }
   .pos-top { top: 8px; left: 50%; transform: translateX(-50%); }
   .pos-left { left: 8px; top: 50%; transform: translateY(-50%); }
   .pos-right { right: 8px; top: 50%; transform: translateY(-50%); }
   .pos-bottom { bottom: 8px; left: 50%; transform: translateX(-50%); }
 
-  .trickcard { position: absolute; }
-  .tc-bottom { bottom: 62px; left: 50%; transform: translateX(-50%); }
-  .tc-top { top: 62px; left: 50%; transform: translateX(-50%); }
-  .tc-left { left: 92px; top: 50%; transform: translateY(-50%); }
-  .tc-right { right: 92px; top: 50%; transform: translateY(-50%); }
+  /* Played cards sit in the centre of the table (one spot per seat direction)
+     so the trick is readable and never covers a player's box. */
+  .trickcard { position: absolute; z-index: 3; }
+  .trickcard .pcard.small { width: 40px; height: 56px; }
+  .tc-bottom { bottom: 94px; left: 50%; transform: translateX(-50%); }
+  .tc-top { top: 94px; left: 50%; transform: translateX(-50%); }
+  .tc-left { left: calc(50% - 70px); top: 50%; transform: translateY(-50%); }
+  .tc-right { right: calc(50% - 70px); top: 50%; transform: translateY(-50%); }
+  @media (max-width: 420px) {
+    .seatbox { max-width: 104px; font-size: 12px; }
+    .seatbox .nm { font-size: 13px; }
+    .trickcard .pcard.small { width: 36px; height: 50px; }
+    .tc-top { top: 100px; }
+    .tc-bottom { bottom: 100px; }
+    .tc-left { left: calc(50% - 58px); }
+    .tc-right { right: calc(50% - 58px); }
+  }
 
   .pcard {
     width: 52px; height: 74px; background: #fff; color: var(--ink);
@@ -225,6 +266,10 @@
   }
   #turnBanner.mine { display: block; background: var(--gold); color: #123; animation: turnPulse 1.1s infinite; }
   #turnBanner.theirs { display: block; background: rgba(255,255,255,.10); color: #fff; font-size: 15px; font-weight: 700; }
+  .turn-count { font-weight: 900; white-space: nowrap; }
+  .turn-count.urgent { color: #d62828; animation: countBlink .5s steps(2) infinite; }
+  #turnBanner.theirs .turn-count.urgent { color: #fca5a5; }
+  @keyframes countBlink { 50% { opacity: .25; } }
   @keyframes turnPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
   #myHand .pcard.disabled { opacity: .45; cursor: default; }
   #myHand .pcard.back {
@@ -265,7 +310,7 @@
 
   /* Rang (trump) pill — deliberately the biggest thing in the topbar */
   .rang-pill {
-    flex: 1 1 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+    flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
     background: #fff; color: var(--ink); border: 2px solid var(--gold);
     border-radius: 16px; padding: 6px 18px;
   }
@@ -273,6 +318,7 @@
   .rang-pill .rang-suit { font-size: 36px; line-height: 1; }
   .rang-pill .rang-suit.red { color: var(--red); }
   .rang-pill .rang-name { font-size: 24px; font-weight: 900; }
+  .rang-pill .rang-by { font-size: 12px; font-weight: 600; opacity: .7; }
   .rang-pill.none { background: rgba(255,255,255,.12); color: var(--cream); border-color: rgba(255,255,255,.3); }
   .rang-pill.none .rang-name { font-size: 16px; font-weight: 700; opacity: .85; }
 
@@ -406,6 +452,17 @@
       <h2>Your name</h2>
       <input type="text" id="nameInput" placeholder="e.g. Paramjit" maxlength="20" autocomplete="off">
       <div class="hint">Use the same name to rejoin your seat if your phone disconnects.</div>
+    </div>
+
+    <div class="card-box">
+      <h2>Your picture (optional)</h2>
+      <div class="avatar-row" id="avatarRow"></div>
+      <div class="btnrow">
+        <button type="button" class="btn-ghost" id="avatarUploadBtn">📷 Upload photo</button>
+        <button type="button" class="btn-ghost" id="avatarNoneBtn">No picture</button>
+      </div>
+      <input type="file" id="avatarFile" accept="image/*" class="hidden">
+      <div class="hint">Shown on your seat at the table. Saved on this device.</div>
     </div>
 
     <div class="card-box" id="rejoinBox" style="display:none">
@@ -567,6 +624,8 @@ let state = null;
 let myName = localStorage.getItem('cp_name') || '';
 let lastCode = localStorage.getItem('cp_code') || '';
 let selectedCard = null; // {suit, rank} currently lifted in hand
+let lastAutoPlayTs = 0; // last timeout auto-play we've already flashed
+let autoPlayFlash = null; // {text, until} — "Time's up" message shown briefly
 
 // Per-player look preferences (this device only — other players unaffected)
 const PREF_DEFS = [
@@ -591,6 +650,59 @@ function applyPrefs() {
     'card-' + prefs.cardStyle, 'hand-' + prefs.handLayout, 'theme-' + prefs.tableTheme);
 }
 applyPrefs();
+
+// Player avatar (optional): emoji or uploaded photo, saved on this device.
+const AVATAR_EMOJIS = ['🦁', '🐯', '🐺', '🦅', '🐘', '🦄', '🐸', '🐵', '🦊', '🐼', '😎', '🚜'];
+let myAvatar = localStorage.getItem('cp_avatar') || '';
+function setAvatar(v) {
+  myAvatar = v || '';
+  if (myAvatar) localStorage.setItem('cp_avatar', myAvatar);
+  else localStorage.removeItem('cp_avatar');
+  renderAvatarPicker();
+}
+function renderAvatarPicker() {
+  const row = $('avatarRow');
+  if (!row) return;
+  let html = AVATAR_EMOJIS.map((e) =>
+    `<button type="button" class="avatar-btn${myAvatar === e ? ' sel' : ''}" data-avatar="${e}" aria-label="Avatar ${e}">${e}</button>`).join('');
+  if (myAvatar && myAvatar.startsWith('data:image/')) {
+    html = `<button type="button" class="avatar-btn sel" data-avatar="__photo" aria-label="Your photo"><img src="${myAvatar}" alt=""></button>` + html;
+  }
+  row.innerHTML = html;
+  row.querySelectorAll('.avatar-btn').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.avatar !== '__photo') setAvatar(b.dataset.avatar);
+  }));
+}
+$('avatarUploadBtn').addEventListener('click', () => $('avatarFile').click());
+$('avatarNoneBtn').addEventListener('click', () => setAvatar(''));
+$('avatarFile').addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      // Downscale to ~128px JPEG, shrinking further until under ~30KB.
+      let size = 128; let quality = 0.8; let url = '';
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, size / Math.max(img.width, img.height));
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        url = canvas.toDataURL('image/jpeg', quality);
+        if (url.length <= 30000) break;
+        quality -= 0.15;
+        if (quality < 0.3) { quality = 0.6; size = Math.round(size * 0.7); }
+      }
+      setAvatar(url);
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+renderAvatarPicker();
 
 // Social: chat, gifts, voice
 let chatLog = [];
@@ -667,6 +779,14 @@ socket.on('state', (s) => {
   lastCode = s.code;
   if (Array.isArray(s.chat)) { chatLog = s.chat; renderChat(); }
   if (Array.isArray(s.voiceSeats)) voiceSeats = s.voiceSeats;
+  if (s.autoPlayNotice && s.autoPlayNotice.ts !== lastAutoPlayTs) {
+    lastAutoPlayTs = s.autoPlayNotice.ts;
+    const a = s.autoPlayNotice;
+    autoPlayFlash = {
+      text: `⏰ Time's up — ${a.name} took too long, so ${cardText(a.card)} was auto-played.`,
+      until: Date.now() + 4000,
+    };
+  }
   render();
 });
 
@@ -676,6 +796,7 @@ $('createBtn').addEventListener('click', () => {
   setError('');
   socket.emit('createTable', {
     name,
+    avatar: myAvatar || undefined,
     rules: {
       matchTarget: parseInt($('targetSel').value, 10),
       kot: $('kotChk').checked,
@@ -691,13 +812,13 @@ $('joinBtn').addEventListener('click', () => {
   if (!name) return setError('Enter your name first.');
   if (!code) return setError('Enter the table code.');
   setError('');
-  socket.emit('joinTable', { code, name }, (res) => { if (res && res.error) setError(res.error); });
+  socket.emit('joinTable', { code, name, avatar: myAvatar || undefined }, (res) => { if (res && res.error) setError(res.error); });
 });
 
 $('rejoinBtn').addEventListener('click', () => {
   const name = currentName();
   if (!name) return setError('Enter your name first (same name as before).');
-  socket.emit('joinTable', { code: lastCode, name }, (res) => { if (res && res.error) setError(res.error); });
+  socket.emit('joinTable', { code: lastCode, name, avatar: myAvatar || undefined }, (res) => { if (res && res.error) setError(res.error); });
 });
 
 $('copyLinkBtn').addEventListener('click', async () => {
@@ -811,7 +932,7 @@ function renderLobby() {
     if (s.isBot) badges += '<span class="badge bot">🤖 BOT — solo test</span>';
     if (!s.connected && !s.isBot) badges += '<span class="badge off">offline</span>';
     if (i === state.you) badges += '<span class="badge">YOU</span>';
-    return `<div class="seatrow"><span>${esc(s.name)}${badges}</span><span class="team">${team}</span></div>`;
+    return `<div class="seatrow"><span><span class="lobby-avatar">${avatarHTML(s)}</span> ${esc(s.name)}${badges}</span><span class="team">${team}</span></div>`;
   }).join('');
 }
 
@@ -820,52 +941,72 @@ function seatName(i) {
   return s ? s.name : `Seat ${i + 1}`;
 }
 
+function avatarHTML(s) {
+  if (!s) return '👤';
+  if (s.isBot) return '🤖';
+  if (s.avatar && s.avatar.startsWith('data:image/')) return `<img src="${s.avatar}" alt="">`;
+  return s.avatar ? esc(s.avatar) : '👤';
+}
+
+// Turn countdown: tick locally from the server deadline; blink red in the
+// last 5 seconds (countdown text + the current player's box).
+setInterval(() => {
+  if (!state || !state.turnDeadline || state.status !== 'playing') return;
+  const secs = Math.max(0, Math.ceil((state.turnDeadline - Date.now()) / 1000));
+  const el = document.getElementById('turnCount');
+  if (el) {
+    el.textContent = `⏱ ${secs}s`;
+    el.classList.toggle('urgent', secs <= 5);
+  }
+  const box = document.querySelector('.seatbox.turn');
+  if (box) box.classList.toggle('urgent', secs <= 5);
+}, 200);
+
 function renderGame() {
   const you = state.you;
   const myTeam = you % 2;
   const rangName = state.trumpSuitName || (state.trumpSuit ? SUIT_NAME[state.trumpSuit] : '');
   const rangPill = state.trumpSuit
-    ? `<span class="rang-pill"><span class="rang-label">RANG</span><span class="rang-suit${isRed(state.trumpSuit) ? ' red' : ''}">${SUIT_SYM[state.trumpSuit]}</span><span class="rang-name">${esc(rangName)}</span></span>`
+    ? `<span class="rang-pill"><span class="rang-label">RANG</span><span class="rang-suit${isRed(state.trumpSuit) ? ' red' : ''}">${SUIT_SYM[state.trumpSuit]}</span><span class="rang-name">${esc(rangName)}</span><span class="rang-by">called by ${esc(seatName(state.trumpChooserSeat))}</span></span>`
     : `<span class="rang-pill none"><span class="rang-label">RANG</span><span class="rang-name">not chosen yet</span></span>`;
   $('topbar').innerHTML =
     rangPill +
     `<span class="pill">Tricks — Us <b>${state.tricksWon[myTeam]}</b> · Them <b>${state.tricksWon[1 - myTeam]}</b></span>` +
     `<span class="pill">Match — Us <b>${state.score[myTeam]}</b> · Them <b>${state.score[1 - myTeam]}</b> (first to ${state.rules.matchTarget})</span>` +
-    `<span class="pill">Hand ${state.handNumber} · Code <b>${state.code}</b></span>`;
+    `<span class="pill">Hand ${state.handNumber}</span>`;
 
-  // Status line
+  // Status line — the turn banner covers whose turn it is, so this only
+  // carries things the banner doesn't say (dealing, trick complete, a
+  // disconnected player).
   let status = '';
-  if (state.status === 'trump') {
-    status = state.trumpChooserSeat === you
-      ? 'Your call — choose the trump colour.'
-      : `${seatName(state.trumpChooserSeat)} is choosing trump…`;
-  } else if (state.status === 'dealing') {
+  if (state.status === 'dealing') {
     status = 'Dealing cards…';
   } else if (state.status === 'playing') {
-    if (state.turnSeat === you) status = 'Your turn — tap a card.';
-    else if (state.turnSeat != null) {
+    if (state.turnSeat == null) status = 'Trick complete…';
+    else {
       const s = state.seats[state.turnSeat];
-      status = s && !s.connected && !s.isBot
-        ? `${s.name} disconnected — waiting for them to rejoin…`
-        : `Waiting for ${seatName(state.turnSeat)}…`;
-    } else status = 'Trick complete…';
+      if (s && !s.connected && !s.isBot) status = `${s.name} disconnected — waiting for them to rejoin…`;
+    }
   } else if (state.status === 'handEnd') status = 'Hand over.';
   else if (state.status === 'matchEnd') status = 'Match over!';
   $('statusLine').textContent = status;
-  $('noticeLine').textContent = state.notice || '';
-  if (state.trumpSuit && !state.notice) {
-    $('noticeLine').textContent =
-      `Rang is ${SUIT_SYM[state.trumpSuit]} ${rangName} — called by ${seatName(state.trumpChooserSeat)}`;
-  }
+  $('noticeLine').textContent = (autoPlayFlash && Date.now() < autoPlayFlash.until)
+    ? autoPlayFlash.text
+    : (state.notice || '');
 
-  // Turn banner — clear whose turn it is
+  // Turn banner — clear whose turn it is, with the live countdown when the
+  // server has set a deadline for this turn.
   const banner = $('turnBanner');
+  const secsLeft = state.turnDeadline
+    ? Math.max(0, Math.ceil((state.turnDeadline - Date.now()) / 1000)) : null;
+  const countSpan = secsLeft != null
+    ? ` <span id="turnCount" class="turn-count${secsLeft <= 5 ? ' urgent' : ''}">⏱ ${secsLeft}s</span>` : '';
   if (state.status === 'playing' && state.turnSeat === you) {
     banner.className = 'mine';
-    banner.textContent = 'YOUR TURN — tap a card to lift it, tap again (or drag up) to play';
+    banner.innerHTML = 'YOUR TURN — tap a card to lift it, tap again (or drag up) to play' + countSpan;
   } else if (state.status === 'playing' && state.turnSeat != null) {
     banner.className = 'theirs';
-    banner.textContent = `${seatName(state.turnSeat)}'s turn`;
+    banner.innerHTML = `${esc(seatName(state.turnSeat))}'s turn` + countSpan;
   } else if (state.status === 'trump') {
     banner.className = state.trumpChooserSeat === you ? 'mine' : 'theirs';
     banner.textContent = state.trumpChooserSeat === you
@@ -891,6 +1032,7 @@ function renderGame() {
     if (!s.connected && !s.isBot) badges += '<span class="badge off">offline</span>';
     if (voiceSeats.includes(seat)) badges += '<span class="badge">🎤</span>';
     html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''}" data-seat="${seat}">` +
+      `<div class="avatar">${avatarHTML(s)}</div>` +
       `<div class="nm">${esc(s.name)}${seat === you ? ' (you)' : ''}</div>` +
       `<div>${s.cardCount} cards${badges}</div></div>`;
   }

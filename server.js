@@ -15,6 +15,9 @@
  *    A table of 4 humans never contains bots.
  *  - Table chat (last 50 messages kept per table), free virtual gifts, and
  *    optional WebRTC voice chat (signaling relayed here; media is peer-to-peer).
+ *  - Per-turn timer for humans (TURN_SECONDS env, default 30): on timeout the
+ *    lowest legal card is auto-played. Optional player avatars (emoji or a
+ *    small uploaded photo sent as a data URL).
  */
 
 const express = require('express');
@@ -32,6 +35,7 @@ app.use(express.static(__dirname));
 const PORT = process.env.PORT || 3000;
 const BOT_DELAY_MS = parseInt(process.env.BOT_DELAY_MS || '800', 10);
 const TRICK_DELAY_MS = parseInt(process.env.TRICK_DELAY_MS || '1200', 10);
+const TURN_SECONDS = Math.max(1, parseInt(process.env.TURN_SECONDS || '30', 10) || 30);
 
 const SUITS = ['S', 'H', 'D', 'C'];
 const SUIT_NAMES = { S: 'Spades', H: 'Hearts', D: 'Diamonds', C: 'Clubs' };
@@ -82,13 +86,20 @@ function makeCode() {
   return code;
 }
 
-function makeSeat(name, isBot) {
-  return { name, isBot: !!isBot, socketId: null, connected: false, hand: [], revealed: 0 };
+function cleanAvatar(a) {
+  if (typeof a !== 'string' || !a) return null;
+  if (a.startsWith('data:image/')) return a.length <= 40960 ? a : null; // uploaded photo (<= ~40KB)
+  const t = a.trim();
+  return (t && [...t].length <= 8) ? t : null; // emoji avatar
+}
+
+function makeSeat(name, isBot, avatar) {
+  return { name, isBot: !!isBot, avatar: avatar || null, socketId: null, connected: false, hand: [], revealed: 0 };
 }
 
 const tables = new Map();
 
-function newTable(hostName, rules) {
+function newTable(hostName, rules, avatar) {
   const code = makeCode();
   const table = {
     code,
@@ -122,8 +133,11 @@ function newTable(hostName, rules) {
     voiceMembers: new Set(), // seats currently in voice chat
     botTimer: null,
     trickTimer: null,
+    turnTimer: null,
+    turnDeadline: null, // epoch ms when the current human's turn auto-plays
+    autoPlayNotice: null, // {seat, name, card, ts} of the last timed-out turn
   };
-  table.seats[0] = makeSeat(hostName, false);
+  table.seats[0] = makeSeat(hostName, false, avatar);
   tables.set(code, table);
   return table;
 }
@@ -139,6 +153,7 @@ function publicState(table, forSeat) {
       seat: i,
       name: s.name,
       isBot: s.isBot,
+      avatar: s.avatar || null,
       connected: s.connected,
       cardCount: Math.min(s.revealed || 0, s.hand.length),
       team: teamOf(i),
@@ -148,6 +163,8 @@ function publicState(table, forSeat) {
     trumpSuit: table.trumpSuit,
     trumpSuitName: table.trumpSuit ? SUIT_NAMES[table.trumpSuit] : null,
     turnSeat: table.turnSeat,
+    turnDeadline: table.turnDeadline || null,
+    autoPlayNotice: table.autoPlayNotice || null,
     trickLeader: table.trickLeader,
     currentTrick: table.currentTrick,
     tricksWon: table.tricksWon,
@@ -199,6 +216,40 @@ function legalCards(table, seat) {
   return follow.length ? follow : hand.slice();
 }
 
+// Lowest legal card for a timed-out turn: follow suit if able (legalCards
+// handles that); when void or leading, prefer the lowest non-trump so trump
+// is not wasted.
+function lowestLegalCard(table, seat) {
+  const legal = legalCards(table, seat);
+  if (!legal.length) return null;
+  const nonTrump = legal.filter((c) => c.suit !== table.trumpSuit);
+  const pool = nonTrump.length ? nonTrump : legal;
+  return pool.slice().sort((a, b) => a.rank - b.rank)[0];
+}
+
+// Arm (or clear) the per-turn countdown for the current player. Humans get
+// TURN_SECONDS; on timeout their lowest legal card is auto-played. Bots use
+// their own short delay and never get a deadline.
+function armTurnTimer(table) {
+  clearTimeout(table.turnTimer);
+  table.turnTimer = null;
+  table.turnDeadline = null;
+  if (table.status !== 'playing' || table.turnSeat == null) return;
+  const s = table.seats[table.turnSeat];
+  if (!s || s.isBot) return;
+  const seat = table.turnSeat;
+  table.turnDeadline = Date.now() + TURN_SECONDS * 1000;
+  table.turnTimer = setTimeout(() => {
+    table.turnTimer = null;
+    table.turnDeadline = null;
+    if (table.status !== 'playing' || table.turnSeat !== seat) return;
+    const card = lowestLegalCard(table, seat);
+    if (!card) return;
+    table.autoPlayNotice = { seat, name: table.seats[seat].name, card, ts: Date.now() };
+    doPlayCard(table, seat, card);
+  }, TURN_SECONDS * 1000);
+}
+
 function trickWinnerSeat(trick, trump) {
   let best = trick[0];
   for (const p of trick.slice(1)) {
@@ -244,6 +295,10 @@ function deal(table) {
 
 function startHand(table) {
   table.handNumber++;
+  clearTimeout(table.turnTimer);
+  table.turnTimer = null;
+  table.turnDeadline = null;
+  table.autoPlayNotice = null;
   if (table.dealTimers) table.dealTimers.forEach(clearTimeout);
   table.dealTimers = [];
   deal(table);
@@ -284,6 +339,7 @@ function doChooseTrump(table, seat, suit) {
       table.trickLeader = seat; // trump caller leads the first trick
       table.turnSeat = seat;
       table.notice = null;
+      armTurnTimer(table);
       broadcast(table);
       maybeBotAct(table);
     }, 2200),
@@ -307,11 +363,13 @@ function doPlayCard(table, seat, card) {
   table.notice = null;
   if (table.currentTrick.length === 4) {
     table.turnSeat = null;
+    armTurnTimer(table); // clears the deadline — trick is complete
     broadcast(table); // let everyone see the full trick
     clearTimeout(table.trickTimer);
     table.trickTimer = setTimeout(() => finishTrick(table), TRICK_DELAY_MS);
   } else {
     table.turnSeat = (seat + 1) % 4;
+    armTurnTimer(table);
     broadcast(table);
     maybeBotAct(table);
   }
@@ -335,6 +393,7 @@ function finishTrick(table) {
   }
   table.trickLeader = winner;
   table.turnSeat = winner;
+  armTurnTimer(table);
   broadcast(table);
   maybeBotAct(table);
 }
@@ -361,6 +420,7 @@ function finishHand(table) {
   table.matchHistory.push(result);
   table.turnSeat = null;
   table.status = table.score[winnerTeam] >= table.rules.matchTarget ? 'matchEnd' : 'handEnd';
+  armTurnTimer(table); // clears any pending deadline
   broadcast(table);
 }
 
@@ -441,7 +501,7 @@ io.on('connection', (socket) => {
   socket.on('createTable', (data, ack) => {
     const name = cleanName(data && data.name);
     if (!name) return ack && ack({ error: 'Enter your name.' });
-    const table = newTable(name, data && data.rules);
+    const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar));
     table.seats[0].socketId = socket.id;
     table.seats[0].connected = true;
     socket.data.code = table.code;
@@ -469,6 +529,8 @@ io.on('connection', (socket) => {
       }
       s.socketId = socket.id;
       s.connected = true;
+      const av = cleanAvatar(data && data.avatar);
+      if (av) s.avatar = av;
       socket.data.code = code;
       socket.data.seat = existing;
       ack && ack({ ok: true, code, seat: existing, rejoined: true });
@@ -481,7 +543,7 @@ io.on('connection', (socket) => {
     }
     const empty = table.seats.findIndex((s) => !s);
     if (empty === -1) return ack && ack({ error: 'This table is full.' });
-    table.seats[empty] = makeSeat(name, false);
+    table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar));
     table.seats[empty].socketId = socket.id;
     table.seats[empty].connected = true;
     socket.data.code = code;
@@ -673,6 +735,7 @@ setInterval(() => {
     if (!anyHumanConnected && now - table.lastActivity > 2 * 60 * 60 * 1000) {
       clearTimeout(table.botTimer);
       clearTimeout(table.trickTimer);
+      clearTimeout(table.turnTimer);
       tables.delete(code);
     }
   }
