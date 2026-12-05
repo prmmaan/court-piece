@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Court Piece — Rang</title>
+<style>
+  :root {
+    --felt: #14532d;
+    --felt-dark: #0b3d20;
+    --gold: #f5c542;
+    --cream: #fff8e7;
+    --red: #d62828;
+    --ink: #1a1a1a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: radial-gradient(ellipse at center, var(--felt) 0%, var(--felt-dark) 100%);
+    color: var(--cream);
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px;
+  }
+  header h1 { font-size: 20px; margin: 0; color: var(--gold); letter-spacing: .5px; }
+  #connDot { width: 10px; height: 10px; border-radius: 50%; background: #888; display: inline-block; }
+  #connDot.on { background: #4ade80; }
+  main { padding: 0 14px 24px; max-width: 560px; margin: 0 auto; }
+  .card-box {
+    background: rgba(0,0,0,.28);
+    border: 1px solid rgba(245,197,66,.35);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card-box h2 { margin: 0 0 12px; font-size: 17px; color: var(--gold); }
+  label { display: block; font-size: 13px; opacity: .85; margin: 10px 0 4px; }
+  input[type="text"], select {
+    width: 100%; padding: 12px; font-size: 16px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: var(--cream);
+  }
+  select option { color: #111; }
+  .checkrow { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 15px; }
+  .checkrow input { width: 20px; height: 20px; }
+  button {
+    font-size: 16px; font-weight: 600; border: none; border-radius: 10px;
+    padding: 13px 18px; cursor: pointer; width: 100%; margin-top: 14px;
+  }
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .45; cursor: default; }
+  .btn-gold { background: var(--gold); color: #231a00; }
+  .btn-ghost { background: transparent; color: var(--cream); border: 1px solid rgba(255,255,255,.4); }
+  .btn-small { width: auto; padding: 8px 12px; font-size: 14px; margin-top: 0; }
+  .error { color: #ffb3b3; font-size: 14px; min-height: 18px; margin-top: 8px; }
+  .hint { font-size: 13px; opacity: .75; margin-top: 8px; line-height: 1.45; }
+  .hidden { display: none !important; }
+
+  /* Lobby */
+  .bigcode {
+    font-size: 44px; font-weight: 800; letter-spacing: 6px; text-align: center;
+    color: var(--gold); margin: 6px 0;
+  }
+  .seatrow {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; border-radius: 10px; margin-bottom: 8px;
+    background: rgba(255,255,255,.07); font-size: 15px;
+  }
+  .seatrow .team { font-size: 12px; opacity: .75; }
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px;
+    border-radius: 20px; background: var(--gold); color: #231a00; margin-left: 6px; vertical-align: middle;
+  }
+  .badge.bot { background: #7dd3fc; color: #082f49; }
+  .badge.off { background: #fca5a5; color: #450a0a; }
+
+  /* Game */
+  #topbar {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    font-size: 14px; margin-bottom: 10px;
+  }
+  .pill {
+    background: rgba(0,0,0,.35); border: 1px solid rgba(245,197,66,.4);
+    border-radius: 20px; padding: 5px 12px;
+  }
+  .pill b { color: var(--gold); }
+  #statusLine { text-align: center; font-size: 16px; min-height: 24px; margin: 6px 0 10px; font-weight: 600; }
+  #noticeLine { text-align: center; font-size: 13px; color: #fde68a; min-height: 18px; }
+
+  #tableArea {
+    position: relative; height: 300px; border-radius: 16px;
+    background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.12);
+    margin-bottom: 12px; overflow: hidden;
+  }
+  .seatbox {
+    position: absolute; text-align: center; font-size: 13px; max-width: 130px;
+    padding: 6px 8px; border-radius: 10px; background: rgba(0,0,0,.35);
+  }
+  .seatbox .nm { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seatbox.turn { outline: 2px solid var(--gold); box-shadow: 0 0 14px rgba(245,197,66,.7); }
+  .pos-top { top: 8px; left: 50%; transform: translateX(-50%); }
+  .pos-left { left: 8px; top: 50%; transform: translateY(-50%); }
+  .pos-right { right: 8px; top: 50%; transform: translateY(-50%); }
+  .pos-bottom { bottom: 8px; left: 50%; transform: translateX(-50%); }
+
+  .trickcard { position: absolute; }
+  .tc-bottom { bottom: 62px; left: 50%; transform: translateX(-50%); }
+  .tc-top { top: 62px; left: 50%; transform: translateX(-50%); }
+  .tc-left { left: 92px; top: 50%; transform: translateY(-50%); }
+  .tc-right { right: 92px; top: 50%; transform: translateY(-50%); }
+
+  .pcard {
+    width: 52px; height: 74px; background: #fff; color: var(--ink);
+    border-radius: 7px; border: 1px solid #bbb;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 18px; line-height: 1.05; user-select: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,.35);
+  }
+  .pcard .suit { font-size: 20px; }
+  .pcard.red { color: var(--red); }
+  .pcard.small { width: 44px; height: 62px; font-size: 15px; }
+  .pcard.small .suit { font-size: 16px; }
+
+  #myHandWrap { margin-top: 4px; }
+  #myHandLabel { font-size: 13px; opacity: .85; margin-bottom: 6px; text-align: center; }
+  #myHand {
+    display: flex; gap: 5px; overflow-x: auto; padding: 14px 4px 8px;
+    justify-content: flex-start; scrollbar-width: none;
+  }
+  #myHand::-webkit-scrollbar { display: none; }
+  #myHand .pcard { flex: 0 0 auto; cursor: pointer; transition: transform .12s; }
+  #myHand .pcard.playable { transform: translateY(-10px); outline: 2px solid var(--gold); }
+  #myHand .pcard.disabled { opacity: .45; cursor: default; }
+
+  #trumpPick { text-align: center; margin: 10px 0; }
+  #trumpPick .suits { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+  .suitbtn {
+    width: 64px; height: 64px; font-size: 30px; border-radius: 12px;
+    background: #fff; color: var(--ink); margin-top: 0;
+  }
+  .suitbtn.red { color: var(--red); }
+
+  .btnrow { display: flex; gap: 10px; margin-top: 12px; }
+  .btnrow button { margin-top: 0; }
+
+  /* Overlays */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.72);
+    display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+  }
+  .overlay .panel {
+    background: #123d24; border: 1px solid rgba(245,197,66,.5); border-radius: 16px;
+    padding: 20px; max-width: 480px; width: 100%; max-height: 88vh; overflow-y: auto;
+  }
+  .overlay h2 { color: var(--gold); margin-top: 0; }
+  .hist-trick { font-size: 13px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.12); line-height: 1.5; }
+  .hist-trick b { color: var(--gold); }
+  .scorebig { font-size: 22px; font-weight: 800; text-align: center; margin: 10px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>♠ Court Piece — Rang</h1>
+  <span id="connDot" title="connection"></span>
+</header>
+<main>
+
+  <!-- HOME -->
+  <section id="screen-home">
+    <div class="card-box">
+      <h2>Your name</h2>
+      <input type="text" id="nameInput" placeholder="e.g. Paramjit" maxlength="20" autocomplete="off">
+      <div class="hint">Use the same name to rejoin your seat if your phone disconnects.</div>
+    </div>
+
+    <div class="card-box" id="rejoinBox" style="display:none">
+      <h2>Back to your table</h2>
+      <button class="btn-gold" id="rejoinBtn">Rejoin table</button>
+    </div>
+
+    <div class="card-box">
+      <h2>Create a table</h2>
+      <label for="targetSel">Match target — first to (points)</label>
+      <select id="targetSel">
+        <option value="5">5 points</option>
+        <option value="7" selected>7 points</option>
+        <option value="10">10 points</option>
+      </select>
+      <label for="dealerSel">Dealer for next hand</label>
+      <select id="dealerSel">
+        <option value="rotate" selected>Rotate each hand (traditional)</option>
+        <option value="winner">Winning team deals</option>
+        <option value="loser">Losing team deals</option>
+      </select>
+      <div class="checkrow"><input type="checkbox" id="kotChk" checked><label for="kotChk" style="margin:0">Kot (all 13 tricks) = 2 points</label></div>
+      <div class="checkrow"><input type="checkbox" id="redealChk"><label for="redealChk" style="margin:0">Redeal if a player gets no face cards</label></div>
+      <button class="btn-gold" id="createBtn">Create table</button>
+    </div>
+
+    <div class="card-box">
+      <h2>Join a table</h2>
+      <label for="codeInput">Table code</label>
+      <input type="text" id="codeInput" placeholder="e.g. K7QX2" maxlength="5" autocomplete="off" style="text-transform:uppercase">
+      <button class="btn-gold" id="joinBtn">Join table</button>
+      <div class="error" id="homeError"></div>
+      <div class="hint">Solo test? Create a table, then tap “Fill empty seats with bots” in the lobby. Bots are only for testing alone — never in a real friend table.</div>
+    </div>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="screen-lobby" class="hidden">
+    <div class="card-box">
+      <h2 style="text-align:center">Table code</h2>
+      <div class="bigcode" id="lobbyCode">-----</div>
+      <div class="hint" style="text-align:center">Share this code (or the invite link) with your 3 friends.</div>
+      <button class="btn-ghost" id="copyLinkBtn">Copy invite link</button>
+    </div>
+    <div class="card-box">
+      <h2>Seats — partners sit opposite</h2>
+      <div id="seatList"></div>
+      <div id="lobbyHostBtns">
+        <button class="btn-ghost" id="fillBotsBtn">Fill empty seats with bots (solo test)</button>
+        <button class="btn-ghost" id="removeBotsBtn">Remove bots</button>
+        <button class="btn-gold" id="startBtn">Start game</button>
+      </div>
+      <div class="hint" id="lobbyHint"></div>
+      <button class="btn-ghost" id="leaveLobbyBtn">Leave table</button>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="screen-game" class="hidden">
+    <div id="topbar"></div>
+    <div id="statusLine"></div>
+    <div id="noticeLine"></div>
+    <div id="tableArea"></div>
+
+    <div id="trumpPick" class="hidden">
+      <div style="font-weight:700">You choose the trump colour (rang):</div>
+      <div class="suits">
+        <button class="suitbtn" data-suit="S">♠</button>
+        <button class="suitbtn red" data-suit="H">♥</button>
+        <button class="suitbtn red" data-suit="D">♦</button>
+        <button class="suitbtn" data-suit="C">♣</button>
+      </div>
+    </div>
+
+    <div id="myHandWrap">
+      <div id="myHandLabel">Your cards</div>
+      <div id="myHand"></div>
+    </div>
+
+    <div class="btnrow">
+      <button class="btn-ghost" id="historyBtn">Hand history</button>
+      <button class="btn-ghost" id="leaveGameBtn">Leave</button>
+    </div>
+  </section>
+</main>
+
+<!-- Hand / match result overlay -->
+<div id="resultOverlay" class="overlay hidden">
+  <div class="panel">
+    <h2 id="resultTitle">Hand over</h2>
+    <div id="resultBody"></div>
+    <button class="btn-ghost" id="resultHistoryBtn">See every card played</button>
+    <button class="btn-gold" id="nextHandBtn">Next hand</button>
+    <div class="hint" id="resultHint"></div>
+  </div>
+</div>
+
+<!-- History overlay -->
+<div id="historyOverlay" class="overlay hidden">
+  <div class="panel">
+    <h2>Hand history</h2>
+    <div id="historyBody"></div>
+    <button class="btn-gold" id="closeHistoryBtn">Close</button>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+const $ = (id) => document.getElementById(id);
+
+const SUIT_SYM = { S: '♠', H: '♥', D: '♦', C: '♣' };
+const SUIT_NAME = { S: 'Spades', H: 'Hearts', D: 'Diamonds', C: 'Clubs' };
+const RANK_LABEL = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
+
+let state = null;
+let myName = localStorage.getItem('cp_name') || '';
+let lastCode = localStorage.getItem('cp_code') || '';
+
+function rankLabel(r) { return RANK_LABEL[r] || String(r); }
+function isRed(suit) { return suit === 'H' || suit === 'D'; }
+function cardHTML(card, small) {
+  return `<div class="pcard${isRed(card.suit) ? ' red' : ''}${small ? ' small' : ''}">` +
+    `<span>${rankLabel(card.rank)}</span><span class="suit">${SUIT_SYM[card.suit]}</span></div>`;
+}
+function cardText(card) { return `${rankLabel(card.rank)}${SUIT_SYM[card.suit]}`; }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function show(screen) {
+  for (const id of ['screen-home', 'screen-lobby', 'screen-game']) {
+    $(id).classList.toggle('hidden', id !== screen);
+  }
+}
+
+function setError(msg) { $('homeError').textContent = msg || ''; }
+
+function currentName() {
+  const n = $('nameInput').value.trim();
+  if (n) { myName = n; localStorage.setItem('cp_name', n); }
+  return myName;
+}
+
+// Prefill from URL (?code=XXXXX) and saved values
+(function initHome() {
+  $('nameInput').value = myName;
+  const params = new URLSearchParams(location.search);
+  const code = (params.get('code') || '').toUpperCase();
+  if (code) $('codeInput').value = code;
+  if (lastCode) {
+    $('rejoinBox').style.display = 'block';
+    $('rejoinBtn').textContent = `Rejoin table ${lastCode}`;
+  }
+})();
+
+socket.on('connect', () => { $('connDot').classList.add('on'); });
+socket.on('disconnect', () => { $('connDot').classList.remove('on'); });
+
+socket.on('state', (s) => {
+  state = s;
+  localStorage.setItem('cp_code', s.code);
+  lastCode = s.code;
+  render();
+});
+
+$('createBtn').addEventListener('click', () => {
+  const name = currentName();
+  if (!name) return setError('Enter your name first.');
+  setError('');
+  socket.emit('createTable', {
+    name,
+    rules: {
+      matchTarget: parseInt($('targetSel').value, 10),
+      kot: $('kotChk').checked,
+      redeal: $('redealChk').checked,
+      dealerRotation: $('dealerSel').value,
+    },
+  }, (res) => { if (res && res.error) setError(res.error); });
+});
+
+$('joinBtn').addEventListener('click', () => {
+  const name = currentName();
+  const code = $('codeInput').value.trim().toUpperCase();
+  if (!name) return setError('Enter your name first.');
+  if (!code) return setError('Enter the table code.');
+  setError('');
+  socket.emit('joinTable', { code, name }, (res) => { if (res && res.error) setError(res.error); });
+});
+
+$('rejoinBtn').addEventListener('click', () => {
+  const name = currentName();
+  if (!name) return setError('Enter your name first (same name as before).');
+  socket.emit('joinTable', { code: lastCode, name }, (res) => { if (res && res.error) setError(res.error); });
+});
+
+$('copyLinkBtn').addEventListener('click', async () => {
+  if (!state) return;
+  const link = `${location.origin}/?code=${state.code}`;
+  try {
+    await navigator.clipboard.writeText(link);
+    $('copyLinkBtn').textContent = 'Link copied!';
+    setTimeout(() => { $('copyLinkBtn').textContent = 'Copy invite link'; }, 1800);
+  } catch (e) {
+    prompt('Copy this invite link:', link);
+  }
+});
+
+$('fillBotsBtn').addEventListener('click', () => socket.emit('fillBots', {}, () => {}));
+$('removeBotsBtn').addEventListener('click', () => socket.emit('removeBots', {}, () => {}));
+$('startBtn').addEventListener('click', () => socket.emit('startGame', {}, (res) => {
+  if (res && res.error) $('lobbyHint').textContent = res.error;
+}));
+
+function leaveTable() {
+  socket.emit('leaveTable');
+  state = null;
+  localStorage.removeItem('cp_code');
+  lastCode = '';
+  $('rejoinBox').style.display = 'none';
+  $('resultOverlay').classList.add('hidden');
+  show('screen-home');
+}
+$('leaveLobbyBtn').addEventListener('click', leaveTable);
+$('leaveGameBtn').addEventListener('click', leaveTable);
+
+document.querySelectorAll('.suitbtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    socket.emit('chooseTrump', { suit: btn.dataset.suit }, () => {});
+  });
+});
+
+$('nextHandBtn').addEventListener('click', () => {
+  socket.emit('nextHand', {}, (res) => {
+    if (res && res.error) $('resultHint').textContent = res.error;
+  });
+});
+
+$('historyBtn').addEventListener('click', openHistory);
+$('resultHistoryBtn').addEventListener('click', openHistory);
+$('closeHistoryBtn').addEventListener('click', () => $('historyOverlay').classList.add('hidden'));
+
+function openHistory() {
+  if (!state) return;
+  const hands = state.matchHistory || [];
+  if (!hands.length) {
+    $('historyBody').innerHTML = '<p>No completed hands yet. After each hand, every card played is listed here.</p>';
+  } else {
+    $('historyBody').innerHTML = hands.slice().reverse().map((h) => {
+      const seatName = (i) => {
+        const s = state.seats[i];
+        return s ? esc(s.name) : `Seat ${i + 1}`;
+      };
+      const tricks = h.tricks.map((t) => {
+        const plays = t.plays.map((p) => `${seatName(p.seat)}: ${cardText(p.card)}`).join(' · ');
+        return `<div class="hist-trick"><b>Trick ${t.trick}</b> — ${plays}<br>Won by <b>${seatName(t.winnerSeat)}</b></div>`;
+      }).join('');
+      return `<h3 style="color:var(--gold)">Hand ${h.handNumber} — Trump ${SUIT_SYM[h.trumpSuit]} ${SUIT_NAME[h.trumpSuit]}</h3>` +
+        `<p>Tricks: Team A ${h.tricksWon[0]} · Team B ${h.tricksWon[1]}${h.kot ? ' — <b>KOT!</b>' : ''} · Score after: ${h.scoreAfter[0]}–${h.scoreAfter[1]}</p>` +
+        tricks;
+    }).join('<hr style="border-color:rgba(255,255,255,.15)">');
+  }
+  $('historyOverlay').classList.remove('hidden');
+}
+
+function legalForMe() {
+  if (!state || state.status !== 'playing' || state.turnSeat !== state.you) return [];
+  const hand = state.yourHand || [];
+  if (!state.currentTrick.length) return hand;
+  const led = state.currentTrick[0].card.suit;
+  const follow = hand.filter((c) => c.suit === led);
+  return follow.length ? follow : hand;
+}
+
+function teamLabel(team) {
+  if (!state || state.you == null) return team === 0 ? 'Team A' : 'Team B';
+  return (state.you % 2) === team ? 'Your team' : 'Other team';
+}
+
+function render() {
+  if (!state) return;
+  if (state.status === 'lobby') { renderLobby(); show('screen-lobby'); }
+  else { renderGame(); show('screen-game'); }
+}
+
+function renderLobby() {
+  $('lobbyCode').textContent = state.code;
+  const isHost = state.you === state.hostSeat;
+  $('lobbyHostBtns').style.display = isHost ? 'block' : 'none';
+  const filled = state.seats.filter(Boolean).length;
+  $('startBtn').disabled = filled < 4;
+  $('lobbyHint').textContent = isHost
+    ? (filled < 4 ? `Waiting for ${4 - filled} more player(s). Share the code — or fill with bots to test solo.` : 'All seats filled. Start when ready!')
+    : 'Waiting for the host to start the game…';
+  $('seatList').innerHTML = state.seats.map((s, i) => {
+    const team = i % 2 === 0 ? 'Team A' : 'Team B';
+    if (!s) return `<div class="seatrow"><span>Seat ${i + 1} — empty</span><span class="team">${team}</span></div>`;
+    let badges = '';
+    if (i === state.hostSeat) badges += '<span class="badge">HOST</span>';
+    if (s.isBot) badges += '<span class="badge bot">🤖 BOT — solo test</span>';
+    if (!s.connected && !s.isBot) badges += '<span class="badge off">offline</span>';
+    if (i === state.you) badges += '<span class="badge">YOU</span>';
+    return `<div class="seatrow"><span>${esc(s.name)}${badges}</span><span class="team">${team}</span></div>`;
+  }).join('');
+}
+
+function seatName(i) {
+  const s = state.seats[i];
+  return s ? s.name : `Seat ${i + 1}`;
+}
+
+function renderGame() {
+  const you = state.you;
+  const myTeam = you % 2;
+  const trumpTxt = state.trumpSuit
+    ? `${SUIT_SYM[state.trumpSuit]} ${state.trumpSuitName}`
+    : 'not chosen yet';
+  $('topbar').innerHTML =
+    `<span class="pill">Trump: <b>${trumpTxt}</b></span>` +
+    `<span class="pill">Tricks — Us <b>${state.tricksWon[myTeam]}</b> · Them <b>${state.tricksWon[1 - myTeam]}</b></span>` +
+    `<span class="pill">Match — Us <b>${state.score[myTeam]}</b> · Them <b>${state.score[1 - myTeam]}</b> (first to ${state.rules.matchTarget})</span>` +
+    `<span class="pill">Hand ${state.handNumber} · Code <b>${state.code}</b></span>`;
+
+  // Status line
+  let status = '';
+  if (state.status === 'trump') {
+    status = state.trumpChooserSeat === you
+      ? 'Your call — choose the trump colour.'
+      : `${seatName(state.trumpChooserSeat)} is choosing trump…`;
+  } else if (state.status === 'playing') {
+    if (state.turnSeat === you) status = 'Your turn — tap a card.';
+    else if (state.turnSeat != null) {
+      const s = state.seats[state.turnSeat];
+      status = s && !s.connected && !s.isBot
+        ? `${s.name} disconnected — waiting for them to rejoin…`
+        : `Waiting for ${seatName(state.turnSeat)}…`;
+    } else status = 'Trick complete…';
+  } else if (state.status === 'handEnd') status = 'Hand over.';
+  else if (state.status === 'matchEnd') status = 'Match over!';
+  $('statusLine').textContent = status;
+  $('noticeLine').textContent = state.notice || '';
+
+  // Table seats (relative to you: 0 bottom, 1 left, 2 top/partner, 3 right)
+  const posClass = ['pos-bottom', 'pos-left', 'pos-top', 'pos-right'];
+  const tcClass = ['tc-bottom', 'tc-left', 'tc-top', 'tc-right'];
+  let html = '';
+  for (let seat = 0; seat < 4; seat++) {
+    const s = state.seats[seat];
+    if (!s) continue;
+    const rel = (seat - you + 4) % 4;
+    const isTurn = state.turnSeat === seat || (state.status === 'trump' && state.trumpChooserSeat === seat);
+    let badges = '';
+    if (seat === state.dealerSeat) badges += '<span class="badge">DEALER</span>';
+    if (s.isBot) badges += '<span class="badge bot">🤖 BOT</span>';
+    if (!s.connected && !s.isBot) badges += '<span class="badge off">offline</span>';
+    html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''}">` +
+      `<div class="nm">${esc(s.name)}${seat === you ? ' (you)' : ''}</div>` +
+      `<div>${s.cardCount} cards${badges}</div></div>`;
+  }
+  for (const p of state.currentTrick) {
+    const rel = (p.seat - you + 4) % 4;
+    html += `<div class="trickcard ${tcClass[rel]}">${cardHTML(p.card, true)}</div>`;
+  }
+  $('tableArea').innerHTML = html;
+
+  // Trump picker
+  const iChoose = state.status === 'trump' && state.trumpChooserSeat === you;
+  $('trumpPick').classList.toggle('hidden', !iChoose);
+
+  // My hand
+  const legal = legalForMe();
+  const isLegal = (c) => legal.some((l) => l.suit === c.suit && l.rank === c.rank);
+  const myTurn = state.status === 'playing' && state.turnSeat === you;
+  $('myHandLabel').textContent = `Your cards (${(state.yourHand || []).length})` +
+    (myTurn ? ' — tap a glowing card to play' : '');
+  $('myHand').innerHTML = (state.yourHand || []).map((c) => {
+    const ok = myTurn && isLegal(c);
+    return `<div class="pcard${isRed(c.suit) ? ' red' : ''}${ok ? ' playable' : ' disabled'}" ` +
+      `data-suit="${c.suit}" data-rank="${c.rank}"><span>${rankLabel(c.rank)}</span><span class="suit">${SUIT_SYM[c.suit]}</span></div>`;
+  }).join('');
+  $('myHand').querySelectorAll('.pcard.playable').forEach((el) => {
+    el.addEventListener('click', () => {
+      socket.emit('playCard', { card: { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) } }, () => {});
+    });
+  });
+
+  renderResultOverlay();
+}
+
+function renderResultOverlay() {
+  const overlay = $('resultOverlay');
+  if ((state.status !== 'handEnd' && state.status !== 'matchEnd') || !state.lastHandResult) {
+    overlay.classList.add('hidden');
+    return;
+  }
+  const r = state.lastHandResult;
+  const myTeam = state.you % 2;
+  const weWon = r.winnerTeam === myTeam;
+  const isHost = state.you === state.hostSeat;
+  if (state.status === 'matchEnd') {
+    $('resultTitle').textContent = weWon ? '🏆 Your team wins the match!' : 'Match over — other team wins';
+    $('nextHandBtn').textContent = 'Play again (new match)';
+  } else {
+    $('resultTitle').textContent = (weWon ? 'Your team wins the hand' : 'Other team wins the hand') + (r.kot ? ' — KOT!' : '');
+    $('nextHandBtn').textContent = 'Next hand';
+  }
+  $('resultBody').innerHTML =
+    `<p>Trump was ${SUIT_SYM[r.trumpSuit]} ${SUIT_NAME[r.trumpSuit]} (called by ${esc(seatName(r.trumpChooserSeat))}).</p>` +
+    `<p>Tricks — Your team <b>${r.tricksWon[myTeam]}</b> · Other team <b>${r.tricksWon[1 - myTeam]}</b></p>` +
+    `<div class="scorebig">Match score: ${r.scoreAfter[myTeam]} — ${r.scoreAfter[1 - myTeam]}</div>` +
+    `<p style="text-align:center">First to ${state.rules.matchTarget} points</p>`;
+  $('nextHandBtn').style.display = isHost ? 'block' : 'none';
+  $('resultHint').textContent = isHost ? '' : 'Waiting for the host to continue…';
+  overlay.classList.remove('hidden');
+}
+
+show('screen-home');
+</script>
+</body>
+</html>

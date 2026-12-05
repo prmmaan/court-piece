@@ -1,0 +1,570 @@
+/**
+ * Court Piece (Rang) — private 4-friend card tables.
+ * Prototype server: Express + Socket.IO. All game state lives in memory.
+ *
+ * Rules implemented (per Court_Piece_App_Build_Spec_v1.md):
+ *  - 4 players, partners opposite (seats 0&2 vs 1&3), 52-card deck, 13 cards each.
+ *  - Player clockwise from the dealer chooses the trump colour (rang).
+ *  - 13 tricks, must follow suit. Team with 7+ tricks wins the hand (1 point).
+ *  - Kot (all 13 tricks) = 2 points when the kot rule is on.
+ *  - Match target selectable at creation: first to 5 / 7 / 10 points (default 7).
+ *  - House rules: kot on/off, redeal on/off, dealer rotation rotate/winner/loser.
+ *  - Server-side shuffle. Full hand history (every trick) shown after each hand.
+ *  - Reconnect-and-resume: rejoin with table code + same name to reclaim your seat.
+ *  - Bots exist ONLY for solo testing (host fills empty seats in the lobby).
+ *    A table of 4 humans never contains bots.
+ */
+
+const express = require('express');
+const http = require('http');
+const os = require('os');
+const path = require('path');
+const { Server } = require('socket.io');
+
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server);
+
+app.use(express.static(__dirname));
+
+const PORT = process.env.PORT || 3000;
+const BOT_DELAY_MS = parseInt(process.env.BOT_DELAY_MS || '800', 10);
+const TRICK_DELAY_MS = parseInt(process.env.TRICK_DELAY_MS || '1200', 10);
+
+const SUITS = ['S', 'H', 'D', 'C'];
+const SUIT_NAMES = { S: 'Spades', H: 'Hearts', D: 'Diamonds', C: 'Clubs' };
+
+function buildDeck() {
+  const deck = [];
+  for (const s of SUITS) for (let r = 2; r <= 14; r++) deck.push({ suit: s, rank: r });
+  return deck;
+}
+
+function shuffle(deck) {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+
+function sortHand(hand) {
+  const order = { S: 0, H: 1, C: 2, D: 3 };
+  return hand.sort((a, b) => order[a.suit] - order[b.suit] || b.rank - a.rank);
+}
+
+function teamOf(seat) { return seat % 2; } // seats 0,2 -> team 0 ; seats 1,3 -> team 1
+
+function cleanName(name) {
+  return String(name || '').trim().replace(/\s+/g, ' ').slice(0, 20);
+}
+
+function makeCode() {
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let code;
+  do {
+    code = Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  } while (tables.has(code));
+  return code;
+}
+
+function makeSeat(name, isBot) {
+  return { name, isBot: !!isBot, socketId: null, connected: false, hand: [] };
+}
+
+const tables = new Map();
+
+function newTable(hostName, rules) {
+  const code = makeCode();
+  const table = {
+    code,
+    createdAt: Date.now(),
+    lastActivity: Date.now(),
+    hostSeat: 0,
+    rules: {
+      matchTarget: [5, 7, 10].includes(rules && rules.matchTarget) ? rules.matchTarget : 7,
+      kot: !(rules && rules.kot === false),
+      redeal: !!(rules && rules.redeal),
+      dealerRotation: ['rotate', 'winner', 'loser'].includes(rules && rules.dealerRotation)
+        ? rules.dealerRotation : 'rotate',
+    },
+    status: 'lobby', // lobby | trump | playing | handEnd | matchEnd
+    seats: [null, null, null, null],
+    dealerSeat: 0,
+    trumpChooserSeat: null,
+    trumpSuit: null,
+    turnSeat: null,
+    trickLeader: null,
+    currentTrick: [], // [{seat, card}]
+    tricksWon: [0, 0],
+    trickNumber: 0,
+    score: [0, 0],
+    handNumber: 0,
+    currentHandTricks: [], // completed tricks of the current hand
+    matchHistory: [], // completed hands
+    lastHandResult: null,
+    notice: null,
+    botTimer: null,
+    trickTimer: null,
+  };
+  table.seats[0] = makeSeat(hostName, false);
+  tables.set(code, table);
+  return table;
+}
+
+function publicState(table, forSeat) {
+  return {
+    code: table.code,
+    status: table.status,
+    rules: table.rules,
+    hostSeat: table.hostSeat,
+    you: forSeat,
+    seats: table.seats.map((s, i) => (s ? {
+      seat: i,
+      name: s.name,
+      isBot: s.isBot,
+      connected: s.connected,
+      cardCount: s.hand.length,
+      team: teamOf(i),
+    } : null)),
+    dealerSeat: table.dealerSeat,
+    trumpChooserSeat: table.trumpChooserSeat,
+    trumpSuit: table.trumpSuit,
+    trumpSuitName: table.trumpSuit ? SUIT_NAMES[table.trumpSuit] : null,
+    turnSeat: table.turnSeat,
+    trickLeader: table.trickLeader,
+    currentTrick: table.currentTrick,
+    tricksWon: table.tricksWon,
+    trickNumber: table.trickNumber,
+    score: table.score,
+    handNumber: table.handNumber,
+    yourHand: (forSeat != null && table.seats[forSeat]) ? table.seats[forSeat].hand : [],
+    lastHandResult: table.lastHandResult,
+    matchHistory: table.matchHistory,
+    notice: table.notice,
+  };
+}
+
+function broadcast(table) {
+  table.lastActivity = Date.now();
+  table.seats.forEach((s, i) => {
+    if (s && s.socketId && !s.isBot) {
+      io.to(s.socketId).emit('state', publicState(table, i));
+    }
+  });
+}
+
+// ---------- Game logic ----------
+
+function legalCards(table, seat) {
+  const hand = table.seats[seat].hand;
+  if (table.currentTrick.length === 0) return hand.slice();
+  const led = table.currentTrick[0].card.suit;
+  const follow = hand.filter((c) => c.suit === led);
+  return follow.length ? follow : hand.slice();
+}
+
+function trickWinnerSeat(trick, trump) {
+  let best = trick[0];
+  for (const p of trick.slice(1)) {
+    const c = p.card;
+    const b = best.card;
+    const cTrump = c.suit === trump;
+    const bTrump = b.suit === trump;
+    if (cTrump && !bTrump) best = p;
+    else if (c.suit === b.suit && c.rank > b.rank) best = p;
+  }
+  return best.seat;
+}
+
+function hasNoFaceCards(hand) {
+  return !hand.some((c) => c.rank >= 11); // J, Q, K, A
+}
+
+function deal(table) {
+  let attempts = 0;
+  let redealt = false;
+  while (true) {
+    attempts++;
+    const deck = shuffle(buildDeck());
+    table.seats.forEach((s) => { s.hand = []; });
+    for (let i = 0; i < 52; i++) {
+      table.seats[i % 4].hand.push(deck[i]);
+    }
+    table.seats.forEach((s) => sortHand(s.hand));
+    if (table.rules.redeal && attempts < 20 && table.seats.some((s) => hasNoFaceCards(s.hand))) {
+      redealt = true;
+      continue; // redeal, same dealer
+    }
+    break;
+  }
+  table.notice = redealt ? 'Redealt — a player had no face cards.' : null;
+}
+
+function startHand(table) {
+  table.handNumber++;
+  deal(table);
+  table.trumpSuit = null;
+  table.trumpChooserSeat = (table.dealerSeat + 1) % 4; // clockwise from dealer
+  table.turnSeat = null;
+  table.trickLeader = null;
+  table.currentTrick = [];
+  table.currentHandTricks = [];
+  table.tricksWon = [0, 0];
+  table.trickNumber = 0;
+  table.lastHandResult = null;
+  table.status = 'trump';
+  broadcast(table);
+  maybeBotAct(table);
+}
+
+function doChooseTrump(table, seat, suit) {
+  if (table.status !== 'trump') return 'Not choosing trump right now.';
+  if (seat !== table.trumpChooserSeat) return 'Only the trump chooser can pick the colour.';
+  if (!SUITS.includes(suit)) return 'Invalid suit.';
+  table.trumpSuit = suit;
+  table.status = 'playing';
+  table.trickLeader = seat; // trump caller leads the first trick
+  table.turnSeat = seat;
+  table.notice = null;
+  broadcast(table);
+  maybeBotAct(table);
+  return null;
+}
+
+function doPlayCard(table, seat, card) {
+  if (table.status !== 'playing') return 'Game is not in play.';
+  if (seat !== table.turnSeat) return 'Not your turn.';
+  if (!card || !SUITS.includes(card.suit) || !(card.rank >= 2 && card.rank <= 14)) return 'Invalid card.';
+  const s = table.seats[seat];
+  const idx = s.hand.findIndex((c) => c.suit === card.suit && c.rank === card.rank);
+  if (idx === -1) return 'That card is not in your hand.';
+  const legal = legalCards(table, seat);
+  if (!legal.some((c) => c.suit === card.suit && c.rank === card.rank)) {
+    return 'You must follow suit.';
+  }
+  s.hand.splice(idx, 1);
+  table.currentTrick.push({ seat, card: { suit: card.suit, rank: card.rank } });
+  table.notice = null;
+  if (table.currentTrick.length === 4) {
+    table.turnSeat = null;
+    broadcast(table); // let everyone see the full trick
+    clearTimeout(table.trickTimer);
+    table.trickTimer = setTimeout(() => finishTrick(table), TRICK_DELAY_MS);
+  } else {
+    table.turnSeat = (seat + 1) % 4;
+    broadcast(table);
+    maybeBotAct(table);
+  }
+  return null;
+}
+
+function finishTrick(table) {
+  if (table.currentTrick.length !== 4) return;
+  const winner = trickWinnerSeat(table.currentTrick, table.trumpSuit);
+  table.tricksWon[teamOf(winner)]++;
+  table.currentHandTricks.push({
+    trick: table.trickNumber + 1,
+    plays: table.currentTrick.map((p) => ({ seat: p.seat, card: p.card })),
+    winnerSeat: winner,
+  });
+  table.currentTrick = [];
+  table.trickNumber++;
+  if (table.trickNumber >= 13) {
+    finishHand(table);
+    return;
+  }
+  table.trickLeader = winner;
+  table.turnSeat = winner;
+  broadcast(table);
+  maybeBotAct(table);
+}
+
+function finishHand(table) {
+  const [a, b] = table.tricksWon;
+  const winnerTeam = a > b ? 0 : 1; // 13 tricks total, so no tie possible
+  const kot = table.tricksWon[winnerTeam] === 13;
+  const points = (kot && table.rules.kot) ? 2 : 1;
+  table.score[winnerTeam] += points;
+  const result = {
+    handNumber: table.handNumber,
+    dealerSeat: table.dealerSeat,
+    trumpChooserSeat: table.trumpChooserSeat,
+    trumpSuit: table.trumpSuit,
+    tricksWon: table.tricksWon.slice(),
+    winnerTeam,
+    kot,
+    points,
+    scoreAfter: table.score.slice(),
+    tricks: table.currentHandTricks,
+  };
+  table.lastHandResult = result;
+  table.matchHistory.push(result);
+  table.turnSeat = null;
+  table.status = table.score[winnerTeam] >= table.rules.matchTarget ? 'matchEnd' : 'handEnd';
+  broadcast(table);
+}
+
+function nextDealerSeat(table) {
+  const mode = table.rules.dealerRotation;
+  if (mode === 'rotate' || !table.lastHandResult) return (table.dealerSeat + 1) % 4;
+  const wantedTeam = mode === 'winner'
+    ? table.lastHandResult.winnerTeam
+    : 1 - table.lastHandResult.winnerTeam;
+  for (let step = 1; step <= 4; step++) {
+    const s = (table.dealerSeat + step) % 4;
+    if (teamOf(s) === wantedTeam) return s;
+  }
+  return (table.dealerSeat + 1) % 4;
+}
+
+// ---------- Bots (solo test only) ----------
+
+function botChooseTrump(hand) {
+  let best = 'S';
+  let bestScore = -1;
+  for (const s of SUITS) {
+    const cards = hand.filter((c) => c.suit === s);
+    const score = cards.length * 2 + cards.reduce((acc, c) => acc + (c.rank >= 11 ? c.rank - 9 : 0), 0);
+    if (score > bestScore) { bestScore = score; best = s; }
+  }
+  return best;
+}
+
+function botChooseCard(table, seat) {
+  const legal = legalCards(table, seat);
+  const sorted = legal.slice().sort((x, y) => x.rank - y.rank);
+  const trick = table.currentTrick;
+  const trump = table.trumpSuit;
+  if (trick.length === 0) {
+    const nonTrump = sorted.filter((c) => c.suit !== trump);
+    const ace = nonTrump.find((c) => c.rank === 14);
+    if (ace) return ace;
+    return nonTrump.length ? nonTrump[nonTrump.length - 1] : sorted[sorted.length - 1];
+  }
+  const currentWinner = trickWinnerSeat(trick, trump);
+  if (teamOf(currentWinner) === teamOf(seat)) return sorted[0]; // partner winning: play low
+  const winning = legal.filter((c) => trickWinnerSeat([...trick, { seat, card: c }], trump) === seat)
+    .sort((x, y) => x.rank - y.rank);
+  if (winning.length) return winning[0]; // win as cheaply as possible
+  const discards = sorted.filter((c) => c.suit !== trump);
+  return discards.length ? discards[0] : sorted[0];
+}
+
+function maybeBotAct(table) {
+  clearTimeout(table.botTimer);
+  let actor = null;
+  if (table.status === 'trump') actor = table.trumpChooserSeat;
+  else if (table.status === 'playing') actor = table.turnSeat;
+  if (actor == null) return;
+  const s = table.seats[actor];
+  if (!s || !s.isBot) return;
+  table.botTimer = setTimeout(() => {
+    if (table.status === 'trump' && table.trumpChooserSeat === actor) {
+      doChooseTrump(table, actor, botChooseTrump(table.seats[actor].hand));
+    } else if (table.status === 'playing' && table.turnSeat === actor) {
+      doPlayCard(table, actor, botChooseCard(table, actor));
+    }
+  }, BOT_DELAY_MS);
+}
+
+// ---------- Socket handling ----------
+
+function seatOf(socket) {
+  const { code, seat } = socket.data || {};
+  if (!code || seat == null) return { table: null, seat: null };
+  const table = tables.get(code);
+  if (!table) return { table: null, seat: null };
+  return { table, seat };
+}
+
+io.on('connection', (socket) => {
+  socket.on('createTable', (data, ack) => {
+    const name = cleanName(data && data.name);
+    if (!name) return ack && ack({ error: 'Enter your name.' });
+    const table = newTable(name, data && data.rules);
+    table.seats[0].socketId = socket.id;
+    table.seats[0].connected = true;
+    socket.data.code = table.code;
+    socket.data.seat = 0;
+    ack && ack({ ok: true, code: table.code, seat: 0 });
+    broadcast(table);
+  });
+
+  socket.on('joinTable', (data, ack) => {
+    const code = String((data && data.code) || '').toUpperCase().trim();
+    const name = cleanName(data && data.name);
+    const table = tables.get(code);
+    if (!table) return ack && ack({ error: 'Table not found. Check the code.' });
+    if (!name) return ack && ack({ error: 'Enter your name.' });
+
+    // Rejoin: same name reclaims the seat (reconnect-and-resume).
+    const existing = table.seats.findIndex(
+      (s) => s && !s.isBot && s.name.toLowerCase() === name.toLowerCase()
+    );
+    if (existing !== -1) {
+      const s = table.seats[existing];
+      if (s.socketId && s.socketId !== socket.id) {
+        const old = io.sockets.sockets.get(s.socketId);
+        if (old) old.disconnect(true);
+      }
+      s.socketId = socket.id;
+      s.connected = true;
+      socket.data.code = code;
+      socket.data.seat = existing;
+      ack && ack({ ok: true, code, seat: existing, rejoined: true });
+      broadcast(table);
+      return;
+    }
+
+    if (table.status !== 'lobby') {
+      return ack && ack({ error: 'This game already started. Seated players can rejoin with the same name.' });
+    }
+    const empty = table.seats.findIndex((s) => !s);
+    if (empty === -1) return ack && ack({ error: 'This table is full.' });
+    table.seats[empty] = makeSeat(name, false);
+    table.seats[empty].socketId = socket.id;
+    table.seats[empty].connected = true;
+    socket.data.code = code;
+    socket.data.seat = empty;
+    ack && ack({ ok: true, code, seat: empty });
+    broadcast(table);
+  });
+
+  socket.on('fillBots', (_data, ack) => {
+    const { table, seat } = seatOf(socket);
+    if (!table) return ack && ack({ error: 'Not at a table.' });
+    if (seat !== table.hostSeat) return ack && ack({ error: 'Only the host can add bots.' });
+    if (table.status !== 'lobby') return ack && ack({ error: 'Bots can only be added in the lobby.' });
+    let n = 0;
+    table.seats.forEach((s, i) => {
+      if (!s) {
+        n++;
+        table.seats[i] = makeSeat(`Bot ${n}`, true);
+        table.seats[i].connected = true;
+      }
+    });
+    ack && ack({ ok: true });
+    broadcast(table);
+  });
+
+  socket.on('removeBots', (_data, ack) => {
+    const { table, seat } = seatOf(socket);
+    if (!table) return ack && ack({ error: 'Not at a table.' });
+    if (seat !== table.hostSeat) return ack && ack({ error: 'Only the host can remove bots.' });
+    if (table.status !== 'lobby') return ack && ack({ error: 'Bots can only be removed in the lobby.' });
+    table.seats.forEach((s, i) => { if (s && s.isBot) table.seats[i] = null; });
+    ack && ack({ ok: true });
+    broadcast(table);
+  });
+
+  socket.on('startGame', (_data, ack) => {
+    const { table, seat } = seatOf(socket);
+    if (!table) return ack && ack({ error: 'Not at a table.' });
+    if (seat !== table.hostSeat) return ack && ack({ error: 'Only the host can start the game.' });
+    if (table.status !== 'lobby') return ack && ack({ error: 'Game already started.' });
+    if (table.seats.some((s) => !s)) return ack && ack({ error: 'Need 4 players (or fill empty seats with bots for a solo test).' });
+    table.score = [0, 0];
+    table.handNumber = 0;
+    table.matchHistory = [];
+    table.dealerSeat = table.hostSeat;
+    ack && ack({ ok: true });
+    startHand(table);
+  });
+
+  socket.on('chooseTrump', (data, ack) => {
+    const { table, seat } = seatOf(socket);
+    if (!table) return ack && ack({ error: 'Not at a table.' });
+    const err = doChooseTrump(table, seat, data && data.suit);
+    ack && ack(err ? { error: err } : { ok: true });
+  });
+
+  socket.on('playCard', (data, ack) => {
+    const { table, seat } = seatOf(socket);
+    if (!table) return ack && ack({ error: 'Not at a table.' });
+    const err = doPlayCard(table, seat, data && data.card);
+    ack && ack(err ? { error: err } : { ok: true });
+  });
+
+  socket.on('nextHand', (_data, ack) => {
+    const { table, seat } = seatOf(socket);
+    if (!table) return ack && ack({ error: 'Not at a table.' });
+    if (seat !== table.hostSeat) return ack && ack({ error: 'Only the host can deal the next hand.' });
+    if (table.status === 'handEnd') {
+      table.dealerSeat = nextDealerSeat(table);
+      ack && ack({ ok: true });
+      startHand(table);
+    } else if (table.status === 'matchEnd') {
+      table.score = [0, 0];
+      table.handNumber = 0;
+      table.matchHistory = [];
+      table.dealerSeat = table.hostSeat;
+      ack && ack({ ok: true });
+      startHand(table);
+    } else {
+      ack && ack({ error: 'Hand is still in progress.' });
+    }
+  });
+
+  socket.on('leaveTable', () => {
+    const { table, seat } = seatOf(socket);
+    if (!table || seat == null) return;
+    const s = table.seats[seat];
+    if (table.status === 'lobby') {
+      table.seats[seat] = null;
+      if (table.hostSeat === seat) {
+        const next = table.seats.findIndex((x) => x && !x.isBot);
+        table.hostSeat = next === -1 ? 0 : next;
+      }
+    } else if (s) {
+      s.connected = false;
+      s.socketId = null;
+    }
+    socket.data.code = null;
+    socket.data.seat = null;
+    broadcast(table);
+  });
+
+  socket.on('disconnect', () => {
+    const { table, seat } = seatOf(socket);
+    if (!table || seat == null) return;
+    const s = table.seats[seat];
+    if (s && s.socketId === socket.id) {
+      s.connected = false;
+      s.socketId = null;
+      broadcast(table); // others see "disconnected — waiting"; seat is kept for rejoin
+    }
+  });
+});
+
+// Clean up abandoned tables (no connected humans for 2+ hours).
+setInterval(() => {
+  const now = Date.now();
+  for (const [code, table] of tables) {
+    const anyHumanConnected = table.seats.some((s) => s && !s.isBot && s.connected);
+    if (!anyHumanConnected && now - table.lastActivity > 2 * 60 * 60 * 1000) {
+      clearTimeout(table.botTimer);
+      clearTimeout(table.trickTimer);
+      tables.delete(code);
+    }
+  }
+}, 10 * 60 * 1000);
+
+function lanAddresses() {
+  const out = [];
+  const ifaces = os.networkInterfaces();
+  for (const name of Object.keys(ifaces)) {
+    for (const iface of ifaces[name] || []) {
+      if (iface.family === 'IPv4' && !iface.internal) out.push(iface.address);
+    }
+  }
+  return out;
+}
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`Court Piece server listening on port ${PORT}`);
+  console.log(`  This computer:  http://localhost:${PORT}`);
+  for (const ip of lanAddresses()) {
+    console.log(`  Same Wi-Fi:     http://${ip}:${PORT}`);
+  }
+});

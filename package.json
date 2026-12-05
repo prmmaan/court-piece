@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2","socket.io":"^4.7.5"},"description":"Court Piece (Rang) — private 4-friend card tables. Web prototype.","devDependencies":{"socket.io-client":"^4.7.5"},"engines":{"node":">=18"},"main":"server.js","name":"court-piece-app","scripts":{"start":"node server.js","test":"node test.js"},"version":"0.1.0"}
