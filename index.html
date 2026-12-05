@@ -127,12 +127,33 @@
   #myHandWrap { margin-top: 4px; }
   #myHandLabel { font-size: 13px; opacity: .85; margin-bottom: 6px; text-align: center; }
   #myHand {
-    display: flex; gap: 5px; overflow-x: auto; padding: 14px 4px 8px;
-    justify-content: flex-start; scrollbar-width: none;
+    display: flex; padding: 24px 4px 10px;
+    justify-content: center;
   }
-  #myHand::-webkit-scrollbar { display: none; }
-  #myHand .pcard { flex: 0 0 auto; cursor: pointer; transition: transform .12s; }
-  #myHand .pcard.playable { transform: translateY(-10px); outline: 2px solid var(--gold); }
+  #myHand .pcard {
+    flex: 0 0 auto; cursor: pointer; transition: transform .15s;
+    width: 44px; height: 64px; font-size: 15px;
+    margin-left: -20px; position: relative;
+    align-items: flex-start; padding: 4px 0 0 5px;
+    transform-origin: 50% 100%;
+    transform: var(--fan, none);
+    touch-action: none;
+  }
+  #myHand .pcard:first-child { margin-left: 0; }
+  #myHand .pcard .suit { font-size: 15px; }
+  #myHand .pcard.playable { outline: 2px solid var(--gold); z-index: 5; }
+  #myHand .pcard.selected {
+    transform: var(--fan, none) translateY(-24px);
+    outline: 3px solid var(--gold); z-index: 9;
+    box-shadow: 0 12px 20px rgba(0,0,0,.55);
+  }
+  #turnBanner {
+    text-align: center; font-weight: 900; font-size: 19px; letter-spacing: .5px;
+    padding: 9px; border-radius: 10px; margin: 6px 0; display: none;
+  }
+  #turnBanner.mine { display: block; background: var(--gold); color: #123; animation: turnPulse 1.1s infinite; }
+  #turnBanner.theirs { display: block; background: rgba(255,255,255,.10); color: #fff; font-size: 15px; font-weight: 700; }
+  @keyframes turnPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
   #myHand .pcard.disabled { opacity: .45; cursor: default; }
 
   #trumpPick { text-align: center; margin: 10px 0; }
@@ -234,6 +255,7 @@
   <!-- GAME -->
   <section id="screen-game" class="hidden">
     <div id="topbar"></div>
+    <div id="turnBanner"></div>
     <div id="statusLine"></div>
     <div id="noticeLine"></div>
     <div id="tableArea"></div>
@@ -292,6 +314,7 @@ const RANK_LABEL = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
 let state = null;
 let myName = localStorage.getItem('cp_name') || '';
 let lastCode = localStorage.getItem('cp_code') || '';
+let selectedCard = null; // {suit, rank} currently lifted in hand
 
 function rankLabel(r) { return RANK_LABEL[r] || String(r); }
 function isRed(suit) { return suit === 'H' || suit === 'D'; }
@@ -516,6 +539,24 @@ function renderGame() {
   $('statusLine').textContent = status;
   $('noticeLine').textContent = state.notice || '';
 
+  // Turn banner — clear whose turn it is
+  const banner = $('turnBanner');
+  if (state.status === 'playing' && state.turnSeat === you) {
+    banner.className = 'mine';
+    banner.textContent = 'YOUR TURN — tap a card to lift it, tap again (or drag up) to play';
+  } else if (state.status === 'playing' && state.turnSeat != null) {
+    banner.className = 'theirs';
+    banner.textContent = `${seatName(state.turnSeat)}'s turn`;
+  } else if (state.status === 'trump') {
+    banner.className = state.trumpChooserSeat === you ? 'mine' : 'theirs';
+    banner.textContent = state.trumpChooserSeat === you
+      ? 'YOUR CALL — choose the trump colour'
+      : `${seatName(state.trumpChooserSeat)} is choosing trump…`;
+  } else {
+    banner.className = '';
+    banner.textContent = '';
+  }
+
   // Table seats (relative to you: 0 bottom, 1 left, 2 top/partner, 3 right)
   const posClass = ['pos-bottom', 'pos-left', 'pos-top', 'pos-right'];
   const tcClass = ['tc-bottom', 'tc-left', 'tc-top', 'tc-right'];
@@ -543,21 +584,55 @@ function renderGame() {
   const iChoose = state.status === 'trump' && state.trumpChooserSeat === you;
   $('trumpPick').classList.toggle('hidden', !iChoose);
 
-  // My hand
+  // My hand — fan-shaped, slightly overlapping; tap lifts a card, tap again
+  // (or drag it up) plays it.
   const legal = legalForMe();
   const isLegal = (c) => legal.some((l) => l.suit === c.suit && l.rank === c.rank);
   const myTurn = state.status === 'playing' && state.turnSeat === you;
-  $('myHandLabel').textContent = `Your cards (${(state.yourHand || []).length})` +
-    (myTurn ? ' — tap a glowing card to play' : '');
-  $('myHand').innerHTML = (state.yourHand || []).map((c) => {
+  if (!myTurn) selectedCard = null;
+  if (selectedCard && !isLegal(selectedCard)) selectedCard = null;
+  const handCards = state.yourHand || [];
+  $('myHandLabel').textContent = `Your cards (${handCards.length})` +
+    (myTurn ? ' — tap a card to lift it, tap again to play' : '');
+  const mid = (handCards.length - 1) / 2;
+  $('myHand').innerHTML = handCards.map((c, i) => {
     const ok = myTurn && isLegal(c);
-    return `<div class="pcard${isRed(c.suit) ? ' red' : ''}${ok ? ' playable' : ' disabled'}" ` +
+    const sel = selectedCard && selectedCard.suit === c.suit && selectedCard.rank === c.rank;
+    const rot = ((i - mid) * 2.4).toFixed(1);
+    const arc = (Math.abs(i - mid) * 1.8).toFixed(1);
+    return `<div class="pcard${isRed(c.suit) ? ' red' : ''}${ok ? ' playable' : ' disabled'}${sel ? ' selected' : ''}" ` +
+      `style="--fan: rotate(${rot}deg) translateY(${arc}px)" ` +
       `data-suit="${c.suit}" data-rank="${c.rank}"><span>${rankLabel(c.rank)}</span><span class="suit">${SUIT_SYM[c.suit]}</span></div>`;
   }).join('');
+  const playEl = (el) => {
+    selectedCard = null;
+    socket.emit('playCard', { card: { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) } }, () => {});
+  };
   $('myHand').querySelectorAll('.pcard.playable').forEach((el) => {
-    el.addEventListener('click', () => {
-      socket.emit('playCard', { card: { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) } }, () => {});
+    let startY = 0;
+    let dy = 0;
+    el.addEventListener('pointerdown', (e) => {
+      startY = e.clientY;
+      dy = 0;
+      el.setPointerCapture(e.pointerId);
+      el.style.transition = 'none';
     });
+    el.addEventListener('pointermove', (e) => {
+      dy = e.clientY - startY;
+      if (dy < 0) el.style.transform = `var(--fan, none) translateY(${dy}px)`;
+    });
+    const finish = () => {
+      el.style.transition = '';
+      el.style.transform = '';
+      if (dy < -36) { playEl(el); return; } // dragged up — play it
+      if (Math.abs(dy) < 8) { // a tap: lift to select, tap again to play
+        const card = { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) };
+        if (selectedCard && selectedCard.suit === card.suit && selectedCard.rank === card.rank) playEl(el);
+        else { selectedCard = card; renderGame(); }
+      }
+    };
+    el.addEventListener('pointerup', finish);
+    el.addEventListener('pointercancel', () => { el.style.transition = ''; el.style.transform = ''; });
   });
 
   renderResultOverlay();
