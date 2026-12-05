@@ -12,6 +12,24 @@
     --cream: #fff8e7;
     --red: #d62828;
     --ink: #1a1a1a;
+    --sheet: #123d24;
+  }
+  /* Table themes (body class, per-player setting) */
+  body.theme-black {
+    --felt: #232326;
+    --felt-dark: #0a0a0b;
+    --gold: #e8c15a;
+    --sheet: #17171a;
+  }
+  body.theme-felt {
+    --felt: #0d6e3f;
+    --felt-dark: #07402a;
+    --gold: #f5c542;
+    --sheet: #0a4d2c;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.02) 0 2px, transparent 2px 4px),
+      repeating-linear-gradient(-45deg, rgba(0,0,0,.05) 0 2px, transparent 2px 4px),
+      radial-gradient(ellipse at center, var(--felt) 0%, var(--felt-dark) 100%);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; }
@@ -118,11 +136,61 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     font-weight: 800; font-size: 18px; line-height: 1.05; user-select: none;
     box-shadow: 0 2px 6px rgba(0,0,0,.35);
+    position: relative; overflow: hidden;
   }
-  .pcard .suit { font-size: 20px; }
   .pcard.red { color: var(--red); }
   .pcard.small { width: 44px; height: 62px; font-size: 15px; }
-  .pcard.small .suit { font-size: 16px; }
+  /* Card inner structure: corner index (rank over suit) + big centre pip.
+     The bottom-right index only shows in the classic style. */
+  .pcard .idx {
+    position: absolute; display: flex; flex-direction: column; align-items: center;
+    line-height: 1; z-index: 2;
+  }
+  .pcard .idx b { font-weight: 800; font-size: 15px; }
+  .pcard .idx i { font-style: normal; font-size: 13px; }
+  .pcard .idx.tl { top: 3px; left: 4px; }
+  .pcard .idx.br { bottom: 3px; right: 4px; transform: rotate(180deg); display: none; }
+  .pcard .pip { font-size: 30px; line-height: 1; }
+  .pcard.small .idx b { font-size: 13px; }
+  .pcard.small .idx i { font-size: 11px; }
+  .pcard.small .pip { font-size: 24px; }
+
+  /* --- Card style: Realistic casino (default) --- */
+  body.card-realistic .pcard {
+    background: linear-gradient(160deg, #ffffff 0%, #f2f4f6 55%, #dde3e9 100%);
+    border: 1px solid #9aa5b1; border-radius: 8px;
+    font-family: Georgia, "Times New Roman", serif;
+    box-shadow: 0 4px 10px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.7);
+  }
+  body.card-realistic .pcard::after { /* glossy sheen */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 45%);
+  }
+  body.card-realistic .pcard .pip { font-size: 34px; text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  body.card-realistic .pcard.small .pip { font-size: 26px; }
+
+  /* --- Card style: Classic traditional --- */
+  body.card-classic .pcard {
+    background: linear-gradient(170deg, #fbf7ea 0%, #f3ecd7 100%);
+    border: 1px solid #c4b48f; border-radius: 6px;
+    font-family: "Times New Roman", Georgia, serif;
+    box-shadow: 0 2px 5px rgba(0,0,0,.35), inset 0 0 0 2px #fbf7ea, inset 0 0 0 3px rgba(180,150,90,.45);
+  }
+  body.card-classic .pcard .idx.br { display: flex; }
+  body.card-classic .pcard .pip { font-size: 26px; }
+  body.card-classic .pcard.small .pip { font-size: 21px; }
+
+  /* --- Card style: Modern minimal --- */
+  body.card-modern .pcard {
+    background: #ffffff; border: 1px solid #d9dee3; border-radius: 6px;
+    box-shadow: none;
+  }
+  body.card-modern .pcard .pip { display: none; }
+  body.card-modern .pcard .idx.tl { top: 5px; left: 6px; }
+  body.card-modern .pcard .idx b { font-size: 18px; }
+  body.card-modern .pcard .idx i { font-size: 15px; }
+  body.card-modern .pcard.small .idx b { font-size: 15px; }
+  body.card-modern .pcard.small .idx i { font-size: 13px; }
 
   #myHandWrap { margin-top: 4px; }
   #myHandLabel { font-size: 13px; opacity: .85; margin-bottom: 6px; text-align: center; }
@@ -134,13 +202,17 @@
     flex: 0 0 auto; cursor: pointer; transition: transform .15s;
     width: 44px; height: 64px; font-size: 15px;
     margin-left: -20px; position: relative;
-    align-items: flex-start; padding: 4px 0 0 5px;
     transform-origin: 50% 100%;
     transform: var(--fan, none);
     touch-action: none;
   }
   #myHand .pcard:first-child { margin-left: 0; }
-  #myHand .pcard .suit { font-size: 15px; }
+  #myHand .pcard .idx b { font-size: 13px; }
+  #myHand .pcard .idx i { font-size: 11px; }
+  #myHand .pcard .pip { font-size: 22px; }
+  /* Straight hand layout: no fan rotation/arc, selected card still lifts */
+  body.hand-straight #myHand .pcard { transform: none; }
+  body.hand-straight #myHand .pcard.selected { transform: translateY(-24px); }
   #myHand .pcard.playable { outline: 2px solid var(--gold); z-index: 5; }
   #myHand .pcard.selected {
     transform: var(--fan, none) translateY(-24px);
@@ -158,6 +230,26 @@
   #myHand .pcard.back {
     background: repeating-linear-gradient(45deg, #7a1f2b 0 6px, #5d1620 6px 12px);
     border: 2px solid #e8dcc3; cursor: default;
+  }
+  /* Card backs per card style */
+  body.card-realistic #myHand .pcard.back {
+    background:
+      repeating-linear-gradient(45deg, rgba(245,197,66,.18) 0 2px, transparent 2px 9px),
+      repeating-linear-gradient(-45deg, rgba(245,197,66,.18) 0 2px, transparent 2px 9px),
+      radial-gradient(circle at 50% 40%, #8e2434 0%, #5d1620 75%);
+    border: 2px solid #e8dcc3;
+    box-shadow: inset 0 0 0 3px #5d1620, inset 0 0 0 5px rgba(245,197,66,.75), 0 3px 8px rgba(0,0,0,.5);
+  }
+  body.card-classic #myHand .pcard.back {
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.22) 0 2px, transparent 2px 7px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.22) 0 2px, transparent 2px 7px),
+      linear-gradient(160deg, #2c4f9e, #1d3570);
+    border: 3px solid #f3ecd7;
+    box-shadow: inset 0 0 0 2px #1d3570, 0 2px 5px rgba(0,0,0,.35);
+  }
+  body.card-modern #myHand .pcard.back {
+    background: #334155; border: 1px solid #94a3b8; box-shadow: none;
   }
 
   #trumpPick { text-align: center; margin: 10px 0; }
@@ -229,7 +321,7 @@
   #chatSheet {
     position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 60;
     width: 100%; max-width: 560px; height: 45dvh; max-height: 440px;
-    background: #123d24; border: 1px solid rgba(245,197,66,.5); border-bottom: none;
+    background: var(--sheet); border: 1px solid rgba(245,197,66,.5); border-bottom: none;
     border-radius: 16px 16px 0 0; padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
     display: flex; flex-direction: column;
     box-shadow: 0 -6px 24px rgba(0,0,0,.5);
@@ -241,9 +333,31 @@
   #giftSheet {
     position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 60;
     width: calc(100% - 32px); max-width: 420px; max-height: 70dvh; overflow-y: auto;
-    background: #123d24; border: 1px solid rgba(245,197,66,.5);
+    background: var(--sheet); border: 1px solid rgba(245,197,66,.5);
     border-radius: 16px; padding: 14px;
     box-shadow: 0 10px 30px rgba(0,0,0,.55);
+  }
+  /* Settings sheet (per-player card style / hand layout / table theme) */
+  #settingsSheet {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 70;
+    width: calc(100% - 32px); max-width: 420px; max-height: 82dvh; overflow-y: auto;
+    background: var(--sheet); border: 1px solid rgba(245,197,66,.5);
+    border-radius: 16px; padding: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.55);
+  }
+  .set-group-label { font-size: 13px; font-weight: 700; color: var(--gold); margin: 14px 0 8px; }
+  .set-group-label:first-of-type { margin-top: 4px; }
+  .set-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .set-row button { width: auto; margin-top: 0; padding: 9px 12px; font-size: 14px; }
+  .set-row button.sel { background: var(--gold); color: #231a00; }
+  #settingsPreview { display: flex; gap: 10px; justify-content: center; margin: 6px 0 2px; }
+  .head-right { display: flex; align-items: center; gap: 10px; }
+  .head-btn {
+    width: 40px; height: 40px; margin-top: 0; padding: 0;
+    border-radius: 50%; font-size: 19px; line-height: 1;
+    background: rgba(0,0,0,.45); color: var(--cream);
+    border: 1px solid rgba(245,197,66,.55);
+    display: flex; align-items: center; justify-content: center;
   }
   .gift-step-label { font-size: 13px; opacity: .85; margin: 4px 0 8px; }
   .gift-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
@@ -267,7 +381,7 @@
     display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
   }
   .overlay .panel {
-    background: #123d24; border: 1px solid rgba(245,197,66,.5); border-radius: 16px;
+    background: var(--sheet); border: 1px solid rgba(245,197,66,.5); border-radius: 16px;
     padding: 20px; max-width: 480px; width: 100%; max-height: 88vh; overflow-y: auto;
   }
   .overlay h2 { color: var(--gold); margin-top: 0; }
@@ -279,7 +393,10 @@
 <body>
 <header>
   <h1>♠ Court Piece — Rang</h1>
-  <span id="connDot" title="connection"></span>
+  <span class="head-right">
+    <button type="button" class="head-btn" id="settingsBtn" title="Settings" aria-label="Settings">⚙️</button>
+    <span id="connDot" title="connection"></span>
+  </span>
 </header>
 <main>
 
@@ -379,6 +496,7 @@
       <button type="button" class="social-btn" id="chatBtn" title="Chat" aria-label="Chat">✉️<span id="chatUnread" class="hidden">0</span></button>
       <button type="button" class="social-btn" id="voiceBtn" title="Voice chat: Off (tap to turn on)" aria-label="Voice chat: Off (tap to turn on)">🎤</button>
       <button type="button" class="social-btn" id="giftBtn" title="Send gift" aria-label="Send gift">🎁</button>
+      <button type="button" class="social-btn" id="settingsBtnGame" title="Settings" aria-label="Settings">⚙️</button>
     </div>
 
     <!-- Chat bottom sheet -->
@@ -407,6 +525,14 @@
     </div>
   </section>
 </main>
+
+<!-- Settings sheet (per-player look — saved on this device only) -->
+<div id="settingsSheet" class="hidden">
+  <div class="sheet-head"><span>⚙️ Settings</span><button type="button" class="sheet-close" id="settingsCloseBtn" aria-label="Close settings">✕</button></div>
+  <div class="hint" style="margin-top:0">Your look only — other players keep their own. Saved on this device for next time.</div>
+  <div id="settingsPreview"></div>
+  <div id="settingsBody"></div>
+</div>
 
 <!-- Hand / match result overlay -->
 <div id="resultOverlay" class="overlay hidden">
@@ -442,6 +568,30 @@ let myName = localStorage.getItem('cp_name') || '';
 let lastCode = localStorage.getItem('cp_code') || '';
 let selectedCard = null; // {suit, rank} currently lifted in hand
 
+// Per-player look preferences (this device only — other players unaffected)
+const PREF_DEFS = [
+  { key: 'cardStyle', label: 'Card style', ls: 'cp_cardStyle', options: [
+    ['realistic', 'Realistic casino'], ['classic', 'Classic traditional'], ['modern', 'Modern minimal'] ] },
+  { key: 'handLayout', label: 'Hand layout', ls: 'cp_handLayout', options: [
+    ['fan', 'Fan-shaped'], ['straight', 'Straight row'] ] },
+  { key: 'tableTheme', label: 'Table theme', ls: 'cp_tableTheme', options: [
+    ['emerald', 'Emerald & gold'], ['black', 'Black & gold'], ['felt', 'Classic green felt'] ] },
+];
+let prefs = {};
+PREF_DEFS.forEach((d) => {
+  const v = localStorage.getItem(d.ls);
+  prefs[d.key] = d.options.some((o) => o[0] === v) ? v : d.options[0][0];
+});
+function applyPrefs() {
+  document.body.classList.remove(
+    'card-realistic', 'card-classic', 'card-modern',
+    'hand-fan', 'hand-straight',
+    'theme-emerald', 'theme-black', 'theme-felt');
+  document.body.classList.add(
+    'card-' + prefs.cardStyle, 'hand-' + prefs.handLayout, 'theme-' + prefs.tableTheme);
+}
+applyPrefs();
+
 // Social: chat, gifts, voice
 let chatLog = [];
 let lastChatKey = '';
@@ -460,9 +610,19 @@ const QUICK_EMOJIS = ['😂', '👍', '🔥', '😱', '🙏'];
 
 function rankLabel(r) { return RANK_LABEL[r] || String(r); }
 function isRed(suit) { return suit === 'H' || suit === 'D'; }
+// Face cards get a big court glyph in the centre; Ace and number cards get the suit.
+const FACE_GLYPH = { 11: '♞', 12: '♛', 13: '♚' };
+function cardInner(card) {
+  const r = rankLabel(card.rank);
+  const s = SUIT_SYM[card.suit];
+  const pip = FACE_GLYPH[card.rank] || s;
+  return `<span class="idx tl"><b>${r}</b><i>${s}</i></span>` +
+    `<span class="pip">${pip}</span>` +
+    `<span class="idx br"><b>${r}</b><i>${s}</i></span>`;
+}
 function cardHTML(card, small) {
   return `<div class="pcard${isRed(card.suit) ? ' red' : ''}${small ? ' small' : ''}">` +
-    `<span>${rankLabel(card.rank)}</span><span class="suit">${SUIT_SYM[card.suit]}</span></div>`;
+    cardInner(card) + `</div>`;
 }
 function cardText(card) { return `${rankLabel(card.rank)}${SUIT_SYM[card.suit]}`; }
 function esc(s) {
@@ -564,6 +724,7 @@ function leaveTable() {
   chatLog = []; lastChatKey = ''; renderChat();
   setChatOpen(false); chatUnread = 0; updateChatHeader();
   $('giftSheet').classList.add('hidden');
+  $('settingsSheet').classList.add('hidden');
   state = null;
   localStorage.removeItem('cp_code');
   lastCode = '';
@@ -765,7 +926,7 @@ function renderGame() {
     const sel = selectedCard && selectedCard.suit === c.suit && selectedCard.rank === c.rank;
     return `<div class="pcard${isRed(c.suit) ? ' red' : ''}${ok ? ' playable' : ' disabled'}${sel ? ' selected' : ''}" ` +
       `style="${fanStyle(i)}" ` +
-      `data-suit="${c.suit}" data-rank="${c.rank}"><span>${rankLabel(c.rank)}</span><span class="suit">${SUIT_SYM[c.suit]}</span></div>`;
+      `data-suit="${c.suit}" data-rank="${c.rank}">` + cardInner(c) + `</div>`;
   }).join('') + Array.from({ length: backs }, (_, k) =>
     `<div class="pcard back" style="${fanStyle(handCards.length + k)}"></div>`).join('');
   const playEl = (el) => {
@@ -783,7 +944,7 @@ function renderGame() {
     });
     el.addEventListener('pointermove', (e) => {
       dy = e.clientY - startY;
-      if (dy < 0) el.style.transform = `var(--fan, none) translateY(${dy}px)`;
+      if (dy < 0) el.style.transform = (prefs.handLayout === 'straight' ? '' : 'var(--fan, none) ') + `translateY(${dy}px)`;
     });
     const finish = () => {
       el.style.transition = '';
@@ -930,6 +1091,39 @@ socket.on('gift', (g) => {
   $('giftLayer').appendChild(el);
   setTimeout(() => el.remove(), 2600);
 });
+
+// ---------- Settings (per-player card style / hand layout / table theme) ----------
+
+function setPref(key, value) {
+  const def = PREF_DEFS.find((d) => d.key === key);
+  if (!def || !def.options.some((o) => o[0] === value)) return;
+  prefs[key] = value;
+  localStorage.setItem(def.ls, value);
+  applyPrefs();
+  renderSettings();
+  if (state) render(); // refresh the table/hand so the new look shows at once
+}
+
+function renderSettings() {
+  $('settingsPreview').innerHTML =
+    cardHTML({ suit: 'S', rank: 14 }) + cardHTML({ suit: 'H', rank: 13 }) + cardHTML({ suit: 'D', rank: 10 });
+  $('settingsBody').innerHTML = PREF_DEFS.map((d) =>
+    `<div class="set-group-label">${d.label}</div>` +
+    `<div class="set-row">` + d.options.map(([v, label]) =>
+      `<button type="button" class="btn-ghost${prefs[d.key] === v ? ' sel' : ''}" data-pref="${d.key}" data-value="${v}">${label}</button>`
+    ).join('') + `</div>`
+  ).join('');
+  $('settingsBody').querySelectorAll('button').forEach((b) =>
+    b.addEventListener('click', () => setPref(b.dataset.pref, b.dataset.value)));
+}
+
+function openSettings() {
+  renderSettings();
+  $('settingsSheet').classList.remove('hidden');
+}
+$('settingsBtn').addEventListener('click', openSettings);
+$('settingsBtnGame').addEventListener('click', openSettings);
+$('settingsCloseBtn').addEventListener('click', () => $('settingsSheet').classList.add('hidden'));
 
 // ---------- Voice chat (WebRTC mesh; signaling via Socket.IO) ----------
 
