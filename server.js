@@ -83,7 +83,7 @@ function makeCode() {
 }
 
 function makeSeat(name, isBot) {
-  return { name, isBot: !!isBot, socketId: null, connected: false, hand: [] };
+  return { name, isBot: !!isBot, socketId: null, connected: false, hand: [], revealed: 0 };
 }
 
 const tables = new Map();
@@ -140,7 +140,7 @@ function publicState(table, forSeat) {
       name: s.name,
       isBot: s.isBot,
       connected: s.connected,
-      cardCount: s.hand.length,
+      cardCount: Math.min(s.revealed || 0, s.hand.length),
       team: teamOf(i),
     } : null)),
     dealerSeat: table.dealerSeat,
@@ -154,7 +154,8 @@ function publicState(table, forSeat) {
     trickNumber: table.trickNumber,
     score: table.score,
     handNumber: table.handNumber,
-    yourHand: (forSeat != null && table.seats[forSeat]) ? table.seats[forSeat].hand : [],
+    yourHand: (forSeat != null && table.seats[forSeat])
+      ? sortHand(table.seats[forSeat].hand.slice(0, table.seats[forSeat].revealed || 0)) : [],
     lastHandResult: table.lastHandResult,
     matchHistory: table.matchHistory,
     notice: table.notice,
@@ -225,28 +226,31 @@ function deal(table) {
     for (let i = 0; i < 52; i++) {
       table.seats[i % 4].hand.push(deck[i]);
     }
-    table.seats.forEach((s) => sortHand(s.hand));
+    // Keep deal order (no sort): the first 5 cards revealed to the trump
+    // caller must be a true random 5, like a real deal. Hands are sorted
+    // for display in publicState.
     if (table.rules.redeal && attempts < 20 && table.seats.some((s) => hasNoFaceCards(s.hand))) {
       redealt = true;
       continue; // redeal, same dealer
     }
     break;
   }
-  // Deal in two stages: each player first receives 5 cards. The player
-  // clockwise from the dealer chooses the trump colour from those 5 cards,
-  // then the remaining 8 cards are dealt (see doChooseTrump).
-  table.seats.forEach((s) => {
-    s.pending = s.hand.splice(5);
-    sortHand(s.hand);
-  });
+  // Cards are revealed in stages, like a real deal (see startHand and
+  // doChooseTrump): first 5 to the trump caller only, then 5 to everyone,
+  // then 4, then 4 — nobody sees all 13 cards at once.
+  table.seats.forEach((s) => { s.revealed = 0; });
   table.notice = redealt ? 'Redealt — a player had no face cards.' : null;
 }
 
 function startHand(table) {
   table.handNumber++;
+  if (table.dealTimers) table.dealTimers.forEach(clearTimeout);
+  table.dealTimers = [];
   deal(table);
   table.trumpSuit = null;
   table.trumpChooserSeat = (table.dealerSeat + 1) % 4; // clockwise from dealer
+  // First deal: only the trump caller receives (sees) 5 cards and calls rang.
+  table.seats[table.trumpChooserSeat].revealed = 5;
   table.turnSeat = null;
   table.trickLeader = null;
   table.currentTrick = [];
@@ -264,20 +268,26 @@ function doChooseTrump(table, seat, suit) {
   if (seat !== table.trumpChooserSeat) return 'Only the trump chooser can pick the colour.';
   if (!SUITS.includes(suit)) return 'Invalid suit.';
   table.trumpSuit = suit;
-  // Trump chosen from the first 5 cards — now deal the remaining 8 to everyone.
-  table.seats.forEach((s) => {
-    if (s.pending && s.pending.length) {
-      s.hand.push(...s.pending);
-      s.pending = [];
-      sortHand(s.hand);
-    }
-  });
-  table.status = 'playing';
-  table.trickLeader = seat; // trump caller leads the first trick
-  table.turnSeat = seat;
-  table.notice = null;
+  // Rang is called. Now deal the rest in stages, like a real table:
+  // 5 cards to everyone else, then 4, then 4. Play starts after the last deal.
+  table.status = 'dealing';
+  table.seats.forEach((s) => { s.revealed = Math.max(s.revealed, 5); });
   broadcast(table);
-  maybeBotAct(table);
+  table.dealTimers = [
+    setTimeout(() => {
+      table.seats.forEach((s) => { s.revealed = 9; });
+      broadcast(table);
+    }, 1100),
+    setTimeout(() => {
+      table.seats.forEach((s) => { s.revealed = 13; });
+      table.status = 'playing';
+      table.trickLeader = seat; // trump caller leads the first trick
+      table.turnSeat = seat;
+      table.notice = null;
+      broadcast(table);
+      maybeBotAct(table);
+    }, 2200),
+  ];
   return null;
 }
 
@@ -410,7 +420,7 @@ function maybeBotAct(table) {
   if (!s || !s.isBot) return;
   table.botTimer = setTimeout(() => {
     if (table.status === 'trump' && table.trumpChooserSeat === actor) {
-      doChooseTrump(table, actor, botChooseTrump(table.seats[actor].hand));
+      doChooseTrump(table, actor, botChooseTrump(table.seats[actor].hand.slice(0, table.seats[actor].revealed || 0)));
     } else if (table.status === 'playing' && table.turnSeat === actor) {
       doPlayCard(table, actor, botChooseCard(table, actor));
     }

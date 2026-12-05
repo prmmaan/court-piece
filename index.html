@@ -155,6 +155,10 @@
   #turnBanner.theirs { display: block; background: rgba(255,255,255,.10); color: #fff; font-size: 15px; font-weight: 700; }
   @keyframes turnPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
   #myHand .pcard.disabled { opacity: .45; cursor: default; }
+  #myHand .pcard.back {
+    background: repeating-linear-gradient(45deg, #7a1f2b 0 6px, #5d1620 6px 12px);
+    border: 2px solid #e8dcc3; cursor: default;
+  }
 
   #trumpPick { text-align: center; margin: 10px 0; }
   #trumpPick .suits { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
@@ -167,10 +171,38 @@
   .btnrow { display: flex; gap: 10px; margin-top: 12px; }
   .btnrow button { margin-top: 0; }
 
-  /* Social: chat, gifts, voice */
-  #socialRow { display: flex; gap: 10px; margin-top: 12px; }
-  #socialRow button { margin-top: 0; }
-  #voiceBtn.on { background: var(--gold); color: #231a00; border-color: var(--gold); }
+  /* Rang (trump) pill — deliberately the biggest thing in the topbar */
+  .rang-pill {
+    flex: 1 1 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: #fff; color: var(--ink); border: 2px solid var(--gold);
+    border-radius: 16px; padding: 6px 18px;
+  }
+  .rang-pill .rang-label { font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #8a6d00; }
+  .rang-pill .rang-suit { font-size: 36px; line-height: 1; }
+  .rang-pill .rang-suit.red { color: var(--red); }
+  .rang-pill .rang-name { font-size: 24px; font-weight: 900; }
+  .rang-pill.none { background: rgba(255,255,255,.12); color: var(--cream); border-color: rgba(255,255,255,.3); }
+  .rang-pill.none .rang-name { font-size: 16px; font-weight: 700; opacity: .85; }
+
+  /* Social: compact right-edge toolbar (chat / voice / gift) */
+  #socialBar {
+    position: fixed; right: 8px; bottom: 175px; z-index: 40;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .social-btn {
+    position: relative; width: 48px; height: 48px; margin-top: 0; padding: 0;
+    border-radius: 50%; font-size: 22px; line-height: 1;
+    background: rgba(0,0,0,.45); color: var(--cream);
+    border: 1px solid rgba(245,197,66,.55);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.4);
+  }
+  #voiceBtn.on { background: #16a34a; border-color: #4ade80; color: #fff; }
+  #chatUnread {
+    position: absolute; top: -5px; right: -5px;
+    background: var(--red); color: #fff; font-size: 12px; font-weight: 700;
+    border-radius: 20px; padding: 1px 7px; min-width: 20px; text-align: center;
+  }
   .seatbox.speaking { box-shadow: 0 0 0 2px #4ade80, 0 0 16px rgba(74,222,128,.85); }
   #giftLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
   .gift-fly {
@@ -182,31 +214,41 @@
     70% { opacity: 1; }
     100% { transform: translateY(-110px) scale(1.6); opacity: 0; }
   }
-  #giftPicker {
-    background: rgba(0,0,0,.28); border: 1px solid rgba(245,197,66,.35);
-    border-radius: 14px; padding: 12px; margin-top: 10px;
+  /* Sheets opened from the toolbar (fixed overlays — never shift the layout) */
+  .sheet-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-weight: 700; color: var(--gold); font-size: 16px; margin-bottom: 8px;
+  }
+  .sheet-close {
+    width: 44px; height: 44px; margin-top: 0; padding: 0; flex: 0 0 auto;
+    border-radius: 50%; font-size: 17px; line-height: 1;
+    background: rgba(255,255,255,.08); color: var(--cream);
+    border: 1px solid rgba(255,255,255,.3);
+    display: flex; align-items: center; justify-content: center;
+  }
+  #chatSheet {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 60;
+    width: 100%; max-width: 560px; height: 45dvh; max-height: 440px;
+    background: #123d24; border: 1px solid rgba(245,197,66,.5); border-bottom: none;
+    border-radius: 16px 16px 0 0; padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column;
+    box-shadow: 0 -6px 24px rgba(0,0,0,.5);
+  }
+  #chatMessages {
+    flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
+    margin-bottom: 10px;
+  }
+  #giftSheet {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 60;
+    width: calc(100% - 32px); max-width: 420px; max-height: 70dvh; overflow-y: auto;
+    background: #123d24; border: 1px solid rgba(245,197,66,.5);
+    border-radius: 16px; padding: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.55);
   }
   .gift-step-label { font-size: 13px; opacity: .85; margin: 4px 0 8px; }
   .gift-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
   .gift-row button { width: auto; margin-top: 0; padding: 9px 12px; font-size: 15px; }
   .gift-row button.sel { background: var(--gold); color: #231a00; }
-  #chatPanel {
-    background: rgba(0,0,0,.28); border: 1px solid rgba(245,197,66,.35);
-    border-radius: 14px; margin-top: 12px; overflow: hidden;
-  }
-  #chatHeader {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 10px 14px; cursor: pointer; font-weight: 700; color: var(--gold);
-  }
-  #chatUnread {
-    background: var(--red); color: #fff; font-size: 12px; font-weight: 700;
-    border-radius: 20px; padding: 1px 8px; margin-left: 8px;
-  }
-  #chatBody { padding: 0 12px 12px; }
-  #chatMessages {
-    max-height: 170px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
-    margin-bottom: 10px;
-  }
   .chat-msg { font-size: 14px; line-height: 1.4; word-wrap: break-word; }
   .chat-msg .who { font-weight: 700; color: var(--gold); }
   .chat-msg.system { text-align: center; font-style: italic; opacity: .8; font-size: 13px; }
@@ -330,29 +372,33 @@
       <div id="myHand"></div>
     </div>
 
-    <div id="socialRow">
-      <button class="btn-ghost" id="giftBtn">🎁 Send gift</button>
-      <button class="btn-ghost" id="voiceBtn">🎤 Voice: Off</button>
-    </div>
     <div class="hint" id="voiceHint"></div>
 
-    <div id="giftPicker" class="hidden">
+    <!-- Compact right-edge toolbar: chat / voice / gift -->
+    <div id="socialBar">
+      <button type="button" class="social-btn" id="chatBtn" title="Chat" aria-label="Chat">✉️<span id="chatUnread" class="hidden">0</span></button>
+      <button type="button" class="social-btn" id="voiceBtn" title="Voice chat: Off (tap to turn on)" aria-label="Voice chat: Off (tap to turn on)">🎤</button>
+      <button type="button" class="social-btn" id="giftBtn" title="Send gift" aria-label="Send gift">🎁</button>
+    </div>
+
+    <!-- Chat bottom sheet -->
+    <div id="chatSheet" class="hidden">
+      <div class="sheet-head"><span>💬 Table chat</span><button type="button" class="sheet-close" id="chatCloseBtn" aria-label="Close chat">✕</button></div>
+      <div id="chatMessages"></div>
+      <div class="emoji-row" id="emojiRow"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Type a message…" maxlength="200" autocomplete="off">
+        <button class="btn-gold" id="chatSendBtn">Send</button>
+      </div>
+    </div>
+
+    <!-- Gift picker sheet -->
+    <div id="giftSheet" class="hidden">
+      <div class="sheet-head"><span>🎁 Send a gift</span><button type="button" class="sheet-close" id="giftCloseBtn" aria-label="Close gifts">✕</button></div>
       <div class="gift-step-label">Send a gift to:</div>
       <div class="gift-row" id="giftPlayers"></div>
       <div class="gift-step-label">Pick a gift:</div>
       <div class="gift-row" id="giftList"></div>
-    </div>
-
-    <div id="chatPanel">
-      <div id="chatHeader"><span>💬 Table chat<span id="chatUnread" class="hidden">0</span></span><span id="chatChevron">▾</span></div>
-      <div id="chatBody">
-        <div id="chatMessages"></div>
-        <div class="emoji-row" id="emojiRow"></div>
-        <div class="chat-input-row">
-          <input type="text" id="chatInput" placeholder="Type a message…" maxlength="200" autocomplete="off">
-          <button class="btn-gold" id="chatSendBtn">Send</button>
-        </div>
-      </div>
     </div>
 
     <div class="btnrow">
@@ -399,7 +445,7 @@ let selectedCard = null; // {suit, rank} currently lifted in hand
 // Social: chat, gifts, voice
 let chatLog = [];
 let lastChatKey = '';
-let chatCollapsed = false;
+let chatOpen = false; // chat bottom sheet open?
 let chatUnread = 0;
 let giftToSeat = null;
 const GIFTS = [ // mirrors the server catalog in server.js
@@ -516,6 +562,8 @@ function leaveTable() {
   leaveVoice();
   socket.emit('leaveTable');
   chatLog = []; lastChatKey = ''; renderChat();
+  setChatOpen(false); chatUnread = 0; updateChatHeader();
+  $('giftSheet').classList.add('hidden');
   state = null;
   localStorage.removeItem('cp_code');
   lastCode = '';
@@ -614,11 +662,12 @@ function seatName(i) {
 function renderGame() {
   const you = state.you;
   const myTeam = you % 2;
-  const trumpTxt = state.trumpSuit
-    ? `${SUIT_SYM[state.trumpSuit]} ${state.trumpSuitName}`
-    : 'not chosen yet';
+  const rangName = state.trumpSuitName || (state.trumpSuit ? SUIT_NAME[state.trumpSuit] : '');
+  const rangPill = state.trumpSuit
+    ? `<span class="rang-pill"><span class="rang-label">RANG</span><span class="rang-suit${isRed(state.trumpSuit) ? ' red' : ''}">${SUIT_SYM[state.trumpSuit]}</span><span class="rang-name">${esc(rangName)}</span></span>`
+    : `<span class="rang-pill none"><span class="rang-label">RANG</span><span class="rang-name">not chosen yet</span></span>`;
   $('topbar').innerHTML =
-    `<span class="pill">Trump: <b>${trumpTxt}</b></span>` +
+    rangPill +
     `<span class="pill">Tricks — Us <b>${state.tricksWon[myTeam]}</b> · Them <b>${state.tricksWon[1 - myTeam]}</b></span>` +
     `<span class="pill">Match — Us <b>${state.score[myTeam]}</b> · Them <b>${state.score[1 - myTeam]}</b> (first to ${state.rules.matchTarget})</span>` +
     `<span class="pill">Hand ${state.handNumber} · Code <b>${state.code}</b></span>`;
@@ -629,6 +678,8 @@ function renderGame() {
     status = state.trumpChooserSeat === you
       ? 'Your call — choose the trump colour.'
       : `${seatName(state.trumpChooserSeat)} is choosing trump…`;
+  } else if (state.status === 'dealing') {
+    status = 'Dealing cards…';
   } else if (state.status === 'playing') {
     if (state.turnSeat === you) status = 'Your turn — tap a card.';
     else if (state.turnSeat != null) {
@@ -641,6 +692,10 @@ function renderGame() {
   else if (state.status === 'matchEnd') status = 'Match over!';
   $('statusLine').textContent = status;
   $('noticeLine').textContent = state.notice || '';
+  if (state.trumpSuit && !state.notice) {
+    $('noticeLine').textContent =
+      `Rang is ${SUIT_SYM[state.trumpSuit]} ${rangName} — called by ${seatName(state.trumpChooserSeat)}`;
+  }
 
   // Turn banner — clear whose turn it is
   const banner = $('turnBanner');
@@ -697,17 +752,22 @@ function renderGame() {
   if (selectedCard && !isLegal(selectedCard)) selectedCard = null;
   const handCards = state.yourHand || [];
   $('myHandLabel').textContent = `Your cards (${handCards.length})` +
-    (myTurn ? ' — tap a card to lift it, tap again to play' : '');
-  const mid = (handCards.length - 1) / 2;
+    (myTurn ? ' — tap a card to lift it, tap again to play'
+      : (state.status === 'dealing' ? ' — dealing…' : ''));
+  // During the staged deal, show face-down backs for cards not yet dealt.
+  const backs = (state.status === 'trump' || state.status === 'dealing')
+    ? Math.max(0, 13 - handCards.length) : 0;
+  const total = handCards.length + backs;
+  const mid = (total - 1) / 2;
+  const fanStyle = (i) => `--fan: rotate(${((i - mid) * 2.4).toFixed(1)}deg) translateY(${(Math.abs(i - mid) * 1.8).toFixed(1)}px)`;
   $('myHand').innerHTML = handCards.map((c, i) => {
     const ok = myTurn && isLegal(c);
     const sel = selectedCard && selectedCard.suit === c.suit && selectedCard.rank === c.rank;
-    const rot = ((i - mid) * 2.4).toFixed(1);
-    const arc = (Math.abs(i - mid) * 1.8).toFixed(1);
     return `<div class="pcard${isRed(c.suit) ? ' red' : ''}${ok ? ' playable' : ' disabled'}${sel ? ' selected' : ''}" ` +
-      `style="--fan: rotate(${rot}deg) translateY(${arc}px)" ` +
+      `style="${fanStyle(i)}" ` +
       `data-suit="${c.suit}" data-rank="${c.rank}"><span>${rankLabel(c.rank)}</span><span class="suit">${SUIT_SYM[c.suit]}</span></div>`;
-  }).join('');
+  }).join('') + Array.from({ length: backs }, (_, k) =>
+    `<div class="pcard back" style="${fanStyle(handCards.length + k)}"></div>`).join('');
   const playEl = (el) => {
     selectedCard = null;
     socket.emit('playCard', { card: { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) } }, () => {});
@@ -792,7 +852,7 @@ function updateChatHeader() {
 socket.on('chat', (msg) => {
   chatLog.push(msg);
   if (chatLog.length > 50) chatLog.splice(0, chatLog.length - 50);
-  if (chatCollapsed) { chatUnread++; updateChatHeader(); }
+  if (!chatOpen) { chatUnread++; updateChatHeader(); }
   renderChat();
 });
 
@@ -815,24 +875,26 @@ $('emojiRow').querySelectorAll('button').forEach((b) => {
   b.addEventListener('click', () => sendChat(b.textContent));
 });
 
-$('chatHeader').addEventListener('click', () => {
-  chatCollapsed = !chatCollapsed;
-  $('chatBody').classList.toggle('hidden', chatCollapsed);
-  $('chatChevron').textContent = chatCollapsed ? '▸' : '▾';
-  if (!chatCollapsed) {
+function setChatOpen(open) {
+  chatOpen = open;
+  $('chatSheet').classList.toggle('hidden', !open);
+  if (open) {
     chatUnread = 0;
     updateChatHeader();
     $('chatMessages').scrollTop = $('chatMessages').scrollHeight;
   }
-});
+}
+$('chatBtn').addEventListener('click', () => setChatOpen(!chatOpen));
+$('chatCloseBtn').addEventListener('click', () => setChatOpen(false));
 
 // ---------- Virtual gifts (free) ----------
 
 $('giftBtn').addEventListener('click', () => {
-  const p = $('giftPicker');
+  const p = $('giftSheet');
   p.classList.toggle('hidden');
   if (!p.classList.contains('hidden')) renderGiftPicker();
 });
+$('giftCloseBtn').addEventListener('click', () => $('giftSheet').classList.add('hidden'));
 
 function renderGiftPicker() {
   if (!state) return;
@@ -849,7 +911,7 @@ function renderGiftPicker() {
   $('giftList').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
     if (giftToSeat == null) return; // pick a player first
     socket.emit('gift', { toSeat: giftToSeat, giftId: b.dataset.gift }, () => {});
-    $('giftPicker').classList.add('hidden');
+    $('giftSheet').classList.add('hidden');
   }));
 }
 
@@ -880,8 +942,11 @@ const analysers = new Map(); // seat -> {an, data} for the speaking highlight
 
 function updateVoiceBtn() {
   const b = $('voiceBtn');
-  b.textContent = voiceOn ? '🎤 Voice: On' : '🎤 Voice: Off';
+  b.textContent = '🎤';
   b.classList.toggle('on', voiceOn);
+  const label = voiceOn ? 'Voice chat: On (tap to turn off)' : 'Voice chat: Off (tap to turn on)';
+  b.title = label;
+  b.setAttribute('aria-label', label);
 }
 
 function setVoiceHint(msg) { $('voiceHint').textContent = msg || ''; }
