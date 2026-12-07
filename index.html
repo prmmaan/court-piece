@@ -341,6 +341,12 @@
   @keyframes countBlink { 50% { opacity: .25; } }
   @keyframes turnPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
   #myHand .pcard.disabled { opacity: .45; cursor: default; }
+  /* Trump choice: your first 5 cards are tappable — one tap on a card
+     picks its suit as trump. Gold outline + pulse so it's obvious.
+     Must sit AFTER .disabled (same specificity): choosable cards also
+     carry .disabled during 'trump', and they must stay full-opacity. */
+  #myHand .pcard.choosable { opacity: 1; outline: 3px solid var(--gold); cursor: pointer; z-index: 5; animation: choosePulse 1.2s infinite; }
+  @keyframes choosePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(245,197,66,.55); } 50% { box-shadow: 0 0 14px 3px rgba(245,197,66,.55); } }
   #myHand .pcard.back {
     background: repeating-linear-gradient(45deg, #7a1f2b 0 6px, #5d1620 6px 12px);
     border: 2px solid #e8dcc3; cursor: default;
@@ -609,19 +615,19 @@
       <div id="giftLayer"></div>
     </div>
 
+    <div id="myHandWrap">
+      <div id="myHandLabel">Your cards</div>
+      <div id="myHand"></div>
+    </div>
+
     <div id="trumpPick" class="hidden">
-      <div style="font-weight:700">You choose the trump colour (rang):</div>
+      <div style="font-weight:700">Your first 5 cards — tap a card to choose its colour, or tap a suit below:</div>
       <div class="suits">
         <button class="suitbtn" data-suit="S">♠</button>
         <button class="suitbtn red" data-suit="H">♥</button>
         <button class="suitbtn red" data-suit="D">♦</button>
         <button class="suitbtn" data-suit="C">♣</button>
       </div>
-    </div>
-
-    <div id="myHandWrap">
-      <div id="myHandLabel">Your cards</div>
-      <div id="myHand"></div>
     </div>
 
     <div class="hint" id="voiceHint"></div>
@@ -948,10 +954,25 @@ function leaveTable() {
 $('leaveLobbyBtn').addEventListener('click', leaveTable);
 $('leaveGameBtn').addEventListener('click', leaveTable);
 
+// Trump (Rang) choice — one tap on one of your first 5 cards, or one of
+// the suit buttons below the hand, picks that suit as trump. First tap
+// wins (the server rejects any later tap for the same hand anyway); the
+// guard just stops a double-tap picking two different suits.
+let trumpPickSent = false;
+function chooseTrump(suit) {
+  if (trumpPickSent) return;
+  if (!socket.connected) {
+    // Same wording as the Create/Join handlers; shown on the notice line
+    // in-game (homeError lives on the home screen and isn't visible here).
+    $('noticeLine').textContent = 'Not connected to the game server — reload the page and try again.';
+    return;
+  }
+  trumpPickSent = true;
+  socket.emit('chooseTrump', { suit }, () => {});
+}
+
 document.querySelectorAll('.suitbtn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    socket.emit('chooseTrump', { suit: btn.dataset.suit }, () => {});
-  });
+  btn.addEventListener('click', () => chooseTrump(btn.dataset.suit));
 });
 
 $('nextHandBtn').addEventListener('click', () => {
@@ -1180,9 +1201,17 @@ function renderGame() {
   }
   $('tableArea').innerHTML = html;
 
-  // Trump picker
+  // Trump picker — sits directly BELOW the hand, so the chooser sees
+  // their first 5 cards first and then picks the colour from them.
   const iChoose = state.status === 'trump' && state.trumpChooserSeat === you;
+  if (state.status !== 'trump') trumpPickSent = false; // fresh choice next hand
+  const wasChoosing = !$('trumpPick').classList.contains('hidden');
   $('trumpPick').classList.toggle('hidden', !iChoose);
+  if (iChoose && !wasChoosing) {
+    // Picker just appeared: bring the 5 cards and the suit buttons
+    // on screen together, so nobody picks the colour blind.
+    $('trumpPick').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
 
   // My hand — fan-shaped, slightly overlapping; tap lifts a card, tap again
   // (or drag it up) plays it.
@@ -1193,8 +1222,9 @@ function renderGame() {
   if (selectedCard && !isLegal(selectedCard)) selectedCard = null;
   const handCards = state.yourHand || [];
   $('myHandLabel').textContent = `Your cards (${handCards.length})` +
-    (myTurn ? ' — tap a card to lift it, tap again to play'
-      : (state.status === 'dealing' ? ' — dealing…' : ''));
+    (iChoose ? ' — tap one of your 5 cards to choose the trump colour'
+      : (myTurn ? ' — tap a card to lift it, tap again to play'
+      : (state.status === 'dealing' ? ' — dealing…' : '')));
   // During the staged deal, show face-down backs for cards not yet dealt.
   const backs = (state.status === 'trump' || state.status === 'dealing')
     ? Math.max(0, 13 - handCards.length) : 0;
@@ -1204,7 +1234,7 @@ function renderGame() {
   $('myHand').innerHTML = handCards.map((c, i) => {
     const ok = myTurn && isLegal(c);
     const sel = selectedCard && selectedCard.suit === c.suit && selectedCard.rank === c.rank;
-    return `<div class="pcard${isRed(c.suit) ? ' red' : ''}${ok ? ' playable' : ' disabled'}${sel ? ' selected' : ''}" ` +
+    return `<div class="pcard${isRed(c.suit) ? ' red' : ''}${ok ? ' playable' : ' disabled'}${sel ? ' selected' : ''}${iChoose ? ' choosable' : ''}" ` +
       `style="${fanStyle(i)}" ` +
       `data-suit="${c.suit}" data-rank="${c.rank}">` + cardInner(c) + `</div>`;
   }).join('') + Array.from({ length: backs }, (_, k) =>
@@ -1238,6 +1268,25 @@ function renderGame() {
     };
     el.addEventListener('pointerup', finish);
     el.addEventListener('pointercancel', () => { el.style.transition = ''; el.style.transform = ''; });
+  });
+  // Tap one of your first 5 cards to choose its suit as trump (Rang).
+  // Single tap, no confirm — first tap wins (see chooseTrump guard).
+  // Card backs are never choosable (they carry no suit and get no
+  // handler), and these handlers only exist while status is 'trump':
+  // once play starts, renderGame rebuilds the hand and only the play
+  // handlers above are attached.
+  $('myHand').querySelectorAll('.pcard.choosable').forEach((el) => {
+    let startX = 0, startY = 0;
+    el.addEventListener('pointerdown', (e) => {
+      startX = e.clientX; startY = e.clientY;
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointerup', (e) => {
+      if (Math.abs(e.clientX - startX) < 8 && Math.abs(e.clientY - startY) < 8) {
+        chooseTrump(el.dataset.suit);
+      }
+    });
+    el.addEventListener('pointercancel', () => {});
   });
 
   renderResultOverlay();
