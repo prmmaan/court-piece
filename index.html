@@ -31,6 +31,31 @@
       repeating-linear-gradient(-45deg, rgba(0,0,0,.05) 0 2px, transparent 2px 4px),
       radial-gradient(ellipse at center, var(--felt) 0%, var(--felt-dark) 100%);
   }
+  /* More table themes (Settings sheet) */
+  body.theme-royal-blue {
+    --felt: #1e3a8a;
+    --felt-dark: #101c46;
+    --gold: #f5c542;
+    --sheet: #16264f;
+  }
+  body.theme-maroon {
+    --felt: #6e1f2a;
+    --felt-dark: #3a0e15;
+    --gold: #f5c542;
+    --sheet: #471019;
+  }
+  body.theme-midnight {
+    --felt: #0f172a;
+    --felt-dark: #020617;
+    --gold: #e8c15a;
+    --sheet: #111827;
+  }
+  body.theme-golden { /* Golden Palace — gold + dark wood feel */
+    --felt: #7a5a1e;
+    --felt-dark: #3d2c07;
+    --gold: #ffd75e;
+    --sheet: #2e2108;
+  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; }
   body {
@@ -94,6 +119,24 @@
   }
   .badge.bot { background: #7dd3fc; color: #082f49; }
   .badge.off { background: #fca5a5; color: #450a0a; }
+
+  /* Lobby seat cards — a 2x2 room grid, avatar + name per seat */
+  #seatList { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .lobby-seat {
+    background: rgba(255,255,255,.07); border-radius: 12px; padding: 12px 8px;
+    text-align: center; font-size: 14px;
+  }
+  .lobby-seat .avatar { font-size: 32px; line-height: 1.1; }
+  .lobby-seat .avatar img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+  .lobby-seat .nm { font-weight: 700; font-size: 15px; margin-top: 2px; word-break: break-word; }
+  .lobby-seat .team { font-size: 12px; opacity: .75; margin-top: 4px; }
+  .lobby-seat.empty { opacity: .65; border: 1px dashed rgba(255,255,255,.3); }
+
+  /* Lobby chat panel — the room's chat, visible while waiting */
+  .lobby-chat {
+    max-height: 130px; overflow-y: auto; display: flex; flex-direction: column;
+    gap: 5px; margin-bottom: 10px;
+  }
 
   /* Avatar picker (home screen) */
   .avatar-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -191,6 +234,14 @@
     .tc-left { left: calc(50% - 74px); }
     .tc-right { right: calc(50% - 74px); }
   }
+
+  /* Gold ring on the card currently winning the trick */
+  .trickcard.winning .pcard {
+    outline: 3px solid var(--gold);
+    box-shadow: 0 0 16px rgba(245,197,66,.9);
+  }
+  /* Tricks won this hand, shown on every seat box */
+  .seatbox .tricks { font-size: 12px; opacity: .9; margin-top: 2px; }
 
   .pcard {
     width: 52px; height: 74px; background: #fff; color: var(--ink);
@@ -394,7 +445,7 @@
     flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
     margin-bottom: 10px;
   }
-  #giftSheet {
+  #giftSheet, #reactSheet {
     position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 60;
     width: calc(100% - 32px); max-width: 420px; max-height: 70dvh; overflow-y: auto;
     background: var(--sheet); border: 1px solid rgba(245,197,66,.5);
@@ -536,6 +587,15 @@
       <div class="hint" id="lobbyHint"></div>
       <button class="btn-ghost" id="leaveLobbyBtn">Leave table</button>
     </div>
+    <div class="card-box">
+      <h2>💬 Table chat</h2>
+      <div id="lobbyChatMessages" class="lobby-chat"></div>
+      <div class="chat-input-row">
+        <input type="text" id="lobbyChatInput" placeholder="Say hello to the table…" maxlength="200" autocomplete="off">
+        <button class="btn-gold" id="lobbyChatSendBtn">Send</button>
+      </div>
+      <div class="hint">Chat here while you wait — everyone at the table sees it.</div>
+    </div>
   </section>
 
   <!-- GAME -->
@@ -566,9 +626,10 @@
 
     <div class="hint" id="voiceHint"></div>
 
-    <!-- Compact right-edge toolbar: chat / voice / gift -->
+    <!-- Compact right-edge toolbar: chat / reaction / voice / gift -->
     <div id="socialBar">
       <button type="button" class="social-btn" id="chatBtn" title="Chat" aria-label="Chat">✉️<span id="chatUnread" class="hidden">0</span></button>
+      <button type="button" class="social-btn" id="reactBtn" title="Quick reaction" aria-label="Quick reaction">😀</button>
       <button type="button" class="social-btn" id="voiceBtn" title="Voice chat: Off (tap to turn on)" aria-label="Voice chat: Off (tap to turn on)">🎤</button>
       <button type="button" class="social-btn" id="giftBtn" title="Send gift" aria-label="Send gift">🎁</button>
       <button type="button" class="social-btn" id="settingsBtnGame" title="Settings" aria-label="Settings">⚙️</button>
@@ -594,6 +655,13 @@
       <div class="gift-row" id="giftList"></div>
     </div>
 
+    <!-- Quick reaction picker (emoji wheel) -->
+    <div id="reactSheet" class="hidden">
+      <div class="sheet-head"><span>😀 Quick reaction</span><button type="button" class="sheet-close" id="reactCloseBtn" aria-label="Close reactions">✕</button></div>
+      <div class="gift-row" id="reactList"></div>
+      <div class="hint">Everyone at the table sees it float over the table — and in chat.</div>
+    </div>
+
     <div class="btnrow">
       <button class="btn-ghost" id="historyBtn">Hand history</button>
       <button class="btn-ghost" id="leaveGameBtn">Leave</button>
@@ -616,6 +684,7 @@
     <div id="resultBody"></div>
     <button class="btn-ghost" id="resultHistoryBtn">See every card played</button>
     <button class="btn-gold" id="nextHandBtn">Next hand</button>
+    <button class="btn-ghost" id="suggestRematchBtn">🔁 Want a rematch?</button>
     <div class="hint" id="resultHint"></div>
   </div>
 </div>
@@ -652,7 +721,8 @@ const PREF_DEFS = [
   { key: 'handLayout', label: 'Hand layout', ls: 'cp_handLayout', options: [
     ['fan', 'Fan-shaped'], ['straight', 'Straight row'] ] },
   { key: 'tableTheme', label: 'Table theme', ls: 'cp_tableTheme', options: [
-    ['emerald', 'Emerald & gold'], ['black', 'Black & gold'], ['felt', 'Classic green felt'] ] },
+    ['emerald', 'Emerald & gold'], ['black', 'Black & gold'], ['felt', 'Classic green felt'],
+    ['royal-blue', 'Royal Blue'], ['maroon', 'Maroon'], ['midnight', 'Midnight'], ['golden', 'Golden Palace'] ] },
 ];
 let prefs = {};
 PREF_DEFS.forEach((d) => {
@@ -663,7 +733,8 @@ function applyPrefs() {
   document.body.classList.remove(
     'card-realistic', 'card-classic', 'card-modern',
     'hand-fan', 'hand-straight',
-    'theme-emerald', 'theme-black', 'theme-felt');
+    'theme-emerald', 'theme-black', 'theme-felt',
+    'theme-royal-blue', 'theme-maroon', 'theme-midnight', 'theme-golden');
   document.body.classList.add(
     'card-' + prefs.cardStyle, 'hand-' + prefs.handLayout, 'theme-' + prefs.tableTheme);
 }
@@ -865,6 +936,7 @@ function leaveTable() {
   chatLog = []; lastChatKey = ''; renderChat();
   setChatOpen(false); chatUnread = 0; updateChatHeader();
   $('giftSheet').classList.add('hidden');
+  $('reactSheet').classList.add('hidden');
   $('settingsSheet').classList.add('hidden');
   state = null;
   localStorage.removeItem('cp_code');
@@ -886,6 +958,14 @@ $('nextHandBtn').addEventListener('click', () => {
   socket.emit('nextHand', {}, (res) => {
     if (res && res.error) $('resultHint').textContent = res.error;
   });
+});
+
+$('suggestRematchBtn').addEventListener('click', () => {
+  sendChat(`🔁 ${myName || 'Someone'} wants a rematch!`);
+  rematchAsked = true;
+  const b = $('suggestRematchBtn');
+  b.textContent = 'Asked the host! ✓';
+  b.disabled = true;
 });
 
 $('historyBtn').addEventListener('click', openHistory);
@@ -944,15 +1024,17 @@ function renderLobby() {
   $('lobbyHint').textContent = isHost
     ? (filled < 4 ? `Waiting for ${4 - filled} more player(s). Share the code — or fill with bots to test solo.` : 'All seats filled. Start when ready!')
     : 'Waiting for the host to start the game…';
+  // Four seat cards in a 2x2 room grid — avatar + name per seat, empty seats
+  // say "Waiting…" so the lobby feels like a room friends sit in.
   $('seatList').innerHTML = state.seats.map((s, i) => {
     const team = i % 2 === 0 ? 'Team A' : 'Team B';
-    if (!s) return `<div class="seatrow"><span>Seat ${i + 1} — empty</span><span class="team">${team}</span></div>`;
+    if (!s) return `<div class="lobby-seat empty"><div class="avatar">👤</div><div class="nm">Waiting…</div><div class="team">${team} · Seat ${i + 1}</div></div>`;
     let badges = '';
     if (i === state.hostSeat) badges += '<span class="badge">HOST</span>';
-    if (s.isBot) badges += '<span class="badge bot">🤖 BOT — solo test</span>';
+    if (s.isBot) badges += '<span class="badge bot">🤖 BOT</span>';
     if (!s.connected && !s.isBot) badges += '<span class="badge off">offline</span>';
     if (i === state.you) badges += '<span class="badge">YOU</span>';
-    return `<div class="seatrow"><span><span class="lobby-avatar">${avatarHTML(s)}</span> ${esc(s.name)}${badges}</span><span class="team">${team}</span></div>`;
+    return `<div class="lobby-seat"><div class="avatar">${avatarHTML(s)}</div><div class="nm">${esc(s.name)}</div><div>${badges}</div><div class="team">${team} · Seat ${i + 1}</div></div>`;
   }).join('');
 }
 
@@ -1002,6 +1084,19 @@ setInterval(() => {
     badge.classList.toggle('show', urgent);
   }
 }, 200);
+
+// Who is winning the current (partial) trick so far — same rules as the server.
+function currentTrickWinnerSeat() {
+  if (!state || !state.currentTrick.length) return null;
+  let best = state.currentTrick[0];
+  for (const p of state.currentTrick.slice(1)) {
+    const c = p.card, b = best.card;
+    const cTrump = c.suit === state.trumpSuit, bTrump = b.suit === state.trumpSuit;
+    if (cTrump && !bTrump) best = p;
+    else if (c.suit === b.suit && c.rank > b.rank) best = p;
+  }
+  return best.seat;
+}
 
 function renderGame() {
   const you = state.you;
@@ -1069,15 +1164,19 @@ function renderGame() {
     if (s.isBot) badges += '<span class="badge bot">🤖 BOT</span>';
     if (!s.connected && !s.isBot) badges += '<span class="badge off">offline</span>';
     if (voiceSeats.includes(seat)) badges += '<span class="badge">🎤</span>';
+    const tricks = state.tricksWonBySeat ? state.tricksWonBySeat[seat] : 0;
     html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''}" data-seat="${seat}">` +
       (isTurn ? `<span class="seat-count"></span>` : '') +
       `<div class="avatar">${avatarHTML(s)}</div>` +
       `<div class="nm">${esc(s.name)}${seat === you ? ' (you)' : ''}</div>` +
-      `<div>${s.cardCount} cards${badges}</div></div>`;
+      `<div>${s.cardCount} cards${badges}</div>` +
+      `<div class="tricks">🏆 ${tricks} trick${tricks === 1 ? '' : 's'}</div></div>`;
   }
+  // Gold ring on the card currently winning the trick.
+  const winSeat = currentTrickWinnerSeat();
   for (const p of state.currentTrick) {
     const rel = (p.seat - you + 4) % 4;
-    html += `<div class="trickcard ${tcClass[rel]}">${cardHTML(p.card, true)}</div>`;
+    html += `<div class="trickcard ${tcClass[rel]}${p.seat === winSeat ? ' winning' : ''}">${cardHTML(p.card, true)}</div>`;
   }
   $('tableArea').innerHTML = html;
 
@@ -1144,10 +1243,12 @@ function renderGame() {
   renderResultOverlay();
 }
 
+let rematchAsked = false; // this player already asked the host for a rematch
 function renderResultOverlay() {
   const overlay = $('resultOverlay');
   if ((state.status !== 'handEnd' && state.status !== 'matchEnd') || !state.lastHandResult) {
     overlay.classList.add('hidden');
+    rematchAsked = false;
     return;
   }
   const r = state.lastHandResult;
@@ -1156,7 +1257,7 @@ function renderResultOverlay() {
   const isHost = state.you === state.hostSeat;
   if (state.status === 'matchEnd') {
     $('resultTitle').textContent = weWon ? '🏆 Your team wins the match!' : 'Match over — other team wins';
-    $('nextHandBtn').textContent = 'Play again (new match)';
+    $('nextHandBtn').textContent = '🔁 Rematch — same table';
   } else {
     $('resultTitle').textContent = (weWon ? 'Your team wins the hand' : 'Other team wins the hand') + (r.kot ? ' — KOT!' : '');
     $('nextHandBtn').textContent = 'Next hand';
@@ -1167,7 +1268,16 @@ function renderResultOverlay() {
     `<div class="scorebig">Match score: ${r.scoreAfter[myTeam]} — ${r.scoreAfter[1 - myTeam]}</div>` +
     `<p style="text-align:center">First to ${state.rules.matchTarget} points</p>`;
   $('nextHandBtn').style.display = isHost ? 'block' : 'none';
-  $('resultHint').textContent = isHost ? '' : 'Waiting for the host to continue…';
+  // At match end, non-hosts can ask the host for a rematch (posts in chat).
+  const sug = $('suggestRematchBtn');
+  sug.style.display = (state.status === 'matchEnd' && !isHost) ? 'block' : 'none';
+  if (state.status === 'matchEnd' && !isHost && !rematchAsked) {
+    sug.disabled = false;
+    sug.textContent = '🔁 Want a rematch?';
+  }
+  $('resultHint').textContent = isHost
+    ? (state.status === 'matchEnd' ? 'Same table, same code, same players — tap Rematch to start a new match.' : '')
+    : 'Waiting for the host to continue…';
   overlay.classList.remove('hidden');
 }
 
@@ -1178,11 +1288,18 @@ function renderChat() {
   const key = chatLog.length + ':' + (last ? last.ts + '|' + last.text : '');
   if (key === lastChatKey) return;
   lastChatKey = key;
-  $('chatMessages').innerHTML = chatLog.length ? chatLog.map((m) => (m.system
+  // Same messages in the in-game chat sheet AND the lobby chat panel.
+  const html = chatLog.length ? chatLog.map((m) => (m.system
     ? `<div class="chat-msg system">${esc(m.text)}</div>`
     : `<div class="chat-msg"><span class="who">${esc(m.name)}:</span> ${esc(m.text)}</div>`
   )).join('') : '<div class="chat-msg system">No messages yet — say hello!</div>';
+  $('chatMessages').innerHTML = html;
   $('chatMessages').scrollTop = $('chatMessages').scrollHeight;
+  const lobbyEl = $('lobbyChatMessages');
+  if (lobbyEl) {
+    lobbyEl.innerHTML = html;
+    lobbyEl.scrollTop = lobbyEl.scrollHeight;
+  }
 }
 
 function updateChatHeader() {
@@ -1194,7 +1311,9 @@ function updateChatHeader() {
 socket.on('chat', (msg) => {
   chatLog.push(msg);
   if (chatLog.length > 50) chatLog.splice(0, chatLog.length - 50);
-  if (!chatOpen) { chatUnread++; updateChatHeader(); }
+  // No unread badge while sitting in the lobby — the messages are right there.
+  const inLobby = !$('screen-lobby').classList.contains('hidden');
+  if (!chatOpen && !inLobby) { chatUnread++; updateChatHeader(); }
   renderChat();
 });
 
@@ -1211,6 +1330,14 @@ $('chatSendBtn').addEventListener('click', () => {
 $('chatInput').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { sendChat($('chatInput').value); $('chatInput').value = ''; }
 });
+
+// Lobby chat panel — same chat, usable while waiting for friends.
+function sendLobbyChat() {
+  sendChat($('lobbyChatInput').value);
+  $('lobbyChatInput').value = '';
+}
+$('lobbyChatSendBtn').addEventListener('click', sendLobbyChat);
+$('lobbyChatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendLobbyChat(); });
 
 $('emojiRow').innerHTML = QUICK_EMOJIS.map((e) => `<button type="button">${e}</button>`).join('');
 $('emojiRow').querySelectorAll('button').forEach((b) => {
@@ -1263,6 +1390,41 @@ socket.on('gift', (g) => {
   const el = document.createElement('div');
   el.className = 'gift-fly';
   el.textContent = g.emoji;
+  el.style.cssText = [
+    'bottom:46px;left:50%;margin-left:-18px;',
+    'left:46px;top:50%;margin-top:-18px;',
+    'top:46px;left:50%;margin-left:-18px;',
+    'right:46px;top:50%;margin-top:-18px;',
+  ][rel];
+  $('giftLayer').appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+});
+
+// ---------- Quick reactions (emoji wheel) ----------
+
+const REACT_EMOJIS = ['👍', '😂', '👏', '😮', '🔥', '🙏', '😢', '🎉'];
+$('reactBtn').addEventListener('click', () => {
+  const p = $('reactSheet');
+  p.classList.toggle('hidden');
+  if (!p.classList.contains('hidden')) renderReactPicker();
+});
+$('reactCloseBtn').addEventListener('click', () => $('reactSheet').classList.add('hidden'));
+function renderReactPicker() {
+  $('reactList').innerHTML = REACT_EMOJIS.map((e) =>
+    `<button class="btn-ghost" data-emoji="${e}" style="font-size:26px">${e}</button>`).join('');
+  $('reactList').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    socket.emit('react', { emoji: b.dataset.emoji }, () => {});
+    $('reactSheet').classList.add('hidden');
+  }));
+}
+socket.on('react', (r) => {
+  // Floats over the table by the reacting player's seat (game screen only —
+  // in the lobby the chat line carries it).
+  if (!state || $('screen-game').classList.contains('hidden')) return;
+  const rel = (r.seat - state.you + 4) % 4;
+  const el = document.createElement('div');
+  el.className = 'gift-fly';
+  el.textContent = r.emoji;
   el.style.cssText = [
     'bottom:46px;left:50%;margin-left:-18px;',
     'left:46px;top:50%;margin-top:-18px;',

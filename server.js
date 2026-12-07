@@ -51,6 +51,8 @@ const GIFT_CATALOG = [
 ];
 const CHAT_MAX = 50; // messages kept per table
 const CHAT_TEXT_MAX = 200;
+// Quick reactions (emoji wheel) — validated server-side like gifts.
+const REACT_EMOJIS = ['👍', '😂', '👏', '😮', '🔥', '🙏', '😢', '🎉'];
 
 function buildDeck() {
   const deck = [];
@@ -122,7 +124,9 @@ function newTable(hostName, rules, avatar) {
     trickLeader: null,
     currentTrick: [], // [{seat, card}]
     tricksWon: [0, 0],
+    tricksWonBySeat: [0, 0, 0, 0], // tricks won by each seat this hand
     trickNumber: 0,
+    matchNumber: 1, // increments on every rematch, so clients can tell matches apart
     score: [0, 0],
     handNumber: 0,
     currentHandTricks: [], // completed tricks of the current hand
@@ -168,7 +172,9 @@ function publicState(table, forSeat) {
     trickLeader: table.trickLeader,
     currentTrick: table.currentTrick,
     tricksWon: table.tricksWon,
+    tricksWonBySeat: table.tricksWonBySeat.slice(),
     trickNumber: table.trickNumber,
+    matchNumber: table.matchNumber,
     score: table.score,
     handNumber: table.handNumber,
     yourHand: (forSeat != null && table.seats[forSeat])
@@ -311,6 +317,7 @@ function startHand(table) {
   table.currentTrick = [];
   table.currentHandTricks = [];
   table.tricksWon = [0, 0];
+  table.tricksWonBySeat = [0, 0, 0, 0];
   table.trickNumber = 0;
   table.lastHandResult = null;
   table.status = 'trump';
@@ -380,6 +387,7 @@ function finishTrick(table) {
   if (table.currentTrick.length !== 4) return;
   const winner = trickWinnerSeat(table.currentTrick, table.trumpSuit);
   table.tricksWon[teamOf(winner)]++;
+  table.tricksWonBySeat[winner]++;
   table.currentHandTricks.push({
     trick: table.trickNumber + 1,
     plays: table.currentTrick.map((p) => ({ seat: p.seat, card: p.card })),
@@ -588,6 +596,7 @@ io.on('connection', (socket) => {
     table.score = [0, 0];
     table.handNumber = 0;
     table.matchHistory = [];
+    table.matchNumber = 1;
     table.dealerSeat = table.hostSeat;
     ack && ack({ ok: true });
     startHand(table);
@@ -650,6 +659,23 @@ io.on('connection', (socket) => {
     ack && ack({ ok: true });
   });
 
+  socket.on('react', (data, ack) => {
+    const { table, seat } = seatOf(socket);
+    if (!table || seat == null) return ack && ack({ error: 'Not at a table.' });
+    const emoji = data && data.emoji;
+    if (!REACT_EMOJIS.includes(emoji)) return ack && ack({ error: 'Unknown reaction.' });
+    const payload = { seat, name: table.seats[seat].name, emoji, ts: Date.now() };
+    emitToTable(table, 'react', payload);
+    const line = {
+      seat: null, name: null, system: true,
+      text: `${payload.name} reacted ${emoji}`,
+      ts: payload.ts,
+    };
+    pushChat(table, line);
+    emitToTable(table, 'chat', line);
+    ack && ack({ ok: true });
+  });
+
   socket.on('voiceJoin', (_data, ack) => {
     const { table, seat } = seatOf(socket);
     if (!table || seat == null) return ack && ack({ error: 'Not at a table.' });
@@ -683,9 +709,11 @@ io.on('connection', (socket) => {
       ack && ack({ ok: true });
       startHand(table);
     } else if (table.status === 'matchEnd') {
+      // Rematch: same table, same code, same players — fresh match.
       table.score = [0, 0];
       table.handNumber = 0;
       table.matchHistory = [];
+      table.matchNumber++;
       table.dealerSeat = table.hostSeat;
       ack && ack({ ok: true });
       startHand(table);
