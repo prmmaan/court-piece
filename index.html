@@ -113,27 +113,48 @@
   /* Game */
   #topbar {
     display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
-    font-size: 14px; margin-bottom: 10px;
+    font-size: 14px; margin-bottom: 6px;
   }
   .pill {
     background: rgba(0,0,0,.35); border: 1px solid rgba(245,197,66,.4);
-    border-radius: 20px; padding: 5px 12px;
+    border-radius: 20px; padding: 4px 10px;
   }
   .pill b { color: var(--gold); }
-  #statusLine { text-align: center; font-size: 16px; min-height: 24px; margin: 6px 0 10px; font-weight: 600; }
+  #statusLine { text-align: center; font-size: 16px; min-height: 24px; margin: 4px 0 6px; font-weight: 600; }
   #noticeLine { text-align: center; font-size: 13px; color: #fde68a; min-height: 18px; }
 
   #tableArea {
-    position: relative; height: 300px; border-radius: 16px;
+    position: relative; height: 380px; border-radius: 16px;
     background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.12);
     margin-bottom: 12px; overflow: hidden;
   }
   .seatbox {
-    position: absolute; text-align: center; font-size: 13px; max-width: 130px;
-    padding: 6px 8px; border-radius: 10px; background: rgba(0,0,0,.35);
+    position: absolute; text-align: center; font-size: 14px; max-width: 150px;
+    padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,.35);
   }
-  .seatbox .nm { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seatbox .nm { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .seatbox.turn { outline: 2px solid #4ade80; animation: turnGlow 1s ease-in-out infinite; }
+  /* Turn-timer ring: a depleting loop around the current player's seat.
+     --ring-pct (0–100) and --ring-color are set by the 200 ms tick from
+     state.turnDeadline. Gold while time remains, red in the last 5 s. */
+  .seatbox.turn::before {
+    content: ""; position: absolute; inset: -6px; border-radius: 16px; padding: 4px;
+    background: conic-gradient(from -90deg, var(--ring-color, #f5c542) calc(var(--ring-pct, 0) * 1%), transparent 0);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+    pointer-events: none;
+  }
+  /* Last-5-seconds countdown number, shown on the current player's seat. */
+  .seat-count {
+    position: absolute; top: -12px; right: -12px; z-index: 4;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: #ef4444; color: #fff; font-size: 17px; font-weight: 900;
+    display: none; align-items: center; justify-content: center;
+    border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.5);
+  }
+  .seat-count.show { display: flex; animation: countBlink .5s steps(2) infinite; }
   @keyframes turnGlow {
     0%, 100% { box-shadow: 0 0 6px rgba(74,222,128,.55); }
     50% { box-shadow: 0 0 22px rgba(74,222,128,1); }
@@ -143,9 +164,9 @@
     0%, 100% { box-shadow: 0 0 6px rgba(239,68,68,.6); }
     50% { box-shadow: 0 0 24px rgba(239,68,68,1); }
   }
-  .seatbox .avatar { font-size: 24px; line-height: 1.15; }
+  .seatbox .avatar { font-size: 30px; line-height: 1.15; }
   .seatbox .avatar img {
-    width: 30px; height: 30px; border-radius: 50%; object-fit: cover;
+    width: 36px; height: 36px; border-radius: 50%; object-fit: cover;
     display: block; margin: 0 auto; border: 1px solid rgba(255,255,255,.4);
   }
   .pos-top { top: 8px; left: 50%; transform: translateX(-50%); }
@@ -156,19 +177,19 @@
   /* Played cards sit in the centre of the table (one spot per seat direction)
      so the trick is readable and never covers a player's box. */
   .trickcard { position: absolute; z-index: 3; }
-  .trickcard .pcard.small { width: 40px; height: 56px; }
-  .tc-bottom { bottom: 94px; left: 50%; transform: translateX(-50%); }
-  .tc-top { top: 94px; left: 50%; transform: translateX(-50%); }
-  .tc-left { left: calc(50% - 70px); top: 50%; transform: translateY(-50%); }
-  .tc-right { right: calc(50% - 70px); top: 50%; transform: translateY(-50%); }
+  .trickcard .pcard.small { width: 56px; height: 78px; }
+  .tc-bottom { bottom: 118px; left: 50%; transform: translateX(-50%); }
+  .tc-top { top: 118px; left: 50%; transform: translateX(-50%); }
+  .tc-left { left: calc(50% - 84px); top: 50%; transform: translateY(-50%); }
+  .tc-right { right: calc(50% - 84px); top: 50%; transform: translateY(-50%); }
   @media (max-width: 420px) {
-    .seatbox { max-width: 104px; font-size: 12px; }
+    .seatbox { max-width: 118px; font-size: 12px; }
     .seatbox .nm { font-size: 13px; }
-    .trickcard .pcard.small { width: 36px; height: 50px; }
-    .tc-top { top: 100px; }
-    .tc-bottom { bottom: 100px; }
-    .tc-left { left: calc(50% - 58px); }
-    .tc-right { right: calc(50% - 58px); }
+    .trickcard .pcard.small { width: 48px; height: 68px; }
+    .tc-top { top: 124px; }
+    .tc-bottom { bottom: 124px; }
+    .tc-left { left: calc(50% - 74px); }
+    .tc-right { right: calc(50% - 74px); }
   }
 
   .pcard {
@@ -261,14 +282,11 @@
     box-shadow: 0 12px 20px rgba(0,0,0,.55);
   }
   #turnBanner {
-    text-align: center; font-weight: 900; font-size: 19px; letter-spacing: .5px;
-    padding: 9px; border-radius: 10px; margin: 6px 0; display: none;
+    text-align: center; font-weight: 900; font-size: 17px; letter-spacing: .5px;
+    padding: 7px; border-radius: 10px; margin: 5px 0; display: none;
   }
   #turnBanner.mine { display: block; background: var(--gold); color: #123; animation: turnPulse 1.1s infinite; }
   #turnBanner.theirs { display: block; background: rgba(255,255,255,.10); color: #fff; font-size: 15px; font-weight: 700; }
-  .turn-count { font-weight: 900; white-space: nowrap; }
-  .turn-count.urgent { color: #d62828; animation: countBlink .5s steps(2) infinite; }
-  #turnBanner.theirs .turn-count.urgent { color: #fca5a5; }
   @keyframes countBlink { 50% { opacity: .25; } }
   @keyframes turnPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
   #myHand .pcard.disabled { opacity: .45; cursor: default; }
@@ -312,12 +330,12 @@
   .rang-pill {
     flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
     background: #fff; color: var(--ink); border: 2px solid var(--gold);
-    border-radius: 16px; padding: 6px 18px;
+    border-radius: 16px; padding: 5px 14px;
   }
   .rang-pill .rang-label { font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #8a6d00; }
-  .rang-pill .rang-suit { font-size: 36px; line-height: 1; }
+  .rang-pill .rang-suit { font-size: 30px; line-height: 1; }
   .rang-pill .rang-suit.red { color: var(--red); }
-  .rang-pill .rang-name { font-size: 24px; font-weight: 900; }
+  .rang-pill .rang-name { font-size: 21px; font-weight: 900; }
   .rang-pill .rang-by { font-size: 12px; font-weight: 600; opacity: .7; }
   .rang-pill.none { background: rgba(255,255,255,.12); color: var(--cream); border-color: rgba(255,255,255,.3); }
   .rang-pill.none .rang-name { font-size: 16px; font-weight: 700; opacity: .85; }
@@ -793,6 +811,7 @@ socket.on('state', (s) => {
 $('createBtn').addEventListener('click', () => {
   const name = currentName();
   if (!name) return setError('Enter your name first.');
+  if (!socket.connected) return setError('Not connected to the game server — reload the page and try again.');
   setError('');
   socket.emit('createTable', {
     name,
@@ -811,6 +830,7 @@ $('joinBtn').addEventListener('click', () => {
   const code = $('codeInput').value.trim().toUpperCase();
   if (!name) return setError('Enter your name first.');
   if (!code) return setError('Enter the table code.');
+  if (!socket.connected) return setError('Not connected to the game server — reload the page and try again.');
   setError('');
   socket.emit('joinTable', { code, name, avatar: myAvatar || undefined }, (res) => { if (res && res.error) setError(res.error); });
 });
@@ -948,18 +968,39 @@ function avatarHTML(s) {
   return s.avatar ? esc(s.avatar) : '👤';
 }
 
-// Turn countdown: tick locally from the server deadline; blink red in the
-// last 5 seconds (countdown text + the current player's box).
+// Turn timer: a depleting ring around the current player's seat box, driven
+// locally from the server deadline (state.turnDeadline). The ring is gold
+// while time remains and red in the last 5 seconds, when the countdown
+// number (5…1) also appears on the seat box, blinking red. The top turn
+// banner carries no seconds any more. The server never sends the turn
+// length, so the full length is inferred from the first tick after a new
+// deadline appears (deadline minus now ≈ full turn).
+let lastDeadline = null;
+let turnTotalMs = 30000;
 setInterval(() => {
-  if (!state || !state.turnDeadline || state.status !== 'playing') return;
-  const secs = Math.max(0, Math.ceil((state.turnDeadline - Date.now()) / 1000));
-  const el = document.getElementById('turnCount');
-  if (el) {
-    el.textContent = `⏱ ${secs}s`;
-    el.classList.toggle('urgent', secs <= 5);
-  }
   const box = document.querySelector('.seatbox.turn');
-  if (box) box.classList.toggle('urgent', secs <= 5);
+  const badge = box ? box.querySelector('.seat-count') : null;
+  if (!state || !state.turnDeadline || state.status !== 'playing') {
+    if (badge) badge.classList.remove('show');
+    return;
+  }
+  if (state.turnDeadline !== lastDeadline) {
+    lastDeadline = state.turnDeadline;
+    turnTotalMs = Math.max(1000, state.turnDeadline - Date.now());
+  }
+  const msLeft = Math.max(0, state.turnDeadline - Date.now());
+  const secs = Math.max(0, Math.ceil(msLeft / 1000));
+  const pct = Math.max(0, Math.min(100, (msLeft / turnTotalMs) * 100));
+  const urgent = secs <= 5;
+  if (box) {
+    box.style.setProperty('--ring-pct', pct.toFixed(1));
+    box.style.setProperty('--ring-color', urgent ? '#ef4444' : '#f5c542');
+    box.classList.toggle('urgent', urgent);
+  }
+  if (badge) {
+    badge.textContent = String(secs);
+    badge.classList.toggle('show', urgent);
+  }
 }, 200);
 
 function renderGame() {
@@ -994,19 +1035,16 @@ function renderGame() {
     ? autoPlayFlash.text
     : (state.notice || '');
 
-  // Turn banner — clear whose turn it is, with the live countdown when the
-  // server has set a deadline for this turn.
+  // Turn banner — clear whose turn it is. No seconds here any more: the
+  // countdown lives as a ring around the current player's seat box (see the
+  // 200 ms tick), with the number appearing on the seat in the last 5 s.
   const banner = $('turnBanner');
-  const secsLeft = state.turnDeadline
-    ? Math.max(0, Math.ceil((state.turnDeadline - Date.now()) / 1000)) : null;
-  const countSpan = secsLeft != null
-    ? ` <span id="turnCount" class="turn-count${secsLeft <= 5 ? ' urgent' : ''}">⏱ ${secsLeft}s</span>` : '';
   if (state.status === 'playing' && state.turnSeat === you) {
     banner.className = 'mine';
-    banner.innerHTML = 'YOUR TURN — tap a card to lift it, tap again (or drag up) to play' + countSpan;
+    banner.textContent = 'YOUR TURN — tap a card to lift it, tap again (or drag up) to play';
   } else if (state.status === 'playing' && state.turnSeat != null) {
     banner.className = 'theirs';
-    banner.innerHTML = `${esc(seatName(state.turnSeat))}'s turn` + countSpan;
+    banner.textContent = `${seatName(state.turnSeat)}'s turn`;
   } else if (state.status === 'trump') {
     banner.className = state.trumpChooserSeat === you ? 'mine' : 'theirs';
     banner.textContent = state.trumpChooserSeat === you
@@ -1032,6 +1070,7 @@ function renderGame() {
     if (!s.connected && !s.isBot) badges += '<span class="badge off">offline</span>';
     if (voiceSeats.includes(seat)) badges += '<span class="badge">🎤</span>';
     html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''}" data-seat="${seat}">` +
+      (isTurn ? `<span class="seat-count"></span>` : '') +
       `<div class="avatar">${avatarHTML(s)}</div>` +
       `<div class="nm">${esc(s.name)}${seat === you ? ' (you)' : ''}</div>` +
       `<div>${s.cardCount} cards${badges}</div></div>`;
