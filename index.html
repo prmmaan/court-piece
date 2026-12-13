@@ -345,6 +345,13 @@
     touch-action: none;
   }
   #myHand .pcard:first-child { margin-left: 0; }
+  /* Deal-in: newly dealt cards drop into the hand one by one (staggered
+     via inline animation-delay) at each stage of the 5 → 4 → 4 deal. */
+  #myHand .pcard.dealt { animation: dealIn .45s ease-out backwards; }
+  @keyframes dealIn {
+    from { transform: translateY(-30px) scale(.92); opacity: 0; }
+    to { transform: var(--fan, none); opacity: 1; }
+  }
   #myHand .pcard .idx b { font-size: 13px; }
   #myHand .pcard .idx i { font-size: 11px; }
   #myHand .pcard .pip { font-size: 22px; }
@@ -372,6 +379,8 @@
      carry .disabled during 'trump', and they must stay full-opacity. */
   #myHand .pcard.choosable { opacity: 1; outline: 3px solid var(--gold); cursor: pointer; z-index: 5; animation: choosePulse 1.2s infinite; }
   @keyframes choosePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(245,197,66,.55); } 50% { box-shadow: 0 0 14px 3px rgba(245,197,66,.55); } }
+  /* Chooser's first 5: deal in first, then pulse. */
+  #myHand .pcard.dealt.choosable { animation: dealIn .45s ease-out backwards, choosePulse 1.2s .5s infinite; }
   #myHand .pcard.back {
     background: repeating-linear-gradient(45deg, #7a1f2b 0 6px, #5d1620 6px 12px);
     border: 2px solid #e8dcc3; cursor: default;
@@ -743,6 +752,9 @@ let myName = localStorage.getItem('cp_name') || '';
 let lastCode = localStorage.getItem('cp_code') || '';
 let selectedCard = null; // {suit, rank} currently lifted in hand
 let lastAutoPlayTs = 0; // last timeout auto-play we've already flashed
+let lastAutoTrumpTs = 0; // last timeout trump auto-pick we've already flashed
+let prevHandCount = 0; // cards shown last render — new arrivals animate in
+let prevHandKey = ''; // match:hand — reset deal animation each hand
 let autoPlayFlash = null; // {text, until} — "Time's up" message shown briefly
 
 // Per-player look preferences (this device only — other players unaffected)
@@ -887,9 +899,53 @@ function currentName() {
   }
 })();
 
-socket.on('connect', () => { $('connDot').classList.add('on'); });
+// Brief in-game notice (reuses the auto-play flash slot on the notice line).
+function flashNotice(text) {
+  autoPlayFlash = { text, until: Date.now() + 4000 };
+  if (state && state.status !== 'lobby') renderGame();
+  else $('noticeLine').textContent = text;
+}
+
+// Surface a failed action ack instead of failing silently. In the lobby the
+// hint line carries it; in-game the notice line does.
+function ackError(res) {
+  if (!res || !res.error) return false;
+  if (!state || state.status === 'lobby') $('lobbyHint').textContent = res.error;
+  else flashNotice(res.error);
+  return true;
+}
+
+let hasConnectedOnce = false;
+socket.on('connect', () => {
+  $('connDot').classList.add('on');
+  const isReconnect = hasConnectedOnce;
+  hasConnectedOnce = true;
+  // Auto-rejoin after a connection drop: the reconnected socket has no seat
+  // on the server until we reclaim it with the saved code + same name.
+  // (First connect on page load does not auto-join — the home screen and
+  // its Rejoin button stay in charge there.)
+  if (isReconnect && state && state.code && myName) {
+    flashNotice('Reconnected — reclaiming your seat…');
+    socket.emit('joinTable', { code: state.code, name: myName, avatar: myAvatar || undefined }, (res) => {
+      if (res && res.error) {
+        // Seat could not be reclaimed (e.g. server restarted, table gone).
+        // Say so plainly and go home instead of showing a frozen game.
+        state = null;
+        chatLog = []; lastChatKey = ''; renderChat();
+        localStorage.removeItem('cp_code');
+        lastCode = '';
+        $('rejoinBox').style.display = 'none';
+        show('screen-home');
+        setError(`Could not rejoin your table: ${res.error}`);
+      } else {
+        flashNotice('Back at your table ✓');
+      }
+    });
+  }
+});
 socket.on('disconnect', () => {
   $('connDot').classList.remove('on');
+  if (state) flashNotice('Connection lost — reconnecting…');
   if (voiceOn) { voiceOn = false; teardownVoice(); updateVoiceBtn(); }
 });
 
@@ -904,6 +960,14 @@ socket.on('state', (s) => {
     const a = s.autoPlayNotice;
     autoPlayFlash = {
       text: `⏰ Time's up — ${a.name} took too long, so ${cardText(a.card)} was auto-played.`,
+      until: Date.now() + 4000,
+    };
+  }
+  if (s.autoTrumpNotice && s.autoTrumpNotice.ts !== lastAutoTrumpTs) {
+    lastAutoTrumpTs = s.autoTrumpNotice.ts;
+    const a = s.autoTrumpNotice;
+    autoPlayFlash = {
+      text: `⏰ ${a.name} didn't call trump in time — ${SUIT_SYM[a.suit]} ${SUIT_NAME[a.suit]} was auto-picked.`,
       until: Date.now() + 4000,
     };
   }
@@ -955,8 +1019,8 @@ $('copyLinkBtn').addEventListener('click', async () => {
   }
 });
 
-$('fillBotsBtn').addEventListener('click', () => socket.emit('fillBots', {}, () => {}));
-$('removeBotsBtn').addEventListener('click', () => socket.emit('removeBots', {}, () => {}));
+$('fillBotsBtn').addEventListener('click', () => socket.emit('fillBots', {}, ackError));
+$('removeBotsBtn').addEventListener('click', () => socket.emit('removeBots', {}, ackError));
 $('startBtn').addEventListener('click', () => socket.emit('startGame', {}, (res) => {
   if (res && res.error) $('lobbyHint').textContent = res.error;
 }));
@@ -993,7 +1057,9 @@ function chooseTrump(suit) {
     return;
   }
   trumpPickSent = true;
-  socket.emit('chooseTrump', { suit }, () => {});
+  socket.emit('chooseTrump', { suit }, (res) => {
+    if (ackError(res)) trumpPickSent = false; // let them tap again
+  });
 }
 
 document.querySelectorAll('.suitbtn').forEach((btn) => {
@@ -1255,17 +1321,24 @@ function renderGame() {
   const total = handCards.length + backs;
   const mid = (total - 1) / 2;
   const fanStyle = (i) => `--fan: rotate(${((i - mid) * 2.4).toFixed(1)}deg) translateY(${(Math.abs(i - mid) * 1.8).toFixed(1)}px)`;
+  // Staged deal (5 → trump pause → 4 → pause → 4): cards that just arrived
+  // animate in one by one. Count only ever grows during a deal; playing a
+  // card shrinks it, which must not re-animate the rest of the hand.
+  const handKey = `${state.matchNumber || 0}:${state.handNumber}`;
+  if (handKey !== prevHandKey) { prevHandKey = handKey; prevHandCount = 0; }
+  const newFrom = handCards.length > prevHandCount ? prevHandCount : handCards.length;
   $('myHand').innerHTML = handCards.map((c, i) => {
     const ok = myTurn && isLegal(c);
     const sel = selectedCard && selectedCard.suit === c.suit && selectedCard.rank === c.rank;
-    return `<div class="pcard${isRed(c.suit) ? ' red' : ''}${ok ? ' playable' : ' disabled'}${sel ? ' selected' : ''}${iChoose ? ' choosable' : ''}" ` +
-      `style="${fanStyle(i)}" ` +
+    const dealt = i >= newFrom ? ` dealt" style="${fanStyle(i)};animation-delay:${(i - newFrom) * 70}ms` : `" style="${fanStyle(i)}`;
+    return `<div class="pcard${isRed(c.suit) ? ' red' : ''}${ok ? ' playable' : ' disabled'}${sel ? ' selected' : ''}${iChoose ? ' choosable' : ''}${dealt}" ` +
       `data-suit="${c.suit}" data-rank="${c.rank}">` + cardInner(c) + `</div>`;
   }).join('') + Array.from({ length: backs }, (_, k) =>
     `<div class="pcard back" style="${fanStyle(handCards.length + k)}"></div>`).join('');
+  prevHandCount = handCards.length;
   const playEl = (el) => {
     selectedCard = null;
-    socket.emit('playCard', { card: { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) } }, () => {});
+    socket.emit('playCard', { card: { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) } }, ackError);
   };
   $('myHand').querySelectorAll('.pcard.playable').forEach((el) => {
     let startY = 0;
@@ -1382,6 +1455,7 @@ function updateChatHeader() {
 }
 
 socket.on('chat', (msg) => {
+  if (msg.code && (!state || msg.code !== state.code)) return; // other table's chat
   chatLog.push(msg);
   if (chatLog.length > 50) chatLog.splice(0, chatLog.length - 50);
   // No unread badge while sitting in the lobby — the messages are right there.
@@ -1393,7 +1467,7 @@ socket.on('chat', (msg) => {
 function sendChat(text) {
   const t = String(text || '').trim();
   if (!t) return;
-  socket.emit('chat', { text: t }, () => {});
+  socket.emit('chat', { text: t }, ackError);
 }
 
 $('chatSendBtn').addEventListener('click', () => {
@@ -1452,13 +1526,13 @@ function renderGiftPicker() {
     `<button class="btn-ghost" data-gift="${g.id}">${g.emoji} ${g.label}</button>`).join('');
   $('giftList').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
     if (giftToSeat == null) return; // pick a player first
-    socket.emit('gift', { toSeat: giftToSeat, giftId: b.dataset.gift }, () => {});
+    socket.emit('gift', { toSeat: giftToSeat, giftId: b.dataset.gift }, ackError);
     $('giftSheet').classList.add('hidden');
   }));
 }
 
 socket.on('gift', (g) => {
-  if (!state) return;
+  if (!state || (g.code && g.code !== state.code)) return;
   const rel = (g.toSeat - state.you + 4) % 4;
   const el = document.createElement('div');
   el.className = 'gift-fly';
@@ -1486,14 +1560,14 @@ function renderReactPicker() {
   $('reactList').innerHTML = REACT_EMOJIS.map((e) =>
     `<button class="btn-ghost" data-emoji="${e}" style="font-size:26px">${e}</button>`).join('');
   $('reactList').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-    socket.emit('react', { emoji: b.dataset.emoji }, () => {});
+    socket.emit('react', { emoji: b.dataset.emoji }, ackError);
     $('reactSheet').classList.add('hidden');
   }));
 }
 socket.on('react', (r) => {
   // Floats over the table by the reacting player's seat (game screen only —
   // in the lobby the chat line carries it).
-  if (!state || $('screen-game').classList.contains('hidden')) return;
+  if (!state || (r.code && r.code !== state.code) || $('screen-game').classList.contains('hidden')) return;
   const rel = (r.seat - state.you + 4) % 4;
   const el = document.createElement('div');
   el.className = 'gift-fly';
@@ -1663,7 +1737,8 @@ async function toggleVoice() {
 }
 $('voiceBtn').addEventListener('click', toggleVoice);
 
-socket.on('voiceState', ({ seats }) => {
+socket.on('voiceState', ({ code, seats }) => {
+  if (code && (!state || code !== state.code)) return; // other table's voice
   voiceSeats = seats || [];
   peers.forEach((pc, seat) => {
     if (!voiceSeats.includes(seat)) {

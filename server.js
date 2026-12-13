@@ -16,8 +16,10 @@
  *  - Table chat (last 50 messages kept per table), free virtual gifts, and
  *    optional WebRTC voice chat (signaling relayed here; media is peer-to-peer).
  *  - Per-turn timer for humans (TURN_SECONDS env, default 30): on timeout the
- *    lowest legal card is auto-played. Optional player avatars (emoji or a
- *    small uploaded photo sent as a data URL).
+ *    lowest legal card is auto-played. Trump caller gets the same grace
+ *    (TRUMP_SECONDS env, default 30): on timeout trump is auto-picked from
+ *    their first 5 cards so the hand can never stall. Optional player
+ *    avatars (emoji or a small uploaded photo sent as a data URL).
  */
 
 const express = require('express');
@@ -36,6 +38,7 @@ const PORT = process.env.PORT || 3000;
 const BOT_DELAY_MS = parseInt(process.env.BOT_DELAY_MS || '800', 10);
 const TRICK_DELAY_MS = parseInt(process.env.TRICK_DELAY_MS || '1200', 10);
 const TURN_SECONDS = Math.max(1, parseInt(process.env.TURN_SECONDS || '30', 10) || 30);
+const TRUMP_SECONDS = Math.max(1, parseInt(process.env.TRUMP_SECONDS || '30', 10) || 30);
 
 const SUITS = ['S', 'H', 'D', 'C'];
 const SUIT_NAMES = { S: 'Spades', H: 'Hearts', D: 'Diamonds', C: 'Clubs' };
@@ -138,6 +141,9 @@ function newTable(hostName, rules, avatar) {
     botTimer: null,
     trickTimer: null,
     turnTimer: null,
+    trumpTimer: null,
+    trumpDeadline: null, // epoch ms when trump auto-picks if the caller stalls
+    autoTrumpNotice: null, // {seat, name, suit, ts} of the last timed-out trump call
     turnDeadline: null, // epoch ms when the current human's turn auto-plays
     autoPlayNotice: null, // {seat, name, card, ts} of the last timed-out turn
   };
@@ -168,6 +174,8 @@ function publicState(table, forSeat) {
     trumpSuitName: table.trumpSuit ? SUIT_NAMES[table.trumpSuit] : null,
     turnSeat: table.turnSeat,
     turnDeadline: table.turnDeadline || null,
+    trumpDeadline: table.trumpDeadline || null,
+    autoTrumpNotice: table.autoTrumpNotice || null,
     autoPlayNotice: table.autoPlayNotice || null,
     trickLeader: table.trickLeader,
     currentTrick: table.currentTrick,
@@ -209,7 +217,7 @@ function pushChat(table, msg) {
 }
 
 function broadcastVoiceState(table) {
-  emitToTable(table, 'voiceState', { seats: [...table.voiceMembers] });
+  emitToTable(table, 'voiceState', { code: table.code, seats: [...table.voiceMembers] });
 }
 
 // ---------- Game logic ----------
@@ -254,6 +262,29 @@ function armTurnTimer(table) {
     table.autoPlayNotice = { seat, name: table.seats[seat].name, card, ts: Date.now() };
     doPlayCard(table, seat, card);
   }, TURN_SECONDS * 1000);
+}
+
+// Arm (or clear) the trump-call countdown. If the human rang caller stalls
+// or disconnects before choosing, trump is auto-picked from their first 5
+// cards (same scoring bots use) so the hand can never stick in 'trump'.
+// Bots pick on their own short delay and never get a deadline.
+function armTrumpTimer(table) {
+  clearTimeout(table.trumpTimer);
+  table.trumpTimer = null;
+  table.trumpDeadline = null;
+  if (table.status !== 'trump' || table.trumpChooserSeat == null) return;
+  const seat = table.trumpChooserSeat;
+  const s = table.seats[seat];
+  if (!s || s.isBot) return;
+  table.trumpDeadline = Date.now() + TRUMP_SECONDS * 1000;
+  table.trumpTimer = setTimeout(() => {
+    table.trumpTimer = null;
+    table.trumpDeadline = null;
+    if (table.status !== 'trump' || table.trumpChooserSeat !== seat) return;
+    const suit = botChooseTrump(table.seats[seat].hand.slice(0, table.seats[seat].revealed || 0));
+    table.autoTrumpNotice = { seat, name: table.seats[seat].name, suit, ts: Date.now() };
+    doChooseTrump(table, seat, suit);
+  }, TRUMP_SECONDS * 1000);
 }
 
 function trickWinnerSeat(trick, trump) {
@@ -304,7 +335,11 @@ function startHand(table) {
   clearTimeout(table.turnTimer);
   table.turnTimer = null;
   table.turnDeadline = null;
+  clearTimeout(table.trumpTimer);
+  table.trumpTimer = null;
+  table.trumpDeadline = null;
   table.autoPlayNotice = null;
+  table.autoTrumpNotice = null;
   if (table.dealTimers) table.dealTimers.forEach(clearTimeout);
   table.dealTimers = [];
   deal(table);
@@ -321,6 +356,7 @@ function startHand(table) {
   table.trickNumber = 0;
   table.lastHandResult = null;
   table.status = 'trump';
+  armTrumpTimer(table); // auto-pick if the caller stalls/disconnects
   broadcast(table);
   maybeBotAct(table);
 }
@@ -329,17 +365,21 @@ function doChooseTrump(table, seat, suit) {
   if (table.status !== 'trump') return 'Not choosing trump right now.';
   if (seat !== table.trumpChooserSeat) return 'Only the trump chooser can pick the colour.';
   if (!SUITS.includes(suit)) return 'Invalid suit.';
+  clearTimeout(table.trumpTimer);
+  table.trumpTimer = null;
+  table.trumpDeadline = null;
   table.trumpSuit = suit;
   // Rang is called. Now deal the rest in stages, like a real table:
   // 5 cards to everyone else, then 4, then 4. Play starts after the last deal.
   table.status = 'dealing';
   table.seats.forEach((s) => { s.revealed = Math.max(s.revealed, 5); });
   broadcast(table);
+  // Paced like a real deal: 5 (above) → pause → 4 → pause → final 4.
   table.dealTimers = [
     setTimeout(() => {
       table.seats.forEach((s) => { s.revealed = 9; });
       broadcast(table);
-    }, 1100),
+    }, 800),
     setTimeout(() => {
       table.seats.forEach((s) => { s.revealed = 13; });
       table.status = 'playing';
@@ -349,7 +389,7 @@ function doChooseTrump(table, seat, suit) {
       armTurnTimer(table);
       broadcast(table);
       maybeBotAct(table);
-    }, 2200),
+    }, 1600),
   ];
   return null;
 }
@@ -505,10 +545,51 @@ function seatOf(socket) {
   return { table, seat };
 }
 
+// If the host seat is empty, a bot, or disconnected, hand host to the next
+// connected human (wrapping around) so the match can always continue —
+// next hand, rematch, and lobby controls never wait on a dead phone.
+// A host who reconnects later stays a regular player; the HOST badge in
+// state shows everyone who is host now.
+function promoteHostIfNeeded(table) {
+  const host = table.seats[table.hostSeat];
+  if (host && !host.isBot && host.connected) return;
+  for (let step = 1; step <= 4; step++) {
+    const i = (table.hostSeat + step) % 4;
+    const s = table.seats[i];
+    if (s && !s.isBot && s.connected) { table.hostSeat = i; return; }
+  }
+}
+
+// Detach this socket from whatever table it is currently seated at.
+// Lobby: the seat is vacated. Mid-game: the seat is kept (marked offline)
+// so the player can rejoin it later, exactly like a disconnect. Either way
+// the socket stops receiving that table's state/chat, and host is promoted
+// if needed. Used by leaveTable and before create/join so a socket is
+// never seated at two tables at once.
+function leaveCurrentSeat(socket) {
+  const { table, seat } = seatOf(socket);
+  socket.data.code = null;
+  socket.data.seat = null;
+  if (!table || seat == null) return;
+  const s = table.seats[seat];
+  if (s && s.socketId === socket.id) {
+    if (table.status === 'lobby') {
+      table.seats[seat] = null;
+    } else {
+      s.connected = false;
+      s.socketId = null;
+    }
+    if (table.voiceMembers.delete(seat)) broadcastVoiceState(table);
+    promoteHostIfNeeded(table);
+    broadcast(table);
+  }
+}
+
 io.on('connection', (socket) => {
   socket.on('createTable', (data, ack) => {
     const name = cleanName(data && data.name);
     if (!name) return ack && ack({ error: 'Enter your name.' });
+    leaveCurrentSeat(socket); // never seated at two tables at once
     const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar));
     table.seats[0].socketId = socket.id;
     table.seats[0].connected = true;
@@ -526,9 +607,27 @@ io.on('connection', (socket) => {
     if (!name) return ack && ack({ error: 'Enter your name.' });
 
     // Rejoin: same name reclaims the seat (reconnect-and-resume).
-    const existing = table.seats.findIndex(
+    const findExisting = () => table.seats.findIndex(
       (s) => s && !s.isBot && s.name.toLowerCase() === name.toLowerCase()
     );
+    let existing = findExisting();
+
+    // Validate before leaving any current table, so a failed join never
+    // costs the player the seat they already have.
+    if (existing === -1 && table.status !== 'lobby') {
+      return ack && ack({ error: 'This game already started. Seated players can rejoin with the same name.' });
+    }
+    if (existing === -1 && table.seats.every((s) => s) && socket.data.code !== code) {
+      return ack && ack({ error: 'This table is full.' });
+    }
+
+    // Leave the previous table first (unless this is a same-seat rejoin),
+    // so this socket stops receiving the old table's state and chat.
+    if (!(socket.data.code === code && socket.data.seat === existing && existing !== -1)) {
+      leaveCurrentSeat(socket);
+      existing = findExisting(); // leaving may have freed/changed seats here
+    }
+
     if (existing !== -1) {
       const s = table.seats[existing];
       if (s.socketId && s.socketId !== socket.id) {
@@ -541,14 +640,12 @@ io.on('connection', (socket) => {
       if (av) s.avatar = av;
       socket.data.code = code;
       socket.data.seat = existing;
+      promoteHostIfNeeded(table); // e.g. host left the lobby while all were offline
       ack && ack({ ok: true, code, seat: existing, rejoined: true });
       broadcast(table);
       return;
     }
 
-    if (table.status !== 'lobby') {
-      return ack && ack({ error: 'This game already started. Seated players can rejoin with the same name.' });
-    }
     const empty = table.seats.findIndex((s) => !s);
     if (empty === -1) return ack && ack({ error: 'This table is full.' });
     table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar));
@@ -556,6 +653,7 @@ io.on('connection', (socket) => {
     table.seats[empty].connected = true;
     socket.data.code = code;
     socket.data.seat = empty;
+    promoteHostIfNeeded(table);
     ack && ack({ ok: true, code, seat: empty });
     broadcast(table);
   });
@@ -623,7 +721,7 @@ io.on('connection', (socket) => {
     if (!table || seat == null) return ack && ack({ error: 'Not at a table.' });
     const text = String((data && data.text) || '').trim().slice(0, CHAT_TEXT_MAX);
     if (!text) return ack && ack({ error: 'Type a message first.' });
-    const msg = { seat, name: table.seats[seat].name, text, ts: Date.now() };
+    const msg = { code: table.code, seat, name: table.seats[seat].name, text, ts: Date.now() };
     pushChat(table, msg);
     emitToTable(table, 'chat', msg);
     ack && ack({ ok: true });
@@ -639,6 +737,7 @@ io.on('connection', (socket) => {
       return ack && ack({ error: 'Pick another player at the table.' });
     }
     const payload = {
+      code: table.code,
       fromSeat: seat,
       fromName: table.seats[seat].name,
       toSeat,
@@ -650,7 +749,7 @@ io.on('connection', (socket) => {
     };
     emitToTable(table, 'gift', payload);
     const line = {
-      seat: null, name: null, system: true,
+      code: table.code, seat: null, name: null, system: true,
       text: `${payload.fromName} sent ${payload.toName} a ${gift.emoji} ${gift.label}`,
       ts: payload.ts,
     };
@@ -664,10 +763,10 @@ io.on('connection', (socket) => {
     if (!table || seat == null) return ack && ack({ error: 'Not at a table.' });
     const emoji = data && data.emoji;
     if (!REACT_EMOJIS.includes(emoji)) return ack && ack({ error: 'Unknown reaction.' });
-    const payload = { seat, name: table.seats[seat].name, emoji, ts: Date.now() };
+    const payload = { code: table.code, seat, name: table.seats[seat].name, emoji, ts: Date.now() };
     emitToTable(table, 'react', payload);
     const line = {
-      seat: null, name: null, system: true,
+      code: table.code, seat: null, name: null, system: true,
       text: `${payload.name} reacted ${emoji}`,
       ts: payload.ts,
     };
@@ -723,23 +822,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('leaveTable', () => {
-    const { table, seat } = seatOf(socket);
-    if (!table || seat == null) return;
-    const s = table.seats[seat];
-    if (table.status === 'lobby') {
-      table.seats[seat] = null;
-      if (table.hostSeat === seat) {
-        const next = table.seats.findIndex((x) => x && !x.isBot);
-        table.hostSeat = next === -1 ? 0 : next;
-      }
-    } else if (s) {
-      s.connected = false;
-      s.socketId = null;
-    }
-    if (table.voiceMembers.delete(seat)) broadcastVoiceState(table);
-    socket.data.code = null;
-    socket.data.seat = null;
-    broadcast(table);
+    leaveCurrentSeat(socket);
   });
 
   socket.on('disconnect', () => {
@@ -750,6 +833,7 @@ io.on('connection', (socket) => {
       s.connected = false;
       s.socketId = null;
       if (table.voiceMembers.delete(seat)) broadcastVoiceState(table);
+      promoteHostIfNeeded(table); // match never waits on a disconnected host
       broadcast(table); // others see "disconnected — waiting"; seat is kept for rejoin
     }
   });
@@ -764,6 +848,8 @@ setInterval(() => {
       clearTimeout(table.botTimer);
       clearTimeout(table.trickTimer);
       clearTimeout(table.turnTimer);
+      clearTimeout(table.trumpTimer);
+      if (table.dealTimers) table.dealTimers.forEach(clearTimeout);
       tables.delete(code);
     }
   }
