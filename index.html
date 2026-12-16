@@ -498,10 +498,11 @@
   }
   body #myHand .pcard.back[class*="deck-"]::before { border-color: rgba(212,175,55,.55); }
 
-  /* --- Suit burst when a card lands (round 3: BIG burst) ---
-     Large suit symbols fly outward, a glow flash washes the centre in
-     the suit colour, and a big suit emblem pulses behind the card.
-     Aces/face cards burst bigger. ~1s, never blocks play. */
+  /* --- Suit burst (round 5b: decisive last drop only) ---
+     Only the LAST (4th) player dropping an Ace or a Rang (trump) card
+     bursts; early Ace/Rang plays and normal plays get no burst. Large
+     suit symbols fly outward, a glow flash washes the centre, a big
+     emblem pulses. ~1s, never blocks. */
   .suit-particle {
     position: absolute; left: 50%; top: 50%; z-index: 9; pointer-events: none;
     font-size: 30px; line-height: 1; font-weight: 900;
@@ -1914,6 +1915,7 @@ let reactToSeat = null; // player an emoji reaction is aimed at (still seen by a
 let playerMenuSeat = null; // seat whose tap-a-player pop-up is open
 let trickWinFlash = { seat: -1, until: 0 }; // winner seat glow window
 let trickWinTimer = null;
+let lastDecisiveBurstKey = ''; // dedupes landing burst vs trick-win burst
 
 // Deck skins. Local selection only for now (no payments, no gifting decks
 // yet). Future: premium entries here + a server-side entitlement/profile
@@ -2001,7 +2003,9 @@ function setSoundVolume(v) {
     sfxMaster.gain.setTargetAtTime(Math.pow(soundVolume / 100, 1.6), audioCtx.currentTime, 0.03);
   }
 }
-// Soft card snap/whoosh when a card lands. Aces/face cards a touch brighter.
+// Soft card snap/whoosh when a card lands. Normal plays stay quiet
+// (round 5); only the decisive last-player Ace/Rang drop (big=true,
+// round 5b) gets the brighter snap.
 function playCardSound(big) {
   if (prefs.soundFx !== 'on' || !audioReady()) return;
   try {
@@ -2019,7 +2023,7 @@ function playCardSound(big) {
     bp.frequency.exponentialRampToValueAtTime(650, t + 0.13);
     const g = audioCtx.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(big ? 0.34 : 0.24, t + 0.018);
+    g.gain.exponentialRampToValueAtTime(big ? 0.34 : 0.15, t + 0.018);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
     src.connect(bp); bp.connect(g); g.connect(sfxMaster);
     src.start(t); src.stop(t + 0.2);
@@ -2029,7 +2033,7 @@ function playCardSound(big) {
     osc.frequency.setValueAtTime(175, t);
     osc.frequency.exponentialRampToValueAtTime(92, t + 0.09);
     const og = audioCtx.createGain();
-    og.gain.setValueAtTime(0.10, t);
+    og.gain.setValueAtTime(big ? 0.10 : 0.06, t);
     og.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
     osc.connect(og); og.connect(sfxMaster);
     osc.start(t); osc.stop(t + 0.13);
@@ -2267,34 +2271,51 @@ function updateCommentary(prev, cur) {
   }
 }
 
-// Suit burst where the card lands (round 3: BIG). Large symbols fly
-// outward, glow flash washes the centre, giant emblem pulses behind.
-// Aces/face cards burst bigger. ~1s, pointer-events none.
-function suitBurst(card) {
+// Suit burst (round 5b: decisive last drop ONLY). Paramjit clarified:
+// bursting on every card is too much, and even an Ace/Rang from the
+// first/early player must NOT burst. Burst only when the LAST player in
+// the trick (4th card) drops an Ace or a Rang (trump) card — the
+// decisive drop. Ace of Rang last bursts biggest. Every other play:
+// no burst at all, just the soft card sound. Large symbols fly outward,
+// glow flash washes the centre, giant emblem pulses behind.
+// ~1s, pointer-events none.
+function isSpecialCard(card, trumpSuit) {
+  return !!card && (card.rank === 14 || (!!trumpSuit && card.suit === trumpSuit));
+}
+// trickPosition is 1-based: 1 = led the trick, 4 = last to play.
+function isDecisiveBurstDrop(trickPosition, card, trumpSuit) {
+  return trickPosition === 4 && isSpecialCard(card, trumpSuit);
+}
+function decisiveBurstKey(handNumber, trickNumber, play) {
+  return [handNumber, trickNumber, play.seat, play.card.suit, play.card.rank].join(':');
+}
+function suitBurst(card, trumpSuit) {
   const layer = $('giftLayer');
   if (!layer || !card || $('screen-game').classList.contains('hidden')) return;
-  const big = card.rank >= 11; // Jack/Queen/King/Ace
+  if (!isSpecialCard(card, trumpSuit)) return; // normal play: no pop
+  const mega = card.rank === 14 && !!trumpSuit && card.suit === trumpSuit; // Ace of Rang
   const emblem = document.createElement('div');
   emblem.className = 'suit-emblem-pulse suit-' + card.suit;
   emblem.textContent = SUIT_SYM[card.suit];
-  if (big) emblem.style.fontSize = '230px';
+  emblem.style.fontSize = mega ? '285px' : '230px';
   layer.appendChild(emblem);
   setTimeout(() => emblem.remove(), 1000);
   const glow = document.createElement('div');
   glow.className = 'suit-glow suit-' + card.suit;
+  if (mega) { glow.style.width = '240px'; glow.style.height = '240px'; }
   layer.appendChild(glow);
   setTimeout(() => glow.remove(), 950);
-  const count = big ? 24 : 16;
+  const count = mega ? 36 : 24;
   for (let i = 0; i < count; i++) {
     const el = document.createElement('div');
     el.className = 'suit-particle suit-' + card.suit;
     el.textContent = SUIT_SYM[card.suit];
     const ang = (i / count) * Math.PI * 2 + Math.random() * 0.45;
-    const dist = (big ? 105 : 80) + Math.random() * (big ? 75 : 60);
+    const dist = (mega ? 130 : 105) + Math.random() * (mega ? 95 : 75);
     el.style.setProperty('--dx', `${Math.round(Math.cos(ang) * dist)}px`);
     el.style.setProperty('--dy', `${Math.round(Math.sin(ang) * dist * 0.82 - 18)}px`);
     el.style.setProperty('--rot', `${Math.round(Math.random() * 110 - 55)}deg`);
-    el.style.fontSize = `${(big ? 30 : 24) + Math.round(Math.random() * (big ? 22 : 16))}px`;
+    el.style.fontSize = `${(mega ? 36 : 30) + Math.round(Math.random() * (mega ? 26 : 22))}px`;
     el.style.animationDelay = `${Math.round(Math.random() * 90)}ms`;
     layer.appendChild(el);
     setTimeout(() => el.remove(), 1150);
@@ -2302,11 +2323,17 @@ function suitBurst(card) {
 }
 
 // Trick-winner flash/pop-up (round 3): banner + winning card pops big in
-// the centre + winner's seat flashes. Ace/Rang wins get the biggest flash
-// (extra suit burst + arpeggio). ~1.25s, never blocks play.
+// the centre + winner's seat flashes. Ace/Rang wins get the biggest
+// banner + arpeggio, but NO extra suit burst just for winning (round
+// 5b) — the burst belongs to the last player's Ace/Rang drop and
+// already fired when that card landed. The only exception below covers
+// a client that somehow missed the landing state: then, and only if
+// the winning card was that 4th-card Ace/Rang drop, burst once here.
+// ~1.25s, never blocks play.
 function showTrickWin(prev, cur, winnerSeat) {
   if ($('screen-game').classList.contains('hidden')) return;
-  const play = (prev.currentTrick || []).find((pl) => pl.seat === winnerSeat);
+  const winIndex = (prev.currentTrick || []).findIndex((pl) => pl.seat === winnerSeat);
+  const play = winIndex >= 0 ? prev.currentTrick[winIndex] : null;
   const card = play && play.card;
   const trump = cur.trumpSuit || prev.trumpSuit;
   const isAce = card && card.rank === 14;
@@ -2333,7 +2360,15 @@ function showTrickWin(prev, cur, winnerSeat) {
     ghost.innerHTML = cardHTML(card, false, cur.seats[winnerSeat] && cur.seats[winnerSeat].deckSkin);
     $('giftLayer').appendChild(ghost);
     setTimeout(() => ghost.remove(), 1300);
-    if (big) suitBurst(card); // celebratory second burst
+    // No double burst: only burst here if the winning card was the
+    // decisive 4th-card Ace/Rang drop AND its landing burst was missed.
+    if (isDecisiveBurstDrop(winIndex + 1, card, trump)) {
+      const key = decisiveBurstKey(prev.handNumber, prev.trickNumber, play);
+      if (key !== lastDecisiveBurstKey) {
+        lastDecisiveBurstKey = key;
+        suitBurst(card, trump);
+      }
+    }
   }
   trickWinFlash = { seat: winnerSeat, until: Date.now() + 1250 };
   playTrickChime(big);
@@ -2435,13 +2470,22 @@ socket.on('state', (s) => {
   const prevState = state;
   state = s;
   updateCommentary(prevState, s);
-  // Suit burst + card snap when a new card lands in the centre trick.
+  // Card snap when a new card lands; suit burst ONLY for the decisive
+  // drop (round 5b): the LAST player (4th card in the trick) dropping
+  // an Ace or a Rang card. First/early Ace/Rang and all normal plays
+  // don't pop — just the softer snap. Trick position comes from the
+  // state diff: the server broadcasts the full trick (length 4) before
+  // clearing it, so length after the diff is the landed card's position.
   if (prevState && prevState.code === s.code && prevState.handNumber === s.handNumber &&
       s.currentTrick && prevState.currentTrick &&
       s.currentTrick.length > prevState.currentTrick.length) {
-    const landed = s.currentTrick[s.currentTrick.length - 1].card;
-    suitBurst(landed);
-    playCardSound(landed.rank >= 11);
+    const landedPlay = s.currentTrick[s.currentTrick.length - 1];
+    const decisive = isDecisiveBurstDrop(s.currentTrick.length, landedPlay.card, s.trumpSuit);
+    if (decisive) {
+      lastDecisiveBurstKey = decisiveBurstKey(s.handNumber, s.trickNumber, landedPlay);
+      suitBurst(landedPlay.card, s.trumpSuit);
+    }
+    playCardSound(decisive);
   }
   // Trick just won (a seat's trick count went up): flash/pop-up.
   if (prevState && prevState.code === s.code && prevState.handNumber === s.handNumber &&
