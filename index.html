@@ -1168,6 +1168,8 @@ const I18N = {
   "musicOn": "🎵 On",
   "soundVolume": "Sound volume",
   "volumeHint": "Card sounds and music use this volume. Music is off unless you turn it on.",
+  "testSound": "🔔 Test sound",
+  "silentHint": "No sound? Check the iPhone silent switch on the side and turn media volume up — web games cannot override the silent switch.",
   "suitS": "Spades",
   "suitH": "Hearts",
   "suitD": "Diamonds",
@@ -1412,6 +1414,8 @@ const I18N = {
   "musicOn": "🎵 ਚਾਲੂ",
   "soundVolume": "ਆਵਾਜ਼ ਦਾ ਪੱਧਰ",
   "volumeHint": "ਪੱਤਿਆਂ ਦੀਆਂ ਆਵਾਜ਼ਾਂ ਅਤੇ ਸੰਗੀਤ ਇਹੀ ਪੱਧਰ ਵਰਤਦੇ ਹਨ। ਸੰਗੀਤ ਬੰਦ ਹੈ ਜਦ ਤੱਕ ਤੁਸੀਂ ਚਾਲੂ ਨਾ ਕਰੋ।",
+  "testSound": "🔔 ਆਵਾਜ਼ ਟੈਸਟ ਕਰੋ",
+  "silentHint": "ਆਵਾਜ਼ ਨਹੀਂ ਆ ਰਹੀ? iPhone ਦੇ ਪਾਸੇ ਵਾਲਾ ਸਾਈਲੈਂਟ ਸਵਿੱਚ ਚੈੱਕ ਕਰੋ ਅਤੇ ਵੌਲਯੂਮ ਵਧਾਓ — ਵੈੱਬ ਗੇਮ ਸਾਈਲੈਂਟ ਸਵਿੱਚ ਨੂੰ ਨਹੀਂ ਬਦਲ ਸਕਦੀ।",
   "suitS": "ਹੁਕਮ",
   "suitH": "ਪਾਨ",
   "suitD": "ਇੱਟ",
@@ -1656,6 +1660,8 @@ const I18N = {
   "musicOn": "🎵 चालू",
   "soundVolume": "आवाज़ का स्तर",
   "volumeHint": "पत्तों की आवाज़ें और संगीत यही स्तर इस्तेमाल करते हैं। संगीत बंद है जब तक आप चालू न करें।",
+  "testSound": "🔔 आवाज़ टेस्ट करें",
+  "silentHint": "आवाज़ नहीं आ रही? iPhone के किनारे वाला साइलेंट स्विच देखें और वॉल्यूम बढ़ाएँ — वेब गेम साइलेंट स्विच को नहीं बदल सकता।",
   "suitS": "हुकुम",
   "suitH": "पान",
   "suitD": "ईंट",
@@ -1984,14 +1990,29 @@ const MUSIC_CHORDS = [ // soft C – Am – F – G pad progression
 function ensureAudio() { // call ONLY from a user-gesture handler
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    // iOS Safari can report 'suspended' OR 'interrupted' — resume either.
+    if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
     if (!sfxMaster) {
       sfxMaster = audioCtx.createGain();
       sfxMaster.gain.value = Math.pow(soundVolume / 100, 1.6);
       sfxMaster.connect(audioCtx.destination);
     }
+    // Classic iOS unlock: play a 1-sample silent buffer inside the gesture
+    // so the context is truly running before any scheduled sound.
+    const buf = audioCtx.createBuffer(1, 1, 22050);
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf; src.connect(audioCtx.destination); src.start(0);
   } catch (e) { /* sound is best-effort */ }
   return audioCtx;
+}
+// Gesture-safe unlock that waits for iOS to actually start the context,
+// then runs fn. Fixes: first chord/snap was scheduled while the context
+// was still 'suspended', so audioReady() silently dropped it.
+function unlockAudioThen(fn) {
+  ensureAudio();
+  if (!audioCtx) return;
+  if (audioCtx.state === 'running') { fn(); return; }
+  audioCtx.resume().then(() => fn()).catch(() => fn());
 }
 function audioReady() {
   return audioCtx && audioCtx.state === 'running' && sfxMaster && soundVolume > 0;
@@ -2023,7 +2044,7 @@ function playCardSound(big) {
     bp.frequency.exponentialRampToValueAtTime(650, t + 0.13);
     const g = audioCtx.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(big ? 0.34 : 0.15, t + 0.018);
+    g.gain.exponentialRampToValueAtTime(big ? 0.45 : 0.28, t + 0.018);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
     src.connect(bp); bp.connect(g); g.connect(sfxMaster);
     src.start(t); src.stop(t + 0.2);
@@ -2033,7 +2054,7 @@ function playCardSound(big) {
     osc.frequency.setValueAtTime(175, t);
     osc.frequency.exponentialRampToValueAtTime(92, t + 0.09);
     const og = audioCtx.createGain();
-    og.gain.setValueAtTime(big ? 0.10 : 0.06, t);
+    og.gain.setValueAtTime(big ? 0.14 : 0.09, t);
     og.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
     osc.connect(og); og.connect(sfxMaster);
     osc.start(t); osc.stop(t + 0.13);
@@ -2054,8 +2075,8 @@ function playTrickChime(big) {
   if (prefs.soundFx !== 'on' || !audioReady()) return;
   try {
     const t = audioCtx.currentTime;
-    if (big) [659.25, 880.00, 1046.50, 1318.51].forEach((f, i) => playTone(f, t + i * 0.09, 0.65, 0.11));
-    else { playTone(880.00, t, 0.5, 0.09); playTone(1174.66, t + 0.10, 0.55, 0.08); }
+    if (big) [659.25, 880.00, 1046.50, 1318.51].forEach((f, i) => playTone(f, t + i * 0.09, 0.65, 0.16));
+    else { playTone(880.00, t, 0.5, 0.13); playTone(1174.66, t + 0.10, 0.55, 0.12); }
   } catch (e) { /* ignore */ }
 }
 function playMusicChord() {
@@ -2064,37 +2085,57 @@ function playMusicChord() {
     const t = audioCtx.currentTime;
     const chord = MUSIC_CHORDS[musicChordIdx++ % MUSIC_CHORDS.length];
     const lp = audioCtx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 900;
+    lp.type = 'lowpass'; lp.frequency.value = 1600;
     lp.connect(sfxMaster);
     chord.forEach((freq) => {
       const osc = audioCtx.createOscillator();
       osc.type = 'triangle'; osc.frequency.value = freq;
       const g = audioCtx.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.016, t + 1.4); // very light
-      g.gain.setValueAtTime(0.016, t + 3.0);
+      // Was 0.016 — inaudible on a phone speaker after master gain.
+      // 0.075/note x3 notes is light but clearly hearable.
+      g.gain.exponentialRampToValueAtTime(0.075, t + 1.2);
+      g.gain.setValueAtTime(0.075, t + 3.0);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 4.7);
       osc.connect(g); g.connect(lp);
       osc.start(t); osc.stop(t + 4.8);
     });
+    // Soft melody pluck over the pad so the music reads as music.
+    playTone(chord[2] * 2, t + 0.4, 1.6, 0.055);
+    playTone(chord[1] * 2, t + 2.2, 1.6, 0.045);
   } catch (e) { /* ignore */ }
 }
 function startMusic() { // from a gesture (Settings toggle / first tap)
-  if (prefs.music !== 'on' || musicTimer) return;
-  ensureAudio();
-  playMusicChord();
+  if (prefs.music !== 'on') return;
+  if (musicTimer) { ensureAudio(); return; } // already looping; just re-unlock
+  unlockAudioThen(() => { if (prefs.music === 'on') playMusicChord(); });
   musicTimer = setInterval(playMusicChord, 4200);
+}
+// Test chime from Settings — bypasses the card-sounds pref so the user
+// can verify speaker/silent-switch/volume in one tap.
+function playTestSound() {
+  unlockAudioThen(() => {
+    if (!sfxMaster) return;
+    const t = audioCtx.currentTime;
+    [659.25, 880.00, 1046.50].forEach((f, i) => playTone(f, t + i * 0.12, 0.7, 0.18));
+    setTimeout(() => playCardSound(true), 450);
+  });
 }
 function stopMusic() {
   if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
 }
 // First tap anywhere unlocks audio; if music was left on, it starts then.
-document.addEventListener('pointerdown', () => {
+const unlockOnGesture = () => {
   if (prefs.soundFx === 'on' || prefs.music === 'on') {
     ensureAudio();
     if (prefs.music === 'on') startMusic();
   }
-}, { passive: true });
+};
+document.addEventListener('pointerdown', unlockOnGesture, { passive: true });
+document.addEventListener('touchend', unlockOnGesture, { passive: true });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && prefs.music === 'on') startMusic();
+});
 
 // Player avatar (optional): emoji or uploaded photo, saved on this device.
 const AVATAR_EMOJIS = ['🦁', '🐯', '🐺', '🦅', '🐘', '🦄', '🐸', '🐵', '🦊', '🐼', '😎', '🚜'];
@@ -3228,7 +3269,7 @@ function setPref(key, value) {
   if (state) render(); // refresh the table/hand so the new look shows at once
   // Sound toggles act at once (this click is the unlocking gesture).
   if (key === 'music') { if (value === 'on') startMusic(); else stopMusic(); }
-  if (key === 'soundFx' && value === 'on') { ensureAudio(); setTimeout(() => playCardSound(false), 180); }
+  if (key === 'soundFx' && value === 'on') unlockAudioThen(() => playCardSound(false));
 }
 
 function renderSettings() {
@@ -3252,11 +3293,14 @@ function renderSettings() {
     `<div class="set-volume-row"><span aria-hidden="true">🔈</span>` +
     `<input type="range" id="soundVolume" min="0" max="100" step="5" value="${soundVolume}" aria-label="${esc(t('soundVolume'))}">` +
     `<span class="vol-val" id="soundVolumeVal">${soundVolume}%</span></div>` +
-    `<div class="hint">${esc(t('volumeHint'))}</div>`;
+    `<div class="set-row" style="margin-top:8px"><button type="button" class="btn-ghost" id="testSoundBtn">${esc(t('testSound'))}</button></div>` +
+    `<div class="hint">${esc(t('volumeHint'))}</div>` +
+    `<div class="hint">${esc(t('silentHint'))}</div>`;
   $('settingsBody').querySelectorAll('.lang-btn').forEach((b) =>
     b.addEventListener('click', () => setLanguage(b.dataset.lang)));
   $('settingsBody').querySelectorAll('button').forEach((b) =>
     b.addEventListener('click', () => setPref(b.dataset.pref, b.dataset.value)));
+  $('testSoundBtn').addEventListener('click', playTestSound);
   $('soundVolume').addEventListener('input', (e) => {
     ensureAudio();
     setSoundVolume(parseInt(e.target.value, 10));
