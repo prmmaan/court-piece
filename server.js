@@ -791,11 +791,27 @@ io.on('connection', (socket) => {
     if (!table || seat == null) return ack && ack({ error: 'Not at a table.' });
     const emoji = data && data.emoji;
     if (!REACT_EMOJIS.includes(emoji)) return ack && ack({ error: 'Unknown reaction.' });
-    const payload = { code: table.code, seat, name: table.seats[seat].name, emoji, ts: Date.now() };
+    // Optional target (tap-a-player emoji): still broadcast to ALL seats
+    // and written to table chat — aimed, never private.
+    let toSeat = null;
+    if (data && data.toSeat != null) {
+      if (!Number.isInteger(data.toSeat) || data.toSeat < 0 || data.toSeat > 3 ||
+          data.toSeat === seat || !table.seats[data.toSeat]) {
+        return ack && ack({ error: 'Pick another player at the table.' });
+      }
+      toSeat = data.toSeat;
+    }
+    const payload = {
+      code: table.code, seat, name: table.seats[seat].name, emoji,
+      toSeat, toName: toSeat != null ? table.seats[toSeat].name : null,
+      ts: Date.now(),
+    };
     emitToTable(table, 'react', payload);
     const line = {
       code: table.code, seat: null, name: null, system: true,
-      text: `${payload.name} reacted ${emoji}`,
+      text: toSeat != null
+        ? `${payload.name} reacted ${emoji} to ${payload.toName}`
+        : `${payload.name} reacted ${emoji}`,
       ts: payload.ts,
     };
     pushChat(table, line);
