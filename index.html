@@ -248,23 +248,25 @@
      The diamond stays tight around the table centre on tall tables, but
      never closer to an edge than the seat clearance on short ones. */
   .trickcard { position: absolute; z-index: 3; }
-  .trickcard .pcard.small { width: 72px; height: 100px; }
-  .trickcard .pcard.small .idx b { font-size: 17px; }
-  .trickcard .pcard.small .idx i { font-size: 15px; }
-  .trickcard .pcard.small .pip { font-size: 32px; }
-  .tc-bottom { bottom: max(100px, calc(50% - 108px)); left: 50%; transform: translateX(-50%); }
-  .tc-top { top: max(100px, calc(50% - 108px)); left: 50%; transform: translateX(-50%); }
-  .tc-left { left: max(90px, calc(50% - 76px)); top: 50%; transform: translateY(-50%); }
-  .tc-right { right: max(90px, calc(50% - 76px)); top: 50%; transform: translateY(-50%); }
+  .trickcard .pcard.small { width: 84px; height: 116px; }
+  .trickcard .pcard.small .idx b { font-size: 20px; }
+  .trickcard .pcard.small .idx i { font-size: 17px; }
+  .trickcard .pcard.small .pip { font-size: 38px; }
+  .tc-bottom { bottom: max(108px, calc(50% - 118px)); left: 50%; transform: translateX(-50%); }
+  .tc-top { top: max(108px, calc(50% - 118px)); left: 50%; transform: translateX(-50%); }
+  .tc-left { left: max(96px, calc(50% - 90px)); top: 50%; transform: translateY(-50%); }
+  .tc-right { right: max(96px, calc(50% - 90px)); top: 50%; transform: translateY(-50%); }
   @media (max-width: 420px) {
     .seatbox { width: 64px; }
     .seatbox .avatar { width: 44px; height: 44px; font-size: 22px; }
     .seatbox .nm { font-size: 10px; }
-    .trickcard .pcard.small { width: 64px; height: 90px; }
-    .tc-top { top: max(88px, calc(50% - 100px)); }
-    .tc-bottom { bottom: max(88px, calc(50% - 100px)); }
-    .tc-left { left: max(82px, calc(50% - 68px)); }
-    .tc-right { right: max(82px, calc(50% - 68px)); }
+    .trickcard .pcard.small { width: 76px; height: 106px; }
+    .trickcard .pcard.small .idx b { font-size: 18px; }
+    .trickcard .pcard.small .pip { font-size: 34px; }
+    .tc-top { top: max(96px, calc(50% - 110px)); }
+    .tc-bottom { bottom: max(96px, calc(50% - 110px)); }
+    .tc-left { left: max(88px, calc(50% - 82px)); }
+    .tc-right { right: max(88px, calc(50% - 82px)); }
   }
 
   /* Gold ring on the card currently winning the trick */
@@ -335,22 +337,34 @@
   body.card-modern .pcard.small .idx b { font-size: 15px; }
   body.card-modern .pcard.small .idx i { font-size: 13px; }
 
-  @media (max-width: 380px) {
-    #myHand .pcard { width: 56px; height: 82px; margin-left: -33px; }
-  }
   #myHandWrap { margin-top: 2px; }
   #myHandLabel { font-size: 11.5px; opacity: .85; margin-bottom: 2px; text-align: center; }
   #myHand {
     display: flex; padding: 20px 2px 4px;
     justify-content: center;
   }
+  /* Hand cards as big as a phone allows (round 3): 13 cards must fit the
+     width, so bigger cards overlap more — the visible strip (step) stays
+     ~23-28px, enough for the rank/suit index. Total fan width:
+     72+12*28=408 (wide), 68+12*25=368 (<=430px), 64+12*23=340 (<=380px),
+     58+12*20=298 (<=340px). Reorder step is measured from the DOM in JS,
+     so it always matches the breakpoint in use. */
   #myHand .pcard {
     flex: 0 0 auto; cursor: pointer; transition: transform .15s;
-    width: 60px; height: 88px; font-size: 18px;
-    margin-left: -34px; position: relative;
+    width: 72px; height: 106px; font-size: 20px;
+    margin-left: -44px; position: relative;
     transform-origin: 50% 100%;
     transform: var(--fan, none);
     touch-action: none;
+  }
+  @media (max-width: 430px) {
+    #myHand .pcard { width: 68px; height: 100px; margin-left: -43px; }
+  }
+  @media (max-width: 380px) {
+    #myHand .pcard { width: 64px; height: 94px; margin-left: -41px; }
+  }
+  @media (max-width: 340px) {
+    #myHand .pcard { width: 58px; height: 86px; margin-left: -38px; }
   }
   #myHand .pcard:first-child { margin-left: 0; }
   /* Deal-in: newly dealt cards drop into the hand one by one (staggered
@@ -360,9 +374,9 @@
     from { transform: translateY(-30px) scale(.92); opacity: 0; }
     to { transform: var(--fan, none); opacity: 1; }
   }
-  #myHand .pcard .idx b { font-size: 17px; }
-  #myHand .pcard .idx i { font-size: 15px; }
-  #myHand .pcard .pip { font-size: 32px; }
+  #myHand .pcard .idx b { font-size: 19px; }
+  #myHand .pcard .idx i { font-size: 16px; }
+  #myHand .pcard .pip { font-size: 38px; }
   /* Straight hand layout: no fan rotation/arc, selected card still lifts */
   body.hand-straight #myHand .pcard { transform: none; }
   body.hand-straight #myHand .pcard.selected { transform: translateY(-24px); }
@@ -484,39 +498,108 @@
   }
   body #myHand .pcard.back[class*="deck-"]::before { border-color: rgba(212,175,55,.55); }
 
-  /* --- 7. Suit theme effect when a card lands in the centre --- */
+  /* --- Suit burst when a card lands (round 3: BIG burst) ---
+     Large suit symbols fly outward, a glow flash washes the centre in
+     the suit colour, and a big suit emblem pulses behind the card.
+     Aces/face cards burst bigger. ~1s, never blocks play. */
   .suit-particle {
-    position: absolute; left: 50%; top: 50%; z-index: 8; pointer-events: none;
-    font-size: 20px; line-height: 1; font-weight: 900;
-    text-shadow: 0 0 10px currentColor, 0 1px 2px rgba(0,0,0,.6);
-    animation: suitBurst .8s ease-out forwards;
+    position: absolute; left: 50%; top: 50%; z-index: 9; pointer-events: none;
+    font-size: 30px; line-height: 1; font-weight: 900;
+    text-shadow: 0 0 16px currentColor, 0 2px 3px rgba(0,0,0,.65);
+    animation: suitBurst 1s cubic-bezier(.12,.7,.3,1) forwards;
+    will-change: transform, opacity;
   }
   .suit-particle.suit-S { color: #f5c542; }
   .suit-particle.suit-H { color: #ff5a6e; }
   .suit-particle.suit-D { color: #fb923c; }
   .suit-particle.suit-C { color: #4ade80; }
   @keyframes suitBurst {
-    0% { transform: translate(-50%, -50%) scale(.5) rotate(0deg); opacity: 0; }
-    18% { opacity: 1; }
-    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(var(--rot)); opacity: 0; }
+    0% { transform: translate(-50%, -50%) scale(.4) rotate(0deg); opacity: 0; }
+    15% { opacity: 1; }
+    70% { opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.5) rotate(var(--rot)); opacity: 0; }
   }
   .suit-glow {
     position: absolute; left: 50%; top: 50%; z-index: 7; pointer-events: none;
-    width: 90px; height: 90px; border-radius: 50%;
+    width: 180px; height: 180px; border-radius: 50%;
     transform: translate(-50%, -50%);
-    animation: suitGlow .7s ease-out forwards;
+    animation: suitGlow .9s ease-out forwards;
   }
-  .suit-glow.suit-S { box-shadow: 0 0 42px 14px rgba(245,197,66,.55); }
-  .suit-glow.suit-H { box-shadow: 0 0 42px 14px rgba(255,90,110,.55); }
-  .suit-glow.suit-D { box-shadow: 0 0 42px 14px rgba(251,146,60,.55); }
-  .suit-glow.suit-C { box-shadow: 0 0 42px 14px rgba(74,222,128,.50); }
+  .suit-glow.suit-S { background: radial-gradient(circle, rgba(245,197,66,.55) 0%, rgba(245,197,66,0) 68%); box-shadow: 0 0 80px 30px rgba(245,197,66,.45); }
+  .suit-glow.suit-H { background: radial-gradient(circle, rgba(255,90,110,.55) 0%, rgba(255,90,110,0) 68%); box-shadow: 0 0 80px 30px rgba(255,90,110,.45); }
+  .suit-glow.suit-D { background: radial-gradient(circle, rgba(251,146,60,.55) 0%, rgba(251,146,60,0) 68%); box-shadow: 0 0 80px 30px rgba(251,146,60,.45); }
+  .suit-glow.suit-C { background: radial-gradient(circle, rgba(74,222,128,.50) 0%, rgba(74,222,128,0) 68%); box-shadow: 0 0 80px 30px rgba(74,222,128,.40); }
   @keyframes suitGlow {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.5); }
+    22% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.9); }
+  }
+  /* Brief giant suit emblem pulsing behind the played card */
+  .suit-emblem-pulse {
+    position: absolute; left: 50%; top: 50%; z-index: 6; pointer-events: none;
+    font-size: 190px; line-height: 1; font-weight: 900;
+    transform: translate(-50%, -50%);
+    animation: suitEmblemPulse .95s ease-out forwards;
+  }
+  .suit-emblem-pulse.suit-S { color: rgba(245,197,66,.55); text-shadow: 0 0 60px rgba(245,197,66,.8); }
+  .suit-emblem-pulse.suit-H { color: rgba(255,90,110,.55); text-shadow: 0 0 60px rgba(255,90,110,.8); }
+  .suit-emblem-pulse.suit-D { color: rgba(251,146,60,.55); text-shadow: 0 0 60px rgba(251,146,60,.8); }
+  .suit-emblem-pulse.suit-C { color: rgba(74,222,128,.50); text-shadow: 0 0 60px rgba(74,222,128,.75); }
+  @keyframes suitEmblemPulse {
     0% { opacity: 0; transform: translate(-50%, -50%) scale(.55); }
-    25% { opacity: 1; }
-    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.45); }
+    25% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+    55% { transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.28); }
+  }
+
+  /* --- Trick-winner flash / pop-up (round 3) ---
+     Winner's seat flashes, winning card pops up big in the centre, and a
+     banner names the winner + score. ~1.2s, pointer-events none. */
+  #trickWinBanner {
+    position: absolute; left: 50%; top: 30%; z-index: 30; pointer-events: none;
+    transform: translate(-50%, -50%); text-align: center; max-width: 92%;
+    background: rgba(10,20,14,.88); border: 2px solid var(--gold);
+    border-radius: 16px; padding: 10px 18px 12px;
+    box-shadow: 0 0 34px rgba(245,197,66,.75), 0 12px 30px rgba(0,0,0,.6);
+  }
+  #trickWinBanner .tw-title { font-size: 21px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #trickWinBanner .tw-sub { font-size: 13px; font-weight: 700; color: #fde68a; margin-top: 2px; white-space: nowrap; }
+  #trickWinBanner.big { border-color: #fff2c4; box-shadow: 0 0 54px rgba(245,197,66,.95), 0 12px 34px rgba(0,0,0,.65); }
+  #trickWinBanner.big .tw-title { font-size: 25px; }
+  #trickWinBanner.pop { animation: trickWinPop 1.25s ease-out forwards; }
+  @keyframes trickWinPop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); }
+    16% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+    28% { transform: translate(-50%, -50%) scale(1); }
+    82% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -58%) scale(1); }
+  }
+  .trick-win-card {
+    position: absolute; left: 50%; top: 56%; z-index: 29; pointer-events: none;
+    transform: translate(-50%, -50%);
+    animation: trickWinCardPop 1.25s ease-out forwards;
+  }
+  .trick-win-card .pcard { width: 84px; height: 116px; }
+  .trick-win-card .pcard .idx b { font-size: 20px; }
+  .trick-win-card .pcard .idx i { font-size: 17px; }
+  .trick-win-card .pcard .pip { font-size: 38px; }
+  @keyframes trickWinCardPop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.7) rotate(-4deg); }
+    18% { opacity: 1; transform: translate(-50%, -50%) scale(1.32) rotate(2deg); }
+    34% { transform: translate(-50%, -50%) scale(1.18) rotate(0deg); }
+    82% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -62%) scale(1.18); }
+  }
+  .seatbox.trick-winner .avatar { animation: trickWinnerFlash .32s ease-in-out 4; }
+  .seatbox.trick-winner .nm { color: var(--gold); }
+  @keyframes trickWinnerFlash {
+    0%, 100% { box-shadow: 0 0 0 3px var(--gold), 0 0 18px rgba(245,197,66,.9); transform: scale(1); }
+    50% { box-shadow: 0 0 0 6px #fff2c4, 0 0 38px rgba(245,197,66,1); transform: scale(1.16); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .suit-particle, .suit-glow { display: none; }
+    .suit-particle, .suit-glow, .suit-emblem-pulse, .trick-win-card { display: none; }
+    #trickWinBanner.pop { animation: none; }
+    .seatbox.trick-winner .avatar { animation: none; box-shadow: 0 0 0 4px var(--gold); }
   }
 
   #trumpPick { text-align: center; margin: 10px 0; }
@@ -568,7 +651,7 @@
   /* Tap-a-player pop-up: chat / emoji / gift for that player.
      Everything it sends is visible to the whole table. */
   #playerMenu {
-    position: fixed; left: 50%; bottom: 196px; transform: translateX(-50%); z-index: 65;
+    position: fixed; left: 50%; bottom: 228px; transform: translateX(-50%); z-index: 65;
     width: calc(100% - 40px); max-width: 340px;
     background: var(--sheet); border: 1px solid rgba(245,197,66,.55);
     border-radius: 16px; padding: 12px;
@@ -587,7 +670,7 @@
      text/emoji/gift panel button, and the mic kept separate.
      (Settings lives only in the top corner.) */
   #socialBar {
-    position: fixed; right: 8px; bottom: 168px; z-index: 40;
+    position: fixed; right: 8px; bottom: 192px; z-index: 40;
     display: flex; flex-direction: column; gap: 8px;
   }
   .social-btn {
@@ -698,6 +781,9 @@
   .set-row button { width: auto; margin-top: 0; padding: 9px 12px; font-size: 14px; }
   .set-row button.sel { background: var(--gold); color: #231a00; }
   #settingsPreview { display: flex; gap: 10px; justify-content: center; margin: 6px 0 2px; }
+  .set-volume-row { display: flex; align-items: center; gap: 10px; }
+  .set-volume-row input[type="range"] { flex: 1; accent-color: var(--gold); height: 32px; }
+  .set-volume-row .vol-val { font-size: 13px; font-weight: 700; min-width: 42px; text-align: right; }
   .head-right { display: flex; align-items: center; gap: 10px; }
   .head-btn {
     width: 32px; height: 32px; margin-top: 0; padding: 0;
@@ -839,6 +925,7 @@
     <div id="tableWrap" style="position:relative">
       <div id="tableArea"></div>
       <div id="giftLayer"></div>
+      <div id="trickWinBanner" class="hidden" aria-live="polite"></div>
     </div>
 
     <div id="commentaryLine" aria-live="polite"></div>
@@ -984,6 +1071,8 @@ let autoPlayFlash = null; // {text, until} — "Time's up" message shown briefly
 let commentaryText = ''; // little narrating line under the table
 let reactToSeat = null; // player an emoji reaction is aimed at (still seen by all)
 let playerMenuSeat = null; // seat whose tap-a-player pop-up is open
+let trickWinFlash = { seat: -1, until: 0 }; // winner seat glow window
+let trickWinTimer = null;
 
 // Deck skins. Local selection only for now (no payments, no gifting decks
 // yet). Future: premium entries here + a server-side entitlement/profile
@@ -1010,6 +1099,10 @@ const PREF_DEFS = [
   { key: 'tableTheme', label: 'Table theme', ls: 'cp_tableTheme', options: [
     ['emerald', 'Emerald & gold'], ['black', 'Black & gold'], ['felt', 'Classic green felt'],
     ['royal-blue', 'Royal Blue'], ['maroon', 'Maroon'], ['midnight', 'Midnight'], ['golden', 'Golden Palace'] ] },
+  { key: 'soundFx', label: 'Card sounds', ls: 'cp_soundFx', options: [
+    ['on', '🔊 On'], ['off', '🔇 Off'] ] },
+  { key: 'music', label: 'Light background music', ls: 'cp_music', options: [
+    ['off', 'Off'], ['on', '🎵 On'] ] },
 ];
 let prefs = {};
 PREF_DEFS.forEach((d) => {
@@ -1026,6 +1119,137 @@ function applyPrefs() {
     'card-' + prefs.cardStyle, 'hand-' + prefs.handLayout, 'theme-' + prefs.tableTheme);
 }
 applyPrefs();
+
+// ---------- Light sound (round 3): synthesized card snap, trick chime,
+// optional ambient music loop. No external audio files. AudioContext is
+// only created/resumed inside a user gesture (autoplay policy); sound
+// functions no-op until then. Shares the voice section's audioCtx. ------
+let soundVolume = (() => {
+  const v = parseInt(localStorage.getItem('cp_soundVolume'), 10);
+  return Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : 70;
+})();
+let sfxMaster = null;   // master gain -> destination (volume slider)
+let noiseBuffer = null; // cached white-noise buffer for the card snap
+let musicTimer = null;
+let musicChordIdx = 0;
+const MUSIC_CHORDS = [ // soft C – Am – F – G pad progression
+  [261.63, 329.63, 392.00],
+  [220.00, 261.63, 329.63],
+  [174.61, 220.00, 261.63],
+  [196.00, 246.94, 293.66],
+];
+function ensureAudio() { // call ONLY from a user-gesture handler
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    if (!sfxMaster) {
+      sfxMaster = audioCtx.createGain();
+      sfxMaster.gain.value = Math.pow(soundVolume / 100, 1.6);
+      sfxMaster.connect(audioCtx.destination);
+    }
+  } catch (e) { /* sound is best-effort */ }
+  return audioCtx;
+}
+function audioReady() {
+  return audioCtx && audioCtx.state === 'running' && sfxMaster && soundVolume > 0;
+}
+function setSoundVolume(v) {
+  soundVolume = Math.min(100, Math.max(0, Math.round(v)));
+  localStorage.setItem('cp_soundVolume', String(soundVolume));
+  if (sfxMaster && audioCtx) {
+    sfxMaster.gain.setTargetAtTime(Math.pow(soundVolume / 100, 1.6), audioCtx.currentTime, 0.03);
+  }
+}
+// Soft card snap/whoosh when a card lands. Aces/face cards a touch brighter.
+function playCardSound(big) {
+  if (prefs.soundFx !== 'on' || !audioReady()) return;
+  try {
+    const t = audioCtx.currentTime;
+    if (!noiseBuffer) {
+      noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.25, audioCtx.sampleRate);
+      const d = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const bp = audioCtx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.Q.value = 0.9;
+    bp.frequency.setValueAtTime(big ? 2600 : 1900, t);
+    bp.frequency.exponentialRampToValueAtTime(650, t + 0.13);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(big ? 0.34 : 0.24, t + 0.018);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    src.connect(bp); bp.connect(g); g.connect(sfxMaster);
+    src.start(t); src.stop(t + 0.2);
+    // Gentle table thump under the snap
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(175, t);
+    osc.frequency.exponentialRampToValueAtTime(92, t + 0.09);
+    const og = audioCtx.createGain();
+    og.gain.setValueAtTime(0.10, t);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+    osc.connect(og); og.connect(sfxMaster);
+    osc.start(t); osc.stop(t + 0.13);
+  } catch (e) { /* ignore */ }
+}
+function playTone(freq, at, dur, peak) {
+  const osc = audioCtx.createOscillator();
+  osc.type = 'sine'; osc.frequency.value = freq;
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(peak, at + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  osc.connect(g); g.connect(sfxMaster);
+  osc.start(at); osc.stop(at + dur + 0.05);
+}
+// Gentle chime on trick win; Ace/Rang wins get a little arpeggio.
+function playTrickChime(big) {
+  if (prefs.soundFx !== 'on' || !audioReady()) return;
+  try {
+    const t = audioCtx.currentTime;
+    if (big) [659.25, 880.00, 1046.50, 1318.51].forEach((f, i) => playTone(f, t + i * 0.09, 0.65, 0.11));
+    else { playTone(880.00, t, 0.5, 0.09); playTone(1174.66, t + 0.10, 0.55, 0.08); }
+  } catch (e) { /* ignore */ }
+}
+function playMusicChord() {
+  if (!audioReady()) return;
+  try {
+    const t = audioCtx.currentTime;
+    const chord = MUSIC_CHORDS[musicChordIdx++ % MUSIC_CHORDS.length];
+    const lp = audioCtx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 900;
+    lp.connect(sfxMaster);
+    chord.forEach((freq) => {
+      const osc = audioCtx.createOscillator();
+      osc.type = 'triangle'; osc.frequency.value = freq;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.016, t + 1.4); // very light
+      g.gain.setValueAtTime(0.016, t + 3.0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 4.7);
+      osc.connect(g); g.connect(lp);
+      osc.start(t); osc.stop(t + 4.8);
+    });
+  } catch (e) { /* ignore */ }
+}
+function startMusic() { // from a gesture (Settings toggle / first tap)
+  if (prefs.music !== 'on' || musicTimer) return;
+  ensureAudio();
+  playMusicChord();
+  musicTimer = setInterval(playMusicChord, 4200);
+}
+function stopMusic() {
+  if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+}
+// First tap anywhere unlocks audio; if music was left on, it starts then.
+document.addEventListener('pointerdown', () => {
+  if (prefs.soundFx === 'on' || prefs.music === 'on') {
+    ensureAudio();
+    if (prefs.music === 'on') startMusic();
+  }
+}, { passive: true });
 
 // Player avatar (optional): emoji or uploaded photo, saved on this device.
 const AVATAR_EMOJIS = ['🦁', '🐯', '🐺', '🦅', '🐘', '🦄', '🐸', '🐵', '🦊', '🐼', '😎', '🚜'];
@@ -1182,27 +1406,83 @@ function updateCommentary(prev, cur) {
   }
 }
 
-// Suit theme effect: quick glow + suit-symbol burst where the card lands.
+// Suit burst where the card lands (round 3: BIG). Large symbols fly
+// outward, glow flash washes the centre, giant emblem pulses behind.
+// Aces/face cards burst bigger. ~1s, pointer-events none.
 function suitBurst(card) {
   const layer = $('giftLayer');
   if (!layer || !card || $('screen-game').classList.contains('hidden')) return;
+  const big = card.rank >= 11; // Jack/Queen/King/Ace
+  const emblem = document.createElement('div');
+  emblem.className = 'suit-emblem-pulse suit-' + card.suit;
+  emblem.textContent = SUIT_SYM[card.suit];
+  if (big) emblem.style.fontSize = '230px';
+  layer.appendChild(emblem);
+  setTimeout(() => emblem.remove(), 1000);
   const glow = document.createElement('div');
   glow.className = 'suit-glow suit-' + card.suit;
   layer.appendChild(glow);
-  setTimeout(() => glow.remove(), 750);
-  for (let i = 0; i < 9; i++) {
+  setTimeout(() => glow.remove(), 950);
+  const count = big ? 24 : 16;
+  for (let i = 0; i < count; i++) {
     const el = document.createElement('div');
     el.className = 'suit-particle suit-' + card.suit;
     el.textContent = SUIT_SYM[card.suit];
-    const ang = (i / 9) * Math.PI * 2 + Math.random() * 0.5;
-    const dist = 46 + Math.random() * 42;
+    const ang = (i / count) * Math.PI * 2 + Math.random() * 0.45;
+    const dist = (big ? 105 : 80) + Math.random() * (big ? 75 : 60);
     el.style.setProperty('--dx', `${Math.round(Math.cos(ang) * dist)}px`);
-    el.style.setProperty('--dy', `${Math.round(Math.sin(ang) * dist - 14)}px`);
-    el.style.setProperty('--rot', `${Math.round(Math.random() * 70 - 35)}deg`);
-    el.style.fontSize = `${15 + Math.round(Math.random() * 11)}px`;
+    el.style.setProperty('--dy', `${Math.round(Math.sin(ang) * dist * 0.82 - 18)}px`);
+    el.style.setProperty('--rot', `${Math.round(Math.random() * 110 - 55)}deg`);
+    el.style.fontSize = `${(big ? 30 : 24) + Math.round(Math.random() * (big ? 22 : 16))}px`;
+    el.style.animationDelay = `${Math.round(Math.random() * 90)}ms`;
     layer.appendChild(el);
-    setTimeout(() => el.remove(), 850);
+    setTimeout(() => el.remove(), 1150);
   }
+}
+
+// Trick-winner flash/pop-up (round 3): banner + winning card pops big in
+// the centre + winner's seat flashes. Ace/Rang wins get the biggest flash
+// (extra suit burst + arpeggio). ~1.25s, never blocks play.
+function showTrickWin(prev, cur, winnerSeat) {
+  if ($('screen-game').classList.contains('hidden')) return;
+  const play = (prev.currentTrick || []).find((pl) => pl.seat === winnerSeat);
+  const card = play && play.card;
+  const trump = cur.trumpSuit || prev.trumpSuit;
+  const isAce = card && card.rank === 14;
+  const isTrump = card && trump && card.suit === trump;
+  const big = !!(isAce || isTrump);
+  const myTeam = cur.you % 2;
+  const name = cur.seats[winnerSeat] ? cur.seats[winnerSeat].name : `Seat ${winnerSeat + 1}`;
+  const banner = $('trickWinBanner');
+  if (banner) {
+    const winNote = isTrump && isAce ? 'Ace of Rang! 👑' : isTrump ? 'Rang takes it! 👑'
+      : isAce ? 'Ace takes it!' : '';
+    banner.innerHTML =
+      `<div class="tw-title">🏆 ${esc(name)} takes the trick!</div>` +
+      `<div class="tw-sub">${card ? esc(cardFullName(card)) : ''}${winNote ? ' · ' + winNote : ''}` +
+      ` · Us ${cur.tricksWon[myTeam]} · Them ${cur.tricksWon[1 - myTeam]}</div>`;
+    banner.classList.toggle('big', big);
+    banner.classList.remove('hidden', 'pop');
+    void banner.offsetWidth; // restart the pop animation
+    banner.classList.add('pop');
+  }
+  if (card) {
+    const ghost = document.createElement('div');
+    ghost.className = 'trick-win-card';
+    ghost.innerHTML = cardHTML(card, false, cur.seats[winnerSeat] && cur.seats[winnerSeat].deckSkin);
+    $('giftLayer').appendChild(ghost);
+    setTimeout(() => ghost.remove(), 1300);
+    if (big) suitBurst(card); // celebratory second burst
+  }
+  trickWinFlash = { seat: winnerSeat, until: Date.now() + 1250 };
+  playTrickChime(big);
+  clearTimeout(trickWinTimer);
+  trickWinTimer = setTimeout(() => {
+    trickWinFlash = { seat: -1, until: 0 };
+    const b = $('trickWinBanner');
+    if (b) b.classList.add('hidden');
+    if (state) render(); // clear the seat flash
+  }, 1300);
 }
 
 function esc(s) {
@@ -1289,11 +1569,19 @@ socket.on('state', (s) => {
   const prevState = state;
   state = s;
   updateCommentary(prevState, s);
-  // Suit burst when a new card lands in the centre trick.
+  // Suit burst + card snap when a new card lands in the centre trick.
   if (prevState && prevState.code === s.code && prevState.handNumber === s.handNumber &&
       s.currentTrick && prevState.currentTrick &&
       s.currentTrick.length > prevState.currentTrick.length) {
-    suitBurst(s.currentTrick[s.currentTrick.length - 1].card);
+    const landed = s.currentTrick[s.currentTrick.length - 1].card;
+    suitBurst(landed);
+    playCardSound(landed.rank >= 11);
+  }
+  // Trick just won (a seat's trick count went up): flash/pop-up.
+  if (prevState && prevState.code === s.code && prevState.handNumber === s.handNumber &&
+      prevState.tricksWonBySeat && s.tricksWonBySeat) {
+    const winnerSeat = s.tricksWonBySeat.findIndex((n, i) => n > (prevState.tricksWonBySeat[i] || 0));
+    if (winnerSeat >= 0) showTrickWin(prevState, s, winnerSeat);
   }
   localStorage.setItem('cp_code', s.code);
   lastCode = s.code;
@@ -1621,7 +1909,8 @@ function renderGame() {
     const tricks = state.tricksWonBySeat ? state.tricksWonBySeat[seat] : 0;
     const teamCls = s.team === myTeam ? 'team-us' : 'team-them';
     const isDealing = state.status === 'dealing' && state.dealingSeat === seat;
-    html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''}${isDealing ? ' dealing' : ''} ${teamCls}${seat !== you ? ' tappable' : ''}" data-seat="${seat}"${seat !== you ? ` title="Tap for chat, emoji, gift"` : ''}>` +
+    const isTrickWinner = trickWinFlash.seat === seat && Date.now() < trickWinFlash.until;
+    html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''}${isDealing ? ' dealing' : ''}${isTrickWinner ? ' trick-winner' : ''} ${teamCls}${seat !== you ? ' tappable' : ''}" data-seat="${seat}"${seat !== you ? ` title="Tap for chat, emoji, gift"` : ''}>` +
       `<div class="avatar">${avatarHTML(s)}${isTurn ? `<span class="seat-count"></span>` : ''}</div>` +
       `<div class="nm">${esc(s.name)}${seat === you ? ' (you)' : ''}</div>` +
       `<div class="counts">🂠 ${s.cardCount} · 🏆 ${tricks}${badges}</div></div>`;
@@ -1699,7 +1988,11 @@ function renderGame() {
     selectedCard = null;
     socket.emit('playCard', { card: { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) } }, ackError);
   };
-  const STEP_PX = 26; // card step in the fan (60px card, -34px overlap)
+  // Card step in the fan, measured from the DOM so drag-reorder matches
+  // whichever responsive card size is in use.
+  const handEls = $('myHand').querySelectorAll('.pcard');
+  const STEP_PX = handEls.length > 1
+    ? Math.max(16, handEls[1].offsetLeft - handEls[0].offsetLeft) : 26;
   $('myHand').querySelectorAll('.pcard[data-suit]').forEach((el) => {
     const playable = el.classList.contains('playable');
     const choosable = el.classList.contains('choosable');
@@ -2022,6 +2315,9 @@ function setPref(key, value) {
   applyPrefs();
   renderSettings();
   if (state) render(); // refresh the table/hand so the new look shows at once
+  // Sound toggles act at once (this click is the unlocking gesture).
+  if (key === 'music') { if (value === 'on') startMusic(); else stopMusic(); }
+  if (key === 'soundFx' && value === 'on') { ensureAudio(); setTimeout(() => playCardSound(false), 180); }
 }
 
 function renderSettings() {
@@ -2034,9 +2330,20 @@ function renderSettings() {
     `<div class="set-row">` + d.options.map(([v, label]) =>
       `<button type="button" class="btn-ghost${prefs[d.key] === v ? ' sel' : ''}" data-pref="${d.key}" data-value="${v}">${label}</button>`
     ).join('') + `</div>`
-  ).join('');
+  ).join('') +
+    `<div class="set-group-label">Sound volume</div>` +
+    `<div class="set-volume-row"><span aria-hidden="true">🔈</span>` +
+    `<input type="range" id="soundVolume" min="0" max="100" step="5" value="${soundVolume}" aria-label="Sound volume">` +
+    `<span class="vol-val" id="soundVolumeVal">${soundVolume}%</span></div>` +
+    `<div class="hint">Card sounds and music use this volume. Music is off unless you turn it on.</div>`;
   $('settingsBody').querySelectorAll('button').forEach((b) =>
     b.addEventListener('click', () => setPref(b.dataset.pref, b.dataset.value)));
+  $('soundVolume').addEventListener('input', (e) => {
+    ensureAudio();
+    setSoundVolume(parseInt(e.target.value, 10));
+    $('soundVolumeVal').textContent = soundVolume + '%';
+    if (prefs.music === 'on') startMusic();
+  });
 }
 
 function openSettings() {
