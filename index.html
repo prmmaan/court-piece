@@ -67,12 +67,12 @@
   }
   header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 14px;
+    padding: 4px 10px;
   }
-  header h1 { font-size: 20px; margin: 0; color: var(--gold); letter-spacing: .5px; }
+  header h1 { font-size: 15px; margin: 0; color: var(--gold); letter-spacing: .5px; }
   #connDot { width: 10px; height: 10px; border-radius: 50%; background: #888; display: inline-block; }
   #connDot.on { background: #4ade80; }
-  main { padding: 0 14px 24px; max-width: 560px; margin: 0 auto; }
+  main { padding: 0 8px 10px; max-width: 560px; margin: 0 auto; }
   .card-box {
     background: rgba(0,0,0,.28);
     border: 1px solid rgba(245,197,66,.35);
@@ -154,29 +154,32 @@
   }
 
   /* Game */
+  /* One slim info bar: rang + tricks + match + hand, small type so the
+     table — not the words — owns the screen (Dec 15 feedback). */
   #topbar {
-    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
-    font-size: 13px; margin-bottom: 4px;
+    display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-items: center;
+    font-size: 11.5px; margin-bottom: 2px;
   }
   .pill {
     background: rgba(0,0,0,.35); border: 1px solid rgba(245,197,66,.4);
-    border-radius: 20px; padding: 3px 9px;
+    border-radius: 20px; padding: 2px 7px; white-space: nowrap;
   }
   .pill b { color: var(--gold); }
-  #statusLine { text-align: center; font-size: 14px; min-height: 20px; margin: 2px 0 4px; font-weight: 600; }
-  #noticeLine { text-align: center; font-size: 13px; color: #fde68a; min-height: 18px; }
+  #statusLine { text-align: center; font-size: 12px; margin: 1px 0; font-weight: 600; }
+  #noticeLine { text-align: center; font-size: 12px; color: #fde68a; }
+  #statusLine:empty, #noticeLine:empty, #voiceHint:empty { display: none; }
 
   /* Game screen is a flex column so the felt table — the dominant element —
      stretches to fill the space between the top pills and the hand. */
-  #screen-game { display: flex; flex-direction: column; min-height: calc(100dvh - 62px); }
-  #tableWrap { flex: 1 1 auto; display: flex; min-height: 320px; }
+  #screen-game { display: flex; flex-direction: column; min-height: calc(100dvh - 40px); }
+  #tableWrap { flex: 1 1 auto; display: flex; min-height: 300px; }
   #tableArea {
-    position: relative; flex: 1 1 auto; min-height: 320px;
+    position: relative; flex: 1 1 auto; min-height: 300px;
     border-radius: 120px; /* oval felt, wooden-framed like a casino table */
     background: radial-gradient(ellipse at center, var(--felt) 0%, var(--felt-dark) 100%);
-    border: 8px solid #6b4423; outline: 2px solid rgba(245,197,66,.55); outline-offset: -2px;
+    border: 6px solid #6b4423; outline: 2px solid rgba(245,197,66,.55); outline-offset: -2px;
     box-shadow: inset 0 0 60px rgba(0,0,0,.55), 0 10px 30px rgba(0,0,0,.45);
-    margin-bottom: 8px; overflow: hidden;
+    margin-bottom: 4px; overflow: hidden;
   }
   /* Seats are small circular avatars at the table edges — never big boxes.
      Team-colour ring: gold for your team, blue for the opponents. */
@@ -330,16 +333,16 @@
   body.card-modern .pcard.small .idx b { font-size: 15px; }
   body.card-modern .pcard.small .idx i { font-size: 13px; }
 
-  #myHandWrap { margin-top: 4px; }
-  #myHandLabel { font-size: 13px; opacity: .85; margin-bottom: 6px; text-align: center; }
+  #myHandWrap { margin-top: 2px; }
+  #myHandLabel { font-size: 11.5px; opacity: .85; margin-bottom: 2px; text-align: center; }
   #myHand {
-    display: flex; padding: 24px 4px 10px;
+    display: flex; padding: 20px 2px 4px;
     justify-content: center;
   }
   #myHand .pcard {
     flex: 0 0 auto; cursor: pointer; transition: transform .15s;
-    width: 44px; height: 64px; font-size: 15px;
-    margin-left: -20px; position: relative;
+    width: 52px; height: 76px; font-size: 16px;
+    margin-left: -26px; position: relative;
     transform-origin: 50% 100%;
     transform: var(--fan, none);
     touch-action: none;
@@ -352,9 +355,9 @@
     from { transform: translateY(-30px) scale(.92); opacity: 0; }
     to { transform: var(--fan, none); opacity: 1; }
   }
-  #myHand .pcard .idx b { font-size: 13px; }
-  #myHand .pcard .idx i { font-size: 11px; }
-  #myHand .pcard .pip { font-size: 22px; }
+  #myHand .pcard .idx b { font-size: 15px; }
+  #myHand .pcard .idx i { font-size: 13px; }
+  #myHand .pcard .pip { font-size: 26px; }
   /* Straight hand layout: no fan rotation/arc, selected card still lifts */
   body.hand-straight #myHand .pcard { transform: none; }
   body.hand-straight #myHand .pcard.selected { transform: translateY(-24px); }
@@ -365,11 +368,12 @@
     box-shadow: 0 12px 20px rgba(0,0,0,.55);
   }
   #turnBanner {
-    text-align: center; font-weight: 900; font-size: 15px; letter-spacing: .5px;
-    padding: 5px; border-radius: 10px; margin: 4px 0; display: none;
+    text-align: center; font-weight: 800; font-size: 12.5px; letter-spacing: .3px;
+    padding: 3px 8px; border-radius: 14px; margin: 2px auto; display: none;
+    max-width: fit-content;
   }
   #turnBanner.mine { display: block; background: var(--gold); color: #123; animation: turnPulse 1.1s infinite; }
-  #turnBanner.theirs { display: block; background: rgba(255,255,255,.10); color: #fff; font-size: 15px; font-weight: 700; }
+  #turnBanner.theirs { display: block; background: rgba(255,255,255,.10); color: #fff; font-weight: 700; }
   @keyframes countBlink { 50% { opacity: .25; } }
   @keyframes turnPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
   #myHand .pcard.disabled { opacity: .45; cursor: default; }
@@ -414,31 +418,34 @@
   }
   .suitbtn.red { color: var(--red); }
 
-  .btnrow { display: flex; gap: 10px; margin-top: 12px; }
+  .btnrow { display: flex; gap: 8px; margin-top: 6px; }
+  .btnrow button { padding: 8px 12px; font-size: 13.5px; }
   .btnrow button { margin-top: 0; }
 
   /* Rang (trump) pill — prominent, but compact so the table gets the room */
   .rang-pill {
-    flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
-    background: #fff; color: var(--ink); border: 2px solid var(--gold);
-    border-radius: 16px; padding: 3px 12px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    background: #fff; color: var(--ink); border: 1.5px solid var(--gold);
+    border-radius: 20px; padding: 2px 9px; white-space: nowrap;
   }
-  .rang-pill .rang-label { font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #8a6d00; }
-  .rang-pill .rang-suit { font-size: 24px; line-height: 1; }
+  .rang-pill .rang-label { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; color: #8a6d00; }
+  .rang-pill .rang-suit { font-size: 16px; line-height: 1; }
   .rang-pill .rang-suit.red { color: var(--red); }
-  .rang-pill .rang-name { font-size: 18px; font-weight: 900; }
-  .rang-pill .rang-by { font-size: 12px; font-weight: 600; opacity: .7; }
+  .rang-pill .rang-name { font-size: 13px; font-weight: 900; }
+  .rang-pill .rang-by { font-size: 10.5px; font-weight: 600; opacity: .7; }
   .rang-pill.none { background: rgba(255,255,255,.12); color: var(--cream); border-color: rgba(255,255,255,.3); }
-  .rang-pill.none .rang-name { font-size: 16px; font-weight: 700; opacity: .85; }
+  .rang-pill.none .rang-name { font-size: 12px; font-weight: 700; opacity: .85; }
 
-  /* Social: compact right-edge toolbar (chat / voice / gift) */
+  /* Social: just two buttons on the right edge — one combined
+     text/emoji/gift panel button, and the mic kept separate.
+     (Settings lives only in the top corner.) */
   #socialBar {
-    position: fixed; right: 8px; bottom: 175px; z-index: 40;
-    display: flex; flex-direction: column; gap: 10px;
+    position: fixed; right: 8px; bottom: 168px; z-index: 40;
+    display: flex; flex-direction: column; gap: 8px;
   }
   .social-btn {
-    position: relative; width: 48px; height: 48px; margin-top: 0; padding: 0;
-    border-radius: 50%; font-size: 22px; line-height: 1;
+    position: relative; width: 44px; height: 44px; margin-top: 0; padding: 0;
+    border-radius: 50%; font-size: 20px; line-height: 1;
     background: rgba(0,0,0,.45); color: var(--cream);
     border: 1px solid rgba(245,197,66,.55);
     display: flex; align-items: center; justify-content: center;
@@ -451,6 +458,25 @@
     border-radius: 20px; padding: 1px 7px; min-width: 20px; text-align: center;
   }
   .seatbox.speaking .avatar { box-shadow: 0 0 0 2px #4ade80, 0 0 16px rgba(74,222,128,.85); }
+  /* Dealing: the seat receiving cards glows, and a card back flies
+     from the table centre toward that seat each deal step. */
+  .seatbox.dealing .avatar { box-shadow: 0 0 0 3px var(--gold), 0 0 20px rgba(245,197,66,.95); }
+  .deal-fly {
+    position: absolute; left: 50%; top: 50%; z-index: 6; pointer-events: none;
+    width: 36px; height: 50px; border-radius: 5px;
+    background: repeating-linear-gradient(45deg, #7a1f2b 0 5px, #5d1620 5px 10px);
+    border: 2px solid #e8dcc3; box-shadow: 0 4px 10px rgba(0,0,0,.5);
+    transform: translate(-50%, -50%);
+  }
+  .deal-rel-0 { animation: dealToBottom .8s ease-out forwards; }
+  .deal-rel-1 { animation: dealToLeft .8s ease-out forwards; }
+  .deal-rel-2 { animation: dealToTop .8s ease-out forwards; }
+  .deal-rel-3 { animation: dealToRight .8s ease-out forwards; }
+  @keyframes dealToBottom { to { transform: translate(-50%, 110px) rotate(6deg); opacity: .25; } }
+  @keyframes dealToTop { to { transform: translate(-50%, -160px) rotate(-6deg); opacity: .25; } }
+  @keyframes dealToLeft { to { transform: translate(-150px, -50%) rotate(-10deg); opacity: .25; } }
+  @keyframes dealToRight { to { transform: translate(115px, -50%) rotate(10deg); opacity: .25; } }
+  #myHand .pcard.dragging { z-index: 20; box-shadow: 0 14px 24px rgba(0,0,0,.6); }
   #giftLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
   .gift-fly {
     position: absolute; font-size: 36px; line-height: 1;
@@ -485,13 +511,33 @@
     flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
     margin-bottom: 10px;
   }
-  #giftSheet, #reactSheet {
-    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 60;
-    width: calc(100% - 32px); max-width: 420px; max-height: 70dvh; overflow-y: auto;
-    background: var(--sheet); border: 1px solid rgba(245,197,66,.5);
-    border-radius: 16px; padding: 14px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.55);
+  /* Tabs inside the combined text / emoji / gift panel */
+  .panel-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .panel-tabs button {
+    flex: 1; width: auto; margin-top: 0; padding: 8px 4px; font-size: 14px;
+    background: rgba(255,255,255,.08); color: var(--cream);
+    border: 1px solid rgba(255,255,255,.25); border-radius: 10px;
   }
+  .panel-tabs button.sel { background: var(--gold); color: #231a00; border-color: var(--gold); }
+  .panel-tab-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .panel-tab-body.scroll { overflow-y: auto; }
+  /* Voice controls sheet: own mic + per-player hear/mute */
+  #voiceSheet {
+    position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 60;
+    width: 100%; max-width: 560px; max-height: 60dvh; overflow-y: auto;
+    background: var(--sheet); border: 1px solid rgba(245,197,66,.5); border-bottom: none;
+    border-radius: 16px 16px 0 0; padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 24px rgba(0,0,0,.5);
+  }
+  .voice-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 10px; margin-bottom: 8px; border-radius: 10px;
+    background: rgba(255,255,255,.07); font-size: 15px;
+  }
+  .voice-row .vname { font-weight: 700; }
+  .voice-row .vsub { font-size: 12px; opacity: .75; font-weight: 400; }
+  .voice-row button { width: auto; margin-top: 0; padding: 8px 14px; font-size: 14px; flex: 0 0 auto; }
+  .voice-row button.muted { background: var(--red); color: #fff; }
   /* Settings sheet (per-player card style / hand layout / table theme) */
   #settingsSheet {
     position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 70;
@@ -508,8 +554,8 @@
   #settingsPreview { display: flex; gap: 10px; justify-content: center; margin: 6px 0 2px; }
   .head-right { display: flex; align-items: center; gap: 10px; }
   .head-btn {
-    width: 40px; height: 40px; margin-top: 0; padding: 0;
-    border-radius: 50%; font-size: 19px; line-height: 1;
+    width: 32px; height: 32px; margin-top: 0; padding: 0;
+    border-radius: 50%; font-size: 16px; line-height: 1;
     background: rgba(0,0,0,.45); color: var(--cream);
     border: 1px solid rgba(245,197,66,.55);
     display: flex; align-items: center; justify-content: center;
@@ -666,40 +712,46 @@
 
     <div class="hint" id="voiceHint"></div>
 
-    <!-- Compact right-edge toolbar: chat / reaction / voice / gift -->
+    <!-- Two buttons only: ONE combined text/emoji/gift panel, mic separate.
+         Settings is the small gear in the top corner only. -->
     <div id="socialBar">
-      <button type="button" class="social-btn" id="chatBtn" title="Chat" aria-label="Chat">✉️<span id="chatUnread" class="hidden">0</span></button>
-      <button type="button" class="social-btn" id="reactBtn" title="Quick reaction" aria-label="Quick reaction">😀</button>
-      <button type="button" class="social-btn" id="voiceBtn" title="Voice chat: Off (tap to turn on)" aria-label="Voice chat: Off (tap to turn on)">🎤</button>
-      <button type="button" class="social-btn" id="giftBtn" title="Send gift" aria-label="Send gift">🎁</button>
-      <button type="button" class="social-btn" id="settingsBtnGame" title="Settings" aria-label="Settings">⚙️</button>
+      <button type="button" class="social-btn" id="chatBtn" title="Chat, emojis and gifts" aria-label="Chat, emojis and gifts">💬<span id="chatUnread" class="hidden">0</span></button>
+      <button type="button" class="social-btn" id="voiceBtn" title="Voice controls" aria-label="Voice controls">🎤</button>
     </div>
 
-    <!-- Chat bottom sheet -->
+    <!-- Combined panel: text chat + emojis + gifts in one place -->
     <div id="chatSheet" class="hidden">
-      <div class="sheet-head"><span>💬 Table chat</span><button type="button" class="sheet-close" id="chatCloseBtn" aria-label="Close chat">✕</button></div>
-      <div id="chatMessages"></div>
-      <div class="emoji-row" id="emojiRow"></div>
-      <div class="chat-input-row">
-        <input type="text" id="chatInput" placeholder="Type a message…" maxlength="200" autocomplete="off">
-        <button class="btn-gold" id="chatSendBtn">Send</button>
+      <div class="sheet-head"><span>💬 Chat</span><button type="button" class="sheet-close" id="chatCloseBtn" aria-label="Close chat panel">✕</button></div>
+      <div class="panel-tabs" role="tablist">
+        <button type="button" id="tabTextBtn" class="sel">💬 Text</button>
+        <button type="button" id="tabEmojiBtn">😀 Emoji</button>
+        <button type="button" id="tabGiftBtn">🎁 Gift</button>
+      </div>
+      <div class="panel-tab-body" id="tabText">
+        <div id="chatMessages"></div>
+        <div class="emoji-row" id="emojiRow"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Type a message…" maxlength="200" autocomplete="off">
+          <button class="btn-gold" id="chatSendBtn">Send</button>
+        </div>
+      </div>
+      <div class="panel-tab-body scroll hidden" id="tabEmoji">
+        <div class="gift-row" id="reactList"></div>
+        <div class="hint">Everyone at the table sees it float over the table — and in chat.</div>
+      </div>
+      <div class="panel-tab-body scroll hidden" id="tabGift">
+        <div class="gift-step-label">Send a gift to:</div>
+        <div class="gift-row" id="giftPlayers"></div>
+        <div class="gift-step-label">Pick a gift:</div>
+        <div class="gift-row" id="giftList"></div>
       </div>
     </div>
 
-    <!-- Gift picker sheet -->
-    <div id="giftSheet" class="hidden">
-      <div class="sheet-head"><span>🎁 Send a gift</span><button type="button" class="sheet-close" id="giftCloseBtn" aria-label="Close gifts">✕</button></div>
-      <div class="gift-step-label">Send a gift to:</div>
-      <div class="gift-row" id="giftPlayers"></div>
-      <div class="gift-step-label">Pick a gift:</div>
-      <div class="gift-row" id="giftList"></div>
-    </div>
-
-    <!-- Quick reaction picker (emoji wheel) -->
-    <div id="reactSheet" class="hidden">
-      <div class="sheet-head"><span>😀 Quick reaction</span><button type="button" class="sheet-close" id="reactCloseBtn" aria-label="Close reactions">✕</button></div>
-      <div class="gift-row" id="reactList"></div>
-      <div class="hint">Everyone at the table sees it float over the table — and in chat.</div>
+    <!-- Voice controls: own mic on/off + mute each player separately -->
+    <div id="voiceSheet" class="hidden">
+      <div class="sheet-head"><span>🎤 Voice</span><button type="button" class="sheet-close" id="voiceCloseBtn" aria-label="Close voice controls">✕</button></div>
+      <div id="voiceRows"></div>
+      <div class="hint">Mute one player and you stop hearing only them — everyone else still comes through. They don't get told.</div>
     </div>
 
     <div class="btnrow">
@@ -753,8 +805,20 @@ let lastCode = localStorage.getItem('cp_code') || '';
 let selectedCard = null; // {suit, rank} currently lifted in hand
 let lastAutoPlayTs = 0; // last timeout auto-play we've already flashed
 let lastAutoTrumpTs = 0; // last timeout trump auto-pick we've already flashed
-let prevHandCount = 0; // cards shown last render — new arrivals animate in
-let prevHandKey = ''; // match:hand — reset deal animation each hand
+let prevHandKeys = new Set(); // card keys shown last render — new arrivals animate in
+let prevHandKey = ''; // match:hand — reset deal animation + manual order each hand
+// Manual card arranging: cards arrive sorted by suit/rank (server order).
+// Drag a card sideways to put it where you want; that order then sticks
+// for the whole hand, and later-dealt cards append at the end.
+let manualOrder = null; // array of card keys, once the player rearranges
+const cardKey = (c) => c.suit + c.rank;
+function displayHand(cards) {
+  if (!manualOrder) return cards; // default: sorted as dealt by the server
+  const byKey = new Map(cards.map((c) => [cardKey(c), c]));
+  const ordered = manualOrder.filter((k) => byKey.has(k)).map((k) => byKey.get(k));
+  const seen = new Set(ordered.map(cardKey));
+  return ordered.concat(cards.filter((c) => !seen.has(cardKey(c)))); // new cards append
+}
 let autoPlayFlash = null; // {text, until} — "Time's up" message shown briefly
 
 // Per-player look preferences (this device only — other players unaffected)
@@ -1030,8 +1094,7 @@ function leaveTable() {
   socket.emit('leaveTable');
   chatLog = []; lastChatKey = ''; renderChat();
   setChatOpen(false); chatUnread = 0; updateChatHeader();
-  $('giftSheet').classList.add('hidden');
-  $('reactSheet').classList.add('hidden');
+  $('voiceSheet').classList.add('hidden');
   $('settingsSheet').classList.add('hidden');
   state = null;
   localStorage.removeItem('cp_code');
@@ -1228,7 +1291,9 @@ function renderGame() {
   // disconnected player).
   let status = '';
   if (state.status === 'dealing') {
-    status = 'Dealing cards…';
+    status = state.dealingSeat != null
+      ? `🂠 Dealing to ${seatName(state.dealingSeat)}…`
+      : 'Dealing cards…';
   } else if (state.status === 'playing') {
     if (state.turnSeat == null) status = 'Trick complete…';
     else {
@@ -1248,7 +1313,7 @@ function renderGame() {
   const banner = $('turnBanner');
   if (state.status === 'playing' && state.turnSeat === you) {
     banner.className = 'mine';
-    banner.textContent = 'YOUR TURN — tap a card to lift it, tap again (or drag up) to play';
+    banner.textContent = '▶ YOUR TURN — tap a card, tap again to play';
   } else if (state.status === 'playing' && state.turnSeat != null) {
     banner.className = 'theirs';
     banner.textContent = `${seatName(state.turnSeat)}'s turn`;
@@ -1278,7 +1343,8 @@ function renderGame() {
     if (voiceSeats.includes(seat)) badges += '<span class="badge">🎤</span>';
     const tricks = state.tricksWonBySeat ? state.tricksWonBySeat[seat] : 0;
     const teamCls = s.team === myTeam ? 'team-us' : 'team-them';
-    html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''} ${teamCls}" data-seat="${seat}">` +
+    const isDealing = state.status === 'dealing' && state.dealingSeat === seat;
+    html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''}${isDealing ? ' dealing' : ''} ${teamCls}" data-seat="${seat}">` +
       `<div class="avatar">${avatarHTML(s)}${isTurn ? `<span class="seat-count"></span>` : ''}</div>` +
       `<div class="nm">${esc(s.name)}${seat === you ? ' (you)' : ''}</div>` +
       `<div class="counts">🂠 ${s.cardCount} · 🏆 ${tricks}${badges}</div></div>`;
@@ -1288,6 +1354,10 @@ function renderGame() {
   for (const p of state.currentTrick) {
     const rel = (p.seat - you + 4) % 4;
     html += `<div class="trickcard ${tcClass[rel]}${p.seat === winSeat ? ' winning' : ''}">${cardHTML(p.card, true)}</div>`;
+  }
+  if (state.status === 'dealing' && state.dealingSeat != null) {
+    const rel = (state.dealingSeat - you + 4) % 4;
+    html += `<div class="deal-fly deal-rel-${rel}"></div>`;
   }
   $('tableArea').innerHTML = html;
 
@@ -1303,87 +1373,103 @@ function renderGame() {
     $('trumpPick').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  // My hand — fan-shaped, slightly overlapping; tap lifts a card, tap again
-  // (or drag it up) plays it.
+  // My hand — fan-shaped, slightly overlapping. Gestures:
+  //   tap            = lift a card, tap again to play (or pick trump)
+  //   drag up        = play the card
+  //   drag sideways  = rearrange your cards (order sticks for the hand)
   const legal = legalForMe();
   const isLegal = (c) => legal.some((l) => l.suit === c.suit && l.rank === c.rank);
   const myTurn = state.status === 'playing' && state.turnSeat === you;
   if (!myTurn) selectedCard = null;
   if (selectedCard && !isLegal(selectedCard)) selectedCard = null;
-  const handCards = state.yourHand || [];
+  const handCards = displayHand(state.yourHand || []);
   $('myHandLabel').textContent = `Your cards (${handCards.length})` +
     (iChoose ? ' — tap one of your 5 cards to choose the trump colour'
-      : (myTurn ? ' — tap a card to lift it, tap again to play'
-      : (state.status === 'dealing' ? ' — dealing…' : '')));
-  // During the staged deal, show face-down backs for cards not yet dealt.
+      : (myTurn ? ' — tap to lift, tap again to play · drag ↔ to arrange'
+      : (state.status === 'dealing' ? ' — dealing…' : ' · drag ↔ to arrange')));
+  // Face-down backs for the rest of the current deal round (5 / 9 / 13).
+  const roundTarget = handCards.length < 5 ? 5 : handCards.length < 9 ? 9 : 13;
   const backs = (state.status === 'trump' || state.status === 'dealing')
-    ? Math.max(0, 13 - handCards.length) : 0;
+    ? Math.max(0, roundTarget - handCards.length) : 0;
   const total = handCards.length + backs;
   const mid = (total - 1) / 2;
   const fanStyle = (i) => `--fan: rotate(${((i - mid) * 2.4).toFixed(1)}deg) translateY(${(Math.abs(i - mid) * 1.8).toFixed(1)}px)`;
-  // Staged deal (5 → trump pause → 4 → pause → 4): cards that just arrived
-  // animate in one by one. Count only ever grows during a deal; playing a
-  // card shrinks it, which must not re-animate the rest of the hand.
+  // Cards that just arrived this deal step animate in one by one.
   const handKey = `${state.matchNumber || 0}:${state.handNumber}`;
-  if (handKey !== prevHandKey) { prevHandKey = handKey; prevHandCount = 0; }
-  const newFrom = handCards.length > prevHandCount ? prevHandCount : handCards.length;
+  if (handKey !== prevHandKey) { prevHandKey = handKey; prevHandKeys = new Set(); manualOrder = null; }
+  let newIdx = 0;
   $('myHand').innerHTML = handCards.map((c, i) => {
     const ok = myTurn && isLegal(c);
     const sel = selectedCard && selectedCard.suit === c.suit && selectedCard.rank === c.rank;
-    const dealt = i >= newFrom ? ` dealt" style="${fanStyle(i)};animation-delay:${(i - newFrom) * 70}ms` : `" style="${fanStyle(i)}`;
+    const isNew = !prevHandKeys.has(cardKey(c));
+    const dealt = isNew ? ` dealt" style="${fanStyle(i)};animation-delay:${(newIdx++) * 90}ms` : `" style="${fanStyle(i)}`;
     return `<div class="pcard${isRed(c.suit) ? ' red' : ''}${ok ? ' playable' : ' disabled'}${sel ? ' selected' : ''}${iChoose ? ' choosable' : ''}${dealt}" ` +
-      `data-suit="${c.suit}" data-rank="${c.rank}">` + cardInner(c) + `</div>`;
+      `data-suit="${c.suit}" data-rank="${c.rank}" data-idx="${i}">` + cardInner(c) + `</div>`;
   }).join('') + Array.from({ length: backs }, (_, k) =>
     `<div class="pcard back" style="${fanStyle(handCards.length + k)}"></div>`).join('');
-  prevHandCount = handCards.length;
+  prevHandKeys = new Set(handCards.map(cardKey));
   const playEl = (el) => {
     selectedCard = null;
     socket.emit('playCard', { card: { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) } }, ackError);
   };
-  $('myHand').querySelectorAll('.pcard.playable').forEach((el) => {
-    let startY = 0;
-    let dy = 0;
+  const STEP_PX = 26; // horizontal distance between neighbouring cards in the fan
+  $('myHand').querySelectorAll('.pcard[data-suit]').forEach((el) => {
+    const playable = el.classList.contains('playable');
+    const choosable = el.classList.contains('choosable');
+    let startX = 0, startY = 0, dx = 0, dy = 0, mode = null; // mode: 'reorder' | 'play'
     el.addEventListener('pointerdown', (e) => {
-      startY = e.clientY;
-      dy = 0;
+      startX = e.clientX; startY = e.clientY; dx = 0; dy = 0; mode = null;
       el.setPointerCapture(e.pointerId);
       el.style.transition = 'none';
     });
     el.addEventListener('pointermove', (e) => {
+      dx = e.clientX - startX;
       dy = e.clientY - startY;
-      if (dy < 0) el.style.transform = (prefs.handLayout === 'straight' ? '' : 'var(--fan, none) ') + `translateY(${dy}px)`;
+      if (!mode) {
+        if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy)) mode = 'reorder';
+        else if (playable && dy < -14 && Math.abs(dy) >= Math.abs(dx)) mode = 'play';
+      }
+      if (mode === 'reorder') {
+        el.classList.add('dragging');
+        el.style.transform = `translate(${dx}px, -18px)`;
+      } else if (mode === 'play') {
+        el.style.transform = (prefs.handLayout === 'straight' ? '' : 'var(--fan, none) ') +
+          `translateY(${Math.min(0, dy)}px)`;
+      }
     });
     const finish = () => {
       el.style.transition = '';
       el.style.transform = '';
-      if (dy < -36) { playEl(el); return; } // dragged up — play it
-      if (Math.abs(dy) < 8) { // a tap: lift to select, tap again to play
+      el.classList.remove('dragging');
+      if (mode === 'reorder') {
+        // Commit the new position; order sticks for the rest of the hand.
+        const from = parseInt(el.dataset.idx, 10);
+        const to = Math.max(0, Math.min(handCards.length - 1, from + Math.round(dx / STEP_PX)));
+        if (to !== from) {
+          const keys = handCards.map(cardKey);
+          keys.splice(to, 0, keys.splice(from, 1)[0]);
+          manualOrder = keys;
+        }
+        renderGame();
+        return;
+      }
+      if (mode === 'play') {
+        if (dy < -36) playEl(el); // dragged up far enough — play it
+        else renderGame(); // snapped back
+        return;
+      }
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) { // a tap
+        if (choosable) { chooseTrump(el.dataset.suit); return; }
+        if (!playable) return;
         const card = { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) };
         if (selectedCard && selectedCard.suit === card.suit && selectedCard.rank === card.rank) playEl(el);
         else { selectedCard = card; renderGame(); }
       }
     };
     el.addEventListener('pointerup', finish);
-    el.addEventListener('pointercancel', () => { el.style.transition = ''; el.style.transform = ''; });
-  });
-  // Tap one of your first 5 cards to choose its suit as trump (Rang).
-  // Single tap, no confirm — first tap wins (see chooseTrump guard).
-  // Card backs are never choosable (they carry no suit and get no
-  // handler), and these handlers only exist while status is 'trump':
-  // once play starts, renderGame rebuilds the hand and only the play
-  // handlers above are attached.
-  $('myHand').querySelectorAll('.pcard.choosable').forEach((el) => {
-    let startX = 0, startY = 0;
-    el.addEventListener('pointerdown', (e) => {
-      startX = e.clientX; startY = e.clientY;
-      el.setPointerCapture(e.pointerId);
+    el.addEventListener('pointercancel', () => {
+      el.style.transition = ''; el.style.transform = ''; el.classList.remove('dragging');
     });
-    el.addEventListener('pointerup', (e) => {
-      if (Math.abs(e.clientX - startX) < 8 && Math.abs(e.clientY - startY) < 8) {
-        chooseTrump(el.dataset.suit);
-      }
-    });
-    el.addEventListener('pointercancel', () => {});
   });
 
   renderResultOverlay();
@@ -1495,22 +1581,30 @@ function setChatOpen(open) {
   chatOpen = open;
   $('chatSheet').classList.toggle('hidden', !open);
   if (open) {
+    $('voiceSheet').classList.add('hidden');
     chatUnread = 0;
     updateChatHeader();
     $('chatMessages').scrollTop = $('chatMessages').scrollHeight;
   }
 }
+// One panel, three tabs: text / emoji / gift.
+function setPanelTab(tab) {
+  for (const [btn, body] of [['tabTextBtn', 'tabText'], ['tabEmojiBtn', 'tabEmoji'], ['tabGiftBtn', 'tabGift']]) {
+    const active = body === tab;
+    $(btn).classList.toggle('sel', active);
+    $(body).classList.toggle('hidden', !active);
+  }
+  if (tab === 'tabEmoji') renderReactPicker();
+  if (tab === 'tabGift') renderGiftPicker();
+  if (tab === 'tabText') $('chatMessages').scrollTop = $('chatMessages').scrollHeight;
+}
+$('tabTextBtn').addEventListener('click', () => setPanelTab('tabText'));
+$('tabEmojiBtn').addEventListener('click', () => setPanelTab('tabEmoji'));
+$('tabGiftBtn').addEventListener('click', () => setPanelTab('tabGift'));
 $('chatBtn').addEventListener('click', () => setChatOpen(!chatOpen));
 $('chatCloseBtn').addEventListener('click', () => setChatOpen(false));
 
 // ---------- Virtual gifts (free) ----------
-
-$('giftBtn').addEventListener('click', () => {
-  const p = $('giftSheet');
-  p.classList.toggle('hidden');
-  if (!p.classList.contains('hidden')) renderGiftPicker();
-});
-$('giftCloseBtn').addEventListener('click', () => $('giftSheet').classList.add('hidden'));
 
 function renderGiftPicker() {
   if (!state) return;
@@ -1527,7 +1621,7 @@ function renderGiftPicker() {
   $('giftList').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
     if (giftToSeat == null) return; // pick a player first
     socket.emit('gift', { toSeat: giftToSeat, giftId: b.dataset.gift }, ackError);
-    $('giftSheet').classList.add('hidden');
+    setChatOpen(false);
   }));
 }
 
@@ -1550,18 +1644,12 @@ socket.on('gift', (g) => {
 // ---------- Quick reactions (emoji wheel) ----------
 
 const REACT_EMOJIS = ['👍', '😂', '👏', '😮', '🔥', '🙏', '😢', '🎉'];
-$('reactBtn').addEventListener('click', () => {
-  const p = $('reactSheet');
-  p.classList.toggle('hidden');
-  if (!p.classList.contains('hidden')) renderReactPicker();
-});
-$('reactCloseBtn').addEventListener('click', () => $('reactSheet').classList.add('hidden'));
 function renderReactPicker() {
   $('reactList').innerHTML = REACT_EMOJIS.map((e) =>
     `<button class="btn-ghost" data-emoji="${e}" style="font-size:26px">${e}</button>`).join('');
   $('reactList').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
     socket.emit('react', { emoji: b.dataset.emoji }, ackError);
-    $('reactSheet').classList.add('hidden');
+    setChatOpen(false);
   }));
 }
 socket.on('react', (r) => {
@@ -1612,7 +1700,6 @@ function openSettings() {
   $('settingsSheet').classList.remove('hidden');
 }
 $('settingsBtn').addEventListener('click', openSettings);
-$('settingsBtnGame').addEventListener('click', openSettings);
 $('settingsCloseBtn').addEventListener('click', () => $('settingsSheet').classList.add('hidden'));
 
 // ---------- Voice chat (WebRTC mesh; signaling via Socket.IO) ----------
@@ -1621,6 +1708,7 @@ let voiceOn = false;
 let localStream = null;
 let audioCtx = null;
 let voiceSeats = []; // seats in voice, from the server
+const mutedSeats = new Set(); // seats I chose not to hear (client-side only)
 const peers = new Map(); // seat -> RTCPeerConnection
 const analysers = new Map(); // seat -> {an, data} for the speaking highlight
 
@@ -1628,9 +1716,49 @@ function updateVoiceBtn() {
   const b = $('voiceBtn');
   b.textContent = '🎤';
   b.classList.toggle('on', voiceOn);
-  const label = voiceOn ? 'Voice chat: On (tap to turn off)' : 'Voice chat: Off (tap to turn on)';
+  const label = voiceOn ? 'Voice controls — your mic is ON' : 'Voice controls — your mic is off';
   b.title = label;
   b.setAttribute('aria-label', label);
+  if (!$('voiceSheet').classList.contains('hidden')) renderVoiceSheet();
+}
+
+// Per-player mute: silence only that seat's incoming audio element.
+// The other players keep coming through; nobody is told.
+function setSeatMuted(seat, muted) {
+  if (muted) mutedSeats.add(seat); else mutedSeats.delete(seat);
+  const el = document.getElementById('voice-audio-' + seat);
+  if (el) el.muted = muted;
+  renderVoiceSheet();
+}
+
+function renderVoiceSheet() {
+  const box = $('voiceRows');
+  if (!box) return;
+  let html = `<div class="voice-row"><span><span class="vname">Your mic</span><br>` +
+    `<span class="vsub">${voiceOn ? 'On — others can hear you' : 'Off — tap to join voice'}</span></span>` +
+    `<button type="button" class="${voiceOn ? 'btn-gold' : 'btn-ghost'}" id="myMicBtn">${voiceOn ? 'Turn off' : 'Turn on'}</button></div>`;
+  if (state) {
+    for (let seat = 0; seat < 4; seat++) {
+      if (seat === state.you) continue;
+      const pl = state.seats[seat];
+      if (!pl) continue;
+      const muted = mutedSeats.has(seat);
+      const sub = pl.isBot ? 'Bot — no voice'
+        : voiceSeats.includes(seat) ? (muted ? 'In voice — you muted them' : 'In voice')
+        : 'Not in voice yet';
+      html += `<div class="voice-row"><span><span class="vname">${esc(pl.name)}</span><br>` +
+        `<span class="vsub">${sub}</span></span>` +
+        (pl.isBot ? '' :
+          `<button type="button" class="${muted ? 'muted' : 'btn-ghost'}" data-mute-seat="${seat}">${muted ? '🔇 Muted' : '🔊 Hear'}</button>`) +
+        `</div>`;
+    }
+  }
+  box.innerHTML = html;
+  $('myMicBtn').addEventListener('click', toggleVoice);
+  box.querySelectorAll('[data-mute-seat]').forEach((b) => b.addEventListener('click', () => {
+    const seat = parseInt(b.dataset.muteSeat, 10);
+    setSeatMuted(seat, !mutedSeats.has(seat));
+  }));
 }
 
 function setVoiceHint(msg) { $('voiceHint').textContent = msg || ''; }
@@ -1653,7 +1781,7 @@ setInterval(() => {
     let sum = 0;
     for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; sum += v * v; }
     const el = document.querySelector(`.seatbox[data-seat="${seat}"]`);
-    if (el) el.classList.toggle('speaking', Math.sqrt(sum / data.length) > 0.02);
+    if (el) el.classList.toggle('speaking', !mutedSeats.has(seat) && Math.sqrt(sum / data.length) > 0.02);
   });
 }, 200);
 
@@ -1679,6 +1807,7 @@ function createPeer(seat) {
       document.body.appendChild(audio);
     }
     audio.srcObject = e.streams[0];
+    audio.muted = mutedSeats.has(seat);
     audio.play().catch(() => {});
     setupAnalyser(seat, e.streams[0]);
   };
@@ -1735,11 +1864,18 @@ async function toggleVoice() {
     });
   });
 }
-$('voiceBtn').addEventListener('click', toggleVoice);
+$('voiceBtn').addEventListener('click', () => {
+  const sheet = $('voiceSheet');
+  const opening = sheet.classList.contains('hidden');
+  sheet.classList.toggle('hidden', !opening);
+  if (opening) { setChatOpen(false); renderVoiceSheet(); }
+});
+$('voiceCloseBtn').addEventListener('click', () => $('voiceSheet').classList.add('hidden'));
 
 socket.on('voiceState', ({ code, seats }) => {
   if (code && (!state || code !== state.code)) return; // other table's voice
   voiceSeats = seats || [];
+  if (!$('voiceSheet').classList.contains('hidden')) renderVoiceSheet();
   peers.forEach((pc, seat) => {
     if (!voiceSeats.includes(seat)) {
       try { pc.close(); } catch (e) {}

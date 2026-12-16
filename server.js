@@ -39,6 +39,11 @@ const BOT_DELAY_MS = parseInt(process.env.BOT_DELAY_MS || '800', 10);
 const TRICK_DELAY_MS = parseInt(process.env.TRICK_DELAY_MS || '1200', 10);
 const TURN_SECONDS = Math.max(1, parseInt(process.env.TURN_SECONDS || '30', 10) || 30);
 const TRUMP_SECONDS = Math.max(1, parseInt(process.env.TRUMP_SECONDS || '30', 10) || 30);
+// Dealing pace: one player receives their cards, then this pause while
+// everyone looks, then the next player — like a real table. Rounds are
+// 5 → (trump call) → 4 → 4, dealt player by player clockwise from the
+// trump caller. 2500 ms ≈ deliberate but not boring; tweak here or via env.
+const DEAL_STEP_MS = Math.max(0, parseInt(process.env.DEAL_STEP_MS || '2500', 10) || 0);
 
 const SUITS = ['S', 'H', 'D', 'C'];
 const SUIT_NAMES = { S: 'Spades', H: 'Hearts', D: 'Diamonds', C: 'Clubs' };
@@ -169,6 +174,7 @@ function publicState(table, forSeat) {
       team: teamOf(i),
     } : null)),
     dealerSeat: table.dealerSeat,
+    dealingSeat: table.dealingSeat != null ? table.dealingSeat : null, // seat receiving cards right now
     trumpChooserSeat: table.trumpChooserSeat,
     trumpSuit: table.trumpSuit,
     trumpSuitName: table.trumpSuit ? SUIT_NAMES[table.trumpSuit] : null,
@@ -323,9 +329,9 @@ function deal(table) {
     }
     break;
   }
-  // Cards are revealed in stages, like a real deal (see startHand and
-  // doChooseTrump): first 5 to the trump caller only, then 5 to everyone,
-  // then 4, then 4 — nobody sees all 13 cards at once.
+  // Cards are revealed player by player, like a real deal (see startHand
+  // and doChooseTrump): 5 to each player in turn, trump call, then 4 to
+  // each, then the final 4 to each — nobody gets all 13 at once.
   table.seats.forEach((s) => { s.revealed = 0; });
   table.notice = redealt ? 'Redealt — a player had no face cards.' : null;
 }
@@ -345,8 +351,6 @@ function startHand(table) {
   deal(table);
   table.trumpSuit = null;
   table.trumpChooserSeat = (table.dealerSeat + 1) % 4; // clockwise from dealer
-  // First deal: only the trump caller receives (sees) 5 cards and calls rang.
-  table.seats[table.trumpChooserSeat].revealed = 5;
   table.turnSeat = null;
   table.trickLeader = null;
   table.currentTrick = [];
@@ -355,10 +359,31 @@ function startHand(table) {
   table.tricksWonBySeat = [0, 0, 0, 0];
   table.trickNumber = 0;
   table.lastHandResult = null;
-  table.status = 'trump';
-  armTrumpTimer(table); // auto-pick if the caller stalls/disconnects
+  // Round 1: 5 cards to each player in turn, starting with the trump
+  // caller, DEAL_STEP_MS apart so everyone can look at their cards.
+  // Only then does the trump-call pause begin.
+  table.status = 'dealing';
+  const order = dealOrder(table);
+  table.dealingSeat = order[0];
   broadcast(table);
-  maybeBotAct(table);
+  table.dealTimers = order.map((seat, i) => setTimeout(() => {
+    table.seats[seat].revealed = 5;
+    if (i < order.length - 1) {
+      table.dealingSeat = order[i + 1];
+      broadcast(table);
+    } else {
+      table.dealingSeat = null;
+      table.status = 'trump';
+      armTrumpTimer(table); // auto-pick if the caller stalls/disconnects
+      broadcast(table);
+      maybeBotAct(table);
+    }
+  }, DEAL_STEP_MS * (i + 1)));
+}
+
+// Deal order: trump caller first, then clockwise around the table.
+function dealOrder(table) {
+  return [0, 1, 2, 3].map((k) => (table.trumpChooserSeat + k) % 4);
 }
 
 function doChooseTrump(table, seat, suit) {
@@ -369,19 +394,22 @@ function doChooseTrump(table, seat, suit) {
   table.trumpTimer = null;
   table.trumpDeadline = null;
   table.trumpSuit = suit;
-  // Rang is called. Now deal the rest in stages, like a real table:
-  // 5 cards to everyone else, then 4, then 4. Play starts after the last deal.
+  // Rang is called. Deal the rest player by player like a real table:
+  // 4 to each in turn, pause to look, final 4 to each in turn.
+  // Play starts only after the last player has their 13.
   table.status = 'dealing';
-  table.seats.forEach((s) => { s.revealed = Math.max(s.revealed, 5); });
+  const order = dealOrder(table);
+  const steps = [];
+  for (const target of [9, 13]) for (const s2 of order) steps.push({ seat: s2, target });
+  table.dealingSeat = steps[0].seat;
   broadcast(table);
-  // Paced like a real deal: 5 (above) → pause → 4 → pause → final 4.
-  table.dealTimers = [
-    setTimeout(() => {
-      table.seats.forEach((s) => { s.revealed = 9; });
+  table.dealTimers = steps.map((step, i) => setTimeout(() => {
+    table.seats[step.seat].revealed = step.target;
+    if (i < steps.length - 1) {
+      table.dealingSeat = steps[i + 1].seat;
       broadcast(table);
-    }, 800),
-    setTimeout(() => {
-      table.seats.forEach((s) => { s.revealed = 13; });
+    } else {
+      table.dealingSeat = null;
       table.status = 'playing';
       table.trickLeader = seat; // trump caller leads the first trick
       table.turnSeat = seat;
@@ -389,8 +417,8 @@ function doChooseTrump(table, seat, suit) {
       armTurnTimer(table);
       broadcast(table);
       maybeBotAct(table);
-    }, 1600),
-  ];
+    }
+  }, DEAL_STEP_MS * (i + 1)));
   return null;
 }
 
