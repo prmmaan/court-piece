@@ -2074,6 +2074,20 @@ function playTone(freq, at, dur, peak) {
   osc.start(at); osc.stop(at + dur + 0.05);
 }
 // Gentle chime on trick win; Ace/Rang wins get a little arpeggio.
+// Spoken rank call when a big card lands (Ace/King/Queen/Jack).
+// English test first; Punjabi/Hindi wording ready in I18N rank11-14.
+function announceRank(card) {
+  if (!card || card.rank < 11 || prefs.soundFx !== 'on') return;
+  try {
+    if (!('speechSynthesis' in window)) return;
+    const names = { 11: 'Jack', 12: 'Queen', 13: 'King', 14: 'Ace' };
+    const u = new SpeechSynthesisUtterance(names[card.rank]);
+    u.lang = 'en-CA'; u.rate = 1.05; u.pitch = 1.0;
+    u.volume = Math.max(0, Math.min(1, soundVolume / 100));
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  } catch (e) { /* ignore */ }
+}
 function playTrickChime(big) {
   if (prefs.soundFx !== 'on' || !audioReady()) return;
   try {
@@ -2528,6 +2542,7 @@ socket.on('state', (s) => {
       suitBurst(landedPlay.card, s.trumpSuit);
     }
     playCardSound(decisive);
+    announceRank(landedPlay.card);
   }
   // Trick just won (a seat's trick count went up): flash/pop-up.
   if (prevState && prevState.code === s.code && prevState.handNumber === s.handNumber &&
