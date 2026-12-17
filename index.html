@@ -1981,12 +1981,15 @@ let sfxMaster = null;   // master gain -> destination (volume slider)
 let noiseBuffer = null; // cached white-noise buffer for the card snap
 let musicTimer = null;
 let musicChordIdx = 0;
-const MUSIC_CHORDS = [ // soft C – Am – F – G pad progression
-  [261.63, 329.63, 392.00],
-  [220.00, 261.63, 329.63],
-  [174.61, 220.00, 261.63],
-  [196.00, 246.94, 293.66],
+// Game-style loop (not restaurant pad): plucky arpeggio + bass + tick.
+// 8 steps per bar at ~140bpm. Bars: C - G - Am - F, bright and playful.
+const MUSIC_BARS = [
+  { bass: 130.81, arp: [523.25, 659.25, 783.99, 659.25, 523.25, 659.25, 783.99, 1046.50] },
+  { bass: 98.00,  arp: [587.33, 783.99, 987.77, 783.99, 587.33, 783.99, 987.77, 1174.66] },
+  { bass: 110.00, arp: [523.25, 659.25, 880.00, 659.25, 523.25, 659.25, 880.00, 1046.50] },
+  { bass: 87.31,  arp: [523.25, 698.46, 880.00, 698.46, 523.25, 698.46, 880.00, 1046.50] },
 ];
+const MUSIC_STEP = 0.214; // seconds per 8th note (~140bpm)
 function ensureAudio() { // call ONLY from a user-gesture handler
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -2079,37 +2082,35 @@ function playTrickChime(big) {
     else { playTone(880.00, t, 0.5, 0.13); playTone(1174.66, t + 0.10, 0.55, 0.12); }
   } catch (e) { /* ignore */ }
 }
-function playMusicChord() {
+function playPluck(freq, at, dur, peak, type) {
+  const osc = audioCtx.createOscillator();
+  osc.type = type || 'square'; osc.frequency.value = freq;
+  const lp = audioCtx.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 3200;
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(peak, at + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  osc.connect(lp); lp.connect(g); g.connect(sfxMaster);
+  osc.start(at); osc.stop(at + dur + 0.05);
+}
+function playMusicChord() { // one bar of the game loop
   if (!audioReady()) return;
   try {
-    const t = audioCtx.currentTime;
-    const chord = MUSIC_CHORDS[musicChordIdx++ % MUSIC_CHORDS.length];
-    const lp = audioCtx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 1600;
-    lp.connect(sfxMaster);
-    chord.forEach((freq) => {
-      const osc = audioCtx.createOscillator();
-      osc.type = 'triangle'; osc.frequency.value = freq;
-      const g = audioCtx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      // Was 0.016 — inaudible on a phone speaker after master gain.
-      // 0.075/note x3 notes is light but clearly hearable.
-      g.gain.exponentialRampToValueAtTime(0.075, t + 1.2);
-      g.gain.setValueAtTime(0.075, t + 3.0);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 4.7);
-      osc.connect(g); g.connect(lp);
-      osc.start(t); osc.stop(t + 4.8);
+    const t = audioCtx.currentTime + 0.03;
+    const bar = MUSIC_BARS[musicChordIdx++ % MUSIC_BARS.length];
+    bar.arp.forEach((freq, i) => {
+      playPluck(freq, t + i * MUSIC_STEP, 0.20, i % 2 ? 0.030 : 0.042, 'square');
+      if (i % 2 === 0) playPluck(bar.bass, t + i * MUSIC_STEP, 0.34, 0.075, 'triangle');
+      if (i % 2 === 1) playPluck(1567.98, t + i * MUSIC_STEP, 0.05, 0.012, 'square'); // tick
     });
-    // Soft melody pluck over the pad so the music reads as music.
-    playTone(chord[2] * 2, t + 0.4, 1.6, 0.055);
-    playTone(chord[1] * 2, t + 2.2, 1.6, 0.045);
   } catch (e) { /* ignore */ }
 }
 function startMusic() { // from a gesture (Settings toggle / first tap)
   if (prefs.music !== 'on') return;
   if (musicTimer) { ensureAudio(); return; } // already looping; just re-unlock
   unlockAudioThen(() => { if (prefs.music === 'on') playMusicChord(); });
-  musicTimer = setInterval(playMusicChord, 4200);
+  musicTimer = setInterval(playMusicChord, MUSIC_STEP * 8 * 1000);
 }
 // Test chime from Settings — bypasses the card-sounds pref so the user
 // can verify speaker/silent-switch/volume in one tap.
