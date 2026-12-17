@@ -651,10 +651,10 @@
   }
   .rang-corner .rc-suit { font-size: 20px; line-height: 1; color: #f5c542; }
   .rang-corner.red .rc-suit { color: #ff5a6e; }
-  .rang-corner.tl { left: 14px; top: 12px; }
-  .rang-corner.tr { right: 14px; top: 12px; }
-  .rang-corner.bl { left: 14px; bottom: 12px; }
-  .rang-corner.br { right: 14px; bottom: 12px; }
+  .rang-corner.tl { left: 11%; top: 15%; }
+  .rang-corner.tr { right: 11%; top: 15%; }
+  .rang-corner.bl { left: 11%; bottom: 15%; }
+  .rang-corner.br { right: 11%; bottom: 15%; }
   .rang-emblem.none .emblem-suit { color: rgba(255,255,255,.07); text-shadow: none; }
   .rang-emblem.none .emblem-label { color: rgba(255,255,255,.45); }
 
@@ -2061,8 +2061,9 @@ function playCardSound(big) {
     src.buffer = noiseBuffer;
     const bp = audioCtx.createBiquadFilter();
     bp.type = 'bandpass'; bp.Q.value = 0.9;
-    bp.frequency.setValueAtTime(big ? 2600 : 1900, t);
-    bp.frequency.exponentialRampToValueAtTime(650, t + 0.13);
+    const vary = 0.82 + Math.random() * 0.45; // different snap every card
+    bp.frequency.setValueAtTime((big ? 2600 : 1900) * vary, t);
+    bp.frequency.exponentialRampToValueAtTime(650 * vary, t + 0.10 + Math.random() * 0.06);
     const g = audioCtx.createGain();
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(big ? 0.45 : 0.28, t + 0.018);
@@ -2072,7 +2073,7 @@ function playCardSound(big) {
     // Gentle table thump under the snap
     const osc = audioCtx.createOscillator();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(175, t);
+    osc.frequency.setValueAtTime(150 + Math.random() * 70, t);
     osc.frequency.exponentialRampToValueAtTime(92, t + 0.09);
     const og = audioCtx.createGain();
     og.gain.setValueAtTime(big ? 0.14 : 0.09, t);
@@ -2094,17 +2095,27 @@ function playTone(freq, at, dur, peak) {
 // Gentle chime on trick win; Ace/Rang wins get a little arpeggio.
 // Spoken rank call when a big card lands (Ace/King/Queen/Jack).
 // English test first; Punjabi/Hindi wording ready in I18N rank11-14.
-function announceRank(card) {
-  if (!card || card.rank < 11 || prefs.soundFx !== 'on') return;
+function speakLine(text, pitch) {
+  if (prefs.soundFx !== 'on') return;
   try {
     if (!('speechSynthesis' in window)) return;
-    const names = { 11: 'Jack', 12: 'Queen', 13: 'King', 14: 'Ace' };
-    const u = new SpeechSynthesisUtterance(names[card.rank]);
-    u.lang = 'en-CA'; u.rate = 1.05; u.pitch = 1.0;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-CA'; u.rate = 1.08; u.pitch = pitch || 1.0;
     u.volume = Math.max(0, Math.min(1, soundVolume / 100));
-    window.speechSynthesis.cancel();
     window.speechSynthesis.speak(u);
   } catch (e) { /* ignore */ }
+}
+function announceRank(card) {
+  if (!card || card.rank < 11) return;
+  const names = { 11: 'Jack!', 12: 'Queen!', 13: 'King!', 14: 'Ace!' };
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+  speakLine(names[card.rank], card.rank === 14 ? 1.25 : 1.05);
+}
+function announceTrick(name, mine) {
+  // Slight delay so the Ace/King call lands first, then who took it.
+  setTimeout(() => speakLine(
+    mine ? name + ' got the trick. Your team!' : name + ' got the trick.',
+    mine ? 1.15 : 0.9), 450);
 }
 function playTrickChime(big) {
   if (prefs.soundFx !== 'on' || !audioReady()) return;
