@@ -625,18 +625,36 @@
   }
   .rang-emblem .emblem-suit {
     font-size: clamp(130px, 42vw, 210px); line-height: .95;
-    color: rgba(245,197,66,.20);
+    color: rgba(245,197,66,.42);
     text-shadow: 0 0 34px rgba(245,197,66,.35), 0 2px 0 rgba(0,0,0,.25);
   }
   .rang-emblem.red .emblem-suit {
-    color: rgba(239,68,68,.30);
+    color: rgba(239,68,68,.52);
     text-shadow: 0 0 34px rgba(239,68,68,.40), 0 2px 0 rgba(0,0,0,.25);
   }
   .rang-emblem .emblem-label {
-    font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
-    color: rgba(255,248,220,.75); text-shadow: 0 1px 3px rgba(0,0,0,.8);
+    display: inline-block; font-size: 14px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;
+    color: #fff8dc; text-shadow: 0 1px 3px rgba(0,0,0,.9);
+    background: rgba(0,0,0,.55); border: 1.5px solid rgba(245,197,66,.8);
+    border-radius: 999px; padding: 3px 14px;
     margin-top: -6px; white-space: nowrap;
   }
+  /* Small Rang badges in all four table corners — visible at a glance
+     even when the game is fast and cards cover the centre emblem. */
+  .rang-corner {
+    position: absolute; z-index: 3; pointer-events: none; user-select: none;
+    display: flex; align-items: center; gap: 4px;
+    background: rgba(0,0,0,.60); border: 1.5px solid rgba(245,197,66,.85);
+    border-radius: 999px; padding: 2px 9px 2px 6px;
+    font-size: 12px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase;
+    color: #fff8dc; text-shadow: 0 1px 2px rgba(0,0,0,.9);
+  }
+  .rang-corner .rc-suit { font-size: 20px; line-height: 1; color: #f5c542; }
+  .rang-corner.red .rc-suit { color: #ff5a6e; }
+  .rang-corner.tl { left: 14px; top: 12px; }
+  .rang-corner.tr { right: 14px; top: 12px; }
+  .rang-corner.bl { left: 14px; bottom: 12px; }
+  .rang-corner.br { right: 14px; bottom: 12px; }
   .rang-emblem.none .emblem-suit { color: rgba(255,255,255,.07); text-shadow: none; }
   .rang-emblem.none .emblem-label { color: rgba(255,255,255,.45); }
 
@@ -2862,7 +2880,9 @@ function renderGame() {
   // Big Rang suit emblem in the centre of the table, behind played cards.
   let html = state.trumpSuit
     ? `<div class="rang-emblem${isRed(state.trumpSuit) ? ' red' : ''}"><div class="emblem-suit">${SUIT_SYM[state.trumpSuit]}</div>` +
-      `<div class="emblem-label">${esc(t('rangEmblem', { suit: suitName(state.trumpSuit), name: seatName(state.trumpChooserSeat) }))}</div></div>`
+      `<div class="emblem-label">${esc(t('rangEmblem', { suit: suitName(state.trumpSuit), name: seatName(state.trumpChooserSeat) }))}</div></div>` +
+      ['tl','tr','bl','br'].map((c) =>
+        `<div class="rang-corner ${c}${isRed(state.trumpSuit) ? ' red' : ''}"><span class="rc-suit">${SUIT_SYM[state.trumpSuit]}</span>${esc(suitName(state.trumpSuit))}</div>`).join('')
     : `<div class="rang-emblem none"><div class="emblem-suit">♠</div><div class="emblem-label">${esc(t('rangNotChosen'))}</div></div>`;
   for (let seat = 0; seat < 4; seat++) {
     const s = state.seats[seat];
