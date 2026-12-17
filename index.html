@@ -2105,11 +2105,13 @@ function speakLine(text, pitch) {
     window.speechSynthesis.speak(u);
   } catch (e) { /* ignore */ }
 }
-function announceRank(card) {
-  if (!card || card.rank < 11) return;
-  const names = { 11: 'Jack!', 12: 'Queen!', 13: 'King!', 14: 'Ace!' };
+function announceRank(card) { // voice EVERY card: "9 of hearts", "Ace of spades"
+  if (!card) return;
+  const names = { 11: 'Jack', 12: 'Queen', 13: 'King', 14: 'Ace' };
+  const suits = { S: 'spades', H: 'hearts', D: 'diamonds', C: 'clubs' };
+  const rank = names[card.rank] || String(card.rank);
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
-  speakLine(names[card.rank], card.rank === 14 ? 1.25 : 1.05);
+  speakLine(rank + ' of ' + (suits[card.suit] || ''), card.rank >= 11 ? 1.15 : 1.0);
 }
 function announceTrick(name, mine) {
   // Slight delay so the Ace/King call lands first, then who took it.
@@ -2143,9 +2145,19 @@ function playMusicChord() { // one bar of the game loop
     const t = audioCtx.currentTime + 0.03;
     const bar = MUSIC_BARS[musicChordIdx++ % MUSIC_BARS.length];
     bar.arp.forEach((freq, i) => {
-      playPluck(freq, t + i * MUSIC_STEP, 0.20, i % 2 ? 0.030 : 0.042, 'square');
-      if (i % 2 === 0) playPluck(bar.bass, t + i * MUSIC_STEP, 0.34, 0.075, 'triangle');
-      if (i % 2 === 1) playPluck(1567.98, t + i * MUSIC_STEP, 0.05, 0.012, 'square'); // tick
+      const at = t + i * MUSIC_STEP;
+      playPluck(freq, at, 0.20, i % 2 ? 0.045 : 0.060, 'square'); // tumbi riff
+      if (i % 2 === 0) playPluck(bar.bass, at, 0.34, 0.10, 'triangle');
+      if (i === 0 || i === 4) { // kick drum
+        const osc = audioCtx.createOscillator(); osc.type = 'sine';
+        osc.frequency.setValueAtTime(150, at);
+        osc.frequency.exponentialRampToValueAtTime(48, at + 0.16);
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.30, at);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + 0.20);
+        osc.connect(g); g.connect(sfxMaster); osc.start(at); osc.stop(at + 0.22);
+      }
+      if (i === 2 || i === 6) playPluck(2093.00, at, 0.07, 0.05, 'square'); // clap tick
     });
   } catch (e) { /* ignore */ }
 }
@@ -2427,18 +2439,7 @@ function showTrickWin(prev, cur, winnerSeat) {
   const myTeam = cur.you % 2;
   const name = cur.seats[winnerSeat] ? displayName(cur.seats[winnerSeat].name) : t('seatN', { n: winnerSeat + 1 });
   const banner = $('trickWinBanner');
-  if (banner) {
-    const winNote = isTrump && isAce ? t('aceOfRang') : isTrump ? t('rangTakes')
-      : isAce ? t('aceTakes') : '';
-    banner.innerHTML =
-      `<div class="tw-title">${esc(t('takesTrick', { name }))}</div>` +
-      `<div class="tw-sub">${card ? esc(cardFullName(card)) : ''}${winNote ? ' · ' + winNote : ''}` +
-      ` · ${esc(t('scoreUsThem', { us: cur.tricksWon[myTeam], them: cur.tricksWon[1 - myTeam] }))}</div>`;
-    banner.classList.toggle('big', big);
-    banner.classList.remove('hidden', 'pop');
-    void banner.offsetWidth; // restart the pop animation
-    banner.classList.add('pop');
-  }
+  if (banner) banner.classList.add('hidden'); // no flash banner — voice call instead
   if (card) {
     const ghost = document.createElement('div');
     ghost.className = 'trick-win-card';
