@@ -2095,6 +2095,17 @@ function playTone(freq, at, dur, peak) {
 // Gentle chime on trick win; Ace/Rang wins get a little arpeggio.
 // Spoken rank call when a big card lands (Ace/King/Queen/Jack).
 // English test first; Punjabi/Hindi wording ready in I18N rank11-14.
+let voicePrimed = false;
+function primeVoice() { // iOS: speech only works after a tap primes it
+  if (voicePrimed || !('speechSynthesis' in window)) return;
+  voicePrimed = true;
+  try {
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0; u.lang = 'en-CA';
+    window.speechSynthesis.speak(u);
+    window.speechSynthesis.resume();
+  } catch (e) { /* ignore */ }
+}
 function speakLine(text, pitch) {
   if (prefs.soundFx !== 'on') return;
   try {
@@ -2102,6 +2113,7 @@ function speakLine(text, pitch) {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-CA'; u.rate = 1.08; u.pitch = pitch || 1.0;
     u.volume = Math.max(0, Math.min(1, soundVolume / 100));
+    window.speechSynthesis.resume();
     window.speechSynthesis.speak(u);
   } catch (e) { /* ignore */ }
 }
@@ -2175,6 +2187,7 @@ function playTestSound() {
     const t = audioCtx.currentTime;
     [659.25, 880.00, 1046.50].forEach((f, i) => playTone(f, t + i * 0.12, 0.7, 0.18));
     setTimeout(() => playCardSound(true), 450);
+    primeVoice(); speakLine('Ace of spades!', 1.15);
   });
 }
 function stopMusic() {
@@ -2182,6 +2195,7 @@ function stopMusic() {
 }
 // First tap anywhere unlocks audio; if music was left on, it starts then.
 const unlockOnGesture = () => {
+  primeVoice();
   if (prefs.soundFx === 'on' || prefs.music === 'on') {
     ensureAudio();
     if (prefs.music === 'on') startMusic();
