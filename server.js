@@ -32,7 +32,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-app.use(express.static(__dirname));
+app.use(express.static(path.join(__dirname, 'public')));
 
 const PORT = process.env.PORT || 3000;
 const BOT_DELAY_MS = parseInt(process.env.BOT_DELAY_MS || '800', 10);
@@ -109,10 +109,11 @@ function makeSeat(name, isBot, avatar) {
 
 const tables = new Map();
 
-function newTable(hostName, rules, avatar) {
+function newTable(hostName, rules, avatar, gameType) {
   const code = makeCode();
   const table = {
     code,
+    gameType: ['court','bhabhi','seep'].includes(gameType) ? gameType : 'court',
     createdAt: Date.now(),
     lastActivity: Date.now(),
     hostSeat: 0,
@@ -151,6 +152,12 @@ function newTable(hostName, rules, avatar) {
     autoTrumpNotice: null, // {seat, name, suit, ts} of the last timed-out trump call
     turnDeadline: null, // epoch ms when the current human's turn auto-plays
     autoPlayNotice: null, // {seat, name, card, ts} of the last timed-out turn
+    // Bhabhi
+    safeSeats: [], bhabhiSeat: null, bhabhiCount: [0,0,0,0], firstTrick: true, wasteCount: 0,
+    // Seep
+    floor: [], houses: [], captured: [[],[]], seepDeck: [], bidValue: null,
+    bidderSeat: null, seepFirstPlay: false, lastCaptureSeat: null,
+    seepSweeps: [0,0], seepDealPoints: [0,0], seepPlays: 0,
   };
   table.seats[0] = makeSeat(hostName, false, avatar);
   tables.set(code, table);
@@ -160,6 +167,7 @@ function newTable(hostName, rules, avatar) {
 function publicState(table, forSeat) {
   return {
     code: table.code,
+    gameType: table.gameType,
     status: table.status,
     rules: table.rules,
     hostSeat: table.hostSeat,
@@ -198,6 +206,19 @@ function publicState(table, forSeat) {
     notice: table.notice,
     chat: table.chat,
     voiceSeats: [...table.voiceMembers],
+    safeSeats: table.safeSeats.slice(),
+    bhabhiSeat: table.bhabhiSeat,
+    bhabhiCount: table.bhabhiCount.slice(),
+    wasteCount: table.wasteCount,
+    floor: table.floor,
+    houses: table.houses,
+    capturedCounts: table.captured.map(c=>c.length),
+    capturedPoints: table.captured.map(c=>c.reduce((a,x)=>a+seepPoints(x),0)),
+    bidValue: table.bidValue,
+    bidderSeat: table.bidderSeat,
+    seepFirstPlay: table.seepFirstPlay,
+    seepSweeps: table.seepSweeps.slice(),
+    seepDealPoints: table.seepDealPoints.slice(),
   };
 }
 
@@ -230,6 +251,11 @@ function broadcastVoiceState(table) {
 
 function legalCards(table, seat) {
   const hand = table.seats[seat].hand;
+  if (table.gameType === 'seep') return hand.slice();
+  if (table.gameType === 'bhabhi' && table.firstTrick && table.currentTrick.length === 0) {
+    const ace = hand.filter(c=>c.suit==='S'&&c.rank===14);
+    if (ace.length) return ace;
+  }
   if (table.currentTrick.length === 0) return hand.slice();
   const led = table.currentTrick[0].card.suit;
   const follow = hand.filter((c) => c.suit === led);
@@ -242,6 +268,9 @@ function legalCards(table, seat) {
 function lowestLegalCard(table, seat) {
   const legal = legalCards(table, seat);
   if (!legal.length) return null;
+  if (table.gameType === 'seep') {
+    return legal.slice().sort((a,b)=>seepPoints(a)-seepPoints(b)||seepValue(a)-seepValue(b))[0];
+  }
   const nonTrump = legal.filter((c) => c.suit !== table.trumpSuit);
   const pool = nonTrump.length ? nonTrump : legal;
   return pool.slice().sort((a, b) => a.rank - b.rank)[0];
@@ -254,7 +283,7 @@ function armTurnTimer(table) {
   clearTimeout(table.turnTimer);
   table.turnTimer = null;
   table.turnDeadline = null;
-  if (table.status !== 'playing' || table.turnSeat == null) return;
+  if (!['playing','bid'].includes(table.status) || table.turnSeat == null) return;
   const s = table.seats[table.turnSeat];
   if (!s || s.isBot) return;
   const seat = table.turnSeat;
@@ -262,7 +291,8 @@ function armTurnTimer(table) {
   table.turnTimer = setTimeout(() => {
     table.turnTimer = null;
     table.turnDeadline = null;
-    if (table.status !== 'playing' || table.turnSeat !== seat) return;
+    if (!['playing','bid'].includes(table.status) || table.turnSeat !== seat) return;
+    if (table.status === 'bid') { doChooseBid(table, seat, botChooseBid(table, seat)); return; }
     const card = lowestLegalCard(table, seat);
     if (!card) return;
     table.autoPlayNotice = { seat, name: table.seats[seat].name, card, ts: Date.now() };
@@ -422,10 +452,11 @@ function doChooseTrump(table, seat, suit) {
   return null;
 }
 
-function doPlayCard(table, seat, card) {
+function doPlayCard(table, seat, card, sel) {
   if (table.status !== 'playing') return 'Game is not in play.';
   if (seat !== table.turnSeat) return 'Not your turn.';
   if (!card || !SUITS.includes(card.suit) || !(card.rank >= 2 && card.rank <= 14)) return 'Invalid card.';
+  if (table.gameType === 'seep') return doPlaySeep(table, seat, card, sel);
   const s = table.seats[seat];
   const idx = s.hand.findIndex((c) => c.suit === card.suit && c.rank === card.rank);
   if (idx === -1) return 'That card is not in your hand.';
@@ -434,16 +465,23 @@ function doPlayCard(table, seat, card) {
     return 'You must follow suit.';
   }
   s.hand.splice(idx, 1);
+  s.revealed = s.hand.length;
   table.currentTrick.push({ seat, card: { suit: card.suit, rank: card.rank } });
   table.notice = null;
-  if (table.currentTrick.length === 4) {
+  const bhabhiThulla = table.gameType==='bhabhi' && !table.firstTrick &&
+    card.suit !== table.currentTrick[0].card.suit;
+  const trickDone = table.gameType==='bhabhi'
+    ? (bhabhiThulla || table.currentTrick.length >= Math.min(4,
+        [0,1,2,3].filter(i=>table.seats[i].hand.length>0||table.currentTrick.some(p=>p.seat===i)).length))
+    : table.currentTrick.length === 4;
+  if (trickDone) {
     table.turnSeat = null;
     armTurnTimer(table); // clears the deadline — trick is complete
     broadcast(table); // let everyone see the full trick
     clearTimeout(table.trickTimer);
-    table.trickTimer = setTimeout(() => finishTrick(table), TRICK_DELAY_MS);
+    table.trickTimer = setTimeout(() => table.gameType==='bhabhi'?finishBhabhiTrick(table):finishTrick(table), TRICK_DELAY_MS);
   } else {
-    table.turnSeat = (seat + 1) % 4;
+    table.turnSeat = table.gameType==='bhabhi' ? nextActiveSeat(table, seat) : (seat + 1) % 4;
     armTurnTimer(table);
     broadcast(table);
     maybeBotAct(table);
@@ -513,6 +551,298 @@ function nextDealerSeat(table) {
   return (table.dealerSeat + 1) % 4;
 }
 
+
+// ---------- Bhabhi + Seep ----------
+function seepValue(c){ return c.rank===14?1:c.rank; } // A=1 J=11 Q=12 K=13 (rank stored 11..14, A=14)
+function seepPoints(c){
+  if(c.suit==='S') return seepValue(c);
+  if(c.rank===14) return 1;
+  if(c.suit==='D'&&c.rank===10) return 6;
+  return 0;
+}
+function resetCommon(table){
+  clearTimeout(table.turnTimer); table.turnTimer=null; table.turnDeadline=null;
+  clearTimeout(table.trumpTimer); table.trumpTimer=null; table.trumpDeadline=null;
+  if(table.dealTimers) table.dealTimers.forEach(clearTimeout); table.dealTimers=[];
+  table.autoPlayNotice=null; table.autoTrumpNotice=null;
+  table.trumpSuit=null; table.trumpChooserSeat=null; table.currentTrick=[];
+  table.currentHandTricks=[]; table.tricksWon=[0,0]; table.tricksWonBySeat=[0,0,0,0];
+  table.trickNumber=0; table.lastHandResult=null; table.notice=null;
+}
+function startBhabhi(table){
+  table.handNumber++; resetCommon(table);
+  const deck=shuffle(buildDeck());
+  table.seats.forEach(s=>{s.hand=[];s.revealed=13;});
+  for(let i=0;i<52;i++) table.seats[i%4].hand.push(deck[i]);
+  table.safeSeats=[]; table.bhabhiSeat=null; table.firstTrick=true; table.wasteCount=0;
+  const leader=table.seats.findIndex(s=>s.hand.some(c=>c.suit==='S'&&c.rank===14));
+  table.trickLeader=leader; table.turnSeat=leader; table.status='playing';
+  table.notice='Ace of Spades leads. Follow suit — thulla makes the highest card pick up.';
+  armTurnTimer(table); broadcast(table); maybeBotAct(table);
+}
+function bhabhiActive(table){ return [0,1,2,3].filter(i=>table.seats[i].hand.length>0); }
+function nextActiveSeat(table, from){
+  for(let k=1;k<=4;k++){ const i=(from+k)%4; if(table.seats[i].hand.length>0) return i; }
+  return null;
+}
+function finishBhabhiTrick(table){
+  const trick=table.currentTrick; if(!trick.length) return;
+  const led=trick[0].card.suit;
+  const thulla=!table.firstTrick && trick.some(p=>p.card.suit!==led);
+  const ledPlays=trick.filter(p=>p.card.suit===led);
+  const highest=ledPlays.slice().sort((a,b)=>b.card.rank-a.card.rank)[0];
+  let leader;
+  if(thulla){
+    trick.forEach(p=>table.seats[highest.seat].hand.push(p.card));
+    table.seats[highest.seat].revealed=table.seats[highest.seat].hand.length;
+    table.notice=`Thulla! ${table.seats[highest.seat].name} picks up ${trick.length} cards.`;
+    leader=highest.seat;
+  } else {
+    table.wasteCount+=trick.length;
+    table.notice='Saaf — trick cleared.';
+    leader=table.firstTrick?trick[0].seat:highest.seat;
+    if(table.seats[leader].hand.length===0) leader=nextActiveSeat(table,leader);
+  }
+  table.currentHandTricks.push({trick:table.trickNumber+1,plays:trick.map(p=>({seat:p.seat,card:p.card})),winnerSeat:highest.seat});
+  table.currentTrick=[]; table.trickNumber++; table.firstTrick=false;
+  table.safeSeats=[0,1,2,3].filter(i=>table.seats[i].hand.length===0);
+  const active=bhabhiActive(table);
+  if(active.length<=1){
+    table.bhabhiSeat=active.length?active[0]:leader;
+    table.bhabhiCount[table.bhabhiSeat]++;
+    table.status='handEnd'; table.turnSeat=null;
+    table.lastHandResult={gameType:'bhabhi',handNumber:table.handNumber,bhabhiSeat:table.bhabhiSeat,
+      bhabhiCount:table.bhabhiCount.slice(),winnerTeam:teamOf(table.bhabhiSeat),
+      tricksWon:[0,0],scoreAfter:table.score.slice(),trumpSuit:null,trumpChooserSeat:null,
+      kot:false,points:0,tricks:table.currentHandTricks};
+    armTurnTimer(table); broadcast(table); return;
+  }
+  if(leader==null||table.seats[leader].hand.length===0) leader=nextActiveSeat(table,highest.seat);
+  table.trickLeader=leader; table.turnSeat=leader;
+  armTurnTimer(table); broadcast(table); maybeBotAct(table);
+}
+
+function startSeep(table){
+  table.handNumber++; resetCommon(table);
+  table.floor=[]; table.houses=[]; table.captured=[[],[]];
+  table.seepSweeps=[0,0]; table.seepDealPoints=[0,0]; table.seepPlays=0;
+  table.bidValue=null; table.lastCaptureSeat=null; table.seepFirstPlay=false;
+  table.bidderSeat=(table.dealerSeat+1)%4;
+  // Redeal until bidder holds a 9..13 card to bid.
+  while(true){
+    const deck=shuffle(buildDeck());
+    table.seats.forEach(s=>{s.hand=[];s.revealed=0;});
+    table.seats[table.bidderSeat].hand=deck.slice(0,4);
+    table.floor=deck.slice(4,8); table.seepDeck=deck.slice(8);
+    if(table.seats[table.bidderSeat].hand.some(c=>seepValue(c)>=9)) break;
+  }
+  table.seats[table.bidderSeat].revealed=4;
+  table.status='bid'; table.turnSeat=table.bidderSeat;
+  table.notice='Bidder: bid 9 to 13 from your 4 cards.';
+  armTurnTimer(table); broadcast(table); maybeBotAct(table);
+}
+function botChooseBid(table,seat){
+  const vals=table.seats[seat].hand.map(seepValue).filter(v=>v>=9);
+  return vals.length?Math.max(...vals):9;
+}
+function doChooseBid(table,seat,value){
+  if(table.gameType!=='seep'||table.status!=='bid') return 'Not bidding right now.';
+  if(seat!==table.bidderSeat) return 'Only the bidder can bid.';
+  if(!(value>=9&&value<=13)) return 'Bid 9 to 13.';
+  if(!table.seats[seat].hand.some(c=>seepValue(c)===value)) return 'You must hold a card of your bid value.';
+  table.bidValue=value; table.status='playing'; table.seepFirstPlay=true; table.turnSeat=seat;
+  table.notice=`Bid ${value}. Build or capture a ${value} house, or throw the ${value}.`;
+  armTurnTimer(table); broadcast(table); maybeBotAct(table);
+  return null;
+}
+// Best set of disjoint loose-card groups each summing to v (max points, then cards).
+function bestCaptureGroups(loose,v){
+  const n=loose.length; let best={idx:[],points:-1,count:-1};
+  const subsets=[];
+  const total=1<<Math.min(n,20);
+  if(n>20) return best;
+  for(let mask=1;mask<total;mask++){
+    let sum=0; const idx=[];
+    for(let i=0;i<n;i++) if(mask>>i&1){sum+=seepValue(loose[i]);idx.push(i); if(sum>v)break;}
+    if(sum===v) subsets.push({mask,idx});
+  }
+  function rec(pos,used,idx,points){
+    if(pos>=subsets.length){
+      if(points>best.points||(points===best.points&&idx.length>best.count))
+        best={idx:idx.slice(),points,count:idx.length};
+      return;
+    }
+    rec(pos+1,used,idx,points);
+    const s=subsets[pos];
+    if(!(used&s.mask)){
+      rec(pos+1,used|s.mask,idx.concat(s.idx),
+        points+s.idx.reduce((a,i)=>a+seepPoints(loose[i]),0));
+    }
+  }
+  rec(0,0,[],0);
+  if(best.points<0) best={idx:[],points:0,count:0};
+  return best;
+}
+function seepCanCapture(table,card){
+  const v=seepValue(card);
+  return table.houses.some(h=>h.value===v)||bestCaptureGroups(table.floor,v).idx.length>0;
+}
+function finishSeepDeal(table){
+  // Remaining floor/houses go to last capturer's team.
+  if(table.lastCaptureSeat!=null){
+    const team=teamOf(table.lastCaptureSeat);
+    table.floor.forEach(c=>table.captured[team].push(c));
+    table.houses.forEach(h=>h.cards.forEach(c=>table.captured[team].push(c)));
+  }
+  table.floor=[]; table.houses=[];
+  const cardPts=table.captured.map(c=>c.reduce((a,x)=>a+seepPoints(x),0));
+  const dealPts=[cardPts[0]+table.seepSweeps[0]*50,cardPts[1]+table.seepSweeps[1]*50];
+  table.seepDealPoints=dealPts;
+  table.score=[table.score[0]+dealPts[0],table.score[1]+dealPts[1]];
+  let winnerTeam=dealPts[0]>=dealPts[1]?0:1;
+  let matchEnd=false;
+  if(cardPts[0]<9){winnerTeam=1;matchEnd=true;}
+  else if(cardPts[1]<9){winnerTeam=0;matchEnd=true;}
+  else if(Math.abs(table.score[0]-table.score[1])>=100){winnerTeam=table.score[0]>table.score[1]?0:1;matchEnd=true;}
+  table.status=matchEnd?'matchEnd':'handEnd'; table.turnSeat=null;
+  table.lastHandResult={gameType:'seep',handNumber:table.handNumber,winnerTeam,
+    tricksWon:dealPts.slice(),cardPoints:cardPts,sweeps:table.seepSweeps.slice(),
+    scoreAfter:table.score.slice(),trumpSuit:null,trumpChooserSeat:null,kot:false,points:0,tricks:[]};
+  armTurnTimer(table); broadcast(table);
+}
+function doPlaySeep(table,seat,card,sel){
+  const s=table.seats[seat];
+  const idx=s.hand.findIndex(c=>c.suit===card.suit&&c.rank===card.rank);
+  if(idx===-1) return 'That card is not in your hand.';
+  const v=seepValue(card);
+  const floorIdx=(sel&&Array.isArray(sel.floor))?[...new Set(sel.floor.filter(i=>Number.isInteger(i)&&table.floor[i]))]:[];
+  const houseIdx=(sel&&Number.isInteger(sel.house)&&table.houses[sel.house])?sel.house:null;
+  const selectedSum=floorIdx.reduce((a,i)=>a+seepValue(table.floor[i]),0);
+  const handAfter=s.hand.filter((_,i)=>i!==idx);
+  const holdsValue=(val)=>handAfter.some(c=>seepValue(c)===val);
+  const isFirst=table.seepFirstPlay&&seat===table.bidderSeat;
+
+  // Build a new house: played + selected loose = 9..13, keep capture card.
+  if(floorIdx.length&&houseIdx==null&&selectedSum+v>=9&&selectedSum+v<=13&&selectedSum+v!==v){
+    const H=selectedSum+v;
+    if(isFirst&&H!==table.bidValue) return `First play must make your bid house of ${table.bidValue}.`;
+    if(!holdsValue(H)) return `To build a ${H} house you must keep a ${H} card in hand.`;
+    s.hand.splice(idx,1);
+    const cards=floorIdx.map(i=>table.floor[i]).concat([card]);
+    table.floor=table.floor.filter((_,i)=>!floorIdx.includes(i));
+    table.houses.push({value:H,cards,ownerSeat:seat,cemented:false});
+    table.notice=`${s.name} built a house of ${H}.`;
+    return afterSeepPlay(table,seat,false);
+  }
+  // Add to a house: cement (add set = house value) or raise to new value.
+  if(houseIdx!=null){
+    const house=table.houses[houseIdx];
+    const addSum=selectedSum+v;
+    if(v===house.value&&!floorIdx.length){
+      // capture handled below
+    } else if(!house.cemented&&addSum===house.value){
+      if(!holdsValue(house.value)) return `Keep a ${house.value} card to take this house later.`;
+      s.hand.splice(idx,1);
+      floorIdx.map(i=>table.floor[i]).forEach(c=>house.cards.push(c));
+      house.cards.push(card);
+      table.floor=table.floor.filter((_,i)=>!floorIdx.includes(i));
+      house.cemented=true; house.ownerSeat=seat;
+      table.notice=`${s.name} cemented (pukka) the house of ${house.value}.`;
+      return afterSeepPlay(table,seat,false);
+    } else if(!house.cemented&&house.value+addSum>=9&&house.value+addSum<=13){
+      const H=house.value+addSum;
+      if(!holdsValue(H)) return `To raise this house to ${H} you must keep a ${H} card.`;
+      s.hand.splice(idx,1);
+      floorIdx.map(i=>table.floor[i]).forEach(c=>house.cards.push(c));
+      house.cards.push(card);
+      table.floor=table.floor.filter((_,i)=>!floorIdx.includes(i));
+      house.value=H; house.ownerSeat=seat;
+      table.notice=`${s.name} raised the house to ${H}.`;
+      return afterSeepPlay(table,seat,false);
+    } else if(v!==house.value){
+      return 'That does not build, raise, cement, or capture this house.';
+    }
+  }
+  // Capture: house(s) of value v + best loose groups. Mandatory if possible.
+  const captureHouses=table.houses.filter(h=>h.value===v);
+  const groups=bestCaptureGroups(table.floor,v);
+  if(captureHouses.length||groups.idx.length){
+    if(isFirst&&v!==table.bidValue) return `First play must use your bid value ${table.bidValue}.`;
+    if(floorIdx.length&&selectedSum!==v&&!floorIdx.every(i=>groups.idx.includes(i)))
+      return 'Selected floor cards must add up to your card to capture them.';
+    s.hand.splice(idx,1);
+    const team=teamOf(seat); const got=[card];
+    groups.idx.forEach(i=>got.push(table.floor[i]));
+    table.floor=table.floor.filter((_,i)=>!groups.idx.includes(i));
+    captureHouses.forEach(h=>h.cards.forEach(c=>got.push(c)));
+    table.houses=table.houses.filter(h=>h.value!==v);
+    got.forEach(c=>table.captured[team].push(c));
+    table.lastCaptureSeat=seat;
+    const cleared=table.floor.length===0&&table.houses.length===0;
+    const cardsLeft=table.seats.reduce((a,x)=>a+x.hand.length,0);
+    let sweepPts=0;
+    if(cleared&&cardsLeft>0){
+      sweepPts=isFirst?25:50;
+      table.seepSweeps[team]+=sweepPts/50;
+      table.notice=`SEEP! ${s.name} cleared the floor (+${sweepPts}).`;
+    } else {
+      table.notice=`${s.name} picked up ${got.length} cards.`;
+    }
+    return afterSeepPlay(table,seat,true);
+  }
+  // Throw loose — only when the card cannot capture.
+  if(floorIdx.length||houseIdx!=null) return 'Selected cards do not make a house or capture. Tap floor cards to clear selection, or play without selecting to throw.';
+  if(isFirst&&v!==table.bidValue) return `First play must use your bid value ${table.bidValue}, or build that house.`;
+  s.hand.splice(idx,1);
+  table.floor.push(card);
+  table.notice=`${s.name} threw ${card.rank===14?'A':card.rank} on the floor.`;
+  return afterSeepPlay(table,seat,false);
+}
+function afterSeepPlay(table,seat,captured){
+  table.seepPlays++;
+  if(table.seepFirstPlay&&seat===table.bidderSeat){
+    table.seepFirstPlay=false;
+    // Deal the rest: bidder +8, everyone else 12.
+    for(let k=0;k<8&&table.seepDeck.length;k++) table.seats[seat].hand.push(table.seepDeck.pop());
+    [0,1,2,3].forEach(i=>{ if(i!==seat) for(let k=0;k<12&&table.seepDeck.length;k++) table.seats[i].hand.push(table.seepDeck.pop()); });
+    table.seats.forEach(s=>s.revealed=s.hand.length);
+  } else {
+    table.seats.forEach(s=>s.revealed=s.hand.length);
+  }
+  if(table.seats.every(s=>s.hand.length===0)){ finishSeepDeal(table); return null; }
+  table.turnSeat=(seat+1)%4;
+  armTurnTimer(table); broadcast(table); maybeBotAct(table);
+  return null;
+}
+function botChooseSeepCard(table,seat){
+  const hand=table.seats[seat].hand;
+  if(table.seepFirstPlay&&seat===table.bidderSeat){
+    const bidCard=hand.find(c=>seepValue(c)===table.bidValue);
+    if(bidCard) return {card:bidCard,sel:{}};
+  }
+  let best=null,bestScore=-1;
+  for(const c of hand){
+    const v=seepValue(c);
+    const g=bestCaptureGroups(table.floor,v);
+    const housePts=table.houses.filter(h=>h.value===v)
+      .reduce((a,h)=>a+h.cards.reduce((x,y)=>x+seepPoints(y),0),0);
+    const score=g.points+housePts+(g.idx.length||housePts?5:0);
+    if(score>bestScore){bestScore=score;best=c;}
+  }
+  if(best&&bestScore>0) return {card:best,sel:{}};
+  const throwCard=hand.slice().sort((a,b)=>seepPoints(a)-seepPoints(b)||seepValue(a)-seepValue(b))[0];
+  return {card:throwCard,sel:{}};
+}
+function botChooseBhabhiCard(table,seat){
+  const legal=legalCards(table,seat);
+  if(table.currentTrick.length===0)
+    return legal.slice().sort((a,b)=>b.rank-a.rank)[0];
+  const led=table.currentTrick[0].card.suit;
+  const follow=legal.filter(c=>c.suit===led);
+  if(follow.length) return follow.slice().sort((a,b)=>a.rank-b.rank)[0];
+  return legal.slice().sort((a,b)=>b.rank-a.rank)[0]; // thulla: dump highest
+}
+
 // ---------- Bots (solo test only) ----------
 
 function botChooseTrump(hand) {
@@ -550,15 +880,19 @@ function maybeBotAct(table) {
   clearTimeout(table.botTimer);
   let actor = null;
   if (table.status === 'trump') actor = table.trumpChooserSeat;
-  else if (table.status === 'playing') actor = table.turnSeat;
+  else if (table.status === 'bid' || table.status === 'playing') actor = table.turnSeat;
   if (actor == null) return;
   const s = table.seats[actor];
   if (!s || !s.isBot) return;
   table.botTimer = setTimeout(() => {
     if (table.status === 'trump' && table.trumpChooserSeat === actor) {
       doChooseTrump(table, actor, botChooseTrump(table.seats[actor].hand.slice(0, table.seats[actor].revealed || 0)));
+    } else if (table.status === 'bid' && table.turnSeat === actor) {
+      doChooseBid(table, actor, botChooseBid(table, actor));
     } else if (table.status === 'playing' && table.turnSeat === actor) {
-      doPlayCard(table, actor, botChooseCard(table, actor));
+      if (table.gameType === 'seep') { const m=botChooseSeepCard(table,actor); doPlayCard(table, actor, m.card, m.sel); }
+      else if (table.gameType === 'bhabhi') doPlayCard(table, actor, botChooseBhabhiCard(table, actor));
+      else doPlayCard(table, actor, botChooseCard(table, actor));
     }
   }, BOT_DELAY_MS);
 }
@@ -618,12 +952,12 @@ io.on('connection', (socket) => {
     const name = cleanName(data && data.name);
     if (!name) return ack && ack({ error: 'Enter your name.' });
     leaveCurrentSeat(socket); // never seated at two tables at once
-    const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar));
+    const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar), data && data.gameType);
     table.seats[0].socketId = socket.id;
     table.seats[0].connected = true;
     socket.data.code = table.code;
     socket.data.seat = 0;
-    ack && ack({ ok: true, code: table.code, seat: 0 });
+    ack && ack({ ok: true, code: table.code, seat: 0, gameType: table.gameType });
     broadcast(table);
   });
 
@@ -720,12 +1054,15 @@ io.on('connection', (socket) => {
     if (table.status !== 'lobby') return ack && ack({ error: 'Game already started.' });
     if (table.seats.some((s) => !s)) return ack && ack({ error: 'Need 4 players (or fill empty seats with bots for a solo test).' });
     table.score = [0, 0];
+    table.bhabhiCount = [0,0,0,0];
     table.handNumber = 0;
     table.matchHistory = [];
     table.matchNumber = 1;
     table.dealerSeat = table.hostSeat;
     ack && ack({ ok: true });
-    startHand(table);
+    if (table.gameType === 'bhabhi') startBhabhi(table);
+    else if (table.gameType === 'seep') startSeep(table);
+    else startHand(table);
   });
 
   socket.on('chooseTrump', (data, ack) => {
@@ -738,7 +1075,14 @@ io.on('connection', (socket) => {
   socket.on('playCard', (data, ack) => {
     const { table, seat } = seatOf(socket);
     if (!table) return ack && ack({ error: 'Not at a table.' });
-    const err = doPlayCard(table, seat, data && data.card);
+    const err = doPlayCard(table, seat, data && data.card, data && data.sel);
+    ack && ack(err ? { error: err } : { ok: true });
+  });
+
+  socket.on('chooseBid', (data, ack) => {
+    const { table, seat } = seatOf(socket);
+    if (!table) return ack && ack({ error: 'Not at a table.' });
+    const err = doChooseBid(table, seat, data && data.value);
     ack && ack(err ? { error: err } : { ok: true });
   });
 
@@ -848,18 +1192,29 @@ io.on('connection', (socket) => {
     if (!table) return ack && ack({ error: 'Not at a table.' });
     if (seat !== table.hostSeat) return ack && ack({ error: 'Only the host can deal the next hand.' });
     if (table.status === 'handEnd') {
-      table.dealerSeat = nextDealerSeat(table);
       ack && ack({ ok: true });
-      startHand(table);
+      if (table.gameType === 'bhabhi') {
+        table.dealerSeat = table.bhabhiSeat!=null?table.bhabhiSeat:(table.dealerSeat+1)%4;
+        startBhabhi(table);
+      } else if (table.gameType === 'seep') {
+        table.dealerSeat = (table.dealerSeat+1)%4;
+        startSeep(table);
+      } else {
+        table.dealerSeat = nextDealerSeat(table);
+        startHand(table);
+      }
     } else if (table.status === 'matchEnd') {
       // Rematch: same table, same code, same players — fresh match.
       table.score = [0, 0];
       table.handNumber = 0;
       table.matchHistory = [];
       table.matchNumber++;
+      table.bhabhiCount = [0,0,0,0];
       table.dealerSeat = table.hostSeat;
       ack && ack({ ok: true });
-      startHand(table);
+      if (table.gameType === 'bhabhi') startBhabhi(table);
+      else if (table.gameType === 'seep') startSeep(table);
+      else startHand(table);
     } else {
       ack && ack({ error: 'Hand is still in progress.' });
     }

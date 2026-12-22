@@ -845,11 +845,27 @@
   .hist-trick { font-size: 13px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.12); line-height: 1.5; }
   .hist-trick b { color: var(--gold); }
   .scorebig { font-size: 22px; font-weight: 800; text-align: center; margin: 10px 0; }
+
+  .game-pick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:10px 0}
+  .game-pick button{font-size:19px;font-weight:800;padding:18px 6px;border-radius:14px;border:2px solid rgba(245,197,66,.45);background:rgba(255,255,255,.06);color:inherit;cursor:pointer}
+  .game-pick button.sel{background:#f5c542;color:#221a00;border-color:#fff}
+  .game-pick small{display:block;font-size:12px;font-weight:600;margin-top:5px;opacity:.85}
+  #seepFloor{margin:10px 0;padding:12px;border:2px dashed rgba(245,197,66,.55);border-radius:16px;background:rgba(0,0,0,.22)}
+  #seepFloor h3{margin:0 0 8px;font-size:19px}
+  .floor-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+  .floor-card{cursor:pointer;border-radius:12px;padding:3px}
+  .floor-card.sel{outline:4px solid #f5c542;background:rgba(245,197,66,.25)}
+  .house-box{cursor:pointer;border:2px solid #f5c542;border-radius:14px;padding:8px;background:rgba(245,197,66,.12);font-weight:800;text-align:center}
+  .house-box.sel{outline:4px solid #fff}
+  .house-cards{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;margin-top:5px}
+  #bidPick{margin:12px 0;padding:14px;border-radius:16px;background:rgba(245,197,66,.14);text-align:center}
+  .bidbtn{font-size:24px;font-weight:900;min-width:58px;padding:14px;margin:5px;border-radius:14px;border:2px solid #f5c542;background:#221a00;color:#f5c542;cursor:pointer}
+  .bidbtn:disabled{opacity:.3}
 </style>
 </head>
 <body>
 <header>
-  <h1>♠ Court Piece — Rang</h1>
+  <h1 id="appTitle">♠ Court Piece — Rang</h1>
   <span class="head-right">
     <button type="button" class="head-btn" id="settingsBtn" title="Settings" aria-label="Settings" data-i18n-title="settingsBtn" data-i18n-aria="settingsBtn">⚙️</button>
     <span id="connDot" title="connection" data-i18n-title="connection"></span>
@@ -891,7 +907,18 @@
     </div>
 
     <div class="card-box">
+      <h2>Pick a game · ਖੇਡ ਚੁਣੋ · खेल चुनो</h2>
+      <div class="game-pick" id="gamePick">
+        <button type="button" data-game="court" class="sel">♠ Court Piece<small>Rang · partners</small></button>
+        <button type="button" data-game="bhabhi">😅 Bhabhi<small>Thulla · last one loses</small></button>
+        <button type="button" data-game="seep">🏠 Seep<small>Houses · partners</small></button>
+      </div>
+      <div class="hint" id="gameHint">Court Piece: partners, Rang trump, first to the match target.</div>
+    </div>
+
+    <div class="card-box">
       <h2 data-i18n="createTable">Create a table</h2>
+      <div id="courtRules">
       <label for="targetSel" data-i18n="matchTarget">Match target — first to (points)</label>
       <select id="targetSel">
         <option value="5" data-i18n="points5">5 points</option>
@@ -906,6 +933,7 @@
       </select>
       <div class="checkrow"><input type="checkbox" id="kotChk" checked><label for="kotChk" style="margin:0" data-i18n="kotRule">Kot (all 13 tricks) = 2 points</label></div>
       <div class="checkrow"><input type="checkbox" id="redealChk"><label for="redealChk" style="margin:0" data-i18n="redealRule">Redeal if a player gets no face cards</label></div>
+      </div>
       <button class="btn-gold" id="createBtn" data-i18n="createBtn">Create table</button>
     </div>
 
@@ -922,7 +950,7 @@
   <!-- LOBBY -->
   <section id="screen-lobby" class="hidden">
     <div class="card-box">
-      <h2 style="text-align:center" data-i18n="tableCode">Table code</h2>
+      <h2 style="text-align:center" id="lobbyGame">Court Piece</h2><h2 style="text-align:center" data-i18n="tableCode">Table code</h2>
       <div class="bigcode" id="lobbyCode">-----</div>
       <div class="hint" style="text-align:center" data-i18n="shareCode">Share this code (or the invite link) with your 3 friends.</div>
       <button class="btn-ghost" id="copyLinkBtn" data-i18n="copyInvite">Copy invite link</button>
@@ -962,6 +990,9 @@
     </div>
 
     <div id="commentaryLine" aria-live="polite"></div>
+
+    <div id="seepFloor" class="hidden"></div>
+    <div id="bidPick" class="hidden"></div>
 
     <div id="myHandWrap">
       <div id="myHandLabel" data-i18n="yourCards">Your cards</div>
@@ -1914,6 +1945,22 @@ const SUIT_SYM = { S: '♠', H: '♥', D: '♦', C: '♣' };
 const RANK_LABEL = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
 
 let state = null;
+let selectedGame = 'court';
+let seepSelFloor = new Set();
+let seepSelHouse = null;
+const GAME_NAMES = { court:'♠ Court Piece — Rang', bhabhi:'😅 Bhabhi — Thulla', seep:'🏠 Seep — Sweep' };
+const GAME_HINTS = {
+  court:'Court Piece: partners, Rang trump, first to the match target.',
+  bhabhi:'Bhabhi: Ace of Spades starts. Follow suit. Cannot follow = thulla, highest card picks up. Last player with cards is Bhabhi.',
+  seep:'Seep: partners. Bid 9–13, build houses on the floor, pick up cards that add up. Spades score. Clear floor = Seep +50.'
+};
+document.querySelectorAll('#gamePick button').forEach(b=>b.addEventListener('click',()=>{
+  selectedGame=b.dataset.game;
+  document.querySelectorAll('#gamePick button').forEach(x=>x.classList.toggle('sel',x===b));
+  $('gameHint').textContent=GAME_HINTS[selectedGame];
+  $('courtRules').style.display=selectedGame==='court'?'block':'none';
+  $('appTitle').textContent=GAME_NAMES[selectedGame];
+}));
 let myName = localStorage.getItem('cp_name') || '';
 let lastCode = localStorage.getItem('cp_code') || '';
 let selectedCard = null; // {suit, rank} currently lifted in hand
@@ -2321,6 +2368,9 @@ function setCommentary(key, params) {
 // Client-side only, from fields the server already sends.
 function updateCommentary(prev, cur) {
   if (!cur || cur.status === 'lobby') return;
+  if (cur.gameType && cur.gameType !== 'court') {
+    commentarySpec = null; commentaryText = cur.notice || ''; renderCommentary(); return;
+  }
   const myTeam = cur.you % 2;
   const scoreParams = { us: cur.tricksWon[myTeam], them: cur.tricksWon[1 - myTeam] };
   const name = (seat) => (cur.seats[seat] ? displayName(cur.seats[seat].name) : t('seatN', { n: seat + 1 }));
@@ -2625,6 +2675,7 @@ $('createBtn').addEventListener('click', () => {
   setError('');
   socket.emit('createTable', {
     name,
+    gameType: selectedGame,
     avatar: myAvatar || undefined,
     rules: {
       matchTarget: parseInt($('targetSel').value, 10),
@@ -2730,6 +2781,10 @@ $('closeHistoryBtn').addEventListener('click', () => $('historyOverlay').classLi
 
 function openHistory() {
   if (!state) return;
+  if (state.gameType && state.gameType!=='court') {
+    $('historyBody').innerHTML='<p>'+esc(GAME_HINTS[state.gameType])+'</p>';
+    $('historyOverlay').classList.remove('hidden'); return;
+  }
   const hands = state.matchHistory || [];
   if (!hands.length) {
     $('historyBody').innerHTML = '<p>' + esc(t('noHandsYet')) + '</p>';
@@ -2754,6 +2809,11 @@ function openHistory() {
 function legalForMe() {
   if (!state || state.status !== 'playing' || state.turnSeat !== state.you) return [];
   const hand = state.yourHand || [];
+  if (state.gameType === 'seep') return hand;
+  if (state.gameType === 'bhabhi' && state.trickNumber === 0 && !state.currentTrick.length) {
+    const ace = hand.filter(c=>c.suit==='S'&&c.rank===14);
+    if (ace.length) return ace;
+  }
   if (!state.currentTrick.length) return hand;
   const led = state.currentTrick[0].card.suit;
   const follow = hand.filter((c) => c.suit === led);
@@ -2773,6 +2833,8 @@ function render() {
 
 function renderLobby() {
   $('lobbyCode').textContent = state.code;
+  $('lobbyGame').textContent = GAME_NAMES[state.gameType||'court'];
+  $('appTitle').textContent = GAME_NAMES[state.gameType||'court'];
   const isHost = state.you === state.hostSeat;
   $('lobbyHostBtns').style.display = isHost ? 'block' : 'none';
   const filled = state.seats.filter(Boolean).length;
@@ -2783,7 +2845,7 @@ function renderLobby() {
   // Four seat cards in a 2x2 room grid — avatar + name per seat, empty seats
   // say "Waiting…" so the lobby feels like a room friends sit in.
   $('seatList').innerHTML = state.seats.map((s, i) => {
-    const team = i % 2 === 0 ? t('teamA') : t('teamB');
+    const team = state.gameType==='bhabhi' ? 'Solo' : (i % 2 === 0 ? t('teamA') : t('teamB'));
     if (!s) return `<div class="lobby-seat empty"><div class="avatar">👤</div><div class="nm">${esc(t('waiting'))}</div><div class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</div></div>`;
     let badges = '';
     if (i === state.hostSeat) badges += `<span class="badge">${esc(t('hostBadge'))}</span>`;
@@ -2843,7 +2905,11 @@ setInterval(() => {
 
 // Who is winning the current (partial) trick so far — same rules as the server.
 function currentTrickWinnerSeat() {
-  if (!state || !state.currentTrick.length) return null;
+  if (!state || !state.currentTrick.length || state.gameType==='seep') return null;
+  if (state.gameType==='bhabhi') {
+    const led=state.currentTrick[0].card.suit;
+    return state.currentTrick.filter(p=>p.card.suit===led).sort((a,b)=>b.card.rank-a.card.rank)[0].seat;
+  }
   let best = state.currentTrick[0];
   for (const p of state.currentTrick.slice(1)) {
     const c = p.card, b = best.card;
@@ -2858,10 +2924,23 @@ function renderGame() {
   const you = state.you;
   const myTeam = you % 2;
   // Rang is the big emblem in the middle of the table (below), not a top pill.
+  $('appTitle').textContent = GAME_NAMES[state.gameType||'court'];
+  if (state.gameType === 'bhabhi') {
+    $('topbar').innerHTML =
+      `<span class="pill">😅 Bhabhi × ${(state.bhabhiCount||[])[you]||0}</span>` +
+      `<span class="pill">Safe: ${(state.safeSeats||[]).length}/3</span>` +
+      `<span class="pill">${t('handPill', { n: state.handNumber })}</span>`;
+  } else if (state.gameType === 'seep') {
+    $('topbar').innerHTML =
+      `<span class="pill">🏠 Points us ${state.capturedPoints?state.capturedPoints[myTeam]:0} · them ${state.capturedPoints?state.capturedPoints[1-myTeam]:0}</span>` +
+      `<span class="pill">Baazi ${state.score[myTeam]}–${state.score[1-myTeam]} (lead 100)</span>` +
+      `<span class="pill">${state.bidValue?('Bid '+state.bidValue):'Bidding…'}</span>`;
+  } else {
   $('topbar').innerHTML =
     `<span class="pill">${t('tricksPill', { us: state.tricksWon[myTeam], them: state.tricksWon[1 - myTeam] })}</span>` +
     `<span class="pill">${t('matchPill', { us: state.score[myTeam], them: state.score[1 - myTeam], target: state.rules.matchTarget })}</span>` +
     `<span class="pill">${t('handPill', { n: state.handNumber })}</span>`;
+  }
 
   // Status line — the turn banner covers whose turn it is, so this only
   // carries things the banner doesn't say (dealing, trick complete, a
@@ -2890,6 +2969,9 @@ function renderGame() {
   } else if (state.status === 'playing' && state.turnSeat != null) {
     banner.className = 'theirs';
     banner.textContent = t('playersTurn', { name: seatName(state.turnSeat) });
+  } else if (state.status === 'bid') {
+    banner.className = state.turnSeat === you ? 'mine' : 'theirs';
+    banner.textContent = state.turnSeat === you ? 'Your bid — pick 9 to 13' : seatName(state.turnSeat) + ' is bidding…';
   } else if (state.status === 'trump') {
     banner.className = state.trumpChooserSeat === you ? 'mine' : 'theirs';
     banner.textContent = state.trumpChooserSeat === you
@@ -2904,7 +2986,11 @@ function renderGame() {
   const posClass = ['pos-bottom', 'pos-left', 'pos-top', 'pos-right'];
   const tcClass = ['tc-bottom', 'tc-left', 'tc-top', 'tc-right'];
   // Big Rang suit emblem in the centre of the table, behind played cards.
-  let html = state.trumpSuit
+  let html = state.gameType==='bhabhi'
+    ? `<div class="rang-emblem"><div class="emblem-suit">😅</div><div class="emblem-label">Bhabhi · follow suit, thulla picks up</div></div>`
+    : state.gameType==='seep'
+    ? `<div class="rang-emblem"><div class="emblem-suit">🏠</div><div class="emblem-label">Seep · ${state.bidValue?('bid '+state.bidValue):'bid 9–13'}</div></div>`
+    : state.trumpSuit
     ? `<div class="rang-emblem${isRed(state.trumpSuit) ? ' red' : ''}"><div class="emblem-suit">${SUIT_SYM[state.trumpSuit]}</div>` +
       `<div class="emblem-label">${esc(t('rangEmblem', { suit: suitName(state.trumpSuit), name: seatName(state.trumpChooserSeat) }))}</div></div>` +
       ['tl','tr','bl','br'].map((c) =>
@@ -2921,13 +3007,18 @@ function renderGame() {
     if (!s.connected && !s.isBot) badges += `<span class="badge off">${esc(t('offlineBadge'))}</span>`;
     if (voiceSeats.includes(seat)) badges += '<span class="badge">🎤</span>';
     const tricks = state.tricksWonBySeat ? state.tricksWonBySeat[seat] : 0;
+    const countLabel = state.gameType==='bhabhi'
+      ? ((state.safeSeats||[]).includes(seat) ? '✅ Safe' : '😅×'+((state.bhabhiCount||[])[seat]||0))
+      : state.gameType==='seep'
+      ? ('🏠 '+(state.capturedCounts?state.capturedCounts[seat%2]:0)+' picked')
+      : ('🏆 '+tricks);
     const teamCls = s.team === myTeam ? 'team-us' : 'team-them';
     const isDealing = state.status === 'dealing' && state.dealingSeat === seat;
     const isTrickWinner = trickWinFlash.seat === seat && Date.now() < trickWinFlash.until;
     html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''}${isDealing ? ' dealing' : ''}${isTrickWinner ? ' trick-winner' : ''} ${teamCls}${seat !== you ? ' tappable' : ''}" data-seat="${seat}"${seat !== you ? ` title="${esc(t('tapPlayerTitle'))}"` : ''}>` +
       `<div class="avatar">${avatarHTML(s)}${isTurn ? `<span class="seat-count"></span>` : ''}</div>` +
       `<div class="nm">${esc(displayName(s.name))}${seat === you ? esc(t('youSuffix')) : ''}</div>` +
-      `<div class="counts">🂠 ${s.cardCount} · 🏆 ${tricks}${badges}</div></div>`;
+      `<div class="counts">🂠 ${s.cardCount} · ${countLabel}${badges}</div></div>`;
   }
   // Gold ring on the card currently winning the trick.
   const winSeat = currentTrickWinnerSeat();
@@ -2950,6 +3041,41 @@ function renderGame() {
   if (playerMenuSeat != null && (!state.seats[playerMenuSeat] || playerMenuSeat === you)) closePlayerMenu();
   const commEl = $('commentaryLine');
   if (commEl && commEl.textContent !== commentaryText) commEl.textContent = commentaryText;
+
+  // Seep floor + bid picker
+  const seepEl=$('seepFloor'), bidEl=$('bidPick');
+  if (state.gameType==='seep') {
+    seepEl.classList.remove('hidden');
+    const floorHtml=(state.floor||[]).map((c,i)=>
+      `<div class="floor-card${seepSelFloor.has(i)?' sel':''}" data-floor="${i}">${cardHTML(c,true)}</div>`).join('') || '<div class="hint">Floor is empty — Seep!</div>';
+    const housesHtml=(state.houses||[]).map((h,i)=>
+      `<div class="house-box${seepSelHouse===i?' sel':''}" data-house="${i}">🏠 House ${h.value}${h.cemented?' 🔒 pukka':''}<br><small>${esc(seatName(h.ownerSeat))}</small><div class="house-cards">${h.cards.map(c=>cardHTML(c,true)).join('')}</div></div>`).join('');
+    seepEl.innerHTML=`<h3>Floor — tap cards to select, then tap your card twice to play</h3>
+      <div class="hint">Capture: your card = floor cards added up. Build house 9–13: select floor cards + play a card to reach 9–13 (keep that number in hand). No select = auto pick-up or throw.</div>
+      <div class="floor-row">${floorHtml}${housesHtml}</div>`;
+    seepEl.querySelectorAll('[data-floor]').forEach(el=>el.addEventListener('click',()=>{
+      const i=parseInt(el.dataset.floor,10);
+      seepSelFloor.has(i)?seepSelFloor.delete(i):seepSelFloor.add(i);
+      renderGame();
+    }));
+    seepEl.querySelectorAll('[data-house]').forEach(el=>el.addEventListener('click',()=>{
+      const i=parseInt(el.dataset.house,10);
+      seepSelHouse=seepSelHouse===i?null:i;
+      renderGame();
+    }));
+    if (state.status==='bid' && state.turnSeat===you) {
+      bidEl.classList.remove('hidden');
+      const held=new Set((state.yourHand||[]).map(c=>c.rank===14?1:c.rank));
+      bidEl.innerHTML='<div style="font-weight:800;font-size:20px">Your bid — you must hold that card</div>'+
+        [9,10,11,12,13].map(v=>`<button type="button" class="bidbtn" data-bid="${v}" ${held.has(v)?'':'disabled'}>${v===11?'J':v===12?'Q':v===13?'K':v}</button>`).join('');
+      bidEl.querySelectorAll('[data-bid]').forEach(b=>b.addEventListener('click',()=>{
+        socket.emit('chooseBid',{value:parseInt(b.dataset.bid,10)},ackError);
+      }));
+    } else if (state.status==='bid') {
+      bidEl.classList.remove('hidden');
+      bidEl.innerHTML=`<div style="font-weight:800;font-size:19px">${esc(seatName(state.turnSeat))} is bidding 9–13…</div>`;
+    } else bidEl.classList.add('hidden');
+  } else { seepEl.classList.add('hidden'); bidEl.classList.add('hidden'); }
 
   // Trump picker — sits directly BELOW the hand, so the chooser sees
   // their first 5 cards first and then picks the colour from them.
@@ -2979,7 +3105,7 @@ function renderGame() {
       : (state.status === 'dealing' ? t('handDealing') : t('handArrange'))));
   // Face-down backs for the rest of the current deal round (5 / 9 / 13).
   const roundTarget = handCards.length < 5 ? 5 : handCards.length < 9 ? 9 : 13;
-  const backs = (state.status === 'trump' || state.status === 'dealing')
+  const backs = (state.gameType==='court' && (state.status === 'trump' || state.status === 'dealing'))
     ? Math.max(0, roundTarget - handCards.length) : 0;
   const total = handCards.length + backs;
   const mid = (total - 1) / 2;
@@ -3000,7 +3126,12 @@ function renderGame() {
   prevHandKeys = new Set(handCards.map(cardKey));
   const playEl = (el) => {
     selectedCard = null;
-    socket.emit('playCard', { card: { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) } }, ackError);
+    const payload = { card: { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) } };
+    if (state.gameType==='seep') {
+      payload.sel = { floor:[...seepSelFloor], house:seepSelHouse };
+      seepSelFloor = new Set(); seepSelHouse = null;
+    }
+    socket.emit('playCard', payload, ackError);
   };
   // Card step in the fan, measured from the DOM so drag-reorder matches
   // whichever responsive card size is in use.
@@ -3079,6 +3210,30 @@ function renderResultOverlay() {
   }
   const r = state.lastHandResult;
   const myTeam = state.you % 2;
+  if (state.gameType==='bhabhi' || state.gameType==='seep') {
+    const isHost2 = state.you === state.hostSeat;
+    if (state.gameType==='bhabhi') {
+      $('resultTitle').textContent = r.bhabhiSeat===state.you ? '😅 You are Bhabhi!' : '😅 '+seatName(r.bhabhiSeat)+' is Bhabhi!';
+      $('resultBody').innerHTML = `<p style="text-align:center;font-size:19px">${state.seats.map((s,i)=>esc(seatName(i))+': 😅×'+((r.bhabhiCount||[])[i]||0)).join('<br>')}</p>`;
+      $('nextHandBtn').textContent = 'Next round';
+    } else {
+      const weWon2 = r.winnerTeam===myTeam;
+      $('resultTitle').textContent = state.status==='matchEnd'
+        ? (weWon2?'🏆 Your team wins the baazi!':'Baazi over — other team wins')
+        : (weWon2?'🏠 Your team wins this deal':'Other team wins this deal');
+      $('resultBody').innerHTML =
+        `<p style="text-align:center;font-size:19px">Deal points: us ${r.tricksWon[myTeam]} · them ${r.tricksWon[1-myTeam]}<br>`+
+        `Card points: ${r.cardPoints[myTeam]}–${r.cardPoints[1-myTeam]} · Seeps: ${r.sweeps[myTeam]}–${r.sweeps[1-myTeam]}</p>`+
+        `<div class="scorebig">Baazi ${r.scoreAfter[myTeam]}–${r.scoreAfter[1-myTeam]}</div>`+
+        `<p style="text-align:center">First team 100 ahead wins. Under 9 card points loses the baazi.</p>`;
+      $('nextHandBtn').textContent = state.status==='matchEnd' ? t('rematchSame') : 'Next deal';
+    }
+    $('nextHandBtn').style.display = isHost2 ? 'block' : 'none';
+    $('suggestRematchBtn').style.display = 'none';
+    $('resultHint').textContent = isHost2 ? '' : t('waitingHostContinue');
+    overlay.classList.remove('hidden');
+    return;
+  }
   const weWon = r.winnerTeam === myTeam;
   const isHost = state.you === state.hostSeat;
   if (state.status === 'matchEnd') {
