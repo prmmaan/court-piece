@@ -1,0 +1,3724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Court Piece — Rang</title>
+<style>
+  :root {
+    --felt: #14532d;
+    --felt-dark: #0b3d20;
+    --gold: #f5c542;
+    --cream: #fff8e7;
+    --red: #d62828;
+    --ink: #1a1a1a;
+    --sheet: #123d24;
+  }
+  /* Table themes (body class, per-player setting) */
+  body.theme-black {
+    --felt: #232326;
+    --felt-dark: #0a0a0b;
+    --gold: #e8c15a;
+    --sheet: #17171a;
+  }
+  body.theme-felt {
+    --felt: #0d6e3f;
+    --felt-dark: #07402a;
+    --gold: #f5c542;
+    --sheet: #0a4d2c;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.02) 0 2px, transparent 2px 4px),
+      repeating-linear-gradient(-45deg, rgba(0,0,0,.05) 0 2px, transparent 2px 4px),
+      radial-gradient(ellipse at center, var(--felt) 0%, var(--felt-dark) 100%);
+  }
+  /* More table themes (Settings sheet) */
+  body.theme-royal-blue {
+    --felt: #1e3a8a;
+    --felt-dark: #101c46;
+    --gold: #f5c542;
+    --sheet: #16264f;
+  }
+  body.theme-maroon {
+    --felt: #6e1f2a;
+    --felt-dark: #3a0e15;
+    --gold: #f5c542;
+    --sheet: #471019;
+  }
+  body.theme-midnight {
+    --felt: #0f172a;
+    --felt-dark: #020617;
+    --gold: #e8c15a;
+    --sheet: #111827;
+  }
+  body.theme-golden { /* Golden Palace — gold + dark wood feel */
+    --felt: #7a5a1e;
+    --felt-dark: #3d2c07;
+    --gold: #ffd75e;
+    --sheet: #2e2108;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Gurmukhi", "Noto Sans Devanagari", Arial, sans-serif;
+    background: radial-gradient(ellipse at center, var(--felt) 0%, var(--felt-dark) 100%);
+    color: var(--cream);
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 10px;
+  }
+  header h1 { font-size: 15px; margin: 0; color: var(--gold); letter-spacing: .5px; }
+  #connDot { width: 10px; height: 10px; border-radius: 50%; background: #888; display: inline-block; }
+  #connDot.on { background: #4ade80; }
+  main { padding: 0 8px 10px; max-width: 560px; margin: 0 auto; }
+  .card-box {
+    background: rgba(0,0,0,.28);
+    border: 1px solid rgba(245,197,66,.35);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card-box h2 { margin: 0 0 12px; font-size: 17px; color: var(--gold); }
+  label { display: block; font-size: 13px; opacity: .85; margin: 10px 0 4px; }
+  input[type="text"], select {
+    width: 100%; padding: 12px; font-size: 16px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: var(--cream);
+  }
+  select option { color: #111; }
+  .checkrow { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 15px; }
+  .checkrow input { width: 20px; height: 20px; }
+  button {
+    font-size: 16px; font-weight: 600; border: none; border-radius: 10px;
+    padding: 13px 18px; cursor: pointer; width: 100%; margin-top: 14px;
+  }
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .45; cursor: default; }
+  .btn-gold { background: var(--gold); color: #231a00; }
+  .btn-ghost { background: transparent; color: var(--cream); border: 1px solid rgba(255,255,255,.4); }
+  .btn-small { width: auto; padding: 8px 12px; font-size: 14px; margin-top: 0; }
+  .error { color: #ffb3b3; font-size: 14px; min-height: 18px; margin-top: 8px; }
+  .hint { font-size: 13px; opacity: .75; margin-top: 8px; line-height: 1.45; }
+  .hidden { display: none !important; }
+
+  /* Lobby */
+  .bigcode {
+    font-size: 44px; font-weight: 800; letter-spacing: 6px; text-align: center;
+    color: var(--gold); margin: 6px 0;
+  }
+  .seatrow {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; border-radius: 10px; margin-bottom: 8px;
+    background: rgba(255,255,255,.07); font-size: 15px;
+  }
+  .seatrow .team { font-size: 12px; opacity: .75; }
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px;
+    border-radius: 20px; background: var(--gold); color: #231a00; margin-left: 6px; vertical-align: middle;
+  }
+  .badge.bot { background: #7dd3fc; color: #082f49; }
+  .badge.off { background: #fca5a5; color: #450a0a; }
+
+  /* Lobby seat cards — a 2x2 room grid, avatar + name per seat */
+  #seatList { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .lobby-seat {
+    background: rgba(255,255,255,.07); border-radius: 12px; padding: 12px 8px;
+    text-align: center; font-size: 14px;
+  }
+  .lobby-seat .avatar { font-size: 32px; line-height: 1.1; }
+  .lobby-seat .avatar img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+  .lobby-seat .nm { font-weight: 700; font-size: 15px; margin-top: 2px; word-break: break-word; }
+  .lobby-seat .team { font-size: 12px; opacity: .75; margin-top: 4px; }
+  .lobby-seat.empty { opacity: .65; border: 1px dashed rgba(255,255,255,.3); }
+
+  /* Lobby chat panel — the room's chat, visible while waiting */
+  .lobby-chat {
+    max-height: 130px; overflow-y: auto; display: flex; flex-direction: column;
+    gap: 5px; margin-bottom: 10px;
+  }
+
+  /* Avatar picker (home screen) */
+  .avatar-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .avatar-btn {
+    width: 48px; height: 48px; margin-top: 0; padding: 0; font-size: 26px; line-height: 1;
+    border-radius: 12px; background: rgba(255,255,255,.08); color: var(--cream);
+    border: 1px solid rgba(255,255,255,.25);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .avatar-btn.sel { outline: 3px solid var(--gold); background: rgba(245,197,66,.18); }
+  .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+  .lobby-avatar { font-size: 18px; }
+  .lobby-avatar img {
+    width: 24px; height: 24px; border-radius: 50%; object-fit: cover; vertical-align: middle;
+  }
+
+  /* Game */
+  /* One slim info bar: rang + tricks + match + hand, small type so the
+     table — not the words — owns the screen (Dec 15 feedback). */
+  #topbar {
+    display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-items: center;
+    font-size: 11.5px; margin-bottom: 2px;
+  }
+  .pill {
+    background: rgba(0,0,0,.35); border: 1px solid rgba(245,197,66,.4);
+    border-radius: 20px; padding: 2px 7px; white-space: normal; text-align: center; line-height: 1.35;
+  }
+  .pill b { color: var(--gold); }
+  #statusLine { text-align: center; font-size: 12px; margin: 1px 0; font-weight: 600; }
+  #noticeLine { text-align: center; font-size: 12px; color: #fde68a; }
+  #statusLine:empty, #noticeLine:empty, #voiceHint:empty { display: none; }
+
+  /* Game screen is a flex column so the felt table — the dominant element —
+     stretches to fill the space between the top pills and the hand. */
+  #screen-game { display: flex; flex-direction: column; min-height: calc(100dvh - 40px); }
+  #tableWrap { flex: 1 1 auto; display: flex; min-height: 300px; }
+  #tableArea {
+    position: relative; flex: 1 1 auto; min-height: 300px;
+    border-radius: 120px; /* oval felt, wooden-framed like a casino table */
+    background: radial-gradient(ellipse at center, var(--felt) 0%, var(--felt-dark) 100%);
+    border: 6px solid #6b4423; outline: 2px solid rgba(245,197,66,.55); outline-offset: -2px;
+    box-shadow: inset 0 0 60px rgba(0,0,0,.55), 0 10px 30px rgba(0,0,0,.45);
+    margin-bottom: 4px; overflow: hidden;
+  }
+  /* Seats are small circular avatars at the table edges — never big boxes.
+     Team-colour ring: gold for your team, blue for the opponents. */
+  .seatbox {
+    position: absolute; z-index: 2; width: 76px; text-align: center; font-size: 11px;
+    text-shadow: 0 1px 2px rgba(0,0,0,.85);
+  }
+  .seatbox.tappable { cursor: pointer; }
+  .seatbox.tappable:active .avatar { transform: scale(.94); }
+  .seatbox .avatar {
+    position: relative; width: 48px; height: 48px; margin: 0 auto;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 24px; line-height: 1;
+    background: rgba(0,0,0,.45); border: 3px solid #38bdf8;
+    box-shadow: 0 2px 8px rgba(0,0,0,.5);
+  }
+  .seatbox.team-us .avatar { border-color: var(--gold); }
+  .seatbox .avatar img {
+    width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;
+  }
+  .seatbox .nm {
+    font-weight: 700; font-size: 11px; margin-top: 3px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .seatbox .counts { font-size: 10px; opacity: .92; margin-top: 1px; white-space: nowrap; }
+  .seatbox .badge { font-size: 9px; padding: 1px 5px; margin-left: 3px; }
+  /* Turn glow lives on the avatar circle now, not a box. */
+  .seatbox.turn .avatar { animation: turnGlow 1s ease-in-out infinite; }
+  /* Turn-timer ring: a depleting loop around the current player's avatar.
+     --ring-pct (0–100) and --ring-color are set by the 200 ms tick from
+     state.turnDeadline. Gold while time remains, red in the last 5 s. */
+  .seatbox.turn .avatar::before {
+    content: ""; position: absolute; inset: -7px; border-radius: 50%; padding: 3px;
+    background: conic-gradient(from -90deg, var(--ring-color, #f5c542) calc(var(--ring-pct, 0) * 1%), transparent 0);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+    pointer-events: none;
+  }
+  /* Last-5-seconds countdown number, shown on the current player's avatar. */
+  .seat-count {
+    position: absolute; top: -8px; right: -8px; z-index: 4;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: #ef4444; color: #fff; font-size: 15px; font-weight: 900;
+    display: none; align-items: center; justify-content: center;
+    border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.5);
+  }
+  .seat-count.show { display: flex; animation: countBlink .5s steps(2) infinite; }
+  @keyframes turnGlow {
+    0%, 100% { box-shadow: 0 0 6px rgba(74,222,128,.55); }
+    50% { box-shadow: 0 0 22px rgba(74,222,128,1); }
+  }
+  .seatbox.turn.urgent .avatar { animation: urgentFlash .4s steps(2) infinite; }
+  @keyframes urgentFlash {
+    0%, 100% { box-shadow: 0 0 6px rgba(239,68,68,.6); }
+    50% { box-shadow: 0 0 24px rgba(239,68,68,1); }
+  }
+  .pos-top { top: 10px; left: 50%; transform: translateX(-50%); }
+  .pos-left { left: 10px; top: 50%; transform: translateY(-50%); }
+  .pos-right { right: 10px; top: 50%; transform: translateY(-50%); }
+  .pos-bottom { bottom: 10px; left: 50%; transform: translateX(-50%); }
+
+  /* Played cards land in the centre of the table (one spot per seat
+     direction) — big, readable, and clear of the small avatar seats.
+     The diamond stays tight around the table centre on tall tables, but
+     never closer to an edge than the seat clearance on short ones. */
+  .trickcard { position: absolute; z-index: 3; }
+  .trickcard .pcard.small { width: 84px; height: 116px; }
+  .trickcard .pcard.small .idx b { font-size: 20px; }
+  .trickcard .pcard.small .idx i { font-size: 17px; }
+  .trickcard .pcard.small .pip { font-size: 38px; }
+  .tc-bottom { bottom: max(108px, calc(50% - 118px)); left: 50%; transform: translateX(-50%); }
+  .tc-top { top: max(108px, calc(50% - 118px)); left: 50%; transform: translateX(-50%); }
+  .tc-left { left: max(96px, calc(50% - 90px)); top: 50%; transform: translateY(-50%); }
+  .tc-right { right: max(96px, calc(50% - 90px)); top: 50%; transform: translateY(-50%); }
+  @media (max-width: 420px) {
+    .seatbox { width: 64px; }
+    .seatbox .avatar { width: 44px; height: 44px; font-size: 22px; }
+    .seatbox .nm { font-size: 10px; }
+    .trickcard .pcard.small { width: 76px; height: 106px; }
+    .trickcard .pcard.small .idx b { font-size: 18px; }
+    .trickcard .pcard.small .pip { font-size: 34px; }
+    .tc-top { top: max(96px, calc(50% - 110px)); }
+    .tc-bottom { bottom: max(96px, calc(50% - 110px)); }
+    .tc-left { left: max(88px, calc(50% - 82px)); }
+    .tc-right { right: max(88px, calc(50% - 82px)); }
+  }
+
+  /* Gold ring on the card currently winning the trick */
+  .trickcard.winning .pcard {
+    outline: 3px solid var(--gold);
+    box-shadow: 0 0 16px rgba(245,197,66,.9);
+  }
+
+  .pcard {
+    width: 52px; height: 74px; background: #fff; color: var(--ink);
+    border-radius: 7px; border: 1px solid #bbb;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 18px; line-height: 1.05; user-select: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,.35);
+    position: relative; overflow: hidden;
+  }
+  .pcard.red { color: var(--red); }
+  .pcard.small { width: 44px; height: 62px; font-size: 15px; }
+  /* Card inner structure: corner index (rank over suit) + big centre pip.
+     The bottom-right index only shows in the classic style. */
+  .pcard .idx {
+    position: absolute; display: flex; flex-direction: column; align-items: center;
+    line-height: 1; z-index: 2;
+  }
+  .pcard .idx b { font-weight: 800; font-size: 15px; }
+  .pcard .idx i { font-style: normal; font-size: 13px; }
+  .pcard .idx.tl { top: 3px; left: 4px; }
+  .pcard .idx.br { bottom: 3px; right: 4px; transform: rotate(180deg); display: none; }
+  .pcard .pip { font-size: 30px; line-height: 1; }
+  .pcard.small .idx b { font-size: 13px; }
+  .pcard.small .idx i { font-size: 11px; }
+  .pcard.small .pip { font-size: 24px; }
+
+  /* --- Card style: Realistic casino (default) --- */
+  body.card-realistic .pcard {
+    background: linear-gradient(160deg, #ffffff 0%, #f2f4f6 55%, #dde3e9 100%);
+    border: 1px solid #9aa5b1; border-radius: 8px;
+    font-family: Georgia, "Times New Roman", serif;
+    box-shadow: 0 4px 10px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.7);
+  }
+  body.card-realistic .pcard::after { /* glossy sheen */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 45%);
+  }
+  body.card-realistic .pcard .pip { font-size: 34px; text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  body.card-realistic .pcard.small .pip { font-size: 26px; }
+
+  /* --- Card style: Classic traditional --- */
+  body.card-classic .pcard {
+    background: linear-gradient(170deg, #fbf7ea 0%, #f3ecd7 100%);
+    border: 1px solid #c4b48f; border-radius: 6px;
+    font-family: "Times New Roman", Georgia, serif;
+    box-shadow: 0 2px 5px rgba(0,0,0,.35), inset 0 0 0 2px #fbf7ea, inset 0 0 0 3px rgba(180,150,90,.45);
+  }
+  body.card-classic .pcard .idx.br { display: flex; }
+  body.card-classic .pcard .pip { font-size: 26px; }
+  body.card-classic .pcard.small .pip { font-size: 21px; }
+
+  /* --- Card style: Modern minimal --- */
+  body.card-modern .pcard {
+    background: #ffffff; border: 1px solid #d9dee3; border-radius: 6px;
+    box-shadow: none;
+  }
+  body.card-modern .pcard .pip { display: none; }
+  body.card-modern .pcard .idx.tl { top: 5px; left: 6px; }
+  body.card-modern .pcard .idx b { font-size: 18px; }
+  body.card-modern .pcard .idx i { font-size: 15px; }
+  body.card-modern .pcard.small .idx b { font-size: 15px; }
+  body.card-modern .pcard.small .idx i { font-size: 13px; }
+
+  #myHandWrap { margin-top: 2px; }
+  #myHandLabel { font-size: 11.5px; opacity: .85; margin-bottom: 2px; text-align: center; }
+  #myHand {
+    display: flex; padding: 20px 2px 4px;
+    justify-content: center;
+  }
+  /* Hand cards as big as a phone allows (round 3): 13 cards must fit the
+     width, so bigger cards overlap more — the visible strip (step) stays
+     ~23-28px, enough for the rank/suit index. Total fan width:
+     72+12*28=408 (wide), 68+12*25=368 (<=430px), 64+12*23=340 (<=380px),
+     58+12*20=298 (<=340px). Reorder step is measured from the DOM in JS,
+     so it always matches the breakpoint in use. */
+  #myHand .pcard {
+    flex: 0 0 auto; cursor: pointer; transition: transform .15s;
+    width: 72px; height: 106px; font-size: 20px;
+    margin-left: -44px; position: relative;
+    transform-origin: 50% 100%;
+    transform: var(--fan, none);
+    touch-action: none;
+  }
+  @media (max-width: 430px) {
+    #myHand .pcard { width: 68px; height: 100px; margin-left: -43px; }
+  }
+  @media (max-width: 380px) {
+    #myHand .pcard { width: 64px; height: 94px; margin-left: -41px; }
+  }
+  @media (max-width: 340px) {
+    #myHand .pcard { width: 58px; height: 86px; margin-left: -38px; }
+  }
+  #myHand .pcard:first-child { margin-left: 0; }
+  /* Deal-in: newly dealt cards drop into the hand one by one (staggered
+     via inline animation-delay) at each stage of the 5 → 4 → 4 deal. */
+  #myHand .pcard.dealt { animation: dealIn .45s ease-out backwards; }
+  @keyframes dealIn {
+    from { transform: translateY(-30px) scale(.92); opacity: 0; }
+    to { transform: var(--fan, none); opacity: 1; }
+  }
+  #myHand .pcard .idx b { font-size: 19px; }
+  #myHand .pcard .idx i { font-size: 16px; }
+  #myHand .pcard .pip { font-size: 38px; }
+  /* Straight hand layout: no fan rotation/arc, selected card still lifts */
+  body.hand-straight #myHand .pcard { transform: none; }
+  body.hand-straight #myHand .pcard.selected { transform: translateY(-24px); }
+  #myHand .pcard.playable { outline: 2px solid var(--gold); z-index: 5; }
+  #myHand .pcard.selected {
+    transform: var(--fan, none) translateY(-24px);
+    outline: 3px solid var(--gold); z-index: 9;
+    box-shadow: 0 12px 20px rgba(0,0,0,.55);
+  }
+  #turnBanner {
+    text-align: center; font-weight: 800; font-size: 12.5px; letter-spacing: .3px;
+    padding: 3px 8px; border-radius: 14px; margin: 2px auto; display: none;
+    max-width: fit-content;
+  }
+  #turnBanner.mine { display: block; background: var(--gold); color: #123; animation: turnPulse 1.1s infinite; }
+  #turnBanner.theirs { display: block; background: rgba(255,255,255,.10); color: #fff; font-weight: 700; }
+  @keyframes countBlink { 50% { opacity: .25; } }
+  @keyframes turnPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+  #myHand .pcard.disabled { opacity: .45; cursor: default; }
+  /* Trump choice: your first 5 cards are tappable — one tap on a card
+     picks its suit as trump. Gold outline + pulse so it's obvious.
+     Must sit AFTER .disabled (same specificity): choosable cards also
+     carry .disabled during 'trump', and they must stay full-opacity. */
+  #myHand .pcard.choosable { opacity: 1; outline: 3px solid var(--gold); cursor: pointer; z-index: 5; animation: choosePulse 1.2s infinite; }
+  @keyframes choosePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(245,197,66,.55); } 50% { box-shadow: 0 0 14px 3px rgba(245,197,66,.55); } }
+  /* Chooser's first 5: deal in first, then pulse. */
+  #myHand .pcard.dealt.choosable { animation: dealIn .45s ease-out backwards, choosePulse 1.2s .5s infinite; }
+  #myHand .pcard.back {
+    background: repeating-linear-gradient(45deg, #7a1f2b 0 6px, #5d1620 6px 12px);
+    border: 2px solid #e8dcc3; cursor: default;
+  }
+  /* Card backs per card style */
+  body.card-realistic #myHand .pcard.back {
+    background:
+      repeating-linear-gradient(45deg, rgba(245,197,66,.18) 0 2px, transparent 2px 9px),
+      repeating-linear-gradient(-45deg, rgba(245,197,66,.18) 0 2px, transparent 2px 9px),
+      radial-gradient(circle at 50% 40%, #8e2434 0%, #5d1620 75%);
+    border: 2px solid #e8dcc3;
+    box-shadow: inset 0 0 0 3px #5d1620, inset 0 0 0 5px rgba(245,197,66,.75), 0 3px 8px rgba(0,0,0,.5);
+  }
+  body.card-classic #myHand .pcard.back {
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.22) 0 2px, transparent 2px 7px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.22) 0 2px, transparent 2px 7px),
+      linear-gradient(160deg, #2c4f9e, #1d3570);
+    border: 3px solid #f3ecd7;
+    box-shadow: inset 0 0 0 2px #1d3570, 0 2px 5px rgba(0,0,0,.35);
+  }
+  body.card-modern #myHand .pcard.back {
+    background: #334155; border: 1px solid #94a3b8; box-shadow: none;
+  }
+
+  /* --- Deck skins (luxurious) ---
+     Skin is a per-card class (deck-<id>), so it can later come from each
+     player's profile/entitlements on the server (purchasable/giftable
+     decks) and their played cards can wear their own skin. For now the
+     choice is local (Settings, this device): your hand + preview wear it,
+     centre cards default to Royal Gold until the server sends seat skins. */
+  body .pcard[class*="deck-"]::before { /* inner gold frame */
+    content: ""; position: absolute; inset: 3px; z-index: 1; pointer-events: none;
+    border: 1px solid rgba(212,175,55,.75); border-radius: 5px;
+  }
+  body .pcard.deck-royal-gold {
+    background: linear-gradient(155deg, #fffdf4 0%, #f7ecd2 48%, #e9d5a3 100%);
+    color: #17130a; border: 1.5px solid #b8860b; border-radius: 9px;
+    box-shadow: 0 5px 14px rgba(0,0,0,.55), inset 0 0 0 1px #fff8e1, inset 0 0 18px rgba(212,175,55,.35);
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  body .pcard.deck-royal-gold.red { color: #8f1020; }
+  body .pcard.deck-royal-gold .pip.face {
+    background: linear-gradient(160deg, #f6d365, #b8860b 60%, #8a5a00);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 1px 1px rgba(90,60,0,.45));
+  }
+  body .pcard.deck-midnight {
+    background: linear-gradient(155deg, #232946 0%, #12172e 55%, #070a18 100%);
+    color: #f3e5c0; border: 1.5px solid #d4af37; border-radius: 9px;
+    box-shadow: 0 5px 14px rgba(0,0,0,.65), inset 0 0 0 1px rgba(243,229,192,.35), inset 0 0 18px rgba(212,175,55,.22);
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  body .pcard.deck-midnight.red { color: #fb8fa5; }
+  body .pcard.deck-midnight .pip.face {
+    background: linear-gradient(160deg, #ffe9a8, #d4af37 60%, #9a7414);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.6));
+  }
+  body .pcard.deck-classic {
+    background: linear-gradient(165deg, #fffaf0 0%, #f3e9d2 60%, #e2d2ae 100%);
+    color: #1c2340; border: 1.5px solid #a98a4b; border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,.5), inset 0 0 0 1px #fffdf5;
+    font-family: "Times New Roman", Georgia, serif;
+  }
+  body .pcard.deck-classic.red { color: #9b1b30; }
+  body .pcard.deck-classic .pip.face { color: #a9781c; text-shadow: 0 1px 1px rgba(90,60,0,.35); }
+  /* Luxurious patterned backs, matching the skin */
+  body #myHand .pcard.back.deck-royal-gold {
+    background:
+      repeating-linear-gradient(45deg, rgba(245,197,66,.35) 0 2px, transparent 2px 8px),
+      repeating-linear-gradient(-45deg, rgba(245,197,66,.35) 0 2px, transparent 2px 8px),
+      radial-gradient(circle at 50% 42%, #7a1020 0%, #43060f 78%);
+    border: 2px solid #d4af37;
+    box-shadow: inset 0 0 0 3px #43060f, inset 0 0 0 5px rgba(212,175,55,.9), 0 4px 10px rgba(0,0,0,.55);
+  }
+  body #myHand .pcard.back.deck-midnight {
+    background:
+      repeating-linear-gradient(45deg, rgba(212,175,55,.30) 0 2px, transparent 2px 8px),
+      repeating-linear-gradient(-45deg, rgba(212,175,55,.30) 0 2px, transparent 2px 8px),
+      radial-gradient(circle at 50% 42%, #232946 0%, #070a18 78%);
+    border: 2px solid #d4af37;
+    box-shadow: inset 0 0 0 3px #070a18, inset 0 0 0 5px rgba(212,175,55,.85), 0 4px 10px rgba(0,0,0,.6);
+  }
+  body #myHand .pcard.back.deck-classic {
+    background:
+      repeating-linear-gradient(0deg, rgba(255,248,220,.25) 0 2px, transparent 2px 7px),
+      repeating-linear-gradient(90deg, rgba(255,248,220,.25) 0 2px, transparent 2px 7px),
+      linear-gradient(160deg, #5b1f2e, #38121e);
+    border: 2px solid #c9a959;
+    box-shadow: inset 0 0 0 3px #38121e, inset 0 0 0 5px rgba(201,169,89,.8), 0 3px 8px rgba(0,0,0,.5);
+  }
+  body #myHand .pcard.back[class*="deck-"]::before { border-color: rgba(212,175,55,.55); }
+
+  /* --- Suit burst (round 5b: decisive last drop only) ---
+     Only the LAST (4th) player dropping an Ace or a Rang (trump) card
+     bursts; early Ace/Rang plays and normal plays get no burst. Large
+     suit symbols fly outward, a glow flash washes the centre, a big
+     emblem pulses. ~1s, never blocks. */
+  .suit-particle {
+    position: absolute; left: 50%; top: 50%; z-index: 9; pointer-events: none;
+    font-size: 30px; line-height: 1; font-weight: 900;
+    text-shadow: 0 0 16px currentColor, 0 2px 3px rgba(0,0,0,.65);
+    animation: suitBurst 1s cubic-bezier(.12,.7,.3,1) forwards;
+    will-change: transform, opacity;
+  }
+  .suit-particle.suit-S { color: #f5c542; }
+  .suit-particle.suit-H { color: #ff5a6e; }
+  .suit-particle.suit-D { color: #fb923c; }
+  .suit-particle.suit-C { color: #4ade80; }
+  @keyframes suitBurst {
+    0% { transform: translate(-50%, -50%) scale(.4) rotate(0deg); opacity: 0; }
+    15% { opacity: 1; }
+    70% { opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.5) rotate(var(--rot)); opacity: 0; }
+  }
+  .suit-glow {
+    position: absolute; left: 50%; top: 50%; z-index: 7; pointer-events: none;
+    width: 180px; height: 180px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: suitGlow .9s ease-out forwards;
+  }
+  .suit-glow.suit-S { background: radial-gradient(circle, rgba(245,197,66,.55) 0%, rgba(245,197,66,0) 68%); box-shadow: 0 0 80px 30px rgba(245,197,66,.45); }
+  .suit-glow.suit-H { background: radial-gradient(circle, rgba(255,90,110,.55) 0%, rgba(255,90,110,0) 68%); box-shadow: 0 0 80px 30px rgba(255,90,110,.45); }
+  .suit-glow.suit-D { background: radial-gradient(circle, rgba(251,146,60,.55) 0%, rgba(251,146,60,0) 68%); box-shadow: 0 0 80px 30px rgba(251,146,60,.45); }
+  .suit-glow.suit-C { background: radial-gradient(circle, rgba(74,222,128,.50) 0%, rgba(74,222,128,0) 68%); box-shadow: 0 0 80px 30px rgba(74,222,128,.40); }
+  @keyframes suitGlow {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.5); }
+    22% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.9); }
+  }
+  /* Brief giant suit emblem pulsing behind the played card */
+  .suit-emblem-pulse {
+    position: absolute; left: 50%; top: 50%; z-index: 6; pointer-events: none;
+    font-size: 190px; line-height: 1; font-weight: 900;
+    transform: translate(-50%, -50%);
+    animation: suitEmblemPulse .95s ease-out forwards;
+  }
+  .suit-emblem-pulse.suit-S { color: rgba(245,197,66,.55); text-shadow: 0 0 60px rgba(245,197,66,.8); }
+  .suit-emblem-pulse.suit-H { color: rgba(255,90,110,.55); text-shadow: 0 0 60px rgba(255,90,110,.8); }
+  .suit-emblem-pulse.suit-D { color: rgba(251,146,60,.55); text-shadow: 0 0 60px rgba(251,146,60,.8); }
+  .suit-emblem-pulse.suit-C { color: rgba(74,222,128,.50); text-shadow: 0 0 60px rgba(74,222,128,.75); }
+  @keyframes suitEmblemPulse {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.55); }
+    25% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+    55% { transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.28); }
+  }
+
+  /* --- Trick-winner flash / pop-up (round 3) ---
+     Winner's seat flashes, winning card pops up big in the centre, and a
+     banner names the winner + score. ~1.2s, pointer-events none. */
+  #trickWinBanner {
+    position: absolute; left: 50%; top: 30%; z-index: 30; pointer-events: none;
+    transform: translate(-50%, -50%); text-align: center; max-width: 92%;
+    background: rgba(10,20,14,.88); border: 2px solid var(--gold);
+    border-radius: 16px; padding: 10px 18px 12px;
+    box-shadow: 0 0 34px rgba(245,197,66,.75), 0 12px 30px rgba(0,0,0,.6);
+  }
+  #trickWinBanner .tw-title { font-size: 21px; font-weight: 900; color: #fff; line-height: 1.3; }
+  #trickWinBanner .tw-sub { font-size: 13px; font-weight: 700; color: #fde68a; margin-top: 2px; line-height: 1.4; }
+  #trickWinBanner.big { border-color: #fff2c4; box-shadow: 0 0 54px rgba(245,197,66,.95), 0 12px 34px rgba(0,0,0,.65); }
+  #trickWinBanner.big .tw-title { font-size: 25px; }
+  #trickWinBanner.pop { animation: trickWinPop 1.25s ease-out forwards; }
+  @keyframes trickWinPop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); }
+    16% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+    28% { transform: translate(-50%, -50%) scale(1); }
+    82% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -58%) scale(1); }
+  }
+  .trick-win-card {
+    position: absolute; left: 50%; top: 56%; z-index: 29; pointer-events: none;
+    transform: translate(-50%, -50%);
+    animation: trickWinCardPop 1.25s ease-out forwards;
+  }
+  .trick-win-card .pcard { width: 84px; height: 116px; }
+  .trick-win-card .pcard .idx b { font-size: 20px; }
+  .trick-win-card .pcard .idx i { font-size: 17px; }
+  .trick-win-card .pcard .pip { font-size: 38px; }
+  @keyframes trickWinCardPop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.7) rotate(-4deg); }
+    18% { opacity: 1; transform: translate(-50%, -50%) scale(1.32) rotate(2deg); }
+    34% { transform: translate(-50%, -50%) scale(1.18) rotate(0deg); }
+    82% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -62%) scale(1.18); }
+  }
+  .seatbox.trick-winner .avatar { animation: trickWinnerFlash .32s ease-in-out 4; }
+  .seatbox.trick-winner .nm { color: var(--gold); }
+  @keyframes trickWinnerFlash {
+    0%, 100% { box-shadow: 0 0 0 3px var(--gold), 0 0 18px rgba(245,197,66,.9); transform: scale(1); }
+    50% { box-shadow: 0 0 0 6px #fff2c4, 0 0 38px rgba(245,197,66,1); transform: scale(1.16); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .suit-particle, .suit-glow, .suit-emblem-pulse, .trick-win-card { display: none; }
+    #trickWinBanner.pop { animation: none; }
+    .seatbox.trick-winner .avatar { animation: none; box-shadow: 0 0 0 4px var(--gold); }
+  }
+
+  #trumpPick { text-align: center; margin: 10px 0; }
+  #trumpPick .suits { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+  .suitbtn {
+    width: 64px; height: 64px; font-size: 30px; border-radius: 12px;
+    background: #fff; color: var(--ink); margin-top: 0;
+  }
+  .suitbtn.red { color: var(--red); }
+
+  .btnrow { display: flex; gap: 8px; margin-top: 6px; }
+  .btnrow button { padding: 8px 12px; font-size: 13.5px; }
+  .btnrow button { margin-top: 0; }
+
+  /* Rang (trump) lives IN THE MIDDLE of the table now (Dec 15 round 2):
+     a big suit emblem as the table theme, behind the played cards.
+     The top bar no longer carries a Rang pill. */
+  .rang-emblem {
+    position: absolute; left: 50%; top: 50%; z-index: 1;
+    transform: translate(-50%, -50%);
+    text-align: center; pointer-events: none; user-select: none;
+  }
+  .rang-emblem .emblem-suit {
+    font-size: clamp(130px, 42vw, 210px); line-height: .95;
+    color: rgba(245,197,66,.42);
+    text-shadow: 0 0 34px rgba(245,197,66,.35), 0 2px 0 rgba(0,0,0,.25);
+  }
+  .rang-emblem.red .emblem-suit {
+    color: rgba(239,68,68,.52);
+    text-shadow: 0 0 34px rgba(239,68,68,.40), 0 2px 0 rgba(0,0,0,.25);
+  }
+  .rang-emblem .emblem-label {
+    display: inline-block; font-size: 14px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;
+    color: #fff8dc; text-shadow: 0 1px 3px rgba(0,0,0,.9);
+    background: rgba(0,0,0,.55); border: 1.5px solid rgba(245,197,66,.8);
+    border-radius: 999px; padding: 3px 14px;
+    margin-top: -6px; white-space: nowrap;
+  }
+  /* Small Rang badges in all four table corners — visible at a glance
+     even when the game is fast and cards cover the centre emblem. */
+  .rang-corner {
+    position: absolute; z-index: 3; pointer-events: none; user-select: none;
+    display: flex; align-items: center; gap: 4px;
+    background: rgba(0,0,0,.60); border: 1.5px solid rgba(245,197,66,.85);
+    border-radius: 999px; padding: 2px 9px 2px 6px;
+    font-size: 12px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase;
+    color: #fff8dc; text-shadow: 0 1px 2px rgba(0,0,0,.9);
+  }
+  .rang-corner .rc-suit { font-size: 20px; line-height: 1; color: #f5c542; }
+  .rang-corner.red .rc-suit { color: #ff5a6e; }
+  .rang-corner.tl { left: 11%; top: 15%; }
+  .rang-corner.tr { right: 11%; top: 15%; }
+  .rang-corner.bl { left: 11%; bottom: 15%; }
+  .rang-corner.br { right: 11%; bottom: 15%; }
+  .rang-emblem.none .emblem-suit { color: rgba(255,255,255,.07); text-shadow: none; }
+  .rang-emblem.none .emblem-label { color: rgba(255,255,255,.45); }
+
+  /* Little text commentary under the table — one narrating line. */
+  #commentaryLine {
+    min-height: 19px; text-align: center; font-size: 13px; font-style: italic;
+    color: #fde68a; text-shadow: 0 1px 2px rgba(0,0,0,.7);
+    padding: 1px 8px 0; line-height: 1.4;
+  }
+  #commentaryLine.pop { animation: commentaryIn .45s ease-out; }
+  @keyframes commentaryIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* Tap-a-player pop-up: chat / emoji / gift for that player.
+     Everything it sends is visible to the whole table. */
+  #playerMenu {
+    position: fixed; left: 50%; bottom: 228px; transform: translateX(-50%); z-index: 65;
+    width: calc(100% - 40px); max-width: 340px;
+    background: var(--sheet); border: 1px solid rgba(245,197,66,.55);
+    border-radius: 16px; padding: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.6);
+    animation: commentaryIn .25s ease-out;
+  }
+  #playerMenu .pm-actions { display: flex; gap: 8px; }
+  #playerMenu .pm-actions button {
+    flex: 1; width: auto; margin-top: 0; padding: 11px 4px; font-size: 15px;
+    background: rgba(255,255,255,.08); color: var(--cream);
+    border: 1px solid rgba(255,255,255,.25); border-radius: 10px;
+  }
+  #playerMenu .pm-actions button:active { background: var(--gold); color: #231a00; }
+
+  /* Social: just two buttons on the right edge — one combined
+     text/emoji/gift panel button, and the mic kept separate.
+     (Settings lives only in the top corner.) */
+  #socialBar {
+    position: fixed; right: 8px; bottom: 192px; z-index: 40;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .social-btn {
+    position: relative; width: 44px; height: 44px; margin-top: 0; padding: 0;
+    border-radius: 50%; font-size: 20px; line-height: 1;
+    background: rgba(0,0,0,.45); color: var(--cream);
+    border: 1px solid rgba(245,197,66,.55);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.4);
+  }
+  #voiceBtn.on { background: #16a34a; border-color: #4ade80; color: #fff; }
+  #chatUnread {
+    position: absolute; top: -5px; right: -5px;
+    background: var(--red); color: #fff; font-size: 12px; font-weight: 700;
+    border-radius: 20px; padding: 1px 7px; min-width: 20px; text-align: center;
+  }
+  .seatbox.speaking .avatar { box-shadow: 0 0 0 2px #4ade80, 0 0 16px rgba(74,222,128,.85); }
+  /* Dealing: the seat receiving cards glows, and a card back flies
+     from the table centre toward that seat each deal step. */
+  .seatbox.dealing .avatar { box-shadow: 0 0 0 3px var(--gold), 0 0 20px rgba(245,197,66,.95); }
+  .deal-fly {
+    position: absolute; left: 50%; top: 50%; z-index: 6; pointer-events: none;
+    width: 36px; height: 50px; border-radius: 5px;
+    background: repeating-linear-gradient(45deg, #7a1f2b 0 5px, #5d1620 5px 10px);
+    border: 2px solid #e8dcc3; box-shadow: 0 4px 10px rgba(0,0,0,.5);
+    transform: translate(-50%, -50%);
+  }
+  .deal-rel-0 { animation: dealToBottom .8s ease-out forwards; }
+  .deal-rel-1 { animation: dealToLeft .8s ease-out forwards; }
+  .deal-rel-2 { animation: dealToTop .8s ease-out forwards; }
+  .deal-rel-3 { animation: dealToRight .8s ease-out forwards; }
+  @keyframes dealToBottom { to { transform: translate(-50%, 110px) rotate(6deg); opacity: .25; } }
+  @keyframes dealToTop { to { transform: translate(-50%, -160px) rotate(-6deg); opacity: .25; } }
+  @keyframes dealToLeft { to { transform: translate(-150px, -50%) rotate(-10deg); opacity: .25; } }
+  @keyframes dealToRight { to { transform: translate(115px, -50%) rotate(10deg); opacity: .25; } }
+  #myHand .pcard.dragging { z-index: 20; box-shadow: 0 14px 24px rgba(0,0,0,.6); }
+  #giftLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .gift-fly {
+    position: absolute; font-size: 36px; line-height: 1;
+    animation: giftRise 2.5s ease-out forwards;
+  }
+  @keyframes giftRise {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    70% { opacity: 1; }
+    100% { transform: translateY(-110px) scale(1.6); opacity: 0; }
+  }
+  /* Sheets opened from the toolbar (fixed overlays — never shift the layout) */
+  .sheet-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-weight: 700; color: var(--gold); font-size: 16px; margin-bottom: 8px;
+  }
+  .sheet-close {
+    width: 44px; height: 44px; margin-top: 0; padding: 0; flex: 0 0 auto;
+    border-radius: 50%; font-size: 17px; line-height: 1;
+    background: rgba(255,255,255,.08); color: var(--cream);
+    border: 1px solid rgba(255,255,255,.3);
+    display: flex; align-items: center; justify-content: center;
+  }
+  #chatSheet {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 60;
+    width: 100%; max-width: 560px; height: 45dvh; max-height: 440px;
+    background: var(--sheet); border: 1px solid rgba(245,197,66,.5); border-bottom: none;
+    border-radius: 16px 16px 0 0; padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column;
+    box-shadow: 0 -6px 24px rgba(0,0,0,.5);
+  }
+  #chatMessages {
+    flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
+    margin-bottom: 10px;
+  }
+  /* Tabs inside the combined text / emoji / gift panel */
+  .panel-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .panel-tabs button {
+    flex: 1; width: auto; margin-top: 0; padding: 8px 4px; font-size: 14px;
+    background: rgba(255,255,255,.08); color: var(--cream);
+    border: 1px solid rgba(255,255,255,.25); border-radius: 10px;
+  }
+  .panel-tabs button.sel { background: var(--gold); color: #231a00; border-color: var(--gold); }
+  .panel-tab-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .panel-tab-body.scroll { overflow-y: auto; }
+  /* Voice controls sheet: own mic only — everyone hears everyone */
+  #voiceSheet {
+    position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 60;
+    width: 100%; max-width: 560px; max-height: 60dvh; overflow-y: auto;
+    background: var(--sheet); border: 1px solid rgba(245,197,66,.5); border-bottom: none;
+    border-radius: 16px 16px 0 0; padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 24px rgba(0,0,0,.5);
+  }
+  .voice-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 10px; margin-bottom: 8px; border-radius: 10px;
+    background: rgba(255,255,255,.07); font-size: 15px;
+  }
+  .voice-row .vname { font-weight: 700; }
+  .voice-row .vsub { font-size: 12px; opacity: .75; font-weight: 400; }
+  .voice-row button { width: auto; margin-top: 0; padding: 8px 14px; font-size: 14px; flex: 0 0 auto; }
+  /* Settings sheet (per-player card style / hand layout / table theme) */
+  #settingsSheet {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 70;
+    width: calc(100% - 32px); max-width: 420px; max-height: 82dvh; overflow-y: auto;
+    background: var(--sheet); border: 1px solid rgba(245,197,66,.5);
+    border-radius: 16px; padding: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.55);
+  }
+  .set-group-label { font-size: 13px; font-weight: 700; color: var(--gold); margin: 14px 0 8px; }
+  .set-group-label:first-of-type { margin-top: 4px; }
+  .set-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .set-row button { width: auto; margin-top: 0; padding: 9px 12px; font-size: 14px; }
+  .set-row button.sel { background: var(--gold); color: #231a00; }
+  #settingsPreview { display: flex; gap: 10px; justify-content: center; margin: 6px 0 2px; }
+  .set-volume-row { display: flex; align-items: center; gap: 10px; }
+  .set-volume-row input[type="range"] { flex: 1; accent-color: var(--gold); height: 32px; }
+  .set-volume-row .vol-val { font-size: 13px; font-weight: 700; min-width: 42px; text-align: right; }
+  .head-right { display: flex; align-items: center; gap: 10px; }
+  /* Language picker (home screen + Settings) */
+  .lang-row { display: flex; gap: 8px; }
+  .lang-row button { flex: 1; width: auto; margin-top: 0; padding: 11px 4px; font-size: 16px; }
+  .lang-row button.sel { background: var(--gold); color: #231a00; border-color: var(--gold); }
+  html[lang="pa"] body, html[lang="hi"] body { line-height: 1.45; }
+  .head-btn {
+    width: 32px; height: 32px; margin-top: 0; padding: 0;
+    border-radius: 50%; font-size: 16px; line-height: 1;
+    background: rgba(0,0,0,.45); color: var(--cream);
+    border: 1px solid rgba(245,197,66,.55);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gift-step-label { font-size: 13px; opacity: .85; margin: 4px 0 8px; }
+  .gift-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .gift-row button { width: auto; margin-top: 0; padding: 9px 12px; font-size: 15px; }
+  .gift-row button.sel { background: var(--gold); color: #231a00; }
+  .chat-msg { font-size: 14px; line-height: 1.4; word-wrap: break-word; }
+  .chat-msg .who { font-weight: 700; color: var(--gold); }
+  .chat-msg.system { text-align: center; font-style: italic; opacity: .8; font-size: 13px; }
+  .emoji-row { display: flex; gap: 6px; margin-bottom: 10px; }
+  .emoji-row button {
+    width: auto; margin-top: 0; padding: 7px 12px; font-size: 18px;
+    background: rgba(255,255,255,.08); color: var(--cream);
+  }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input-row input { flex: 1; }
+  .chat-input-row button { width: auto; margin-top: 0; }
+
+  /* Overlays */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.72);
+    display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+  }
+  .overlay .panel {
+    background: var(--sheet); border: 1px solid rgba(245,197,66,.5); border-radius: 16px;
+    padding: 20px; max-width: 480px; width: 100%; max-height: 88vh; overflow-y: auto;
+  }
+  .overlay h2 { color: var(--gold); margin-top: 0; }
+  .hist-trick { font-size: 13px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.12); line-height: 1.5; }
+  .hist-trick b { color: var(--gold); }
+  .scorebig { font-size: 22px; font-weight: 800; text-align: center; margin: 10px 0; }
+
+  .game-pick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:10px 0}
+  .game-pick button{font-size:19px;font-weight:800;padding:18px 6px;border-radius:14px;border:2px solid rgba(245,197,66,.45);background:rgba(255,255,255,.06);color:inherit;cursor:pointer}
+  .game-pick button.sel{background:#f5c542;color:#221a00;border-color:#fff}
+  .game-pick small{display:block;font-size:12px;font-weight:600;margin-top:5px;opacity:.85}
+  #seepFloor{margin:10px 0;padding:12px;border:2px dashed rgba(245,197,66,.55);border-radius:16px;background:rgba(0,0,0,.22)}
+  #seepFloor h3{margin:0 0 8px;font-size:19px}
+  .floor-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+  .floor-card{cursor:pointer;border-radius:12px;padding:3px}
+  .floor-card.sel{outline:4px solid #f5c542;background:rgba(245,197,66,.25)}
+  .house-box{cursor:pointer;border:2px solid #f5c542;border-radius:14px;padding:8px;background:rgba(245,197,66,.12);font-weight:800;text-align:center}
+  .house-box.sel{outline:4px solid #fff}
+  .house-cards{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;margin-top:5px}
+  #bidPick{margin:12px 0;padding:14px;border-radius:16px;background:rgba(245,197,66,.14);text-align:center}
+  .bidbtn{font-size:24px;font-weight:900;min-width:58px;padding:14px;margin:5px;border-radius:14px;border:2px solid #f5c542;background:#221a00;color:#f5c542;cursor:pointer}
+  .bidbtn:disabled{opacity:.3}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="appTitle">♠ Court Piece — Rang</h1>
+  <span class="head-right">
+    <button type="button" class="head-btn" id="settingsBtn" title="Settings" aria-label="Settings" data-i18n-title="settingsBtn" data-i18n-aria="settingsBtn">⚙️</button>
+    <span id="connDot" title="connection" data-i18n-title="connection"></span>
+  </span>
+</header>
+<main>
+
+  <!-- HOME -->
+  <section id="screen-home">
+    <div class="card-box">
+      <h2 data-i18n="language">Language</h2>
+      <div class="lang-row">
+        <button type="button" class="btn-ghost lang-btn" data-lang="en">English</button>
+        <button type="button" class="btn-ghost lang-btn" data-lang="pa">ਪੰਜਾਬੀ</button>
+        <button type="button" class="btn-ghost lang-btn" data-lang="hi">हिन्दी</button>
+      </div>
+    </div>
+
+    <div class="card-box">
+      <h2 data-i18n="yourName">Your name</h2>
+      <input type="text" id="nameInput" placeholder="e.g. Paramjit" data-i18n-ph="namePh" maxlength="20" autocomplete="off">
+      <div class="hint" data-i18n="nameHint">Use the same name to rejoin your seat if your phone disconnects.</div>
+    </div>
+
+    <div class="card-box">
+      <h2 data-i18n="yourPicture">Your picture (optional)</h2>
+      <div class="avatar-row" id="avatarRow"></div>
+      <div class="btnrow">
+        <button type="button" class="btn-ghost" id="avatarUploadBtn" data-i18n="uploadPhoto">📷 Upload photo</button>
+        <button type="button" class="btn-ghost" id="avatarNoneBtn" data-i18n="noPicture">No picture</button>
+      </div>
+      <input type="file" id="avatarFile" accept="image/*" class="hidden">
+      <div class="hint" data-i18n="pictureHint">Shown on your seat at the table. Saved on this device.</div>
+    </div>
+
+    <div class="card-box" id="rejoinBox" style="display:none">
+      <h2 data-i18n="backToTable">Back to your table</h2>
+      <button class="btn-gold" id="rejoinBtn" data-i18n="rejoinPlain">Rejoin table</button>
+    </div>
+
+    <div class="card-box">
+      <h2>Pick a game · ਖੇਡ ਚੁਣੋ · खेल चुनो</h2>
+      <div class="game-pick" id="gamePick">
+        <button type="button" data-game="court" class="sel">♠ Court Piece<small>Rang · partners</small></button>
+        <button type="button" data-game="bhabhi">😅 Bhabhi<small>Thulla · last one loses</small></button>
+        <button type="button" data-game="seep">🏠 Seep<small>Houses · partners</small></button>
+      </div>
+      <div class="hint" id="gameHint">Court Piece: partners, Rang trump, first to the match target.</div>
+    </div>
+
+    <div class="card-box">
+      <h2 data-i18n="createTable">Create a table</h2>
+      <div id="courtRules">
+      <label for="targetSel" data-i18n="matchTarget">Match target — first to (points)</label>
+      <select id="targetSel">
+        <option value="5" data-i18n="points5">5 points</option>
+        <option value="7" selected data-i18n="points7">7 points</option>
+        <option value="10" data-i18n="points10">10 points</option>
+      </select>
+      <label for="dealerSel" data-i18n="dealerNext">Dealer for next hand</label>
+      <select id="dealerSel">
+        <option value="rotate" selected data-i18n="dealerRotate">Rotate each hand (traditional)</option>
+        <option value="winner" data-i18n="dealerWinner">Winning team deals</option>
+        <option value="loser" data-i18n="dealerLoser">Losing team deals</option>
+      </select>
+      <div class="checkrow"><input type="checkbox" id="kotChk" checked><label for="kotChk" style="margin:0" data-i18n="kotRule">Kot (all 13 tricks) = 2 points</label></div>
+      <div class="checkrow"><input type="checkbox" id="redealChk"><label for="redealChk" style="margin:0" data-i18n="redealRule">Redeal if a player gets no face cards</label></div>
+      </div>
+      <button class="btn-gold" id="createBtn" data-i18n="createBtn">Create table</button>
+    </div>
+
+    <div class="card-box">
+      <h2 data-i18n="joinTable">Join a table</h2>
+      <label for="codeInput" data-i18n="tableCode">Table code</label>
+      <input type="text" id="codeInput" placeholder="e.g. K7QX2" data-i18n-ph="codePh" maxlength="5" autocomplete="off" style="text-transform:uppercase">
+      <button class="btn-gold" id="joinBtn" data-i18n="joinBtn">Join table</button>
+      <div class="error" id="homeError"></div>
+      <div class="hint" data-i18n="soloHint">Solo test? Create a table, then tap “Fill empty seats with bots” in the lobby. Bots are only for testing alone — never in a real friend table.</div>
+    </div>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="screen-lobby" class="hidden">
+    <div class="card-box">
+      <h2 style="text-align:center" id="lobbyGame">Court Piece</h2><h2 style="text-align:center" data-i18n="tableCode">Table code</h2>
+      <div class="bigcode" id="lobbyCode">-----</div>
+      <div class="hint" style="text-align:center" data-i18n="shareCode">Share this code (or the invite link) with your 3 friends.</div>
+      <button class="btn-ghost" id="copyLinkBtn" data-i18n="copyInvite">Copy invite link</button>
+    </div>
+    <div class="card-box">
+      <h2 data-i18n="seatsPartners">Seats — partners sit opposite</h2>
+      <div id="seatList"></div>
+      <div id="lobbyHostBtns">
+        <button class="btn-ghost" id="fillBotsBtn" data-i18n="fillBots">Fill empty seats with bots (solo test)</button>
+        <button class="btn-ghost" id="removeBotsBtn" data-i18n="removeBots">Remove bots</button>
+        <button class="btn-gold" id="startBtn" data-i18n="startGame">Start game</button>
+      </div>
+      <div class="hint" id="lobbyHint"></div>
+      <button class="btn-ghost" id="leaveLobbyBtn" data-i18n="leaveTable">Leave table</button>
+    </div>
+    <div class="card-box">
+      <h2 data-i18n="tableChat">💬 Table chat</h2>
+      <div id="lobbyChatMessages" class="lobby-chat"></div>
+      <div class="chat-input-row">
+        <input type="text" id="lobbyChatInput" placeholder="Say hello to the table…" data-i18n-ph="sayHelloPh" maxlength="200" autocomplete="off">
+        <button class="btn-gold" id="lobbyChatSendBtn" data-i18n="send">Send</button>
+      </div>
+      <div class="hint" data-i18n="lobbyChatHint">Chat here while you wait — everyone at the table sees it.</div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="screen-game" class="hidden">
+    <div id="topbar"></div>
+    <div id="turnBanner"></div>
+    <div id="statusLine"></div>
+    <div id="noticeLine"></div>
+    <div id="tableWrap" style="position:relative">
+      <div id="tableArea"></div>
+      <div id="giftLayer"></div>
+      <div id="trickWinBanner" class="hidden" aria-live="polite"></div>
+    </div>
+
+    <div id="commentaryLine" aria-live="polite"></div>
+
+    <div id="seepFloor" class="hidden"></div>
+    <div id="bidPick" class="hidden"></div>
+
+    <div id="myHandWrap">
+      <div id="myHandLabel" data-i18n="yourCards">Your cards</div>
+      <div id="myHand"></div>
+    </div>
+
+    <div id="trumpPick" class="hidden">
+      <div style="font-weight:700" data-i18n="trumpPickHint">Your first 5 cards — tap a card to choose its colour, or tap a suit below:</div>
+      <div class="suits">
+        <button class="suitbtn" data-suit="S">♠</button>
+        <button class="suitbtn red" data-suit="H">♥</button>
+        <button class="suitbtn red" data-suit="D">♦</button>
+        <button class="suitbtn" data-suit="C">♣</button>
+      </div>
+    </div>
+
+    <div class="hint" id="voiceHint"></div>
+
+    <!-- Two buttons only: ONE combined text/emoji/gift panel, mic separate.
+         Settings is the small gear in the top corner only. -->
+    <div id="socialBar">
+      <button type="button" class="social-btn" id="chatBtn" title="Chat, emojis and gifts" aria-label="Chat, emojis and gifts" data-i18n-title="chatBtnLabel" data-i18n-aria="chatBtnLabel">💬<span id="chatUnread" class="hidden">0</span></button>
+      <button type="button" class="social-btn" id="voiceBtn" title="Voice controls" aria-label="Voice controls" data-i18n-title="voiceBtnLabel" data-i18n-aria="voiceBtnLabel">🎤</button>
+    </div>
+
+    <!-- Combined panel: text chat + emojis + gifts in one place -->
+    <div id="chatSheet" class="hidden">
+      <div class="sheet-head"><span data-i18n="chatTitle">💬 Chat</span><button type="button" class="sheet-close" id="chatCloseBtn" aria-label="Close chat panel" data-i18n-aria="closeChat">✕</button></div>
+      <div class="panel-tabs" role="tablist">
+        <button type="button" id="tabTextBtn" class="sel" data-i18n="tabText">💬 Text</button>
+        <button type="button" id="tabEmojiBtn" data-i18n="tabEmoji">😀 Emoji</button>
+        <button type="button" id="tabGiftBtn" data-i18n="tabGift">🎁 Gift</button>
+      </div>
+      <div class="panel-tab-body" id="tabText">
+        <div id="chatMessages"></div>
+        <div class="emoji-row" id="emojiRow"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Type a message…" data-i18n-ph="typeMessagePh" maxlength="200" autocomplete="off">
+          <button class="btn-gold" id="chatSendBtn" data-i18n="send">Send</button>
+        </div>
+      </div>
+      <div class="panel-tab-body scroll hidden" id="tabEmoji">
+        <div class="gift-row" id="reactList"></div>
+        <div class="hint" id="reactHint" data-i18n="reactHintAll">Everyone at the table sees it float over the table — and in chat.</div>
+      </div>
+      <div class="panel-tab-body scroll hidden" id="tabGift">
+        <div class="gift-step-label" data-i18n="sendGiftTo">Send a gift to:</div>
+        <div class="gift-row" id="giftPlayers"></div>
+        <div class="gift-step-label" data-i18n="pickGift">Pick a gift:</div>
+        <div class="gift-row" id="giftList"></div>
+      </div>
+    </div>
+
+    <!-- Voice controls: own mic on/off ONLY. Everyone hears everyone —
+         no per-player muting, so partners can't talk privately (anti-cheat). -->
+    <div id="voiceSheet" class="hidden">
+      <div class="sheet-head"><span data-i18n="voiceTitle">🎤 Voice</span><button type="button" class="sheet-close" id="voiceCloseBtn" aria-label="Close voice controls" data-i18n-aria="closeVoice">✕</button></div>
+      <div id="voiceRows"></div>
+      <div class="hint" data-i18n="voiceFairHint">Everyone at the table can hear everyone. No private talk — that's how it stays fair.</div>
+    </div>
+
+    <!-- Tap a player: chat / emoji / gift options pop up for them.
+         Chat and reactions are visible to ALL at the table. -->
+    <div id="playerMenu" class="hidden">
+      <div class="sheet-head"><span id="playerMenuName" data-i18n="player">Player</span><button type="button" class="sheet-close" id="playerMenuCloseBtn" aria-label="Close player options" data-i18n-aria="closePlayer">✕</button></div>
+      <div class="pm-actions">
+        <button type="button" data-pm="chat" data-i18n="tabText">💬 Chat</button>
+        <button type="button" data-pm="emoji" data-i18n="tabEmoji">😀 Emoji</button>
+        <button type="button" data-pm="gift" data-i18n="tabGift">🎁 Gift</button>
+      </div>
+      <div class="hint" data-i18n="pmHint">Chat and emoji are seen by everyone at the table.</div>
+    </div>
+
+    <div class="btnrow">
+      <button class="btn-ghost" id="historyBtn" data-i18n="handHistory">Hand history</button>
+      <button class="btn-ghost" id="leaveGameBtn" data-i18n="leave">Leave</button>
+    </div>
+  </section>
+</main>
+
+<!-- Settings sheet (per-player look — saved on this device only) -->
+<div id="settingsSheet" class="hidden">
+  <div class="sheet-head"><span data-i18n="settings">⚙️ Settings</span><button type="button" class="sheet-close" id="settingsCloseBtn" aria-label="Close settings" data-i18n-aria="closeSettings">✕</button></div>
+  <div class="hint" style="margin-top:0" data-i18n="settingsHint">Your look only — other players keep their own. Saved on this device for next time.</div>
+  <div id="settingsPreview"></div>
+  <div id="settingsBody"></div>
+</div>
+
+<!-- Hand / match result overlay -->
+<div id="resultOverlay" class="overlay hidden">
+  <div class="panel">
+    <h2 id="resultTitle" data-i18n="handOver">Hand over</h2>
+    <div id="resultBody"></div>
+    <button class="btn-ghost" id="resultHistoryBtn" data-i18n="seeEveryCard">See every card played</button>
+    <button class="btn-gold" id="nextHandBtn" data-i18n="nextHand">Next hand</button>
+    <button class="btn-ghost" id="suggestRematchBtn" data-i18n="wantRematch">🔁 Want a rematch?</button>
+    <div class="hint" id="resultHint"></div>
+  </div>
+</div>
+
+<!-- History overlay -->
+<div id="historyOverlay" class="overlay hidden">
+  <div class="panel">
+    <h2 data-i18n="handHistory">Hand history</h2>
+    <div id="historyBody"></div>
+    <button class="btn-gold" id="closeHistoryBtn" data-i18n="close">Close</button>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+const $ = (id) => document.getElementById(id);
+
+// ---------- Languages (round 4): English / Punjabi / Hindi ----------
+// Full UI i18n. Player names and chat text stay as-is; server error and
+// system-chat lines are translated on the client by exact/pattern match.
+const I18N = {
+ "en": {
+  "language": "Language",
+  "yourName": "Your name",
+  "namePh": "e.g. Paramjit",
+  "nameHint": "Use the same name to rejoin your seat if your phone disconnects.",
+  "yourPicture": "Your picture (optional)",
+  "uploadPhoto": "📷 Upload photo",
+  "noPicture": "No picture",
+  "pictureHint": "Shown on your seat at the table. Saved on this device.",
+  "backToTable": "Back to your table",
+  "rejoinTable": "Rejoin table {code}",
+ "rejoinPlain": "Rejoin table",
+  "createTable": "Create a table",
+  "matchTarget": "Match target — first to (points)",
+  "points": "{n} points",
+  "dealerNext": "Dealer for next hand",
+  "dealerRotate": "Rotate each hand (traditional)",
+  "dealerWinner": "Winning team deals",
+  "dealerLoser": "Losing team deals",
+  "kotRule": "Kot (all 13 tricks) = 2 points",
+  "redealRule": "Redeal if a player gets no face cards",
+  "createBtn": "Create table",
+  "joinTable": "Join a table",
+  "tableCode": "Table code",
+  "codePh": "e.g. K7QX2",
+  "joinBtn": "Join table",
+  "soloHint": "Solo test? Create a table, then tap “Fill empty seats with bots” in the lobby. Bots are only for testing alone — never in a real friend table.",
+  "shareCode": "Share this code (or the invite link) with your 3 friends.",
+  "copyInvite": "Copy invite link",
+  "linkCopied": "Link copied!",
+  "copyInvitePrompt": "Copy this invite link:",
+  "seatsPartners": "Seats — partners sit opposite",
+  "fillBots": "Fill empty seats with bots (solo test)",
+  "removeBots": "Remove bots",
+  "startGame": "Start game",
+  "leaveTable": "Leave table",
+  "tableChat": "💬 Table chat",
+  "sayHelloPh": "Say hello to the table…",
+  "send": "Send",
+  "lobbyChatHint": "Chat here while you wait — everyone at the table sees it.",
+  "yourCards": "Your cards",
+  "trumpPickHint": "Your first 5 cards — tap a card to choose its colour, or tap a suit below:",
+  "chatTitle": "💬 Chat",
+  "tabText": "💬 Text",
+  "tabEmoji": "😀 Emoji",
+  "tabGift": "🎁 Gift",
+  "typeMessagePh": "Type a message…",
+  "reactHintAll": "Everyone at the table sees it float over the table — and in chat.",
+  "sendGiftTo": "Send a gift to:",
+  "pickGift": "Pick a gift:",
+  "voiceTitle": "🎤 Voice",
+  "voiceFairHint": "Everyone at the table can hear everyone. No private talk — that's how it stays fair.",
+  "player": "Player",
+  "pmHint": "Chat and emoji are seen by everyone at the table.",
+  "handHistory": "Hand history",
+  "leave": "Leave",
+  "settings": "⚙️ Settings",
+  "settingsHint": "Your look only — other players keep their own. Saved on this device for next time.",
+  "handOver": "Hand over",
+  "seeEveryCard": "See every card played",
+  "nextHand": "Next hand",
+  "wantRematch": "🔁 Want a rematch?",
+  "close": "Close",
+  "avatar": "Avatar {emoji}",
+  "yourPhoto": "Your photo",
+  "settingsBtn": "Settings",
+  "connection": "connection",
+  "chatBtnLabel": "Chat, emojis and gifts",
+  "voiceBtnLabel": "Voice controls",
+  "closeChat": "Close chat panel",
+  "closeVoice": "Close voice controls",
+  "closePlayer": "Close player options",
+  "closeSettings": "Close settings",
+  "giftRose": "Rose",
+  "giftCoffee": "Coffee",
+  "giftBeer": "Beer",
+  "giftTrophy": "Trophy",
+  "giftBouquet": "Bouquet",
+  "giftCake": "Cake",
+  "deckRoyal": "👑 Royal Gold",
+  "deckMidnight": "🌙 Midnight",
+  "deckClassic": "🃏 Classic",
+  "prefDeck": "Deck design (your cards)",
+  "prefCardStyle": "Card style",
+  "styleRealistic": "Realistic casino",
+  "styleClassic": "Classic traditional",
+  "styleModern": "Modern minimal",
+  "prefHand": "Hand layout",
+  "handFan": "Fan-shaped",
+  "handStraight": "Straight row",
+  "prefTheme": "Table theme",
+  "themeEmerald": "Emerald & gold",
+  "themeBlack": "Black & gold",
+  "themeFelt": "Classic green felt",
+  "themeRoyalBlue": "Royal Blue",
+  "themeMaroon": "Maroon",
+  "themeMidnight": "Midnight",
+  "themeGolden": "Golden Palace",
+  "prefSoundFx": "Card sounds",
+  "on": "🔊 On",
+  "off": "🔇 Off",
+  "prefMusic": "Light background music",
+  "musicOff": "Off",
+  "musicOn": "🎵 On",
+  "soundVolume": "Sound volume",
+  "volumeHint": "Card sounds and music use this volume. Music is off unless you turn it on.",
+  "testSound": "🔔 Test sound",
+  "silentHint": "No sound? Check the iPhone silent switch on the side and turn media volume up — web games cannot override the silent switch.",
+  "suitS": "Spades",
+  "suitH": "Hearts",
+  "suitD": "Diamonds",
+  "suitC": "Clubs",
+  "rank11": "Jack",
+  "rank12": "Queen",
+  "rank13": "King",
+  "rank14": "Ace",
+  "cardOf": "{rank} of {suit}",
+  "tricksPill": "Tricks — Us <b>{us}</b> · Them <b>{them}</b>",
+  "matchPill": "Match — Us <b>{us}</b> · Them <b>{them}</b> (first to {target})",
+  "handPill": "Hand {n}",
+  "scoreUsThem": "Us {us} · Them {them}",
+  "commMatchWin": "🏆 Your team wins the match!",
+  "commMatchLose": "Match over — other team wins.",
+  "commHandWin": "Your team wins the hand",
+  "commHandLose": "Other team wins the hand",
+  "commTricks": "tricks {a}–{b}",
+  "commMatchScore": "match Us {us} · Them {them}",
+  "commTakesTrick": "{name} takes the trick",
+  "commLeads": "{name} leads {card}",
+  "commCalledRang": "{name} called Rang {suit} {sym}",
+  "commPlayed": "{name} played {card}",
+  "commDealing": "🂠 Dealing to {name}…",
+  "commChoosingRang": "{name} is choosing the Rang…",
+  "commPlayBegins": "Play begins — {name} leads. Rang is {suit} {sym}",
+  "kotNote": " — KOT! 👑",
+  "takesTrick": "🏆 {name} takes the trick!",
+  "aceOfRang": "Ace of Rang! 👑",
+  "rangTakes": "Rang takes it! 👑",
+  "aceTakes": "Ace takes it!",
+  "trickComplete": "Trick complete…",
+  "disconnectedWaiting": "{name} disconnected — waiting for them to rejoin…",
+  "yourTurn": "▶ YOUR TURN — tap a card, tap again to play",
+  "playersTurn": "{name}'s turn",
+  "yourCall": "YOUR CALL — choose the trump colour",
+  "choosingTrump": "{name} is choosing trump…",
+  "rangEmblem": "Rang {suit} · {name}",
+  "rangNotChosen": "Rang not chosen yet",
+  "youSuffix": " (you)",
+  "dealerBadge": "DEALER",
+  "botBadge": "🤖 BOT",
+  "botName": "Bot {n}",
+  "offlineBadge": "offline",
+  "tapPlayerTitle": "Tap for chat, emoji, gift",
+  "yourCardsCount": "Your cards ({n})",
+  "handChoose": " — tap one of your 5 cards to choose the trump colour",
+  "handPlay": " — tap to lift, tap again to play · drag ↔ to arrange",
+  "handDealing": " — dealing…",
+  "handArrange": " · drag ↔ to arrange",
+  "yourTeamWinsMatch": "🏆 Your team wins the match!",
+  "matchOverOther": "Match over — other team wins",
+  "rematchSame": "🔁 Rematch — same table",
+  "yourTeamWinsHand": "Your team wins the hand",
+  "otherTeamWinsHand": "Other team wins the hand",
+  "kotBang": " — KOT!",
+  "trumpWas": "Trump was {sym} {suit} (called by {name}).",
+  "tricksResult": "Tricks — Your team <b>{a}</b> · Other team <b>{b}</b>",
+  "matchScore": "Match score: {a} — {b}",
+  "firstTo": "First to {n} points",
+  "askedHost": "Asked the host! ✓",
+  "rematchHintHost": "Same table, same code, same players — tap Rematch to start a new match.",
+  "waitingHostContinue": "Waiting for the host to continue…",
+  "noHandsYet": "No completed hands yet. After each hand, every card played is listed here.",
+  "trickN": "Trick {n}",
+  "wonBy": "Won by <b>{name}</b>",
+  "handTrump": "Hand {n} — Trump {sym} {suit}",
+  "historyScore": "Tricks: Team A {a} · Team B {b}{kot} · Score after: {sa}–{sb}",
+  "historyKot": " — <b>KOT!</b>",
+  "waitingMore": "Waiting for {n} more player(s). Share the code — or fill with bots to test solo.",
+  "allFilled": "All seats filled. Start when ready!",
+  "waitingHostStart": "Waiting for the host to start the game…",
+  "waiting": "Waiting…",
+  "teamA": "Team A",
+  "teamB": "Team B",
+  "seatN": "Seat {n}",
+  "hostBadge": "HOST",
+  "youBadge": "YOU",
+  "yourTeam": "Your team",
+  "otherTeam": "Other team",
+  "noMessages": "No messages yet — say hello!",
+  "reactFor": "Reaction for {name} — everyone at the table sees it float over their seat, and in chat.",
+  "giftSent": "{from} sent {to} a {emoji} {gift}",
+  "reactedTo": "{name} reacted {emoji} to {to}",
+  "reacted": "{name} reacted {emoji}",
+  "yourMic": "Your mic",
+  "micOnSub": "On — everyone at the table can hear you",
+  "micOffSub": "Off — tap to join voice",
+  "turnOff": "Turn off",
+  "turnOn": "Turn on",
+  "inVoiceNow": "In voice now: {names}",
+  "nobodyVoice": "Nobody is in voice yet.",
+  "micNotAllowed": "Microphone not allowed — allow mic access in your browser to use voice chat. (Voice also needs HTTPS or localhost.)",
+  "voiceBtnOn": "Voice controls — your mic is ON",
+  "voiceBtnOff": "Voice controls — your mic is off",
+  "enterNameFirst": "Enter your name first.",
+  "notConnected": "Not connected to the game server — reload the page and try again.",
+  "enterCode": "Enter the table code.",
+  "enterNameSame": "Enter your name first (same name as before).",
+  "couldNotRejoin": "Could not rejoin your table: {error}",
+  "reconnectedReclaim": "Reconnected — reclaiming your seat…",
+  "backAtTable": "Back at your table ✓",
+  "connectionLost": "Connection lost — reconnecting…",
+  "autoPlayed": "⏰ Time's up — {name} took too long, so {card} was auto-played.",
+  "autoTrump": "⏰ {name} didn't call trump in time — {sym} {suit} was auto-picked.",
+  "someone": "Someone",
+  "rematchChat": "🔁 {name} wants a rematch!",
+  "srvEnterName": "Enter your name.",
+  "srvTableNotFound": "Table not found. Check the code.",
+  "srvAlreadyStarted": "This game already started. Seated players can rejoin with the same name.",
+  "srvTableFull": "This table is full.",
+  "srvNotAtTable": "Not at a table.",
+  "srvOnlyHostBots": "Only the host can add bots.",
+  "srvBotsLobby": "Bots can only be added in the lobby.",
+  "srvOnlyHostRemoveBots": "Only the host can remove bots.",
+  "srvRemoveBotsLobby": "Bots can only be removed in the lobby.",
+  "srvOnlyHostStart": "Only the host can start the game.",
+  "srvGameStarted": "Game already started.",
+  "srvNeed4": "Need 4 players (or fill empty seats with bots for a solo test).",
+  "srvTypeMessage": "Type a message first.",
+  "srvUnknownGift": "Unknown gift.",
+  "srvPickAnother": "Pick another player at the table.",
+  "srvUnknownReaction": "Unknown reaction.",
+  "srvOnlyHostNext": "Only the host can deal the next hand.",
+  "srvHandInProgress": "Hand is still in progress.",
+  "srvNotChoosing": "Not choosing trump right now.",
+  "srvOnlyChooser": "Only the trump chooser can pick the colour.",
+  "srvInvalidSuit": "Invalid suit.",
+  "srvNotInPlay": "Game is not in play.",
+  "srvNotYourTurn": "Not your turn.",
+  "srvInvalidCard": "Invalid card.",
+  "srvCardNotInHand": "That card is not in your hand.",
+  "srvMustFollow": "You must follow suit.",
+  "srvRedealt": "Redealt — a player had no face cards.",
+  "points5": "5 points",
+  "points7": "7 points",
+  "points10": "10 points"
+ },
+ "pa": {
+  "language": "ਭਾਸ਼ਾ",
+  "yourName": "ਤੁਹਾਡਾ ਨਾਮ",
+  "namePh": "ਜਿਵੇਂ Paramjit",
+  "nameHint": "ਉਹੀ ਨਾਮ ਵਰਤੋ ਤਾਂ ਜੋ ਫ਼ੋਨ ਡਿਸਕਨੈਕਟ ਹੋ ਜਾਵੇ ਤਾਂ ਆਪਣੀ ਸੀਟ 'ਤੇ ਵਾਪਸ ਆ ਸਕੋ।",
+  "yourPicture": "ਤੁਹਾਡੀ ਤਸਵੀਰ (ਚਾਹੋ ਤਾਂ)",
+  "uploadPhoto": "📷 ਫੋਟੋ ਪਾਓ",
+  "noPicture": "ਕੋਈ ਤਸਵੀਰ ਨਹੀਂ",
+  "pictureHint": "ਮੇਜ਼ 'ਤੇ ਤੁਹਾਡੀ ਸੀਟ 'ਤੇ ਦਿਖੇਗੀ। ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਸੇਵ ਹੈ।",
+  "backToTable": "ਆਪਣੇ ਮੇਜ਼ 'ਤੇ ਵਾਪਸ",
+  "rejoinTable": "ਮੇਜ਼ {code} 'ਤੇ ਵਾਪਸ ਜਾਓ",
+ "rejoinPlain": "ਮੇਜ਼ 'ਤੇ ਵਾਪਸ ਜਾਓ",
+  "createTable": "ਮੇਜ਼ ਬਣਾਓ",
+  "matchTarget": "ਮੈਚ ਦਾ ਟੀਚਾ — ਪਹਿਲਾਂ (ਅੰਕ)",
+  "points": "{n} ਅੰਕ",
+  "dealerNext": "ਅਗਲੀ ਬਾਜ਼ੀ ਦਾ ਵੰਡਣ ਵਾਲਾ",
+  "dealerRotate": "ਹਰ ਬਾਜ਼ੀ ਵਾਰੀ-ਵਾਰੀ (ਰਵਾਇਤੀ)",
+  "dealerWinner": "ਜਿੱਤਣ ਵਾਲੀ ਟੀਮ ਵੰਡੇ",
+  "dealerLoser": "ਹਾਰਨ ਵਾਲੀ ਟੀਮ ਵੰਡੇ",
+  "kotRule": "ਕੋਟ (ਸਾਰੀਆਂ 13 ਸਰਾਂ) = 2 ਅੰਕ",
+  "redealRule": "ਜੇ ਕਿਸੇ ਕੋਲ ਵੱਡਾ ਪੱਤਾ ਨਾ ਹੋਵੇ ਤਾਂ ਦੁਬਾਰਾ ਵੰਡੋ",
+  "createBtn": "ਮੇਜ਼ ਬਣਾਓ",
+  "joinTable": "ਮੇਜ਼ ਨਾਲ ਜੁੜੋ",
+  "tableCode": "ਮੇਜ਼ ਦਾ ਕੋਡ",
+  "codePh": "ਜਿਵੇਂ K7QX2",
+  "joinBtn": "ਮੇਜ਼ ਨਾਲ ਜੁੜੋ",
+  "soloHint": "ਇਕੱਲੇ ਟੈਸਟ ਕਰਨਾ ਹੈ? ਮੇਜ਼ ਬਣਾਓ, ਫਿਰ ਲਾਬੀ ਵਿੱਚ \"ਖਾਲੀ ਸੀਟਾਂ ਬੋਟਾਂ ਨਾਲ ਭਰੋ\" ਦਬਾਓ। ਬੋਟ ਸਿਰਫ਼ ਇਕੱਲੇ ਟੈਸਟ ਲਈ ਹਨ — ਅਸਲੀ ਦੋਸਤਾਂ ਵਾਲੇ ਮੇਜ਼ ਵਿੱਚ ਕਦੇ ਨਹੀਂ।",
+  "shareCode": "ਇਹ ਕੋਡ (ਜਾਂ ਸੱਦਾ ਲਿੰਕ) ਆਪਣੇ 3 ਦੋਸਤਾਂ ਨਾਲ ਸਾਂਝਾ ਕਰੋ।",
+  "copyInvite": "ਸੱਦਾ ਲਿੰਕ ਕਾਪੀ ਕਰੋ",
+  "linkCopied": "ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ!",
+  "copyInvitePrompt": "ਇਹ ਸੱਦਾ ਲਿੰਕ ਕਾਪੀ ਕਰੋ:",
+  "seatsPartners": "ਸੀਟਾਂ — ਜੋੜੀਦਾਰ ਆਹਮੋ-ਸਾਹਮਣੇ ਬੈਠਦੇ ਹਨ",
+  "fillBots": "ਖਾਲੀ ਸੀਟਾਂ ਬੋਟਾਂ ਨਾਲ ਭਰੋ (ਇਕੱਲੇ ਟੈਸਟ)",
+  "removeBots": "ਬੋਟ ਹਟਾਓ",
+  "startGame": "ਖੇਡ ਸ਼ੁਰੂ ਕਰੋ",
+  "leaveTable": "ਮੇਜ਼ ਛੱਡੋ",
+  "tableChat": "💬 ਮੇਜ਼ ਦੀ ਗੱਲਬਾਤ",
+  "sayHelloPh": "ਮੇਜ਼ ਨੂੰ ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਕਹੋ…",
+  "send": "ਭੇਜੋ",
+  "lobbyChatHint": "ਉਡੀਕ ਕਰਦੇ ਹੋਏ ਇੱਥੇ ਗੱਲ ਕਰੋ — ਮੇਜ਼ 'ਤੇ ਸਾਰੇ ਦੇਖਦੇ ਹਨ।",
+  "yourCards": "ਤੁਹਾਡੇ ਪੱਤੇ",
+  "trumpPickHint": "ਤੁਹਾਡੇ ਪਹਿਲੇ 5 ਪੱਤੇ — ਰੰਗ ਚੁਣਨ ਲਈ ਪੱਤੇ 'ਤੇ ਦਬਾਓ, ਜਾਂ ਹੇਠਾਂ ਰੰਗ ਦਬਾਓ:",
+  "chatTitle": "💬 ਗੱਲਬਾਤ",
+  "tabText": "💬 ਲਿਖਤ",
+  "tabEmoji": "😀 ਇਮੋਜੀ",
+  "tabGift": "🎁 ਤੋਹਫ਼ਾ",
+  "typeMessagePh": "ਸੁਨੇਹਾ ਲਿਖੋ…",
+  "reactHintAll": "ਮੇਜ਼ 'ਤੇ ਸਾਰੇ ਇਸਨੂੰ ਮੇਜ਼ ਉੱਪਰ ਉੱਡਦਾ ਦੇਖਦੇ ਹਨ — ਅਤੇ ਗੱਲਬਾਤ ਵਿੱਚ ਵੀ।",
+  "sendGiftTo": "ਤੋਹਫ਼ਾ ਭੇਜੋ:",
+  "pickGift": "ਤੋਹਫ਼ਾ ਚੁਣੋ:",
+  "voiceTitle": "🎤 ਆਵਾਜ਼",
+  "voiceFairHint": "ਮੇਜ਼ 'ਤੇ ਸਾਰੇ ਇੱਕ-ਦੂਜੇ ਨੂੰ ਸੁਣ ਸਕਦੇ ਹਨ। ਕੋਈ ਨਿੱਜੀ ਗੱਲ ਨਹੀਂ — ਇਸੇ ਨਾਲ ਖੇਡ ਸਾਫ਼ ਰਹਿੰਦੀ ਹੈ।",
+  "player": "ਖਿਡਾਰੀ",
+  "pmHint": "ਗੱਲਬਾਤ ਅਤੇ ਇਮੋਜੀ ਮੇਜ਼ 'ਤੇ ਸਾਰੇ ਦੇਖਦੇ ਹਨ।",
+  "handHistory": "ਬਾਜ਼ੀ ਦਾ ਇਤਿਹਾਸ",
+  "leave": "ਛੱਡੋ",
+  "settings": "⚙️ ਸੈਟਿੰਗਾਂ",
+  "settingsHint": "ਸਿਰਫ਼ ਤੁਹਾਡੀ ਦਿੱਖ — ਬਾਕੀ ਖਿਡਾਰੀ ਆਪਣੀ ਰੱਖਦੇ ਹਨ। ਅਗਲੀ ਵਾਰ ਲਈ ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਸੇਵ ਹੈ।",
+  "handOver": "ਬਾਜ਼ੀ ਖ਼ਤਮ",
+  "seeEveryCard": "ਖੇਡਿਆ ਹਰ ਪੱਤਾ ਦੇਖੋ",
+  "nextHand": "ਅਗਲੀ ਬਾਜ਼ੀ",
+  "wantRematch": "🔁 ਦੁਬਾਰਾ ਮੈਚ ਚਾਹੀਦਾ ਹੈ?",
+  "close": "ਬੰਦ ਕਰੋ",
+  "avatar": "ਅਵਤਾਰ {emoji}",
+  "yourPhoto": "ਤੁਹਾਡੀ ਫੋਟੋ",
+  "settingsBtn": "ਸੈਟਿੰਗਾਂ",
+  "connection": "ਕਨੈਕਸ਼ਨ",
+  "chatBtnLabel": "ਗੱਲਬਾਤ, ਇਮੋਜੀ ਅਤੇ ਤੋਹਫ਼ੇ",
+  "voiceBtnLabel": "ਆਵਾਜ਼ ਦੇ ਕੰਟਰੋਲ",
+  "closeChat": "ਗੱਲਬਾਤ ਪੈਨਲ ਬੰਦ ਕਰੋ",
+  "closeVoice": "ਆਵਾਜ਼ ਦੇ ਕੰਟਰੋਲ ਬੰਦ ਕਰੋ",
+  "closePlayer": "ਖਿਡਾਰੀ ਦੇ ਵਿਕਲਪ ਬੰਦ ਕਰੋ",
+  "closeSettings": "ਸੈਟਿੰਗਾਂ ਬੰਦ ਕਰੋ",
+  "giftRose": "ਗੁਲਾਬ",
+  "giftCoffee": "ਕੌਫ਼ੀ",
+  "giftBeer": "ਬੀਅਰ",
+  "giftTrophy": "ਟਰਾਫ਼ੀ",
+  "giftBouquet": "ਗੁਲਦਸਤਾ",
+  "giftCake": "ਕੇਕ",
+  "deckRoyal": "👑 ਸ਼ਾਹੀ ਸੋਨਾ",
+  "deckMidnight": "🌙 ਅੱਧੀ ਰਾਤ",
+  "deckClassic": "🃏 ਕਲਾਸਿਕ",
+  "prefDeck": "ਡੈੱਕ ਡਿਜ਼ਾਈਨ (ਤੁਹਾਡੇ ਪੱਤੇ)",
+  "prefCardStyle": "ਪੱਤਿਆਂ ਦਾ ਸਟਾਈਲ",
+  "styleRealistic": "ਅਸਲੀ ਕੈਸੀਨੋ",
+  "styleClassic": "ਰਵਾਇਤੀ ਕਲਾਸਿਕ",
+  "styleModern": "ਆਧੁਨਿਕ ਸਾਦਾ",
+  "prefHand": "ਹੱਥ ਦਾ ਲੇਆਉਟ",
+  "handFan": "ਪੱਖੇ ਵਰਗਾ",
+  "handStraight": "ਸਿੱਧੀ ਕਤਾਰ",
+  "prefTheme": "ਮੇਜ਼ ਦਾ ਥੀਮ",
+  "themeEmerald": "ਪੰਨਾ ਤੇ ਸੋਨਾ",
+  "themeBlack": "ਕਾਲਾ ਤੇ ਸੋਨਾ",
+  "themeFelt": "ਕਲਾਸਿਕ ਹਰਾ ਫੈਲਟ",
+  "themeRoyalBlue": "ਸ਼ਾਹੀ ਨੀਲਾ",
+  "themeMaroon": "ਮਰੂਨ",
+  "themeMidnight": "ਅੱਧੀ ਰਾਤ",
+  "themeGolden": "ਸੁਨਹਿਰੀ ਮਹਿਲ",
+  "prefSoundFx": "ਪੱਤਿਆਂ ਦੀਆਂ ਆਵਾਜ਼ਾਂ",
+  "on": "🔊 ਚਾਲੂ",
+  "off": "🔇 ਬੰਦ",
+  "prefMusic": "ਹਲਕਾ ਪਿਛੋਕੜ ਸੰਗੀਤ",
+  "musicOff": "ਬੰਦ",
+  "musicOn": "🎵 ਚਾਲੂ",
+  "soundVolume": "ਆਵਾਜ਼ ਦਾ ਪੱਧਰ",
+  "volumeHint": "ਪੱਤਿਆਂ ਦੀਆਂ ਆਵਾਜ਼ਾਂ ਅਤੇ ਸੰਗੀਤ ਇਹੀ ਪੱਧਰ ਵਰਤਦੇ ਹਨ। ਸੰਗੀਤ ਬੰਦ ਹੈ ਜਦ ਤੱਕ ਤੁਸੀਂ ਚਾਲੂ ਨਾ ਕਰੋ।",
+  "testSound": "🔔 ਆਵਾਜ਼ ਟੈਸਟ ਕਰੋ",
+  "silentHint": "ਆਵਾਜ਼ ਨਹੀਂ ਆ ਰਹੀ? iPhone ਦੇ ਪਾਸੇ ਵਾਲਾ ਸਾਈਲੈਂਟ ਸਵਿੱਚ ਚੈੱਕ ਕਰੋ ਅਤੇ ਵੌਲਯੂਮ ਵਧਾਓ — ਵੈੱਬ ਗੇਮ ਸਾਈਲੈਂਟ ਸਵਿੱਚ ਨੂੰ ਨਹੀਂ ਬਦਲ ਸਕਦੀ।",
+  "suitS": "ਹੁਕਮ",
+  "suitH": "ਪਾਨ",
+  "suitD": "ਇੱਟ",
+  "suitC": "ਚਿੜੀ",
+  "rank11": "ਗੋਲਾ",
+  "rank12": "ਬੇਗਮ",
+  "rank13": "ਬਾਦਸ਼ਾਹ",
+  "rank14": "ਇੱਕਾ",
+  "cardOf": "{suit} ਦਾ {rank}",
+  "tricksPill": "ਸਰਾਂ — ਅਸੀਂ <b>{us}</b> · ਉਹ <b>{them}</b>",
+  "matchPill": "ਮੈਚ — ਅਸੀਂ <b>{us}</b> · ਉਹ <b>{them}</b> (ਪਹਿਲਾਂ {target} ਅੰਕ)",
+  "handPill": "ਬਾਜ਼ੀ {n}",
+  "scoreUsThem": "ਅਸੀਂ {us} · ਉਹ {them}",
+  "commMatchWin": "🏆 ਤੁਹਾਡੀ ਟੀਮ ਮੈਚ ਜਿੱਤ ਗਈ!",
+  "commMatchLose": "ਮੈਚ ਖ਼ਤਮ — ਦੂਜੀ ਟੀਮ ਜਿੱਤੀ।",
+  "commHandWin": "ਤੁਹਾਡੀ ਟੀਮ ਬਾਜ਼ੀ ਜਿੱਤੀ",
+  "commHandLose": "ਦੂਜੀ ਟੀਮ ਬਾਜ਼ੀ ਜਿੱਤੀ",
+  "commTricks": "ਸਰਾਂ {a}–{b}",
+  "commMatchScore": "ਮੈਚ ਅਸੀਂ {us} · ਉਹ {them}",
+  "commTakesTrick": "{name} ਨੇ ਸਰ ਲਈ",
+  "commLeads": "{name} ਨੇ {card} ਨਾਲ ਸ਼ੁਰੂਆਤ ਕੀਤੀ",
+  "commCalledRang": "{name} ਨੇ ਰੰਗ {suit} {sym} ਬੋਲਿਆ",
+  "commPlayed": "{name} ਨੇ {card} ਖੇਡਿਆ",
+  "commDealing": "🂠 {name} ਨੂੰ ਵੰਡ ਰਹੇ ਹਨ…",
+  "commChoosingRang": "{name} ਰੰਗ ਚੁਣ ਰਿਹਾ ਹੈ…",
+  "commPlayBegins": "ਖੇਡ ਸ਼ੁਰੂ — {name} ਪਹਿਲਾਂ ਖੇਡੇਗਾ। ਰੰਗ {suit} {sym} ਹੈ",
+  "kotNote": " — ਕੋਟ! 👑",
+  "takesTrick": "🏆 {name} ਨੇ ਸਰ ਲਈ!",
+  "aceOfRang": "ਰੰਗ ਦਾ ਇੱਕਾ! 👑",
+  "rangTakes": "ਰੰਗ ਲੈ ਗਿਆ! 👑",
+  "aceTakes": "ਇੱਕਾ ਲੈ ਗਿਆ!",
+  "trickComplete": "ਸਰ ਪੂਰੀ…",
+  "disconnectedWaiting": "{name} ਡਿਸਕਨੈਕਟ ਹੋ ਗਿਆ — ਵਾਪਸ ਆਉਣ ਦੀ ਉਡੀਕ…",
+  "yourTurn": "▶ ਤੁਹਾਡੀ ਵਾਰੀ — ਪੱਤਾ ਦਬਾਓ, ਦੁਬਾਰਾ ਦਬਾ ਕੇ ਖੇਡੋ",
+  "playersTurn": "{name} ਦੀ ਵਾਰੀ",
+  "yourCall": "ਤੁਹਾਡੀ ਵਾਰੀ — ਰੰਗ ਚੁਣੋ",
+  "choosingTrump": "{name} ਰੰਗ ਚੁਣ ਰਿਹਾ ਹੈ…",
+  "rangEmblem": "ਰੰਗ {suit} · {name}",
+  "rangNotChosen": "ਰੰਗ ਅਜੇ ਨਹੀਂ ਚੁਣਿਆ",
+  "youSuffix": " (ਤੁਸੀਂ)",
+  "dealerBadge": "ਵੰਡਣ ਵਾਲਾ",
+  "botBadge": "🤖 ਬੋਟ",
+  "botName": "ਬੋਟ {n}",
+  "offlineBadge": "ਆਫ਼ਲਾਈਨ",
+  "tapPlayerTitle": "ਗੱਲਬਾਤ, ਇਮੋਜੀ, ਤੋਹਫ਼ੇ ਲਈ ਦਬਾਓ",
+  "yourCardsCount": "ਤੁਹਾਡੇ ਪੱਤੇ ({n})",
+  "handChoose": " — ਰੰਗ ਚੁਣਨ ਲਈ ਆਪਣੇ 5 ਪੱਤਿਆਂ ਵਿੱਚੋਂ ਇੱਕ ਦਬਾਓ",
+  "handPlay": " — ਚੁੱਕਣ ਲਈ ਦਬਾਓ, ਦੁਬਾਰਾ ਦਬਾ ਕੇ ਖੇਡੋ · ਸਜਾਉਣ ਲਈ ↔ ਖਿੱਚੋ",
+  "handDealing": " — ਵੰਡ ਰਹੇ ਹਨ…",
+  "handArrange": " · ਸਜਾਉਣ ਲਈ ↔ ਖਿੱਚੋ",
+  "yourTeamWinsMatch": "🏆 ਤੁਹਾਡੀ ਟੀਮ ਮੈਚ ਜਿੱਤ ਗਈ!",
+  "matchOverOther": "ਮੈਚ ਖ਼ਤਮ — ਦੂਜੀ ਟੀਮ ਜਿੱਤੀ",
+  "rematchSame": "🔁 ਦੁਬਾਰਾ ਮੈਚ — ਉਹੀ ਮੇਜ਼",
+  "yourTeamWinsHand": "ਤੁਹਾਡੀ ਟੀਮ ਬਾਜ਼ੀ ਜਿੱਤੀ",
+  "otherTeamWinsHand": "ਦੂਜੀ ਟੀਮ ਬਾਜ਼ੀ ਜਿੱਤੀ",
+  "kotBang": " — ਕੋਟ!",
+  "trumpWas": "ਰੰਗ {sym} {suit} ਸੀ ({name} ਨੇ ਬੋਲਿਆ ਸੀ)।",
+  "tricksResult": "ਸਰਾਂ — ਤੁਹਾਡੀ ਟੀਮ <b>{a}</b> · ਦੂਜੀ ਟੀਮ <b>{b}</b>",
+  "matchScore": "ਮੈਚ ਸਕੋਰ: {a} — {b}",
+  "firstTo": "ਪਹਿਲਾਂ {n} ਅੰਕ",
+  "askedHost": "ਮੇਜ਼ਬਾਨ ਨੂੰ ਕਹਿ ਦਿੱਤਾ! ✓",
+  "rematchHintHost": "ਉਹੀ ਮੇਜ਼, ਉਹੀ ਕੋਡ, ਉਹੀ ਖਿਡਾਰੀ — ਨਵਾਂ ਮੈਚ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਦੁਬਾਰਾ ਮੈਚ ਦਬਾਓ।",
+  "waitingHostContinue": "ਮੇਜ਼ਬਾਨ ਦੇ ਅੱਗੇ ਵਧਾਉਣ ਦੀ ਉਡੀਕ…",
+  "noHandsYet": "ਅਜੇ ਕੋਈ ਬਾਜ਼ੀ ਪੂਰੀ ਨਹੀਂ ਹੋਈ। ਹਰ ਬਾਜ਼ੀ ਤੋਂ ਬਾਅਦ, ਖੇਡਿਆ ਹਰ ਪੱਤਾ ਇੱਥੇ ਦਿਖੇਗਾ।",
+  "trickN": "ਸਰ {n}",
+  "wonBy": "<b>{name}</b> ਨੇ ਜਿੱਤੀ",
+  "handTrump": "ਬਾਜ਼ੀ {n} — ਰੰਗ {sym} {suit}",
+  "historyScore": "ਸਰਾਂ: ਟੀਮ A {a} · ਟੀਮ B {b}{kot} · ਬਾਅਦ ਦਾ ਸਕੋਰ: {sa}–{sb}",
+  "historyKot": " — <b>ਕੋਟ!</b>",
+  "waitingMore": "{n} ਹੋਰ ਖਿਡਾਰੀਆਂ ਦੀ ਉਡੀਕ। ਕੋਡ ਸਾਂਝਾ ਕਰੋ — ਜਾਂ ਇਕੱਲੇ ਟੈਸਟ ਲਈ ਬੋਟ ਭਰੋ।",
+  "allFilled": "ਸਾਰੀਆਂ ਸੀਟਾਂ ਭਰ ਗਈਆਂ। ਤਿਆਰ ਹੋ ਤਾਂ ਸ਼ੁਰੂ ਕਰੋ!",
+  "waitingHostStart": "ਮੇਜ਼ਬਾਨ ਦੇ ਖੇਡ ਸ਼ੁਰੂ ਕਰਨ ਦੀ ਉਡੀਕ…",
+  "waiting": "ਉਡੀਕ…",
+  "teamA": "ਟੀਮ A",
+  "teamB": "ਟੀਮ B",
+  "seatN": "ਸੀਟ {n}",
+  "hostBadge": "ਮੇਜ਼ਬਾਨ",
+  "youBadge": "ਤੁਸੀਂ",
+  "yourTeam": "ਤੁਹਾਡੀ ਟੀਮ",
+  "otherTeam": "ਦੂਜੀ ਟੀਮ",
+  "noMessages": "ਅਜੇ ਕੋਈ ਸੁਨੇਹਾ ਨਹੀਂ — ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਕਹੋ!",
+  "reactFor": "{name} ਲਈ ਪ੍ਰਤੀਕਿਰਿਆ — ਮੇਜ਼ 'ਤੇ ਸਾਰੇ ਇਸਨੂੰ ਉਸਦੀ ਸੀਟ ਉੱਪਰ ਉੱਡਦਾ ਦੇਖਦੇ ਹਨ, ਅਤੇ ਗੱਲਬਾਤ ਵਿੱਚ ਵੀ।",
+  "giftSent": "{from} ਨੇ {to} ਨੂੰ {emoji} {gift} ਭੇਜਿਆ",
+  "reactedTo": "{name} ਨੇ {to} ਨੂੰ {emoji} ਪ੍ਰਤੀਕਿਰਿਆ ਦਿੱਤੀ",
+  "reacted": "{name} ਨੇ {emoji} ਪ੍ਰਤੀਕਿਰਿਆ ਦਿੱਤੀ",
+  "yourMic": "ਤੁਹਾਡਾ ਮਾਈਕ",
+  "micOnSub": "ਚਾਲੂ — ਮੇਜ਼ 'ਤੇ ਸਾਰੇ ਤੁਹਾਨੂੰ ਸੁਣ ਸਕਦੇ ਹਨ",
+  "micOffSub": "ਬੰਦ — ਆਵਾਜ਼ ਨਾਲ ਜੁੜਨ ਲਈ ਦਬਾਓ",
+  "turnOff": "ਬੰਦ ਕਰੋ",
+  "turnOn": "ਚਾਲੂ ਕਰੋ",
+  "inVoiceNow": "ਹੁਣ ਆਵਾਜ਼ ਵਿੱਚ: {names}",
+  "nobodyVoice": "ਅਜੇ ਕੋਈ ਆਵਾਜ਼ ਵਿੱਚ ਨਹੀਂ ਹੈ।",
+  "micNotAllowed": "ਮਾਈਕ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ — ਆਵਾਜ਼ ਵਰਤਣ ਲਈ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਮਾਈਕ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ। (ਆਵਾਜ਼ ਲਈ HTTPS ਜਾਂ localhost ਵੀ ਚਾਹੀਦਾ ਹੈ।)",
+  "voiceBtnOn": "ਆਵਾਜ਼ ਦੇ ਕੰਟਰੋਲ — ਤੁਹਾਡਾ ਮਾਈਕ ਚਾਲੂ ਹੈ",
+  "voiceBtnOff": "ਆਵਾਜ਼ ਦੇ ਕੰਟਰੋਲ — ਤੁਹਾਡਾ ਮਾਈਕ ਬੰਦ ਹੈ",
+  "enterNameFirst": "ਪਹਿਲਾਂ ਆਪਣਾ ਨਾਮ ਲਿਖੋ।",
+  "notConnected": "ਖੇਡ ਸਰਵਰ ਨਾਲ ਕਨੈਕਟ ਨਹੀਂ — ਪੇਜ ਦੁਬਾਰਾ ਲੋਡ ਕਰਕੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+  "enterCode": "ਮੇਜ਼ ਦਾ ਕੋਡ ਲਿਖੋ।",
+  "enterNameSame": "ਪਹਿਲਾਂ ਆਪਣਾ ਨਾਮ ਲਿਖੋ (ਪਹਿਲਾਂ ਵਾਲਾ ਹੀ ਨਾਮ)।",
+  "couldNotRejoin": "ਤੁਹਾਡੇ ਮੇਜ਼ 'ਤੇ ਵਾਪਸ ਨਹੀਂ ਜਾ ਸਕੇ: {error}",
+  "reconnectedReclaim": "ਦੁਬਾਰਾ ਕਨੈਕਟ ਹੋ ਗਿਆ — ਤੁਹਾਡੀ ਸੀਟ ਵਾਪਸ ਲੈ ਰਹੇ ਹਨ…",
+  "backAtTable": "ਆਪਣੇ ਮੇਜ਼ 'ਤੇ ਵਾਪਸ ✓",
+  "connectionLost": "ਕਨੈਕਸ਼ਨ ਟੁੱਟ ਗਿਆ — ਦੁਬਾਰਾ ਜੋੜ ਰਹੇ ਹਨ…",
+  "autoPlayed": "⏰ ਸਮਾਂ ਖ਼ਤਮ — {name} ਨੇ ਬਹੁਤ ਦੇਰ ਲਾਈ, ਇਸ ਲਈ {card} ਆਪਣੇ-ਆਪ ਖੇਡਿਆ ਗਿਆ।",
+  "autoTrump": "⏰ {name} ਨੇ ਸਮੇਂ 'ਤੇ ਰੰਗ ਨਹੀਂ ਬੋਲਿਆ — {sym} {suit} ਆਪਣੇ-ਆਪ ਚੁਣਿਆ ਗਿਆ।",
+  "someone": "ਕਿਸੇ",
+  "rematchChat": "🔁 {name} ਨੂੰ ਦੁਬਾਰਾ ਮੈਚ ਚਾਹੀਦਾ ਹੈ!",
+  "srvEnterName": "ਆਪਣਾ ਨਾਮ ਲਿਖੋ।",
+  "srvTableNotFound": "ਮੇਜ਼ ਨਹੀਂ ਮਿਲਿਆ। ਕੋਡ ਚੈੱਕ ਕਰੋ।",
+  "srvAlreadyStarted": "ਇਹ ਖੇਡ ਪਹਿਲਾਂ ਹੀ ਸ਼ੁਰੂ ਹੋ ਗਈ ਹੈ। ਬੈਠੇ ਖਿਡਾਰੀ ਉਹੀ ਨਾਮ ਨਾਲ ਵਾਪਸ ਆ ਸਕਦੇ ਹਨ।",
+  "srvTableFull": "ਇਹ ਮੇਜ਼ ਭਰਿਆ ਹੋਇਆ ਹੈ।",
+  "srvNotAtTable": "ਤੁਸੀਂ ਕਿਸੇ ਮੇਜ਼ 'ਤੇ ਨਹੀਂ ਹੋ।",
+  "srvOnlyHostBots": "ਸਿਰਫ਼ ਮੇਜ਼ਬਾਨ ਬੋਟ ਪਾ ਸਕਦਾ ਹੈ।",
+  "srvBotsLobby": "ਬੋਟ ਸਿਰਫ਼ ਲਾਬੀ ਵਿੱਚ ਪਾਏ ਜਾ ਸਕਦੇ ਹਨ।",
+  "srvOnlyHostRemoveBots": "ਸਿਰਫ਼ ਮੇਜ਼ਬਾਨ ਬੋਟ ਹਟਾ ਸਕਦਾ ਹੈ।",
+  "srvRemoveBotsLobby": "ਬੋਟ ਸਿਰਫ਼ ਲਾਬੀ ਵਿੱਚ ਹਟਾਏ ਜਾ ਸਕਦੇ ਹਨ।",
+  "srvOnlyHostStart": "ਸਿਰਫ਼ ਮੇਜ਼ਬਾਨ ਖੇਡ ਸ਼ੁਰੂ ਕਰ ਸਕਦਾ ਹੈ।",
+  "srvGameStarted": "ਖੇਡ ਪਹਿਲਾਂ ਹੀ ਸ਼ੁਰੂ ਹੋ ਗਈ ਹੈ।",
+  "srvNeed4": "4 ਖਿਡਾਰੀ ਚਾਹੀਦੇ ਹਨ (ਜਾਂ ਇਕੱਲੇ ਟੈਸਟ ਲਈ ਖਾਲੀ ਸੀਟਾਂ ਬੋਟਾਂ ਨਾਲ ਭਰੋ)।",
+  "srvTypeMessage": "ਪਹਿਲਾਂ ਸੁਨੇਹਾ ਲਿਖੋ।",
+  "srvUnknownGift": "ਅਣਜਾਣ ਤੋਹਫ਼ਾ।",
+  "srvPickAnother": "ਮੇਜ਼ 'ਤੇ ਕੋਈ ਹੋਰ ਖਿਡਾਰੀ ਚੁਣੋ।",
+  "srvUnknownReaction": "ਅਣਜਾਣ ਪ੍ਰਤੀਕਿਰਿਆ।",
+  "srvOnlyHostNext": "ਸਿਰਫ਼ ਮੇਜ਼ਬਾਨ ਅਗਲੀ ਬਾਜ਼ੀ ਵੰਡ ਸਕਦਾ ਹੈ।",
+  "srvHandInProgress": "ਬਾਜ਼ੀ ਅਜੇ ਚੱਲ ਰਹੀ ਹੈ।",
+  "srvNotChoosing": "ਹੁਣ ਰੰਗ ਨਹੀਂ ਚੁਣਿਆ ਜਾ ਰਿਹਾ।",
+  "srvOnlyChooser": "ਸਿਰਫ਼ ਰੰਗ ਬੋਲਣ ਵਾਲਾ ਹੀ ਰੰਗ ਚੁਣ ਸਕਦਾ ਹੈ।",
+  "srvInvalidSuit": "ਗਲਤ ਰੰਗ।",
+  "srvNotInPlay": "ਖੇਡ ਚੱਲ ਨਹੀਂ ਰਹੀ।",
+  "srvNotYourTurn": "ਤੁਹਾਡੀ ਵਾਰੀ ਨਹੀਂ ਹੈ।",
+  "srvInvalidCard": "ਗਲਤ ਪੱਤਾ।",
+  "srvCardNotInHand": "ਉਹ ਪੱਤਾ ਤੁਹਾਡੇ ਹੱਥ ਵਿੱਚ ਨਹੀਂ ਹੈ।",
+  "srvMustFollow": "ਤੁਹਾਨੂੰ ਉਹੀ ਰੰਗ ਖੇਡਣਾ ਪਵੇਗਾ।",
+  "srvRedealt": "ਦੁਬਾਰਾ ਵੰਡਿਆ — ਇੱਕ ਖਿਡਾਰੀ ਕੋਲ ਵੱਡਾ ਪੱਤਾ ਨਹੀਂ ਸੀ।",
+  "points5": "5 ਅੰਕ",
+  "points7": "7 ਅੰਕ",
+  "points10": "10 ਅੰਕ"
+ },
+ "hi": {
+  "language": "भाषा",
+  "yourName": "आपका नाम",
+  "namePh": "जैसे Paramjit",
+  "nameHint": "वही नाम इस्तेमाल करें ताकि फ़ोन डिस्कनेक्ट हो जाए तो अपनी सीट पर वापस आ सकें।",
+  "yourPicture": "आपकी तस्वीर (चाहें तो)",
+  "uploadPhoto": "📷 फ़ोटो डालें",
+  "noPicture": "कोई तस्वीर नहीं",
+  "pictureHint": "मेज़ पर आपकी सीट पर दिखेगी। इस डिवाइस पर सेव है।",
+  "backToTable": "अपनी मेज़ पर वापस",
+  "rejoinTable": "मेज़ {code} पर वापस जाएँ",
+ "rejoinPlain": "मेज़ पर वापस जाएँ",
+  "createTable": "मेज़ बनाएँ",
+  "matchTarget": "मैच का लक्ष्य — पहले (अंक)",
+  "points": "{n} अंक",
+  "dealerNext": "अगली बाज़ी का बाँटने वाला",
+  "dealerRotate": "हर बाज़ी बारी-बारी (पारंपरिक)",
+  "dealerWinner": "जीतने वाली टीम बाँटे",
+  "dealerLoser": "हारने वाली टीम बाँटे",
+  "kotRule": "कोट (सभी 13 हाथ) = 2 अंक",
+  "redealRule": "अगर किसी के पास बड़ा पत्ता न हो तो दोबारा बाँटें",
+  "createBtn": "मेज़ बनाएँ",
+  "joinTable": "मेज़ से जुड़ें",
+  "tableCode": "मेज़ का कोड",
+  "codePh": "जैसे K7QX2",
+  "joinBtn": "मेज़ से जुड़ें",
+  "soloHint": "अकेले टेस्ट करना है? मेज़ बनाएँ, फिर लॉबी में \"खाली सीटें बॉट से भरें\" दबाएँ। बॉट सिर्फ़ अकेले टेस्ट के लिए हैं — असली दोस्तों वाली मेज़ में कभी नहीं।",
+  "shareCode": "यह कोड (या निमंत्रण लिंक) अपने 3 दोस्तों के साथ साझा करें।",
+  "copyInvite": "निमंत्रण लिंक कॉपी करें",
+  "linkCopied": "लिंक कॉपी हो गया!",
+  "copyInvitePrompt": "यह निमंत्रण लिंक कॉपी करें:",
+  "seatsPartners": "सीटें — जोड़ीदार आमने-सामने बैठते हैं",
+  "fillBots": "खाली सीटें बॉट से भरें (अकेले टेस्ट)",
+  "removeBots": "बॉट हटाएँ",
+  "startGame": "खेल शुरू करें",
+  "leaveTable": "मेज़ छोड़ें",
+  "tableChat": "💬 मेज़ की बातचीत",
+  "sayHelloPh": "मेज़ को नमस्ते कहें…",
+  "send": "भेजें",
+  "lobbyChatHint": "इंतज़ार करते हुए यहाँ बात करें — मेज़ पर सभी देखते हैं।",
+  "yourCards": "आपके पत्ते",
+  "trumpPickHint": "आपके पहले 5 पत्ते — रंग चुनने के लिए पत्ते पर दबाएँ, या नीचे रंग दबाएँ:",
+  "chatTitle": "💬 बातचीत",
+  "tabText": "💬 लिखत",
+  "tabEmoji": "😀 इमोजी",
+  "tabGift": "🎁 तोहफ़ा",
+  "typeMessagePh": "संदेश लिखें…",
+  "reactHintAll": "मेज़ पर सभी इसे मेज़ के ऊपर उड़ता देखते हैं — और बातचीत में भी।",
+  "sendGiftTo": "तोहफ़ा भेजें:",
+  "pickGift": "तोहफ़ा चुनें:",
+  "voiceTitle": "🎤 आवाज़",
+  "voiceFairHint": "मेज़ पर सभी एक-दूसरे को सुन सकते हैं। कोई निजी बात नहीं — इसी से खेल साफ़ रहता है।",
+  "player": "खिलाड़ी",
+  "pmHint": "बातचीत और इमोजी मेज़ पर सभी देखते हैं।",
+  "handHistory": "बाज़ी का इतिहास",
+  "leave": "छोड़ें",
+  "settings": "⚙️ सेटिंग",
+  "settingsHint": "सिर्फ़ आपकी दिखावट — बाकी खिलाड़ी अपनी रखते हैं। अगली बार के लिए इस डिवाइस पर सेव है।",
+  "handOver": "बाज़ी ख़त्म",
+  "seeEveryCard": "खेला गया हर पत्ता देखें",
+  "nextHand": "अगली बाज़ी",
+  "wantRematch": "🔁 दोबारा मैच चाहिए?",
+  "close": "बंद करें",
+  "avatar": "अवतार {emoji}",
+  "yourPhoto": "आपकी फ़ोटो",
+  "settingsBtn": "सेटिंग",
+  "connection": "कनेक्शन",
+  "chatBtnLabel": "बातचीत, इमोजी और तोहफ़े",
+  "voiceBtnLabel": "आवाज़ के कंट्रोल",
+  "closeChat": "बातचीत पैनल बंद करें",
+  "closeVoice": "आवाज़ के कंट्रोल बंद करें",
+  "closePlayer": "खिलाड़ी के विकल्प बंद करें",
+  "closeSettings": "सेटिंग बंद करें",
+  "giftRose": "गुलाब",
+  "giftCoffee": "कॉफ़ी",
+  "giftBeer": "बीयर",
+  "giftTrophy": "ट्रॉफ़ी",
+  "giftBouquet": "गुलदस्ता",
+  "giftCake": "केक",
+  "deckRoyal": "👑 शाही सोना",
+  "deckMidnight": "🌙 आधी रात",
+  "deckClassic": "🃏 क्लासिक",
+  "prefDeck": "डेक डिज़ाइन (आपके पत्ते)",
+  "prefCardStyle": "पत्तों का स्टाइल",
+  "styleRealistic": "असली कैसीनो",
+  "styleClassic": "पारंपरिक क्लासिक",
+  "styleModern": "आधुनिक सादा",
+  "prefHand": "हाथ का लेआउट",
+  "handFan": "पंखे जैसा",
+  "handStraight": "सीधी कतार",
+  "prefTheme": "मेज़ की थीम",
+  "themeEmerald": "पन्ना और सोना",
+  "themeBlack": "काला और सोना",
+  "themeFelt": "क्लासिक हरा फेल्ट",
+  "themeRoyalBlue": "शाही नीला",
+  "themeMaroon": "मैरून",
+  "themeMidnight": "आधी रात",
+  "themeGolden": "सुनहरा महल",
+  "prefSoundFx": "पत्तों की आवाज़ें",
+  "on": "🔊 चालू",
+  "off": "🔇 बंद",
+  "prefMusic": "हल्का पृष्ठभूमि संगीत",
+  "musicOff": "बंद",
+  "musicOn": "🎵 चालू",
+  "soundVolume": "आवाज़ का स्तर",
+  "volumeHint": "पत्तों की आवाज़ें और संगीत यही स्तर इस्तेमाल करते हैं। संगीत बंद है जब तक आप चालू न करें।",
+  "testSound": "🔔 आवाज़ टेस्ट करें",
+  "silentHint": "आवाज़ नहीं आ रही? iPhone के किनारे वाला साइलेंट स्विच देखें और वॉल्यूम बढ़ाएँ — वेब गेम साइलेंट स्विच को नहीं बदल सकता।",
+  "suitS": "हुकुम",
+  "suitH": "पान",
+  "suitD": "ईंट",
+  "suitC": "चिड़ी",
+  "rank11": "गुलाम",
+  "rank12": "बेगम",
+  "rank13": "बादशाह",
+  "rank14": "इक्का",
+  "cardOf": "{suit} का {rank}",
+  "tricksPill": "हाथ — हम <b>{us}</b> · वे <b>{them}</b>",
+  "matchPill": "मैच — हम <b>{us}</b> · वे <b>{them}</b> (पहले {target} अंक)",
+  "handPill": "बाज़ी {n}",
+  "scoreUsThem": "हम {us} · वे {them}",
+  "commMatchWin": "🏆 आपकी टीम मैच जीत गई!",
+  "commMatchLose": "मैच ख़त्म — दूसरी टीम जीती।",
+  "commHandWin": "आपकी टीम बाज़ी जीती",
+  "commHandLose": "दूसरी टीम बाज़ी जीती",
+  "commTricks": "हाथ {a}–{b}",
+  "commMatchScore": "मैच हम {us} · वे {them}",
+  "commTakesTrick": "{name} ने हाथ लिया",
+  "commLeads": "{name} ने {card} से शुरुआत की",
+  "commCalledRang": "{name} ने रंग {suit} {sym} बोला",
+  "commPlayed": "{name} ने {card} खेला",
+  "commDealing": "🂠 {name} को बाँट रहे हैं…",
+  "commChoosingRang": "{name} रंग चुन रहा है…",
+  "commPlayBegins": "खेल शुरू — {name} पहले खेलेगा। रंग {suit} {sym} है",
+  "kotNote": " — कोट! 👑",
+  "takesTrick": "🏆 {name} ने हाथ लिया!",
+  "aceOfRang": "रंग का इक्का! 👑",
+  "rangTakes": "रंग ले गया! 👑",
+  "aceTakes": "इक्का ले गया!",
+  "trickComplete": "हाथ पूरा…",
+  "disconnectedWaiting": "{name} डिस्कनेक्ट हो गया — वापस आने का इंतज़ार…",
+  "yourTurn": "▶ आपकी बारी — पत्ता दबाएँ, दोबारा दबाकर खेलें",
+  "playersTurn": "{name} की बारी",
+  "yourCall": "आपकी बारी — रंग चुनें",
+  "choosingTrump": "{name} रंग चुन रहा है…",
+  "rangEmblem": "रंग {suit} · {name}",
+  "rangNotChosen": "रंग अभी नहीं चुना",
+  "youSuffix": " (आप)",
+  "dealerBadge": "बाँटने वाला",
+  "botBadge": "🤖 बॉट",
+  "botName": "बॉट {n}",
+  "offlineBadge": "ऑफ़लाइन",
+  "tapPlayerTitle": "बातचीत, इमोजी, तोहफ़े के लिए दबाएँ",
+  "yourCardsCount": "आपके पत्ते ({n})",
+  "handChoose": " — रंग चुनने के लिए अपने 5 पत्तों में से एक दबाएँ",
+  "handPlay": " — उठाने के लिए दबाएँ, दोबारा दबाकर खेलें · सजाने के लिए ↔ खींचें",
+  "handDealing": " — बाँट रहे हैं…",
+  "handArrange": " · सजाने के लिए ↔ खींचें",
+  "yourTeamWinsMatch": "🏆 आपकी टीम मैच जीत गई!",
+  "matchOverOther": "मैच ख़त्म — दूसरी टीम जीती",
+  "rematchSame": "🔁 दोबारा मैच — वही मेज़",
+  "yourTeamWinsHand": "आपकी टीम बाज़ी जीती",
+  "otherTeamWinsHand": "दूसरी टीम बाज़ी जीती",
+  "kotBang": " — कोट!",
+  "trumpWas": "रंग {sym} {suit} था ({name} ने बोला था)।",
+  "tricksResult": "हाथ — आपकी टीम <b>{a}</b> · दूसरी टीम <b>{b}</b>",
+  "matchScore": "मैच स्कोर: {a} — {b}",
+  "firstTo": "पहले {n} अंक",
+  "askedHost": "मेज़बान को कह दिया! ✓",
+  "rematchHintHost": "वही मेज़, वही कोड, वही खिलाड़ी — नया मैच शुरू करने के लिए दोबारा मैच दबाएँ।",
+  "waitingHostContinue": "मेज़बान के आगे बढ़ाने का इंतज़ार…",
+  "noHandsYet": "अभी कोई बाज़ी पूरी नहीं हुई। हर बाज़ी के बाद, खेला गया हर पत्ता यहाँ दिखेगा।",
+  "trickN": "हाथ {n}",
+  "wonBy": "<b>{name}</b> ने जीता",
+  "handTrump": "बाज़ी {n} — रंग {sym} {suit}",
+  "historyScore": "हाथ: टीम A {a} · टीम B {b}{kot} · बाद का स्कोर: {sa}–{sb}",
+  "historyKot": " — <b>कोट!</b>",
+  "waitingMore": "{n} और खिलाड़ियों का इंतज़ार। कोड साझा करें — या अकेले टेस्ट के लिए बॉट भरें।",
+  "allFilled": "सभी सीटें भर गईं। तैयार हों तो शुरू करें!",
+  "waitingHostStart": "मेज़बान के खेल शुरू करने का इंतज़ार…",
+  "waiting": "इंतज़ार…",
+  "teamA": "टीम A",
+  "teamB": "टीम B",
+  "seatN": "सीट {n}",
+  "hostBadge": "मेज़बान",
+  "youBadge": "आप",
+  "yourTeam": "आपकी टीम",
+  "otherTeam": "दूसरी टीम",
+  "noMessages": "अभी कोई संदेश नहीं — नमस्ते कहें!",
+  "reactFor": "{name} के लिए प्रतिक्रिया — मेज़ पर सभी इसे उसकी सीट के ऊपर उड़ता देखते हैं, और बातचीत में भी।",
+  "giftSent": "{from} ने {to} को {emoji} {gift} भेजा",
+  "reactedTo": "{name} ने {to} को {emoji} प्रतिक्रिया दी",
+  "reacted": "{name} ने {emoji} प्रतिक्रिया दी",
+  "yourMic": "आपका माइक",
+  "micOnSub": "चालू — मेज़ पर सभी आपको सुन सकते हैं",
+  "micOffSub": "बंद — आवाज़ से जुड़ने के लिए दबाएँ",
+  "turnOff": "बंद करें",
+  "turnOn": "चालू करें",
+  "inVoiceNow": "अभी आवाज़ में: {names}",
+  "nobodyVoice": "अभी कोई आवाज़ में नहीं है।",
+  "micNotAllowed": "माइक की इजाज़त नहीं — आवाज़ इस्तेमाल करने के लिए ब्राउज़र में माइक की इजाज़त दें। (आवाज़ के लिए HTTPS या localhost भी चाहिए।)",
+  "voiceBtnOn": "आवाज़ के कंट्रोल — आपका माइक चालू है",
+  "voiceBtnOff": "आवाज़ के कंट्रोल — आपका माइक बंद है",
+  "enterNameFirst": "पहले अपना नाम लिखें।",
+  "notConnected": "खेल सर्वर से कनेक्ट नहीं — पेज दोबारा लोड करके फिर कोशिश करें।",
+  "enterCode": "मेज़ का कोड लिखें।",
+  "enterNameSame": "पहले अपना नाम लिखें (पहले वाला ही नाम)।",
+  "couldNotRejoin": "आपकी मेज़ पर वापस नहीं जा सके: {error}",
+  "reconnectedReclaim": "दोबारा कनेक्ट हो गया — आपकी सीट वापस ले रहे हैं…",
+  "backAtTable": "अपनी मेज़ पर वापस ✓",
+  "connectionLost": "कनेक्शन टूट गया — दोबारा जोड़ रहे हैं…",
+  "autoPlayed": "⏰ समय ख़त्म — {name} ने बहुत देर लगाई, इसलिए {card} अपने-आप खेला गया।",
+  "autoTrump": "⏰ {name} ने समय पर रंग नहीं बोला — {sym} {suit} अपने-आप चुना गया।",
+  "someone": "किसी",
+  "rematchChat": "🔁 {name} को दोबारा मैच चाहिए!",
+  "srvEnterName": "अपना नाम लिखें।",
+  "srvTableNotFound": "मेज़ नहीं मिली। कोड चेक करें।",
+  "srvAlreadyStarted": "यह खेल पहले ही शुरू हो गया है। बैठे खिलाड़ी वही नाम से वापस आ सकते हैं।",
+  "srvTableFull": "यह मेज़ भरी हुई है।",
+  "srvNotAtTable": "आप किसी मेज़ पर नहीं हैं।",
+  "srvOnlyHostBots": "सिर्फ़ मेज़बान बॉट डाल सकता है।",
+  "srvBotsLobby": "बॉट सिर्फ़ लॉबी में डाले जा सकते हैं।",
+  "srvOnlyHostRemoveBots": "सिर्फ़ मेज़बान बॉट हटा सकता है।",
+  "srvRemoveBotsLobby": "बॉट सिर्फ़ लॉबी में हटाए जा सकते हैं।",
+  "srvOnlyHostStart": "सिर्फ़ मेज़बान खेल शुरू कर सकता है।",
+  "srvGameStarted": "खेल पहले ही शुरू हो गया है।",
+  "srvNeed4": "4 खिलाड़ी चाहिए (या अकेले टेस्ट के लिए खाली सीटें बॉट से भरें)।",
+  "srvTypeMessage": "पहले संदेश लिखें।",
+  "srvUnknownGift": "अज्ञात तोहफ़ा।",
+  "srvPickAnother": "मेज़ पर कोई और खिलाड़ी चुनें।",
+  "srvUnknownReaction": "अज्ञात प्रतिक्रिया।",
+  "srvOnlyHostNext": "सिर्फ़ मेज़बान अगली बाज़ी बाँट सकता है।",
+  "srvHandInProgress": "बाज़ी अभी चल रही है।",
+  "srvNotChoosing": "अभी रंग नहीं चुना जा रहा।",
+  "srvOnlyChooser": "सिर्फ़ रंग बोलने वाला ही रंग चुन सकता है।",
+  "srvInvalidSuit": "गलत रंग।",
+  "srvNotInPlay": "खेल चल नहीं रहा।",
+  "srvNotYourTurn": "आपकी बारी नहीं है।",
+  "srvInvalidCard": "गलत पत्ता।",
+  "srvCardNotInHand": "वह पत्ता आपके हाथ में नहीं है।",
+  "srvMustFollow": "आपको वही रंग खेलना होगा।",
+  "srvRedealt": "दोबारा बाँटा — एक खिलाड़ी के पास बड़ा पत्ता नहीं था।",
+  "points5": "5 अंक",
+  "points7": "7 अंक",
+  "points10": "10 अंक"
+ }
+};
+const SERVER_TEXT_KEYS = {
+ "Enter your name.": "srvEnterName",
+ "Table not found. Check the code.": "srvTableNotFound",
+ "This game already started. Seated players can rejoin with the same name.": "srvAlreadyStarted",
+ "This table is full.": "srvTableFull",
+ "Not at a table.": "srvNotAtTable",
+ "Only the host can add bots.": "srvOnlyHostBots",
+ "Bots can only be added in the lobby.": "srvBotsLobby",
+ "Only the host can remove bots.": "srvOnlyHostRemoveBots",
+ "Bots can only be removed in the lobby.": "srvRemoveBotsLobby",
+ "Only the host can start the game.": "srvOnlyHostStart",
+ "Game already started.": "srvGameStarted",
+ "Need 4 players (or fill empty seats with bots for a solo test).": "srvNeed4",
+ "Type a message first.": "srvTypeMessage",
+ "Unknown gift.": "srvUnknownGift",
+ "Pick another player at the table.": "srvPickAnother",
+ "Unknown reaction.": "srvUnknownReaction",
+ "Only the host can deal the next hand.": "srvOnlyHostNext",
+ "Hand is still in progress.": "srvHandInProgress",
+ "Not choosing trump right now.": "srvNotChoosing",
+ "Only the trump chooser can pick the colour.": "srvOnlyChooser",
+ "Invalid suit.": "srvInvalidSuit",
+ "Game is not in play.": "srvNotInPlay",
+ "Not your turn.": "srvNotYourTurn",
+ "Invalid card.": "srvInvalidCard",
+ "That card is not in your hand.": "srvCardNotInHand",
+ "You must follow suit.": "srvMustFollow",
+ "Redealt — a player had no face cards.": "srvRedealt"
+};
+let currentLang = ['en', 'pa', 'hi'].includes(localStorage.getItem('cp_lang'))
+  ? localStorage.getItem('cp_lang') : 'en';
+function t(key, params) {
+  let str = (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+  if (params) for (const k in params) str = str.split('{' + k + '}').join(String(params[k]));
+  return str;
+}
+function suitName(suit) { return t('suit' + suit); }
+function rankName(rank) { return rank >= 11 ? t('rank' + rank) : String(rank); }
+function displayName(name) {
+  const m = /^Bot (\d+)$/.exec(String(name || ''));
+  return m ? t('botName', { n: m[1] }) : String(name || '');
+}
+function translateServerText(msg) {
+  if (!msg) return msg || '';
+  const key = SERVER_TEXT_KEYS[msg];
+  return key ? t(key) : msg;
+}
+function translateSystemChat(text) {
+  let m = /^(.+) sent (.+) a (\S+) (Rose|Coffee|Beer|Trophy|Bouquet|Cake)$/.exec(text);
+  if (m) return t('giftSent', { from: displayName(m[1]), to: displayName(m[2]), emoji: m[3],
+    gift: t('gift' + m[4]) });
+  m = /^(.+) reacted (\S+) to (.+)$/.exec(text);
+  if (m) return t('reactedTo', { name: displayName(m[1]), emoji: m[2], to: displayName(m[3]) });
+  m = /^(.+) reacted (\S+)$/.exec(text);
+  if (m) return t('reacted', { name: displayName(m[1]), emoji: m[2] });
+  return translateServerText(text);
+}
+function applyStaticI18n() {
+  document.documentElement.lang = currentLang;
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.dataset.i18nTitle); });
+  document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  document.querySelectorAll('.suitbtn').forEach((b) => b.setAttribute('aria-label', suitName(b.dataset.suit)));
+  document.querySelectorAll('.lang-btn').forEach((b) =>
+    b.classList.toggle('sel', b.dataset.lang === currentLang));
+  if (lastCode) $('rejoinBtn').textContent = t('rejoinTable', { code: lastCode });
+  renderAvatarPicker();
+}
+function setLanguage(lang) {
+  if (!['en', 'pa', 'hi'].includes(lang)) return;
+  currentLang = lang;
+  localStorage.setItem('cp_lang', lang);
+  applyStaticI18n();
+  renderCommentary();
+  lastChatKey = ''; renderChat();
+  updateVoiceBtn();
+  if (!$('settingsSheet').classList.contains('hidden')) renderSettings();
+  if (!$('voiceSheet').classList.contains('hidden')) renderVoiceSheet();
+  if (!$('tabEmoji').classList.contains('hidden')) renderReactPicker();
+  if (!$('tabGift').classList.contains('hidden')) renderGiftPicker();
+  if (playerMenuSeat != null && state && state.seats[playerMenuSeat]) {
+    $('playerMenuName').textContent = displayName(state.seats[playerMenuSeat].name);
+  }
+  if (state) render();
+}
+document.querySelectorAll('.lang-btn').forEach((b) =>
+  b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+
+
+const SUIT_SYM = { S: '♠', H: '♥', D: '♦', C: '♣' };
+// Suit names come from i18n: suitName(suit) — Spades ਹੁਕਮ/हुकुम etc.
+const RANK_LABEL = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
+
+let state = null;
+let selectedGame = 'court';
+let seepSelFloor = new Set();
+let seepSelHouse = null;
+const GAME_NAMES = { court:'♠ Court Piece — Rang', bhabhi:'😅 Bhabhi — Thulla', seep:'🏠 Seep — Sweep' };
+const GAME_HINTS = {
+  court:'Court Piece: partners, Rang trump, first to the match target.',
+  bhabhi:'Bhabhi: Ace of Spades starts. Follow suit. Cannot follow = thulla, highest card picks up. Last player with cards is Bhabhi.',
+  seep:'Seep: partners. Bid 9–13, build houses on the floor, pick up cards that add up. Spades score. Clear floor = Seep +50.'
+};
+document.querySelectorAll('#gamePick button').forEach(b=>b.addEventListener('click',()=>{
+  selectedGame=b.dataset.game;
+  document.querySelectorAll('#gamePick button').forEach(x=>x.classList.toggle('sel',x===b));
+  $('gameHint').textContent=GAME_HINTS[selectedGame];
+  $('courtRules').style.display=selectedGame==='court'?'block':'none';
+  $('appTitle').textContent=GAME_NAMES[selectedGame];
+}));
+let myName = localStorage.getItem('cp_name') || '';
+let lastCode = localStorage.getItem('cp_code') || '';
+let selectedCard = null; // {suit, rank} currently lifted in hand
+let lastAutoPlayTs = 0; // last timeout auto-play we've already flashed
+let lastAutoTrumpTs = 0; // last timeout trump auto-pick we've already flashed
+let prevHandKeys = new Set(); // card keys shown last render — new arrivals animate in
+let prevHandKey = ''; // match:hand — reset deal animation + manual order each hand
+// Manual card arranging: cards arrive sorted by suit/rank (server order).
+// Drag a card sideways to put it where you want; that order then sticks
+// for the whole hand, and later-dealt cards append at the end.
+let manualOrder = null; // array of card keys, once the player rearranges
+const cardKey = (c) => c.suit + c.rank;
+function displayHand(cards) {
+  if (!manualOrder) return cards; // default: sorted as dealt by the server
+  const byKey = new Map(cards.map((c) => [cardKey(c), c]));
+  const ordered = manualOrder.filter((k) => byKey.has(k)).map((k) => byKey.get(k));
+  const seen = new Set(ordered.map(cardKey));
+  return ordered.concat(cards.filter((c) => !seen.has(cardKey(c)))); // new cards append
+}
+let autoPlayFlash = null; // {text, until} — "Time's up" message shown briefly
+let commentaryText = ''; // little narrating line under the table
+let reactToSeat = null; // player an emoji reaction is aimed at (still seen by all)
+let playerMenuSeat = null; // seat whose tap-a-player pop-up is open
+let trickWinFlash = { seat: -1, until: 0 }; // winner seat glow window
+let trickWinTimer = null;
+let lastDecisiveBurstKey = ''; // dedupes landing burst vs trick-win burst
+
+// Deck skins. Local selection only for now (no payments, no gifting decks
+// yet). Future: premium entries here + a server-side entitlement/profile
+// field (seat.deckSkin) so purchasable/giftable decks show for everyone.
+const DECK_SKINS = [
+  { id: 'royal-gold', labelKey: 'deckRoyal', premium: false },
+  { id: 'midnight', labelKey: 'deckMidnight', premium: false },
+  { id: 'classic', labelKey: 'deckClassic', premium: false },
+];
+const DEFAULT_DECK_SKIN = 'royal-gold';
+function deckSkinClass(skinId) {
+  const id = DECK_SKINS.some((d) => d.id === skinId) ? skinId : DEFAULT_DECK_SKIN;
+  return 'deck-' + id;
+}
+
+// Per-player look preferences (this device only — other players unaffected)
+const PREF_DEFS = [
+  { key: 'deckSkin', labelKey: 'prefDeck', ls: 'cp_deckSkin',
+    options: DECK_SKINS.map((d) => [d.id, d.labelKey]) },
+  { key: 'cardStyle', labelKey: 'prefCardStyle', ls: 'cp_cardStyle', options: [
+    ['realistic', 'styleRealistic'], ['classic', 'styleClassic'], ['modern', 'styleModern'] ] },
+  { key: 'handLayout', labelKey: 'prefHand', ls: 'cp_handLayout', options: [
+    ['fan', 'handFan'], ['straight', 'handStraight'] ] },
+  { key: 'tableTheme', labelKey: 'prefTheme', ls: 'cp_tableTheme', options: [
+    ['emerald', 'themeEmerald'], ['black', 'themeBlack'], ['felt', 'themeFelt'],
+    ['royal-blue', 'themeRoyalBlue'], ['maroon', 'themeMaroon'], ['midnight', 'themeMidnight'], ['golden', 'themeGolden'] ] },
+  { key: 'soundFx', labelKey: 'prefSoundFx', ls: 'cp_soundFx', options: [
+    ['on', 'on'], ['off', 'off'] ] },
+  { key: 'music', labelKey: 'prefMusic', ls: 'cp_music', options: [
+    ['off', 'musicOff'], ['on', 'musicOn'] ] },
+];
+let prefs = {};
+PREF_DEFS.forEach((d) => {
+  const v = localStorage.getItem(d.ls);
+  prefs[d.key] = d.options.some((o) => o[0] === v) ? v : d.options[0][0];
+});
+function applyPrefs() {
+  document.body.classList.remove(
+    'card-realistic', 'card-classic', 'card-modern',
+    'hand-fan', 'hand-straight',
+    'theme-emerald', 'theme-black', 'theme-felt',
+    'theme-royal-blue', 'theme-maroon', 'theme-midnight', 'theme-golden');
+  document.body.classList.add(
+    'card-' + prefs.cardStyle, 'hand-' + prefs.handLayout, 'theme-' + prefs.tableTheme);
+}
+applyPrefs();
+
+// ---------- Light sound (round 3): synthesized card snap, trick chime,
+// optional ambient music loop. No external audio files. AudioContext is
+// only created/resumed inside a user gesture (autoplay policy); sound
+// functions no-op until then. Shares the voice section's audioCtx. ------
+let soundVolume = (() => {
+  const v = parseInt(localStorage.getItem('cp_soundVolume'), 10);
+  return Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : 70;
+})();
+let sfxMaster = null;   // master gain -> destination (volume slider)
+let noiseBuffer = null; // cached white-noise buffer for the card snap
+let musicTimer = null;
+let musicChordIdx = 0;
+// Game-style loop (not restaurant pad): plucky arpeggio + bass + tick.
+// 8 steps per bar at ~140bpm. Bars: C - G - Am - F, bright and playful.
+const MUSIC_BARS = [
+  { bass: 130.81, arp: [523.25, 659.25, 783.99, 659.25, 523.25, 659.25, 783.99, 1046.50] },
+  { bass: 98.00,  arp: [587.33, 783.99, 987.77, 783.99, 587.33, 783.99, 987.77, 1174.66] },
+  { bass: 110.00, arp: [523.25, 659.25, 880.00, 659.25, 523.25, 659.25, 880.00, 1046.50] },
+  { bass: 87.31,  arp: [523.25, 698.46, 880.00, 698.46, 523.25, 698.46, 880.00, 1046.50] },
+];
+const MUSIC_STEP = 0.214; // seconds per 8th note (~140bpm)
+function ensureAudio() { // call ONLY from a user-gesture handler
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    // iOS Safari can report 'suspended' OR 'interrupted' — resume either.
+    if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+    if (!sfxMaster) {
+      sfxMaster = audioCtx.createGain();
+      sfxMaster.gain.value = Math.pow(soundVolume / 100, 1.6);
+      sfxMaster.connect(audioCtx.destination);
+    }
+    // Classic iOS unlock: play a 1-sample silent buffer inside the gesture
+    // so the context is truly running before any scheduled sound.
+    const buf = audioCtx.createBuffer(1, 1, 22050);
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf; src.connect(audioCtx.destination); src.start(0);
+  } catch (e) { /* sound is best-effort */ }
+  return audioCtx;
+}
+// Gesture-safe unlock that waits for iOS to actually start the context,
+// then runs fn. Fixes: first chord/snap was scheduled while the context
+// was still 'suspended', so audioReady() silently dropped it.
+function unlockAudioThen(fn) {
+  ensureAudio();
+  if (!audioCtx) return;
+  if (audioCtx.state === 'running') { fn(); return; }
+  audioCtx.resume().then(() => fn()).catch(() => fn());
+}
+function audioReady() {
+  return audioCtx && audioCtx.state === 'running' && sfxMaster && soundVolume > 0;
+}
+function setSoundVolume(v) {
+  soundVolume = Math.min(100, Math.max(0, Math.round(v)));
+  localStorage.setItem('cp_soundVolume', String(soundVolume));
+  if (sfxMaster && audioCtx) {
+    sfxMaster.gain.setTargetAtTime(Math.pow(soundVolume / 100, 1.6), audioCtx.currentTime, 0.03);
+  }
+}
+// Soft card snap/whoosh when a card lands. Normal plays stay quiet
+// (round 5); only the decisive last-player Ace/Rang drop (big=true,
+// round 5b) gets the brighter snap.
+function playCardSound(big) {
+  if (prefs.soundFx !== 'on' || !audioReady()) return;
+  try {
+    const t = audioCtx.currentTime;
+    if (!noiseBuffer) {
+      noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.25, audioCtx.sampleRate);
+      const d = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const bp = audioCtx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.Q.value = 0.9;
+    const vary = 0.82 + Math.random() * 0.45; // different snap every card
+    bp.frequency.setValueAtTime((big ? 2600 : 1900) * vary, t);
+    bp.frequency.exponentialRampToValueAtTime(650 * vary, t + 0.10 + Math.random() * 0.06);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(big ? 0.45 : 0.28, t + 0.018);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    src.connect(bp); bp.connect(g); g.connect(sfxMaster);
+    src.start(t); src.stop(t + 0.2);
+    // Gentle table thump under the snap
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(150 + Math.random() * 70, t);
+    osc.frequency.exponentialRampToValueAtTime(92, t + 0.09);
+    const og = audioCtx.createGain();
+    og.gain.setValueAtTime(big ? 0.14 : 0.09, t);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+    osc.connect(og); og.connect(sfxMaster);
+    osc.start(t); osc.stop(t + 0.13);
+  } catch (e) { /* ignore */ }
+}
+function playTone(freq, at, dur, peak) {
+  const osc = audioCtx.createOscillator();
+  osc.type = 'sine'; osc.frequency.value = freq;
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(peak, at + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  osc.connect(g); g.connect(sfxMaster);
+  osc.start(at); osc.stop(at + dur + 0.05);
+}
+// Gentle chime on trick win; Ace/Rang wins get a little arpeggio.
+// Spoken rank call when a big card lands (Ace/King/Queen/Jack).
+// English test first; Punjabi/Hindi wording ready in I18N rank11-14.
+let voicePrimed = false;
+function primeVoice() { // iOS: speech only works after a tap primes it
+  if (voicePrimed || !('speechSynthesis' in window)) return;
+  voicePrimed = true;
+  try {
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0; u.lang = 'en-CA';
+    window.speechSynthesis.speak(u);
+    window.speechSynthesis.resume();
+  } catch (e) { /* ignore */ }
+}
+function speakLine(text, pitch) {
+  if (prefs.soundFx !== 'on') return;
+  try {
+    if (!('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-CA'; u.rate = 1.08; u.pitch = pitch || 1.0;
+    u.volume = Math.max(0, Math.min(1, soundVolume / 100));
+    window.speechSynthesis.resume();
+    window.speechSynthesis.speak(u);
+  } catch (e) { /* ignore */ }
+}
+function announceRank(card) { // voice EVERY card: "9 of hearts", "Ace of spades"
+  if (!card) return;
+  const names = { 11: 'Jack', 12: 'Queen', 13: 'King', 14: 'Ace' };
+  const suits = { S: 'spades', H: 'hearts', D: 'diamonds', C: 'clubs' };
+  const rank = names[card.rank] || String(card.rank);
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+  speakLine(rank + ' of ' + (suits[card.suit] || ''), card.rank >= 11 ? 1.15 : 1.0);
+}
+function announceTrick(name, mine) {
+  // Slight delay so the Ace/King call lands first, then who took it.
+  setTimeout(() => speakLine(
+    mine ? name + ' got the trick. Your team!' : name + ' got the trick.',
+    mine ? 1.15 : 0.9), 450);
+}
+function playTrickChime(big) {
+  if (prefs.soundFx !== 'on' || !audioReady()) return;
+  try {
+    const t = audioCtx.currentTime;
+    if (big) [659.25, 880.00, 1046.50, 1318.51].forEach((f, i) => playTone(f, t + i * 0.09, 0.65, 0.16));
+    else { playTone(880.00, t, 0.5, 0.13); playTone(1174.66, t + 0.10, 0.55, 0.12); }
+  } catch (e) { /* ignore */ }
+}
+function playPluck(freq, at, dur, peak, type) {
+  const osc = audioCtx.createOscillator();
+  osc.type = type || 'square'; osc.frequency.value = freq;
+  const lp = audioCtx.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 3200;
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(peak, at + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  osc.connect(lp); lp.connect(g); g.connect(sfxMaster);
+  osc.start(at); osc.stop(at + dur + 0.05);
+}
+function playMusicChord() { // one bar of the game loop
+  if (!audioReady()) return;
+  try {
+    const t = audioCtx.currentTime + 0.03;
+    const bar = MUSIC_BARS[musicChordIdx++ % MUSIC_BARS.length];
+    bar.arp.forEach((freq, i) => {
+      const at = t + i * MUSIC_STEP;
+      playPluck(freq, at, 0.20, i % 2 ? 0.045 : 0.060, 'square'); // tumbi riff
+      if (i % 2 === 0) playPluck(bar.bass, at, 0.34, 0.10, 'triangle');
+      if (i === 0 || i === 4) { // kick drum
+        const osc = audioCtx.createOscillator(); osc.type = 'sine';
+        osc.frequency.setValueAtTime(150, at);
+        osc.frequency.exponentialRampToValueAtTime(48, at + 0.16);
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.30, at);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + 0.20);
+        osc.connect(g); g.connect(sfxMaster); osc.start(at); osc.stop(at + 0.22);
+      }
+      if (i === 2 || i === 6) playPluck(2093.00, at, 0.07, 0.05, 'square'); // clap tick
+    });
+  } catch (e) { /* ignore */ }
+}
+function startMusic() { // from a gesture (Settings toggle / first tap)
+  if (prefs.music !== 'on') return;
+  if (musicTimer) { ensureAudio(); return; } // already looping; just re-unlock
+  unlockAudioThen(() => { if (prefs.music === 'on') playMusicChord(); });
+  musicTimer = setInterval(playMusicChord, MUSIC_STEP * 8 * 1000);
+}
+// Test chime from Settings — bypasses the card-sounds pref so the user
+// can verify speaker/silent-switch/volume in one tap.
+function playTestSound() {
+  unlockAudioThen(() => {
+    if (!sfxMaster) return;
+    const t = audioCtx.currentTime;
+    [659.25, 880.00, 1046.50].forEach((f, i) => playTone(f, t + i * 0.12, 0.7, 0.18));
+    setTimeout(() => playCardSound(true), 450);
+    primeVoice(); speakLine('Ace of spades!', 1.15);
+  });
+}
+function stopMusic() {
+  if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+}
+// First tap anywhere unlocks audio; if music was left on, it starts then.
+const unlockOnGesture = () => {
+  primeVoice();
+  if (prefs.soundFx === 'on' || prefs.music === 'on') {
+    ensureAudio();
+    if (prefs.music === 'on') startMusic();
+  }
+};
+document.addEventListener('pointerdown', unlockOnGesture, { passive: true });
+document.addEventListener('touchend', unlockOnGesture, { passive: true });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && prefs.music === 'on') startMusic();
+});
+
+// Player avatar (optional): emoji or uploaded photo, saved on this device.
+const AVATAR_EMOJIS = ['🦁', '🐯', '🐺', '🦅', '🐘', '🦄', '🐸', '🐵', '🦊', '🐼', '😎', '🚜'];
+let myAvatar = localStorage.getItem('cp_avatar') || '';
+function setAvatar(v) {
+  myAvatar = v || '';
+  if (myAvatar) localStorage.setItem('cp_avatar', myAvatar);
+  else localStorage.removeItem('cp_avatar');
+  renderAvatarPicker();
+}
+function renderAvatarPicker() {
+  const row = $('avatarRow');
+  if (!row) return;
+  let html = AVATAR_EMOJIS.map((e) =>
+    `<button type="button" class="avatar-btn${myAvatar === e ? ' sel' : ''}" data-avatar="${e}" aria-label="${esc(t('avatar', { emoji: e }))}">${e}</button>`).join('');
+  if (myAvatar && myAvatar.startsWith('data:image/')) {
+    html = `<button type="button" class="avatar-btn sel" data-avatar="__photo" aria-label="${esc(t('yourPhoto'))}"><img src="${myAvatar}" alt=""></button>` + html;
+  }
+  row.innerHTML = html;
+  row.querySelectorAll('.avatar-btn').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.avatar !== '__photo') setAvatar(b.dataset.avatar);
+  }));
+}
+$('avatarUploadBtn').addEventListener('click', () => $('avatarFile').click());
+$('avatarNoneBtn').addEventListener('click', () => setAvatar(''));
+$('avatarFile').addEventListener('change', (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      // Downscale to ~128px JPEG, shrinking further until under ~30KB.
+      let size = 128; let quality = 0.8; let url = '';
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, size / Math.max(img.width, img.height));
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        url = canvas.toDataURL('image/jpeg', quality);
+        if (url.length <= 30000) break;
+        quality -= 0.15;
+        if (quality < 0.3) { quality = 0.6; size = Math.round(size * 0.7); }
+      }
+      setAvatar(url);
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+renderAvatarPicker();
+
+// Social: chat, gifts, voice
+let chatLog = [];
+let lastChatKey = '';
+let chatOpen = false; // chat bottom sheet open?
+let chatUnread = 0;
+let giftToSeat = null;
+const GIFTS = [ // mirrors the server catalog in server.js
+  { id: 'rose', emoji: '🌹', labelKey: 'giftRose' },
+  { id: 'coffee', emoji: '☕', labelKey: 'giftCoffee' },
+  { id: 'beer', emoji: '🍺', labelKey: 'giftBeer' },
+  { id: 'trophy', emoji: '🏆', labelKey: 'giftTrophy' },
+  { id: 'bouquet', emoji: '💐', labelKey: 'giftBouquet' },
+  { id: 'cake', emoji: '🎂', labelKey: 'giftCake' },
+];
+const QUICK_EMOJIS = ['😂', '👍', '🔥', '😱', '🙏'];
+
+function rankLabel(r) { return RANK_LABEL[r] || String(r); }
+function isRed(suit) { return suit === 'H' || suit === 'D'; }
+// Face cards get a big court glyph in the centre; Ace and number cards get the suit.
+const FACE_GLYPH = { 11: '♞', 12: '♛', 13: '♚' };
+function cardInner(card) {
+  const r = rankLabel(card.rank);
+  const s = SUIT_SYM[card.suit];
+  const pip = FACE_GLYPH[card.rank] || s;
+  return `<span class="idx tl"><b>${r}</b><i>${s}</i></span>` +
+    `<span class="pip${FACE_GLYPH[card.rank] ? ' face' : ''}">${pip}</span>` +
+    `<span class="idx br"><b>${r}</b><i>${s}</i></span>`;
+}
+function cardHTML(card, small, skinId) {
+  return `<div class="pcard ${deckSkinClass(skinId)}${isRed(card.suit) ? ' red' : ''}${small ? ' small' : ''}">` +
+    cardInner(card) + `</div>`;
+}
+function cardText(card) { return `${rankLabel(card.rank)}${SUIT_SYM[card.suit]}`; }
+function cardFullName(card) {
+  return t('cardOf', { rank: rankName(card.rank), suit: suitName(card.suit) });
+}
+let commentarySpec = null; // {key, params} — re-rendered on language switch
+function renderCommentary() {
+  const el = $('commentaryLine');
+  if (!el) return;
+  const text = commentarySpec ? t(commentarySpec.key, commentarySpec.params) +
+    (commentarySpec.suffixParts || []).map((part) =>
+      typeof part === 'string' ? part : t(part[0], part[1])).join('') : '';
+  commentaryText = text;
+  if (el.textContent !== text) {
+    el.textContent = text;
+    el.classList.remove('pop');
+    void el.offsetWidth; // restart the fade
+    el.classList.add('pop');
+  }
+}
+function setCommentary(key, params) {
+  if (commentarySpec && commentarySpec.key === key &&
+      JSON.stringify(commentarySpec.params) === JSON.stringify(params || {})) return;
+  commentarySpec = { key, params: params || {} };
+  renderCommentary();
+}
+// Little text commentary: narrate what just changed between two states.
+// Client-side only, from fields the server already sends.
+function updateCommentary(prev, cur) {
+  if (!cur || cur.status === 'lobby') return;
+  if (cur.gameType && cur.gameType !== 'court') {
+    commentarySpec = null; commentaryText = cur.notice || ''; renderCommentary(); return;
+  }
+  const myTeam = cur.you % 2;
+  const scoreParams = { us: cur.tricksWon[myTeam], them: cur.tricksWon[1 - myTeam] };
+  const name = (seat) => (cur.seats[seat] ? displayName(cur.seats[seat].name) : t('seatN', { n: seat + 1 }));
+  const sameHand = prev && prev.handNumber === cur.handNumber && prev.code === cur.code;
+
+  // Hand / match result
+  if ((cur.status === 'handEnd' || cur.status === 'matchEnd') && cur.lastHandResult &&
+      (!prev || prev.status !== cur.status || !prev.lastHandResult)) {
+    const r = cur.lastHandResult;
+    const weWon = r.winnerTeam === myTeam;
+    const detail = [' (', ['commTricks', { a: r.tricksWon[myTeam], b: r.tricksWon[1 - myTeam] }],
+      ', ', ['commMatchScore', { us: r.scoreAfter[myTeam], them: r.scoreAfter[1 - myTeam] }], ')'];
+    if (cur.status === 'matchEnd') {
+      commentarySpec = { key: weWon ? 'commMatchWin' : 'commMatchLose', params: {},
+        suffixParts: [' '].concat(detail) };
+    } else {
+      commentarySpec = { key: weWon ? 'commHandWin' : 'commHandLose', params: {},
+        suffixParts: (r.kot ? [['kotNote', {}]] : []).concat([' '], detail) };
+    }
+    renderCommentary();
+    return;
+  }
+  // Trick just finished (a seat's trick count went up)
+  if (sameHand && prev.tricksWonBySeat && cur.tricksWonBySeat) {
+    const winner = cur.tricksWonBySeat.findIndex((n, i) => n > (prev.tricksWonBySeat[i] || 0));
+    if (winner >= 0) {
+      const lead = cur.currentTrick && cur.currentTrick[0];
+      commentarySpec = { key: 'commTakesTrick',
+        params: { name: name(winner) },
+        suffixParts: [' — ', ['scoreUsThem', scoreParams]].concat(
+          (lead && cur.status === 'playing')
+            ? ['. ', ['commLeads', { name: name(lead.seat), card: cardFullName(lead.card) }]] : []) };
+      renderCommentary();
+      return;
+    }
+  }
+  // Rang just called
+  if (cur.trumpSuit && (!prev || !prev.trumpSuit || !sameHand)) {
+    setCommentary('commCalledRang', { name: name(cur.trumpChooserSeat),
+      suit: suitName(cur.trumpSuit), sym: SUIT_SYM[cur.trumpSuit] });
+    return;
+  }
+  // A card was just played
+  if (sameHand && cur.currentTrick && prev.currentTrick &&
+      cur.currentTrick.length > prev.currentTrick.length) {
+    const play = cur.currentTrick[cur.currentTrick.length - 1];
+    setCommentary('commPlayed', { name: name(play.seat), card: cardFullName(play.card) });
+    return;
+  }
+  // Dealing / trump call / play begins
+  if (cur.status === 'dealing' && cur.dealingSeat != null &&
+      (!prev || prev.dealingSeat !== cur.dealingSeat || prev.status !== 'dealing')) {
+    setCommentary('commDealing', { name: name(cur.dealingSeat) });
+  } else if (cur.status === 'trump' && (!prev || prev.status !== 'trump')) {
+    setCommentary('commChoosingRang', { name: name(cur.trumpChooserSeat) });
+  } else if (cur.status === 'playing' && prev && prev.status !== 'playing' && cur.turnSeat != null) {
+    setCommentary('commPlayBegins', { name: name(cur.turnSeat),
+      suit: suitName(cur.trumpSuit), sym: SUIT_SYM[cur.trumpSuit] });
+  }
+}
+
+// Suit burst (round 5b: decisive last drop ONLY). Paramjit clarified:
+// bursting on every card is too much, and even an Ace/Rang from the
+// first/early player must NOT burst. Burst only when the LAST player in
+// the trick (4th card) drops an Ace or a Rang (trump) card — the
+// decisive drop. Ace of Rang last bursts biggest. Every other play:
+// no burst at all, just the soft card sound. Large symbols fly outward,
+// glow flash washes the centre, giant emblem pulses behind.
+// ~1s, pointer-events none.
+function isSpecialCard(card, trumpSuit) {
+  return !!card && (card.rank === 14 || (!!trumpSuit && card.suit === trumpSuit));
+}
+// trickPosition is 1-based: 1 = led the trick, 4 = last to play.
+function isDecisiveBurstDrop(trickPosition, card, trumpSuit) {
+  return trickPosition === 4 && isSpecialCard(card, trumpSuit);
+}
+function decisiveBurstKey(handNumber, trickNumber, play) {
+  return [handNumber, trickNumber, play.seat, play.card.suit, play.card.rank].join(':');
+}
+function suitBurst(card, trumpSuit) {
+  const layer = $('giftLayer');
+  if (!layer || !card || $('screen-game').classList.contains('hidden')) return;
+  if (!isSpecialCard(card, trumpSuit)) return; // normal play: no pop
+  const mega = card.rank === 14 && !!trumpSuit && card.suit === trumpSuit; // Ace of Rang
+  const emblem = document.createElement('div');
+  emblem.className = 'suit-emblem-pulse suit-' + card.suit;
+  emblem.textContent = SUIT_SYM[card.suit];
+  emblem.style.fontSize = mega ? '285px' : '230px';
+  layer.appendChild(emblem);
+  setTimeout(() => emblem.remove(), 1000);
+  const glow = document.createElement('div');
+  glow.className = 'suit-glow suit-' + card.suit;
+  if (mega) { glow.style.width = '240px'; glow.style.height = '240px'; }
+  layer.appendChild(glow);
+  setTimeout(() => glow.remove(), 950);
+  const count = mega ? 36 : 24;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'suit-particle suit-' + card.suit;
+    el.textContent = SUIT_SYM[card.suit];
+    const ang = (i / count) * Math.PI * 2 + Math.random() * 0.45;
+    const dist = (mega ? 130 : 105) + Math.random() * (mega ? 95 : 75);
+    el.style.setProperty('--dx', `${Math.round(Math.cos(ang) * dist)}px`);
+    el.style.setProperty('--dy', `${Math.round(Math.sin(ang) * dist * 0.82 - 18)}px`);
+    el.style.setProperty('--rot', `${Math.round(Math.random() * 110 - 55)}deg`);
+    el.style.fontSize = `${(mega ? 36 : 30) + Math.round(Math.random() * (mega ? 26 : 22))}px`;
+    el.style.animationDelay = `${Math.round(Math.random() * 90)}ms`;
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 1150);
+  }
+}
+
+// Trick-winner flash/pop-up (round 3): banner + winning card pops big in
+// the centre + winner's seat flashes. Ace/Rang wins get the biggest
+// banner + arpeggio, but NO extra suit burst just for winning (round
+// 5b) — the burst belongs to the last player's Ace/Rang drop and
+// already fired when that card landed. The only exception below covers
+// a client that somehow missed the landing state: then, and only if
+// the winning card was that 4th-card Ace/Rang drop, burst once here.
+// ~1.25s, never blocks play.
+function showTrickWin(prev, cur, winnerSeat) {
+  if ($('screen-game').classList.contains('hidden')) return;
+  const winIndex = (prev.currentTrick || []).findIndex((pl) => pl.seat === winnerSeat);
+  const play = winIndex >= 0 ? prev.currentTrick[winIndex] : null;
+  const card = play && play.card;
+  const trump = cur.trumpSuit || prev.trumpSuit;
+  const isAce = card && card.rank === 14;
+  const isTrump = card && trump && card.suit === trump;
+  const big = !!(isAce || isTrump);
+  const myTeam = cur.you % 2;
+  const name = cur.seats[winnerSeat] ? displayName(cur.seats[winnerSeat].name) : t('seatN', { n: winnerSeat + 1 });
+  const banner = $('trickWinBanner');
+  if (banner) banner.classList.add('hidden'); // no flash banner — voice call instead
+  if (card) {
+    const ghost = document.createElement('div');
+    ghost.className = 'trick-win-card';
+    ghost.innerHTML = cardHTML(card, false, cur.seats[winnerSeat] && cur.seats[winnerSeat].deckSkin);
+    $('giftLayer').appendChild(ghost);
+    setTimeout(() => ghost.remove(), 1300);
+    // No double burst: only burst here if the winning card was the
+    // decisive 4th-card Ace/Rang drop AND its landing burst was missed.
+    if (isDecisiveBurstDrop(winIndex + 1, card, trump)) {
+      const key = decisiveBurstKey(prev.handNumber, prev.trickNumber, play);
+      if (key !== lastDecisiveBurstKey) {
+        lastDecisiveBurstKey = key;
+        suitBurst(card, trump);
+      }
+    }
+  }
+  trickWinFlash = { seat: winnerSeat, until: Date.now() + 1250 };
+  playTrickChime(big);
+  clearTimeout(trickWinTimer);
+  trickWinTimer = setTimeout(() => {
+    trickWinFlash = { seat: -1, until: 0 };
+    const b = $('trickWinBanner');
+    if (b) b.classList.add('hidden');
+    if (state) render(); // clear the seat flash
+  }, 1300);
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function show(screen) {
+  for (const id of ['screen-home', 'screen-lobby', 'screen-game']) {
+    $(id).classList.toggle('hidden', id !== screen);
+  }
+}
+
+function setError(msg) { $('homeError').textContent = translateServerText(msg); }
+
+function currentName() {
+  const n = $('nameInput').value.trim();
+  if (n) { myName = n; localStorage.setItem('cp_name', n); }
+  return myName;
+}
+
+// Prefill from URL (?code=XXXXX) and saved values
+(function initHome() {
+  $('nameInput').value = myName;
+  const params = new URLSearchParams(location.search);
+  const code = (params.get('code') || '').toUpperCase();
+  if (code) $('codeInput').value = code;
+  if (lastCode) {
+    $('rejoinBox').style.display = 'block';
+    $('rejoinBtn').textContent = t('rejoinTable', { code: lastCode });
+  }
+})();
+
+// Brief in-game notice (reuses the auto-play flash slot on the notice line).
+function flashNotice(text) { // already-translated text (e.g. server error)
+  autoPlayFlash = { text, until: Date.now() + 4000 };
+  if (state && state.status !== 'lobby') renderGame();
+  else $('noticeLine').textContent = text;
+}
+function flashNoticeKey(key, params) {
+  autoPlayFlash = { key, params: params || {}, until: Date.now() + 4000 };
+  if (state && state.status !== 'lobby') renderGame();
+  else $('noticeLine').textContent = t(key, params);
+}
+
+// Surface a failed action ack instead of failing silently. In the lobby the
+// hint line carries it; in-game the notice line does.
+function ackError(res) {
+  if (!res || !res.error) return false;
+  if (!state || state.status === 'lobby') $('lobbyHint').textContent = translateServerText(res.error);
+  else flashNotice(translateServerText(res.error));
+  return true;
+}
+
+let hasConnectedOnce = false;
+socket.on('connect', () => {
+  $('connDot').classList.add('on');
+  const isReconnect = hasConnectedOnce;
+  hasConnectedOnce = true;
+  // Auto-rejoin after a connection drop: the reconnected socket has no seat
+  // on the server until we reclaim it with the saved code + same name.
+  // (First connect on page load does not auto-join — the home screen and
+  // its Rejoin button stay in charge there.)
+  if (isReconnect && state && state.code && myName) {
+    flashNoticeKey('reconnectedReclaim');
+    socket.emit('joinTable', { code: state.code, name: myName, avatar: myAvatar || undefined }, (res) => {
+      if (res && res.error) {
+        // Seat could not be reclaimed (e.g. server restarted, table gone).
+        // Say so plainly and go home instead of showing a frozen game.
+        state = null;
+        chatLog = []; lastChatKey = ''; renderChat();
+        localStorage.removeItem('cp_code');
+        lastCode = '';
+        $('rejoinBox').style.display = 'none';
+        show('screen-home');
+        setError(t('couldNotRejoin', { error: translateServerText(res.error) }));
+      } else {
+        flashNoticeKey('backAtTable');
+      }
+    });
+  }
+});
+socket.on('disconnect', () => {
+  $('connDot').classList.remove('on');
+  if (state) flashNoticeKey('connectionLost');
+  if (voiceOn) { voiceOn = false; teardownVoice(); updateVoiceBtn(); }
+});
+
+socket.on('state', (s) => {
+  const prevState = state;
+  state = s;
+  updateCommentary(prevState, s);
+  // Card snap when a new card lands; suit burst ONLY for the decisive
+  // drop (round 5b): the LAST player (4th card in the trick) dropping
+  // an Ace or a Rang card. First/early Ace/Rang and all normal plays
+  // don't pop — just the softer snap. Trick position comes from the
+  // state diff: the server broadcasts the full trick (length 4) before
+  // clearing it, so length after the diff is the landed card's position.
+  if (prevState && prevState.code === s.code && prevState.handNumber === s.handNumber &&
+      s.currentTrick && prevState.currentTrick &&
+      s.currentTrick.length > prevState.currentTrick.length) {
+    const landedPlay = s.currentTrick[s.currentTrick.length - 1];
+    const decisive = isDecisiveBurstDrop(s.currentTrick.length, landedPlay.card, s.trumpSuit);
+    if (decisive) {
+      lastDecisiveBurstKey = decisiveBurstKey(s.handNumber, s.trickNumber, landedPlay);
+      suitBurst(landedPlay.card, s.trumpSuit);
+    }
+    playCardSound(decisive);
+    announceRank(landedPlay.card);
+  }
+  // Trick just won (a seat's trick count went up): flash/pop-up.
+  if (prevState && prevState.code === s.code && prevState.handNumber === s.handNumber &&
+      prevState.tricksWonBySeat && s.tricksWonBySeat) {
+    const winnerSeat = s.tricksWonBySeat.findIndex((n, i) => n > (prevState.tricksWonBySeat[i] || 0));
+    if (winnerSeat >= 0) showTrickWin(prevState, s, winnerSeat);
+  }
+  localStorage.setItem('cp_code', s.code);
+  lastCode = s.code;
+  if (Array.isArray(s.chat)) { chatLog = s.chat; renderChat(); }
+  if (Array.isArray(s.voiceSeats)) voiceSeats = s.voiceSeats;
+  if (s.autoPlayNotice && s.autoPlayNotice.ts !== lastAutoPlayTs) {
+    lastAutoPlayTs = s.autoPlayNotice.ts;
+    const a = s.autoPlayNotice;
+    autoPlayFlash = {
+      key: 'autoPlayed', params: { name: displayName(a.name), card: cardText(a.card) },
+      until: Date.now() + 4000,
+    };
+  }
+  if (s.autoTrumpNotice && s.autoTrumpNotice.ts !== lastAutoTrumpTs) {
+    lastAutoTrumpTs = s.autoTrumpNotice.ts;
+    const a = s.autoTrumpNotice;
+    autoPlayFlash = {
+      key: 'autoTrump',
+      params: { name: displayName(a.name), sym: SUIT_SYM[a.suit], suit: suitName(a.suit) },
+      until: Date.now() + 4000,
+    };
+  }
+  render();
+});
+
+$('createBtn').addEventListener('click', () => {
+  const name = currentName();
+  if (!name) return setError(t('enterNameFirst'));
+  if (!socket.connected) return setError(t('notConnected'));
+  setError('');
+  socket.emit('createTable', {
+    name,
+    gameType: selectedGame,
+    avatar: myAvatar || undefined,
+    rules: {
+      matchTarget: parseInt($('targetSel').value, 10),
+      kot: $('kotChk').checked,
+      redeal: $('redealChk').checked,
+      dealerRotation: $('dealerSel').value,
+    },
+  }, (res) => { if (res && res.error) setError(res.error); });
+});
+
+$('joinBtn').addEventListener('click', () => {
+  const name = currentName();
+  const code = $('codeInput').value.trim().toUpperCase();
+  if (!name) return setError(t('enterNameFirst'));
+  if (!code) return setError(t('enterCode'));
+  if (!socket.connected) return setError(t('notConnected'));
+  setError('');
+  socket.emit('joinTable', { code, name, avatar: myAvatar || undefined }, (res) => { if (res && res.error) setError(res.error); });
+});
+
+$('rejoinBtn').addEventListener('click', () => {
+  const name = currentName();
+  if (!name) return setError(t('enterNameSame'));
+  socket.emit('joinTable', { code: lastCode, name, avatar: myAvatar || undefined }, (res) => { if (res && res.error) setError(res.error); });
+});
+
+$('copyLinkBtn').addEventListener('click', async () => {
+  if (!state) return;
+  const link = `${location.origin}/?code=${state.code}`;
+  try {
+    await navigator.clipboard.writeText(link);
+    $('copyLinkBtn').textContent = t('linkCopied');
+    setTimeout(() => { $('copyLinkBtn').textContent = t('copyInvite'); }, 1800);
+  } catch (e) {
+    prompt(t('copyInvitePrompt'), link);
+  }
+});
+
+$('fillBotsBtn').addEventListener('click', () => socket.emit('fillBots', {}, ackError));
+$('removeBotsBtn').addEventListener('click', () => socket.emit('removeBots', {}, ackError));
+$('startBtn').addEventListener('click', () => socket.emit('startGame', {}, (res) => {
+  if (res && res.error) $('lobbyHint').textContent = translateServerText(res.error);
+}));
+
+function leaveTable() {
+  leaveVoice();
+  socket.emit('leaveTable');
+  chatLog = []; lastChatKey = ''; renderChat();
+  setChatOpen(false); chatUnread = 0; updateChatHeader();
+  $('voiceSheet').classList.add('hidden');
+  closePlayerMenu();
+  $('settingsSheet').classList.add('hidden');
+  state = null;
+  localStorage.removeItem('cp_code');
+  lastCode = '';
+  $('rejoinBox').style.display = 'none';
+  $('resultOverlay').classList.add('hidden');
+  show('screen-home');
+}
+$('leaveLobbyBtn').addEventListener('click', leaveTable);
+$('leaveGameBtn').addEventListener('click', leaveTable);
+
+// Trump (Rang) choice — one tap on one of your first 5 cards, or one of
+// the suit buttons below the hand, picks that suit as trump. First tap
+// wins (the server rejects any later tap for the same hand anyway); the
+// guard just stops a double-tap picking two different suits.
+let trumpPickSent = false;
+function chooseTrump(suit) {
+  if (trumpPickSent) return;
+  if (!socket.connected) {
+    // Same wording as the Create/Join handlers; shown on the notice line
+    // in-game (homeError lives on the home screen and isn't visible here).
+    $('noticeLine').textContent = t('notConnected');
+    return;
+  }
+  trumpPickSent = true;
+  socket.emit('chooseTrump', { suit }, (res) => {
+    if (ackError(res)) trumpPickSent = false; // let them tap again
+  });
+}
+
+document.querySelectorAll('.suitbtn').forEach((btn) => {
+  btn.addEventListener('click', () => chooseTrump(btn.dataset.suit));
+});
+
+$('nextHandBtn').addEventListener('click', () => {
+  socket.emit('nextHand', {}, (res) => {
+    if (res && res.error) $('resultHint').textContent = translateServerText(res.error);
+  });
+});
+
+$('suggestRematchBtn').addEventListener('click', () => {
+  sendChat(t('rematchChat', { name: myName || t('someone') }));
+  rematchAsked = true;
+  const b = $('suggestRematchBtn');
+  b.textContent = t('askedHost');
+  b.disabled = true;
+});
+
+$('historyBtn').addEventListener('click', openHistory);
+$('resultHistoryBtn').addEventListener('click', openHistory);
+$('closeHistoryBtn').addEventListener('click', () => $('historyOverlay').classList.add('hidden'));
+
+function openHistory() {
+  if (!state) return;
+  if (state.gameType && state.gameType!=='court') {
+    $('historyBody').innerHTML='<p>'+esc(GAME_HINTS[state.gameType])+'</p>';
+    $('historyOverlay').classList.remove('hidden'); return;
+  }
+  const hands = state.matchHistory || [];
+  if (!hands.length) {
+    $('historyBody').innerHTML = '<p>' + esc(t('noHandsYet')) + '</p>';
+  } else {
+    $('historyBody').innerHTML = hands.slice().reverse().map((h) => {
+      const seatName = (i) => {
+        const s = state.seats[i];
+        return s ? esc(displayName(s.name)) : esc(t('seatN', { n: i + 1 }));
+      };
+      const tricks = h.tricks.map((t) => {
+        const plays = t.plays.map((p) => `${seatName(p.seat)}: ${cardText(p.card)}`).join(' · ');
+        return `<div class="hist-trick"><b>${esc(t('trickN', { n: t.trick }))}</b> — ${plays}<br>${t('wonBy', { name: seatName(t.winnerSeat) })}</div>`;
+      }).join('');
+      return `<h3 style="color:var(--gold)">${esc(t('handTrump', { n: h.handNumber, sym: SUIT_SYM[h.trumpSuit], suit: suitName(h.trumpSuit) }))}</h3>` +
+        `<p>${t('historyScore', { a: h.tricksWon[0], b: h.tricksWon[1], kot: h.kot ? t('historyKot') : '', sa: h.scoreAfter[0], sb: h.scoreAfter[1] })}</p>` +
+        tricks;
+    }).join('<hr style="border-color:rgba(255,255,255,.15)">');
+  }
+  $('historyOverlay').classList.remove('hidden');
+}
+
+function legalForMe() {
+  if (!state || state.status !== 'playing' || state.turnSeat !== state.you) return [];
+  const hand = state.yourHand || [];
+  if (state.gameType === 'seep') return hand;
+  if (state.gameType === 'bhabhi' && state.trickNumber === 0 && !state.currentTrick.length) {
+    const ace = hand.filter(c=>c.suit==='S'&&c.rank===14);
+    if (ace.length) return ace;
+  }
+  if (!state.currentTrick.length) return hand;
+  const led = state.currentTrick[0].card.suit;
+  const follow = hand.filter((c) => c.suit === led);
+  return follow.length ? follow : hand;
+}
+
+function teamLabel(team) {
+  if (!state || state.you == null) return team === 0 ? t('teamA') : t('teamB');
+  return (state.you % 2) === team ? t('yourTeam') : t('otherTeam');
+}
+
+function render() {
+  if (!state) return;
+  if (state.status === 'lobby') { renderLobby(); show('screen-lobby'); }
+  else { renderGame(); show('screen-game'); }
+}
+
+function renderLobby() {
+  $('lobbyCode').textContent = state.code;
+  $('lobbyGame').textContent = GAME_NAMES[state.gameType||'court'];
+  $('appTitle').textContent = GAME_NAMES[state.gameType||'court'];
+  const isHost = state.you === state.hostSeat;
+  $('lobbyHostBtns').style.display = isHost ? 'block' : 'none';
+  const filled = state.seats.filter(Boolean).length;
+  $('startBtn').disabled = filled < 4;
+  $('lobbyHint').textContent = isHost
+    ? (filled < 4 ? t('waitingMore', { n: 4 - filled }) : t('allFilled'))
+    : t('waitingHostStart');
+  // Four seat cards in a 2x2 room grid — avatar + name per seat, empty seats
+  // say "Waiting…" so the lobby feels like a room friends sit in.
+  $('seatList').innerHTML = state.seats.map((s, i) => {
+    const team = state.gameType==='bhabhi' ? 'Solo' : (i % 2 === 0 ? t('teamA') : t('teamB'));
+    if (!s) return `<div class="lobby-seat empty"><div class="avatar">👤</div><div class="nm">${esc(t('waiting'))}</div><div class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</div></div>`;
+    let badges = '';
+    if (i === state.hostSeat) badges += `<span class="badge">${esc(t('hostBadge'))}</span>`;
+    if (s.isBot) badges += `<span class="badge bot">${esc(t('botBadge'))}</span>`;
+    if (!s.connected && !s.isBot) badges += `<span class="badge off">${esc(t('offlineBadge'))}</span>`;
+    if (i === state.you) badges += `<span class="badge">${esc(t('youBadge'))}</span>`;
+    return `<div class="lobby-seat"><div class="avatar">${avatarHTML(s)}</div><div class="nm">${esc(displayName(s.name))}</div><div>${badges}</div><div class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</div></div>`;
+  }).join('');
+}
+
+function seatName(i) {
+  const s = state.seats[i];
+  return s ? displayName(s.name) : t('seatN', { n: i + 1 });
+}
+
+function avatarHTML(s) {
+  if (!s) return '👤';
+  if (s.isBot) return '🤖';
+  if (s.avatar && s.avatar.startsWith('data:image/')) return `<img src="${s.avatar}" alt="">`;
+  return s.avatar ? esc(s.avatar) : '👤';
+}
+
+// Turn timer: a depleting ring around the current player's avatar, driven
+// locally from the server deadline (state.turnDeadline). The ring is gold
+// while time remains and red in the last 5 seconds, when the countdown
+// number (5…1) also appears on the avatar, blinking red. The top turn
+// banner carries no seconds any more. The server never sends the turn
+// length, so the full length is inferred from the first tick after a new
+// deadline appears (deadline minus now ≈ full turn).
+let lastDeadline = null;
+let turnTotalMs = 30000;
+setInterval(() => {
+  const box = document.querySelector('.seatbox.turn');
+  const badge = box ? box.querySelector('.seat-count') : null;
+  if (!state || !state.turnDeadline || state.status !== 'playing') {
+    if (badge) badge.classList.remove('show');
+    return;
+  }
+  if (state.turnDeadline !== lastDeadline) {
+    lastDeadline = state.turnDeadline;
+    turnTotalMs = Math.max(1000, state.turnDeadline - Date.now());
+  }
+  const msLeft = Math.max(0, state.turnDeadline - Date.now());
+  const secs = Math.max(0, Math.ceil(msLeft / 1000));
+  const pct = Math.max(0, Math.min(100, (msLeft / turnTotalMs) * 100));
+  const urgent = secs <= 5;
+  if (box) {
+    box.style.setProperty('--ring-pct', pct.toFixed(1));
+    box.style.setProperty('--ring-color', urgent ? '#ef4444' : '#f5c542');
+    box.classList.toggle('urgent', urgent);
+  }
+  if (badge) {
+    badge.textContent = String(secs);
+    badge.classList.toggle('show', urgent);
+  }
+}, 200);
+
+// Who is winning the current (partial) trick so far — same rules as the server.
+function currentTrickWinnerSeat() {
+  if (!state || !state.currentTrick.length || state.gameType==='seep') return null;
+  if (state.gameType==='bhabhi') {
+    const led=state.currentTrick[0].card.suit;
+    return state.currentTrick.filter(p=>p.card.suit===led).sort((a,b)=>b.card.rank-a.card.rank)[0].seat;
+  }
+  let best = state.currentTrick[0];
+  for (const p of state.currentTrick.slice(1)) {
+    const c = p.card, b = best.card;
+    const cTrump = c.suit === state.trumpSuit, bTrump = b.suit === state.trumpSuit;
+    if (cTrump && !bTrump) best = p;
+    else if (c.suit === b.suit && c.rank > b.rank) best = p;
+  }
+  return best.seat;
+}
+
+function renderGame() {
+  const you = state.you;
+  const myTeam = you % 2;
+  // Rang is the big emblem in the middle of the table (below), not a top pill.
+  $('appTitle').textContent = GAME_NAMES[state.gameType||'court'];
+  if (state.gameType === 'bhabhi') {
+    $('topbar').innerHTML =
+      `<span class="pill">😅 Bhabhi × ${(state.bhabhiCount||[])[you]||0}</span>` +
+      `<span class="pill">Safe: ${(state.safeSeats||[]).length}/3</span>` +
+      `<span class="pill">${t('handPill', { n: state.handNumber })}</span>`;
+  } else if (state.gameType === 'seep') {
+    $('topbar').innerHTML =
+      `<span class="pill">🏠 Points us ${state.capturedPoints?state.capturedPoints[myTeam]:0} · them ${state.capturedPoints?state.capturedPoints[1-myTeam]:0}</span>` +
+      `<span class="pill">Baazi ${state.score[myTeam]}–${state.score[1-myTeam]} (lead 100)</span>` +
+      `<span class="pill">${state.bidValue?('Bid '+state.bidValue):'Bidding…'}</span>`;
+  } else {
+  $('topbar').innerHTML =
+    `<span class="pill">${t('tricksPill', { us: state.tricksWon[myTeam], them: state.tricksWon[1 - myTeam] })}</span>` +
+    `<span class="pill">${t('matchPill', { us: state.score[myTeam], them: state.score[1 - myTeam], target: state.rules.matchTarget })}</span>` +
+    `<span class="pill">${t('handPill', { n: state.handNumber })}</span>`;
+  }
+
+  // Status line — the turn banner covers whose turn it is, so this only
+  // carries things the banner doesn't say (dealing, trick complete, a
+  // disconnected player).
+  let status = '';
+  // Dealing / results are narrated by the commentary line now — no duplicate.
+  if (state.status === 'playing') {
+    if (state.turnSeat == null) status = t('trickComplete');
+    else {
+      const s = state.seats[state.turnSeat];
+      if (s && !s.connected && !s.isBot) status = t('disconnectedWaiting', { name: displayName(s.name) });
+    }
+  }
+  $('statusLine').textContent = status;
+  $('noticeLine').textContent = (autoPlayFlash && Date.now() < autoPlayFlash.until)
+    ? (autoPlayFlash.key ? t(autoPlayFlash.key, autoPlayFlash.params) : autoPlayFlash.text)
+    : translateServerText(state.notice || '');
+
+  // Turn banner — clear whose turn it is. No seconds here any more: the
+  // countdown lives as a ring around the current player's seat box (see the
+  // 200 ms tick), with the number appearing on the seat in the last 5 s.
+  const banner = $('turnBanner');
+  if (state.status === 'playing' && state.turnSeat === you) {
+    banner.className = 'mine';
+    banner.textContent = t('yourTurn');
+  } else if (state.status === 'playing' && state.turnSeat != null) {
+    banner.className = 'theirs';
+    banner.textContent = t('playersTurn', { name: seatName(state.turnSeat) });
+  } else if (state.status === 'bid') {
+    banner.className = state.turnSeat === you ? 'mine' : 'theirs';
+    banner.textContent = state.turnSeat === you ? 'Your bid — pick 9 to 13' : seatName(state.turnSeat) + ' is bidding…';
+  } else if (state.status === 'trump') {
+    banner.className = state.trumpChooserSeat === you ? 'mine' : 'theirs';
+    banner.textContent = state.trumpChooserSeat === you
+      ? t('yourCall')
+      : t('choosingTrump', { name: seatName(state.trumpChooserSeat) });
+  } else {
+    banner.className = '';
+    banner.textContent = '';
+  }
+
+  // Table seats (relative to you: 0 bottom, 1 left, 2 top/partner, 3 right)
+  const posClass = ['pos-bottom', 'pos-left', 'pos-top', 'pos-right'];
+  const tcClass = ['tc-bottom', 'tc-left', 'tc-top', 'tc-right'];
+  // Big Rang suit emblem in the centre of the table, behind played cards.
+  let html = state.gameType==='bhabhi'
+    ? `<div class="rang-emblem"><div class="emblem-suit">😅</div><div class="emblem-label">Bhabhi · follow suit, thulla picks up</div></div>`
+    : state.gameType==='seep'
+    ? `<div class="rang-emblem"><div class="emblem-suit">🏠</div><div class="emblem-label">Seep · ${state.bidValue?('bid '+state.bidValue):'bid 9–13'}</div></div>`
+    : state.trumpSuit
+    ? `<div class="rang-emblem${isRed(state.trumpSuit) ? ' red' : ''}"><div class="emblem-suit">${SUIT_SYM[state.trumpSuit]}</div>` +
+      `<div class="emblem-label">${esc(t('rangEmblem', { suit: suitName(state.trumpSuit), name: seatName(state.trumpChooserSeat) }))}</div></div>` +
+      ['tl','tr','bl','br'].map((c) =>
+        `<div class="rang-corner ${c}${isRed(state.trumpSuit) ? ' red' : ''}"><span class="rc-suit">${SUIT_SYM[state.trumpSuit]}</span>${esc(suitName(state.trumpSuit))}</div>`).join('')
+    : `<div class="rang-emblem none"><div class="emblem-suit">♠</div><div class="emblem-label">${esc(t('rangNotChosen'))}</div></div>`;
+  for (let seat = 0; seat < 4; seat++) {
+    const s = state.seats[seat];
+    if (!s) continue;
+    const rel = (seat - you + 4) % 4;
+    const isTurn = state.turnSeat === seat || (state.status === 'trump' && state.trumpChooserSeat === seat);
+    let badges = '';
+    if (seat === state.dealerSeat) badges += `<span class="badge">${esc(t('dealerBadge'))}</span>`;
+    if (s.isBot) badges += `<span class="badge bot">${esc(t('botBadge'))}</span>`;
+    if (!s.connected && !s.isBot) badges += `<span class="badge off">${esc(t('offlineBadge'))}</span>`;
+    if (voiceSeats.includes(seat)) badges += '<span class="badge">🎤</span>';
+    const tricks = state.tricksWonBySeat ? state.tricksWonBySeat[seat] : 0;
+    const countLabel = state.gameType==='bhabhi'
+      ? ((state.safeSeats||[]).includes(seat) ? '✅ Safe' : '😅×'+((state.bhabhiCount||[])[seat]||0))
+      : state.gameType==='seep'
+      ? ('🏠 '+(state.capturedCounts?state.capturedCounts[seat%2]:0)+' picked')
+      : ('🏆 '+tricks);
+    const teamCls = s.team === myTeam ? 'team-us' : 'team-them';
+    const isDealing = state.status === 'dealing' && state.dealingSeat === seat;
+    const isTrickWinner = trickWinFlash.seat === seat && Date.now() < trickWinFlash.until;
+    html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''}${isDealing ? ' dealing' : ''}${isTrickWinner ? ' trick-winner' : ''} ${teamCls}${seat !== you ? ' tappable' : ''}" data-seat="${seat}"${seat !== you ? ` title="${esc(t('tapPlayerTitle'))}"` : ''}>` +
+      `<div class="avatar">${avatarHTML(s)}${isTurn ? `<span class="seat-count"></span>` : ''}</div>` +
+      `<div class="nm">${esc(displayName(s.name))}${seat === you ? esc(t('youSuffix')) : ''}</div>` +
+      `<div class="counts">🂠 ${s.cardCount} · ${countLabel}${badges}</div></div>`;
+  }
+  // Gold ring on the card currently winning the trick.
+  const winSeat = currentTrickWinnerSeat();
+  for (const p of state.currentTrick) {
+    const rel = (p.seat - you + 4) % 4;
+    html += `<div class="trickcard ${tcClass[rel]}${p.seat === winSeat ? ' winning' : ''}">${cardHTML(p.card, true, state.seats[p.seat] && state.seats[p.seat].deckSkin)}</div>`;
+  }
+  if (state.status === 'dealing' && state.dealingSeat != null) {
+    const rel = (state.dealingSeat - you + 4) % 4;
+    html += `<div class="deal-fly deal-rel-${rel}"></div>`;
+  }
+  $('tableArea').innerHTML = html;
+  // Tap another player -> chat / emoji / gift options pop up for them.
+  $('tableArea').querySelectorAll('.seatbox.tappable').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openPlayerMenu(parseInt(el.dataset.seat, 10));
+    });
+  });
+  if (playerMenuSeat != null && (!state.seats[playerMenuSeat] || playerMenuSeat === you)) closePlayerMenu();
+  const commEl = $('commentaryLine');
+  if (commEl && commEl.textContent !== commentaryText) commEl.textContent = commentaryText;
+
+  // Seep floor + bid picker
+  const seepEl=$('seepFloor'), bidEl=$('bidPick');
+  if (state.gameType==='seep') {
+    seepEl.classList.remove('hidden');
+    const floorHtml=(state.floor||[]).map((c,i)=>
+      `<div class="floor-card${seepSelFloor.has(i)?' sel':''}" data-floor="${i}">${cardHTML(c,true)}</div>`).join('') || '<div class="hint">Floor is empty — Seep!</div>';
+    const housesHtml=(state.houses||[]).map((h,i)=>
+      `<div class="house-box${seepSelHouse===i?' sel':''}" data-house="${i}">🏠 House ${h.value}${h.cemented?' 🔒 pukka':''}<br><small>${esc(seatName(h.ownerSeat))}</small><div class="house-cards">${h.cards.map(c=>cardHTML(c,true)).join('')}</div></div>`).join('');
+    seepEl.innerHTML=`<h3>Floor — tap cards to select, then tap your card twice to play</h3>
+      <div class="hint">Capture: your card = floor cards added up. Build house 9–13: select floor cards + play a card to reach 9–13 (keep that number in hand). No select = auto pick-up or throw.</div>
+      <div class="floor-row">${floorHtml}${housesHtml}</div>`;
+    seepEl.querySelectorAll('[data-floor]').forEach(el=>el.addEventListener('click',()=>{
+      const i=parseInt(el.dataset.floor,10);
+      seepSelFloor.has(i)?seepSelFloor.delete(i):seepSelFloor.add(i);
+      renderGame();
+    }));
+    seepEl.querySelectorAll('[data-house]').forEach(el=>el.addEventListener('click',()=>{
+      const i=parseInt(el.dataset.house,10);
+      seepSelHouse=seepSelHouse===i?null:i;
+      renderGame();
+    }));
+    if (state.status==='bid' && state.turnSeat===you) {
+      bidEl.classList.remove('hidden');
+      const held=new Set((state.yourHand||[]).map(c=>c.rank===14?1:c.rank));
+      bidEl.innerHTML='<div style="font-weight:800;font-size:20px">Your bid — you must hold that card</div>'+
+        [9,10,11,12,13].map(v=>`<button type="button" class="bidbtn" data-bid="${v}" ${held.has(v)?'':'disabled'}>${v===11?'J':v===12?'Q':v===13?'K':v}</button>`).join('');
+      bidEl.querySelectorAll('[data-bid]').forEach(b=>b.addEventListener('click',()=>{
+        socket.emit('chooseBid',{value:parseInt(b.dataset.bid,10)},ackError);
+      }));
+    } else if (state.status==='bid') {
+      bidEl.classList.remove('hidden');
+      bidEl.innerHTML=`<div style="font-weight:800;font-size:19px">${esc(seatName(state.turnSeat))} is bidding 9–13…</div>`;
+    } else bidEl.classList.add('hidden');
+  } else { seepEl.classList.add('hidden'); bidEl.classList.add('hidden'); }
+
+  // Trump picker — sits directly BELOW the hand, so the chooser sees
+  // their first 5 cards first and then picks the colour from them.
+  const iChoose = state.status === 'trump' && state.trumpChooserSeat === you;
+  if (state.status !== 'trump') trumpPickSent = false; // fresh choice next hand
+  const wasChoosing = !$('trumpPick').classList.contains('hidden');
+  $('trumpPick').classList.toggle('hidden', !iChoose);
+  if (iChoose && !wasChoosing) {
+    // Picker just appeared: bring the 5 cards and the suit buttons
+    // on screen together, so nobody picks the colour blind.
+    $('trumpPick').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // My hand — fan-shaped, slightly overlapping. Gestures:
+  //   tap            = lift a card, tap again to play (or pick trump)
+  //   drag up        = play the card
+  //   drag sideways  = rearrange your cards (order sticks for the hand)
+  const legal = legalForMe();
+  const isLegal = (c) => legal.some((l) => l.suit === c.suit && l.rank === c.rank);
+  const myTurn = state.status === 'playing' && state.turnSeat === you;
+  if (!myTurn) selectedCard = null;
+  if (selectedCard && !isLegal(selectedCard)) selectedCard = null;
+  const handCards = displayHand(state.yourHand || []);
+  $('myHandLabel').textContent = t('yourCardsCount', { n: handCards.length }) +
+    (iChoose ? t('handChoose')
+      : (myTurn ? t('handPlay')
+      : (state.status === 'dealing' ? t('handDealing') : t('handArrange'))));
+  // Face-down backs for the rest of the current deal round (5 / 9 / 13).
+  const roundTarget = handCards.length < 5 ? 5 : handCards.length < 9 ? 9 : 13;
+  const backs = (state.gameType==='court' && (state.status === 'trump' || state.status === 'dealing'))
+    ? Math.max(0, roundTarget - handCards.length) : 0;
+  const total = handCards.length + backs;
+  const mid = (total - 1) / 2;
+  const fanStyle = (i) => `--fan: rotate(${((i - mid) * 2.4).toFixed(1)}deg) translateY(${(Math.abs(i - mid) * 1.8).toFixed(1)}px)`;
+  // Cards that just arrived this deal step animate in one by one.
+  const handKey = `${state.matchNumber || 0}:${state.handNumber}`;
+  if (handKey !== prevHandKey) { prevHandKey = handKey; prevHandKeys = new Set(); manualOrder = null; }
+  let newIdx = 0;
+  $('myHand').innerHTML = handCards.map((c, i) => {
+    const ok = myTurn && isLegal(c);
+    const sel = selectedCard && selectedCard.suit === c.suit && selectedCard.rank === c.rank;
+    const isNew = !prevHandKeys.has(cardKey(c));
+    const dealt = isNew ? ` dealt" style="${fanStyle(i)};animation-delay:${(newIdx++) * 90}ms` : `" style="${fanStyle(i)}`;
+    return `<div class="pcard ${deckSkinClass(prefs.deckSkin)}${isRed(c.suit) ? ' red' : ''}${ok ? ' playable' : ' disabled'}${sel ? ' selected' : ''}${iChoose ? ' choosable' : ''}${dealt}" ` +
+      `data-suit="${c.suit}" data-rank="${c.rank}" data-idx="${i}">` + cardInner(c) + `</div>`;
+  }).join('') + Array.from({ length: backs }, (_, k) =>
+    `<div class="pcard back ${deckSkinClass(prefs.deckSkin)}" style="${fanStyle(handCards.length + k)}"></div>`).join('');
+  prevHandKeys = new Set(handCards.map(cardKey));
+  const playEl = (el) => {
+    selectedCard = null;
+    const payload = { card: { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) } };
+    if (state.gameType==='seep') {
+      payload.sel = { floor:[...seepSelFloor], house:seepSelHouse };
+      seepSelFloor = new Set(); seepSelHouse = null;
+    }
+    socket.emit('playCard', payload, ackError);
+  };
+  // Card step in the fan, measured from the DOM so drag-reorder matches
+  // whichever responsive card size is in use.
+  const handEls = $('myHand').querySelectorAll('.pcard');
+  const STEP_PX = handEls.length > 1
+    ? Math.max(16, handEls[1].offsetLeft - handEls[0].offsetLeft) : 26;
+  $('myHand').querySelectorAll('.pcard[data-suit]').forEach((el) => {
+    const playable = el.classList.contains('playable');
+    const choosable = el.classList.contains('choosable');
+    let startX = 0, startY = 0, dx = 0, dy = 0, mode = null; // mode: 'reorder' | 'play'
+    el.addEventListener('pointerdown', (e) => {
+      startX = e.clientX; startY = e.clientY; dx = 0; dy = 0; mode = null;
+      el.setPointerCapture(e.pointerId);
+      el.style.transition = 'none';
+    });
+    el.addEventListener('pointermove', (e) => {
+      dx = e.clientX - startX;
+      dy = e.clientY - startY;
+      if (!mode) {
+        if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy)) mode = 'reorder';
+        else if (playable && dy < -14 && Math.abs(dy) >= Math.abs(dx)) mode = 'play';
+      }
+      if (mode === 'reorder') {
+        el.classList.add('dragging');
+        el.style.transform = `translate(${dx}px, -18px)`;
+      } else if (mode === 'play') {
+        el.style.transform = (prefs.handLayout === 'straight' ? '' : 'var(--fan, none) ') +
+          `translateY(${Math.min(0, dy)}px)`;
+      }
+    });
+    const finish = () => {
+      el.style.transition = '';
+      el.style.transform = '';
+      el.classList.remove('dragging');
+      if (mode === 'reorder') {
+        // Commit the new position; order sticks for the rest of the hand.
+        const from = parseInt(el.dataset.idx, 10);
+        const to = Math.max(0, Math.min(handCards.length - 1, from + Math.round(dx / STEP_PX)));
+        if (to !== from) {
+          const keys = handCards.map(cardKey);
+          keys.splice(to, 0, keys.splice(from, 1)[0]);
+          manualOrder = keys;
+        }
+        renderGame();
+        return;
+      }
+      if (mode === 'play') {
+        if (dy < -36) playEl(el); // dragged up far enough — play it
+        else renderGame(); // snapped back
+        return;
+      }
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) { // a tap
+        if (choosable) { chooseTrump(el.dataset.suit); return; }
+        if (!playable) return;
+        const card = { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) };
+        if (selectedCard && selectedCard.suit === card.suit && selectedCard.rank === card.rank) playEl(el);
+        else { selectedCard = card; renderGame(); }
+      }
+    };
+    el.addEventListener('pointerup', finish);
+    el.addEventListener('pointercancel', () => {
+      el.style.transition = ''; el.style.transform = ''; el.classList.remove('dragging');
+    });
+  });
+
+  renderResultOverlay();
+}
+
+let rematchAsked = false; // this player already asked the host for a rematch
+function renderResultOverlay() {
+  const overlay = $('resultOverlay');
+  if ((state.status !== 'handEnd' && state.status !== 'matchEnd') || !state.lastHandResult) {
+    overlay.classList.add('hidden');
+    rematchAsked = false;
+    return;
+  }
+  const r = state.lastHandResult;
+  const myTeam = state.you % 2;
+  if (state.gameType==='bhabhi' || state.gameType==='seep') {
+    const isHost2 = state.you === state.hostSeat;
+    if (state.gameType==='bhabhi') {
+      $('resultTitle').textContent = r.bhabhiSeat===state.you ? '😅 You are Bhabhi!' : '😅 '+seatName(r.bhabhiSeat)+' is Bhabhi!';
+      $('resultBody').innerHTML = `<p style="text-align:center;font-size:19px">${state.seats.map((s,i)=>esc(seatName(i))+': 😅×'+((r.bhabhiCount||[])[i]||0)).join('<br>')}</p>`;
+      $('nextHandBtn').textContent = 'Next round';
+    } else {
+      const weWon2 = r.winnerTeam===myTeam;
+      $('resultTitle').textContent = state.status==='matchEnd'
+        ? (weWon2?'🏆 Your team wins the baazi!':'Baazi over — other team wins')
+        : (weWon2?'🏠 Your team wins this deal':'Other team wins this deal');
+      $('resultBody').innerHTML =
+        `<p style="text-align:center;font-size:19px">Deal points: us ${r.tricksWon[myTeam]} · them ${r.tricksWon[1-myTeam]}<br>`+
+        `Card points: ${r.cardPoints[myTeam]}–${r.cardPoints[1-myTeam]} · Seeps: ${r.sweeps[myTeam]}–${r.sweeps[1-myTeam]}</p>`+
+        `<div class="scorebig">Baazi ${r.scoreAfter[myTeam]}–${r.scoreAfter[1-myTeam]}</div>`+
+        `<p style="text-align:center">First team 100 ahead wins. Under 9 card points loses the baazi.</p>`;
+      $('nextHandBtn').textContent = state.status==='matchEnd' ? t('rematchSame') : 'Next deal';
+    }
+    $('nextHandBtn').style.display = isHost2 ? 'block' : 'none';
+    $('suggestRematchBtn').style.display = 'none';
+    $('resultHint').textContent = isHost2 ? '' : t('waitingHostContinue');
+    overlay.classList.remove('hidden');
+    return;
+  }
+  const weWon = r.winnerTeam === myTeam;
+  const isHost = state.you === state.hostSeat;
+  if (state.status === 'matchEnd') {
+    $('resultTitle').textContent = weWon ? t('yourTeamWinsMatch') : t('matchOverOther');
+    $('nextHandBtn').textContent = t('rematchSame');
+  } else {
+    $('resultTitle').textContent = (weWon ? t('yourTeamWinsHand') : t('otherTeamWinsHand')) + (r.kot ? t('kotBang') : '');
+    $('nextHandBtn').textContent = t('nextHand');
+  }
+  $('resultBody').innerHTML =
+    `<p>${esc(t('trumpWas', { sym: SUIT_SYM[r.trumpSuit], suit: suitName(r.trumpSuit), name: seatName(r.trumpChooserSeat) }))}</p>` +
+    `<p>${t('tricksResult', { a: r.tricksWon[myTeam], b: r.tricksWon[1 - myTeam] })}</p>` +
+    `<div class="scorebig">${esc(t('matchScore', { a: r.scoreAfter[myTeam], b: r.scoreAfter[1 - myTeam] }))}</div>` +
+    `<p style="text-align:center">${esc(t('firstTo', { n: state.rules.matchTarget }))}</p>`;
+  $('nextHandBtn').style.display = isHost ? 'block' : 'none';
+  // At match end, non-hosts can ask the host for a rematch (posts in chat).
+  const sug = $('suggestRematchBtn');
+  sug.style.display = (state.status === 'matchEnd' && !isHost) ? 'block' : 'none';
+  if (state.status === 'matchEnd' && !isHost && !rematchAsked) {
+    sug.disabled = false;
+    sug.textContent = t('wantRematch');
+  }
+  $('resultHint').textContent = isHost
+    ? (state.status === 'matchEnd' ? t('rematchHintHost') : '')
+    : t('waitingHostContinue');
+  overlay.classList.remove('hidden');
+}
+
+// ---------- Table chat ----------
+
+function renderChat() {
+  const last = chatLog[chatLog.length - 1];
+  const key = chatLog.length + ':' + (last ? last.ts + '|' + last.text : '');
+  if (key === lastChatKey) return;
+  lastChatKey = key;
+  // Same messages in the in-game chat sheet AND the lobby chat panel.
+  const html = chatLog.length ? chatLog.map((m) => (m.system
+    ? `<div class="chat-msg system">${esc(translateSystemChat(m.text))}</div>`
+    : `<div class="chat-msg"><span class="who">${esc(displayName(m.name))}:</span> ${esc(m.text)}</div>`
+  )).join('') : `<div class="chat-msg system">${esc(t('noMessages'))}</div>`;
+  $('chatMessages').innerHTML = html;
+  $('chatMessages').scrollTop = $('chatMessages').scrollHeight;
+  const lobbyEl = $('lobbyChatMessages');
+  if (lobbyEl) {
+    lobbyEl.innerHTML = html;
+    lobbyEl.scrollTop = lobbyEl.scrollHeight;
+  }
+}
+
+function updateChatHeader() {
+  const el = $('chatUnread');
+  el.textContent = chatUnread;
+  el.classList.toggle('hidden', chatUnread === 0);
+}
+
+socket.on('chat', (msg) => {
+  if (msg.code && (!state || msg.code !== state.code)) return; // other table's chat
+  chatLog.push(msg);
+  if (chatLog.length > 50) chatLog.splice(0, chatLog.length - 50);
+  // No unread badge while sitting in the lobby — the messages are right there.
+  const inLobby = !$('screen-lobby').classList.contains('hidden');
+  if (!chatOpen && !inLobby) { chatUnread++; updateChatHeader(); }
+  renderChat();
+});
+
+function sendChat(text) {
+  const t = String(text || '').trim();
+  if (!t) return;
+  socket.emit('chat', { text: t }, ackError);
+}
+
+$('chatSendBtn').addEventListener('click', () => {
+  sendChat($('chatInput').value);
+  $('chatInput').value = '';
+});
+$('chatInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { sendChat($('chatInput').value); $('chatInput').value = ''; }
+});
+
+// Lobby chat panel — same chat, usable while waiting for friends.
+function sendLobbyChat() {
+  sendChat($('lobbyChatInput').value);
+  $('lobbyChatInput').value = '';
+}
+$('lobbyChatSendBtn').addEventListener('click', sendLobbyChat);
+$('lobbyChatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendLobbyChat(); });
+
+$('emojiRow').innerHTML = QUICK_EMOJIS.map((e) => `<button type="button">${e}</button>`).join('');
+$('emojiRow').querySelectorAll('button').forEach((b) => {
+  b.addEventListener('click', () => sendChat(b.textContent));
+});
+
+function setChatOpen(open) {
+  chatOpen = open;
+  $('chatSheet').classList.toggle('hidden', !open);
+  if (open) {
+    $('voiceSheet').classList.add('hidden');
+    chatUnread = 0;
+    updateChatHeader();
+    $('chatMessages').scrollTop = $('chatMessages').scrollHeight;
+  }
+}
+// One panel, three tabs: text / emoji / gift.
+function setPanelTab(tab) {
+  for (const [btn, body] of [['tabTextBtn', 'tabText'], ['tabEmojiBtn', 'tabEmoji'], ['tabGiftBtn', 'tabGift']]) {
+    const active = body === tab;
+    $(btn).classList.toggle('sel', active);
+    $(body).classList.toggle('hidden', !active);
+  }
+  if (tab === 'tabEmoji') renderReactPicker();
+  if (tab === 'tabGift') renderGiftPicker();
+  if (tab === 'tabText') $('chatMessages').scrollTop = $('chatMessages').scrollHeight;
+}
+$('tabTextBtn').addEventListener('click', () => setPanelTab('tabText'));
+$('tabEmojiBtn').addEventListener('click', () => { reactToSeat = null; setPanelTab('tabEmoji'); });
+$('tabGiftBtn').addEventListener('click', () => setPanelTab('tabGift'));
+$('chatBtn').addEventListener('click', () => { reactToSeat = null; closePlayerMenu(); setChatOpen(!chatOpen); });
+$('chatCloseBtn').addEventListener('click', () => setChatOpen(false));
+
+// ---------- Virtual gifts (free) ----------
+
+function renderGiftPicker() {
+  if (!state) return;
+  $('giftPlayers').innerHTML = state.seats.map((s, i) => {
+    if (!s || i === state.you) return '';
+    return `<button class="btn-ghost${giftToSeat === i ? ' sel' : ''}" data-seat="${i}">${esc(displayName(s.name))}</button>`;
+  }).join('');
+  $('giftPlayers').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    giftToSeat = parseInt(b.dataset.seat, 10);
+    renderGiftPicker();
+  }));
+  $('giftList').innerHTML = GIFTS.map((g) =>
+    `<button class="btn-ghost" data-gift="${g.id}">${g.emoji} ${esc(t(g.labelKey))}</button>`).join('');
+  $('giftList').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    if (giftToSeat == null) return; // pick a player first
+    socket.emit('gift', { toSeat: giftToSeat, giftId: b.dataset.gift }, ackError);
+    setChatOpen(false);
+  }));
+}
+
+socket.on('gift', (g) => {
+  if (!state || (g.code && g.code !== state.code)) return;
+  const rel = (g.toSeat - state.you + 4) % 4;
+  const el = document.createElement('div');
+  el.className = 'gift-fly';
+  el.textContent = g.emoji;
+  el.style.cssText = [
+    'bottom:46px;left:50%;margin-left:-18px;',
+    'left:46px;top:50%;margin-top:-18px;',
+    'top:46px;left:50%;margin-left:-18px;',
+    'right:46px;top:50%;margin-top:-18px;',
+  ][rel];
+  $('giftLayer').appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+});
+
+// ---------- Quick reactions (emoji wheel) ----------
+
+const REACT_EMOJIS = ['👍', '😂', '👏', '😮', '🔥', '🙏', '😢', '🎉'];
+function renderReactPicker() {
+  const hint = $('reactHint');
+  if (hint) {
+    hint.textContent = (reactToSeat != null && state && state.seats[reactToSeat])
+      ? t('reactFor', { name: displayName(state.seats[reactToSeat].name) })
+      : t('reactHintAll');
+  }
+  $('reactList').innerHTML = REACT_EMOJIS.map((e) =>
+    `<button class="btn-ghost" data-emoji="${e}" style="font-size:26px">${e}</button>`).join('');
+  $('reactList').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    const payload = { emoji: b.dataset.emoji };
+    if (reactToSeat != null) payload.toSeat = reactToSeat;
+    socket.emit('react', payload, ackError);
+    reactToSeat = null;
+    setChatOpen(false);
+  }));
+}
+socket.on('react', (r) => {
+  // Floats over the table by the reacting player's seat (game screen only —
+  // in the lobby the chat line carries it).
+  if (!state || (r.code && r.code !== state.code) || $('screen-game').classList.contains('hidden')) return;
+  const rel = (((r.toSeat != null ? r.toSeat : r.seat)) - state.you + 4) % 4;
+  const el = document.createElement('div');
+  el.className = 'gift-fly';
+  el.textContent = r.emoji;
+  el.style.cssText = [
+    'bottom:46px;left:50%;margin-left:-18px;',
+    'left:46px;top:50%;margin-top:-18px;',
+    'top:46px;left:50%;margin-left:-18px;',
+    'right:46px;top:50%;margin-top:-18px;',
+  ][rel];
+  $('giftLayer').appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+});
+
+// ---------- Tap-a-player pop-up ----------
+// Tap another player's seat: chat / emoji / gift options for that player.
+// Chat and emoji reactions are visible to ALL at the table — no private
+// messages, same anti-cheat spirit as all-hear voice.
+function openPlayerMenu(seat) {
+  if (!state || !state.seats[seat] || seat === state.you) return;
+  playerMenuSeat = seat;
+  $('playerMenuName').textContent = displayName(state.seats[seat].name);
+  $('playerMenu').classList.remove('hidden');
+}
+function closePlayerMenu() {
+  playerMenuSeat = null;
+  const el = $('playerMenu');
+  if (el) el.classList.add('hidden');
+}
+$('playerMenuCloseBtn').addEventListener('click', closePlayerMenu);
+document.querySelectorAll('#playerMenu [data-pm]').forEach((b) => {
+  b.addEventListener('click', () => {
+    const seat = playerMenuSeat;
+    if (seat == null || !state || !state.seats[seat]) { closePlayerMenu(); return; }
+    const action = b.dataset.pm;
+    closePlayerMenu();
+    if (action === 'chat') {
+      setChatOpen(true);
+      setPanelTab('tabText');
+      const input = $('chatInput');
+      if (!input.value.trim()) input.value = `@${state.seats[seat].name} `;
+      input.focus();
+    } else if (action === 'emoji') {
+      reactToSeat = seat;
+      setChatOpen(true);
+      setPanelTab('tabEmoji');
+    } else if (action === 'gift') {
+      giftToSeat = seat;
+      setChatOpen(true);
+      setPanelTab('tabGift');
+    }
+  });
+});
+// Dismiss on outside tap (seat taps stopPropagation, so they don't close it).
+document.addEventListener('click', (e) => {
+  if (playerMenuSeat == null) return;
+  if (e.target.closest('#playerMenu') || e.target.closest('.seatbox')) return;
+  closePlayerMenu();
+});
+
+// ---------- Settings (per-player card style / hand layout / table theme) ----------
+
+function setPref(key, value) {
+  const def = PREF_DEFS.find((d) => d.key === key);
+  if (!def || !def.options.some((o) => o[0] === value)) return;
+  prefs[key] = value;
+  localStorage.setItem(def.ls, value);
+  applyPrefs();
+  renderSettings();
+  if (state) render(); // refresh the table/hand so the new look shows at once
+  // Sound toggles act at once (this click is the unlocking gesture).
+  if (key === 'music') { if (value === 'on') startMusic(); else stopMusic(); }
+  if (key === 'soundFx' && value === 'on') unlockAudioThen(() => playCardSound(false));
+}
+
+function renderSettings() {
+  $('settingsPreview').innerHTML =
+    cardHTML({ suit: 'S', rank: 14 }, false, prefs.deckSkin) +
+    cardHTML({ suit: 'H', rank: 13 }, false, prefs.deckSkin) +
+    cardHTML({ suit: 'D', rank: 10 }, false, prefs.deckSkin);
+  $('settingsBody').innerHTML =
+    `<div class="set-group-label">${esc(t('language'))}</div>` +
+    `<div class="lang-row">` +
+    [['en', 'English'], ['pa', 'ਪੰਜਾਬੀ'], ['hi', 'हिन्दी']].map(([v, label]) =>
+      `<button type="button" class="btn-ghost lang-btn${currentLang === v ? ' sel' : ''}" data-lang="${v}">${label}</button>`
+    ).join('') + `</div>` +
+    PREF_DEFS.map((d) =>
+    `<div class="set-group-label">${esc(t(d.labelKey))}</div>` +
+    `<div class="set-row">` + d.options.map(([v, labelKey]) =>
+      `<button type="button" class="btn-ghost${prefs[d.key] === v ? ' sel' : ''}" data-pref="${d.key}" data-value="${v}">${esc(t(labelKey))}</button>`
+    ).join('') + `</div>`
+  ).join('') +
+    `<div class="set-group-label">${esc(t('soundVolume'))}</div>` +
+    `<div class="set-volume-row"><span aria-hidden="true">🔈</span>` +
+    `<input type="range" id="soundVolume" min="0" max="100" step="5" value="${soundVolume}" aria-label="${esc(t('soundVolume'))}">` +
+    `<span class="vol-val" id="soundVolumeVal">${soundVolume}%</span></div>` +
+    `<div class="set-row" style="margin-top:8px"><button type="button" class="btn-ghost" id="testSoundBtn">${esc(t('testSound'))}</button></div>` +
+    `<div class="hint">${esc(t('volumeHint'))}</div>` +
+    `<div class="hint">${esc(t('silentHint'))}</div>`;
+  $('settingsBody').querySelectorAll('.lang-btn').forEach((b) =>
+    b.addEventListener('click', () => setLanguage(b.dataset.lang)));
+  $('settingsBody').querySelectorAll('button').forEach((b) =>
+    b.addEventListener('click', () => setPref(b.dataset.pref, b.dataset.value)));
+  $('testSoundBtn').addEventListener('click', playTestSound);
+  $('soundVolume').addEventListener('input', (e) => {
+    ensureAudio();
+    setSoundVolume(parseInt(e.target.value, 10));
+    $('soundVolumeVal').textContent = soundVolume + '%';
+    if (prefs.music === 'on') startMusic();
+  });
+}
+
+function openSettings() {
+  renderSettings();
+  $('settingsSheet').classList.remove('hidden');
+}
+$('settingsBtn').addEventListener('click', openSettings);
+$('settingsCloseBtn').addEventListener('click', () => $('settingsSheet').classList.add('hidden'));
+
+// ---------- Voice chat (WebRTC mesh; signaling via Socket.IO) ----------
+
+let voiceOn = false;
+let localStream = null;
+let audioCtx = null;
+let voiceSeats = []; // seats in voice, from the server
+// NO per-player muting: everyone hears everyone (anti-cheat — partners
+// must not be able to talk privately). Only your own mic can be turned off.
+const peers = new Map(); // seat -> RTCPeerConnection
+const analysers = new Map(); // seat -> {an, data} for the speaking highlight
+
+function updateVoiceBtn() {
+  const b = $('voiceBtn');
+  b.textContent = '🎤';
+  b.classList.toggle('on', voiceOn);
+  const label = voiceOn ? t('voiceBtnOn') : t('voiceBtnOff');
+  b.title = label;
+  b.setAttribute('aria-label', label);
+  if (!$('voiceSheet').classList.contains('hidden')) renderVoiceSheet();
+}
+
+// Voice sheet: your own mic on/off only, plus the all-hear rule.
+function renderVoiceSheet() {
+  const box = $('voiceRows');
+  if (!box) return;
+  const inVoice = state
+    ? state.seats.map((pl, seat) => (pl && voiceSeats.includes(seat) ? displayName(pl.name) : null)).filter(Boolean)
+    : [];
+  box.innerHTML =
+    `<div class="voice-row"><span><span class="vname">${esc(t('yourMic'))}</span><br>` +
+    `<span class="vsub">${esc(voiceOn ? t('micOnSub') : t('micOffSub'))}</span></span>` +
+    `<button type="button" class="${voiceOn ? 'btn-gold' : 'btn-ghost'}" id="myMicBtn">${esc(voiceOn ? t('turnOff') : t('turnOn'))}</button></div>` +
+    (inVoice.length
+      ? `<div class="hint">${esc(t('inVoiceNow', { names: inVoice.join(', ') }))}</div>`
+      : `<div class="hint">${esc(t('nobodyVoice'))}</div>`);
+  $('myMicBtn').addEventListener('click', toggleVoice);
+}
+
+function setVoiceHint(msg) { $('voiceHint').textContent = msg || ''; }
+
+function setupAnalyser(seat, stream) {
+  try {
+    if (!audioCtx) return;
+    const src = audioCtx.createMediaStreamSource(stream);
+    const an = audioCtx.createAnalyser();
+    an.fftSize = 512;
+    src.connect(an);
+    analysers.set(seat, { an, data: new Uint8Array(an.fftSize) });
+  } catch (e) { /* speaking highlight is best-effort */ }
+}
+
+// Speaking highlight: poll analysers, glow the seatbox of whoever is talking.
+setInterval(() => {
+  analysers.forEach(({ an, data }, seat) => {
+    an.getByteTimeDomainData(data);
+    let sum = 0;
+    for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; sum += v * v; }
+    const el = document.querySelector(`.seatbox[data-seat="${seat}"]`);
+    if (el) el.classList.toggle('speaking', Math.sqrt(sum / data.length) > 0.02);
+  });
+}, 200);
+
+function removeVoiceAudio(seat) {
+  const el = document.getElementById('voice-audio-' + seat);
+  if (el) el.remove();
+}
+
+function createPeer(seat) {
+  const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+  peers.set(seat, pc);
+  if (localStream) localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
+  pc.onicecandidate = (e) => {
+    if (e.candidate) socket.emit('voiceSignal', { toSeat: seat, data: { type: 'ice', candidate: e.candidate } });
+  };
+  pc.ontrack = (e) => {
+    let audio = document.getElementById('voice-audio-' + seat);
+    if (!audio) {
+      audio = document.createElement('audio');
+      audio.id = 'voice-audio-' + seat;
+      audio.autoplay = true;
+      audio.playsInline = true;
+      document.body.appendChild(audio);
+    }
+    audio.srcObject = e.streams[0];
+    audio.muted = false; // everyone hears everyone — never muted by UI
+    audio.play().catch(() => {});
+    setupAnalyser(seat, e.streams[0]);
+  };
+  return pc;
+}
+
+async function offerTo(seat) {
+  try {
+    const pc = createPeer(seat);
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    socket.emit('voiceSignal', { toSeat: seat, data: { type: 'offer', sdp: pc.localDescription } });
+  } catch (e) { /* peer is cleaned up on the next voiceState change */ }
+}
+
+function teardownVoice() {
+  peers.forEach((pc, seat) => { try { pc.close(); } catch (e) {} removeVoiceAudio(seat); });
+  peers.clear();
+  analysers.clear();
+  if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
+}
+
+function leaveVoice() {
+  if (!voiceOn) return;
+  voiceOn = false;
+  socket.emit('voiceLeave');
+  teardownVoice();
+  updateVoiceBtn();
+  setVoiceHint('');
+}
+
+async function toggleVoice() {
+  if (voiceOn) { leaveVoice(); return; }
+  // Create/resume AudioContext inside the tap (user gesture) — required on iOS Safari.
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+  } catch (e) { /* analyser is optional */ }
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+  } catch (e) {
+    setVoiceHint(t('micNotAllowed'));
+    return;
+  }
+  voiceOn = true;
+  updateVoiceBtn();
+  setVoiceHint('');
+  if (state) setupAnalyser(state.you, localStream);
+  // The joining peer offers to everyone already in voice (avoids glare).
+  socket.emit('voiceJoin', {}, (res) => {
+    if (!res || res.error) { leaveVoice(); return; }
+    (res.seats || []).forEach((seat) => {
+      if (state && seat !== state.you && !peers.has(seat)) offerTo(seat);
+    });
+  });
+}
+$('voiceBtn').addEventListener('click', () => {
+  const sheet = $('voiceSheet');
+  const opening = sheet.classList.contains('hidden');
+  sheet.classList.toggle('hidden', !opening);
+  if (opening) { setChatOpen(false); renderVoiceSheet(); }
+});
+$('voiceCloseBtn').addEventListener('click', () => $('voiceSheet').classList.add('hidden'));
+
+socket.on('voiceState', ({ code, seats }) => {
+  if (code && (!state || code !== state.code)) return; // other table's voice
+  voiceSeats = seats || [];
+  if (!$('voiceSheet').classList.contains('hidden')) renderVoiceSheet();
+  peers.forEach((pc, seat) => {
+    if (!voiceSeats.includes(seat)) {
+      try { pc.close(); } catch (e) {}
+      peers.delete(seat);
+      removeVoiceAudio(seat);
+      analysers.delete(seat);
+    }
+  });
+  render();
+});
+
+socket.on('voiceSignal', async ({ fromSeat, data }) => {
+  if (!voiceOn || !data) return;
+  try {
+    if (data.type === 'offer') {
+      const pc = peers.get(fromSeat) || createPeer(fromSeat);
+      await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      socket.emit('voiceSignal', { toSeat: fromSeat, data: { type: 'answer', sdp: pc.localDescription } });
+    } else if (data.type === 'answer') {
+      const pc = peers.get(fromSeat);
+      if (pc) await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
+    } else if (data.type === 'ice') {
+      const pc = peers.get(fromSeat);
+      if (pc && data.candidate) await pc.addIceCandidate(new RTCIceCandidate(data.candidate));
+    }
+  } catch (e) { /* ignore signaling hiccups */ }
+});
+
+applyStaticI18n();
+updateVoiceBtn();
+show('screen-home');
+</script>
+</body>
+</html>
