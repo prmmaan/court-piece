@@ -597,8 +597,58 @@
     0%, 100% { box-shadow: 0 0 0 3px var(--gold), 0 0 18px rgba(245,197,66,.9); transform: scale(1); }
     50% { box-shadow: 0 0 0 6px #fff2c4, 0 0 38px rgba(245,197,66,1); transform: scale(1.16); }
   }
+
+  /* --- Thulla / Seep impact (Dec 22): slam banner, table shake,
+     cards fly to the picker. Pointer-events none, ~1.6s. --- */
+  #impactBanner {
+    position: absolute; left: 50%; top: 34%; z-index: 40; pointer-events: none;
+    transform: translate(-50%,-50%); text-align: center; max-width: 94%;
+    padding: 12px 26px 14px; border-radius: 20px;
+    background: linear-gradient(180deg, rgba(127,29,29,.95), rgba(69,10,10,.95));
+    border: 3px solid #fca5a5; box-shadow: 0 0 54px rgba(239,68,68,.95), 0 16px 40px rgba(0,0,0,.7);
+  }
+  #impactBanner.seep {
+    background: linear-gradient(180deg, rgba(21,101,52,.95), rgba(5,46,22,.95));
+    border-color: #86efac; box-shadow: 0 0 54px rgba(34,197,94,.95), 0 16px 40px rgba(0,0,0,.7);
+  }
+  #impactBanner .ib-title { font-size: clamp(38px, 11vw, 58px); font-weight: 1000; letter-spacing: 2px; color: #fff; line-height: 1.05; text-shadow: 0 3px 0 rgba(0,0,0,.45); }
+  #impactBanner .ib-sub { font-size: 17px; font-weight: 900; color: #fde68a; margin-top: 3px; }
+  #impactBanner.slam { animation: impactSlam 1.7s cubic-bezier(.16,1.4,.3,1) forwards; }
+  @keyframes impactSlam {
+    0% { opacity: 0; transform: translate(-50%,-50%) scale(2.6) rotate(-5deg); }
+    14% { opacity: 1; transform: translate(-50%,-50%) scale(.92) rotate(1.5deg); }
+    22% { transform: translate(-50%,-50%) scale(1.08) rotate(-1deg); }
+    30% { transform: translate(-50%,-50%) scale(1) rotate(0); }
+    82% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%,-64%) scale(1.04); }
+  }
+  #tableWrap.impact-shake { animation: impactShake .55s ease-in-out; }
+  @keyframes impactShake {
+    0%,100% { transform: translate(0,0) rotate(0); }
+    15% { transform: translate(-7px,3px) rotate(-.6deg); }
+    30% { transform: translate(7px,-3px) rotate(.6deg); }
+    45% { transform: translate(-6px,-2px) rotate(-.4deg); }
+    60% { transform: translate(5px,2px) rotate(.4deg); }
+    78% { transform: translate(-3px,1px); }
+  }
+  .impact-ring {
+    position: absolute; left: 50%; top: 50%; z-index: 38; pointer-events: none;
+    width: 90px; height: 90px; border-radius: 50%;
+    border: 6px solid rgba(245,197,66,.95);
+    transform: translate(-50%,-50%);
+    animation: impactRing .8s ease-out forwards;
+  }
+  .impact-ring.seep { border-color: rgba(74,222,128,.95); }
+  @keyframes impactRing {
+    0% { opacity: 1; transform: translate(-50%,-50%) scale(.5); }
+    100% { opacity: 0; transform: translate(-50%,-50%) scale(3.4); }
+  }
+  .impact-fly-card { position: absolute; z-index: 39; pointer-events: none; will-change: transform, opacity; }
+  .impact-fly-card .pcard.small { width: 58px; height: 80px; box-shadow: 0 10px 24px rgba(0,0,0,.65); }
+  .seatbox.impact-picker .avatar { animation: trickWinnerFlash .32s ease-in-out 5; }
   @media (prefers-reduced-motion: reduce) {
-    .suit-particle, .suit-glow, .suit-emblem-pulse, .trick-win-card { display: none; }
+    .suit-particle, .suit-glow, .suit-emblem-pulse, .trick-win-card, .impact-ring, .impact-fly-card { display: none; }
+    #impactBanner.slam, #tableWrap.impact-shake, .seatbox.impact-picker .avatar { animation: none; }
     #trickWinBanner.pop { animation: none; }
     .seatbox.trick-winner .avatar { animation: none; box-shadow: 0 0 0 4px var(--gold); }
   }
@@ -1131,6 +1181,7 @@
       <div id="tableArea"></div>
       <div id="giftLayer"></div>
       <div id="trickWinBanner" class="hidden" aria-live="polite"></div>
+      <div id="impactBanner" class="hidden" aria-live="assertive"></div>
     </div>
 
     <div id="commentaryLine" aria-live="polite"></div>
@@ -2150,6 +2201,8 @@ let playerMenuSeat = null; // seat whose tap-a-player pop-up is open
 let trickWinFlash = { seat: -1, until: 0 }; // winner seat glow window
 let trickWinTimer = null;
 let lastDecisiveBurstKey = ''; // dedupes landing burst vs trick-win burst
+let lastImpactSeq = null; // thulla/seep impact dedupe; null = not seen yet (no fire on join/rejoin)
+let impactTimer = null;
 
 // Deck skins. Local selection only for now (no payments, no gifting decks
 // yet). Future: premium entries here + a server-side entitlement/profile
@@ -2655,6 +2708,103 @@ function suitBurst(card, trumpSuit) {
 // a client that somehow missed the landing state: then, and only if
 // the winning card was that 4th-card Ace/Rang drop, burst once here.
 // ~1.25s, never blocks play.
+
+// Thulla / Seep impact: slam banner + table shake + ring, cards fly
+// from the centre to the picker, thump sound, phone vibration.
+// iOS Safari has no navigator.vibrate — guarded, it just skips there.
+function playImpactSound(kind) {
+  if (prefs.soundFx !== 'on' || !audioReady()) return;
+  try {
+    const t = audioCtx.currentTime;
+    // Deep table thump (the slam)
+    const osc = audioCtx.createOscillator(); osc.type = 'sine';
+    osc.frequency.setValueAtTime(kind === 'seep' ? 170 : 150, t);
+    osc.frequency.exponentialRampToValueAtTime(42, t + 0.28);
+    const og = audioCtx.createGain();
+    og.gain.setValueAtTime(0.55, t);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+    osc.connect(og); og.connect(sfxMaster); osc.start(t); osc.stop(t + 0.38);
+    playCardSound(true);
+    if (kind === 'seep') {
+      [659.25, 880.00, 1046.50, 1318.51].forEach((f, i) => playTone(f, t + 0.08 + i * 0.09, 0.6, 0.17));
+    } else {
+      [392.00, 311.13, 233.08].forEach((f, i) => playTone(f, t + 0.07 + i * 0.11, 0.45, 0.16));
+    }
+  } catch (e) { /* ignore */ }
+}
+function vibrateImpact(kind) {
+  try {
+    if (navigator.vibrate) navigator.vibrate(kind === 'seep' ? [70, 45, 70, 45, 160] : [90, 45, 140]);
+  } catch (e) { /* unsupported (iOS) */ }
+}
+function showImpact(impact) {
+  if (!impact || $('screen-game').classList.contains('hidden')) return;
+  const kind = impact.kind === 'seep' ? 'seep' : 'thulla';
+  const picker = impact.seat;
+  const name = state && state.seats[picker] ? displayName(state.seats[picker].name) : t('seatN', { n: picker + 1 });
+  const cards = Array.isArray(impact.cards) ? impact.cards : [];
+  const banner = $('impactBanner');
+  if (banner) {
+    banner.className = kind === 'seep' ? 'seep' : '';
+    banner.innerHTML = kind === 'seep'
+      ? `<div class="ib-title">🏠 SEEP!</div><div class="ib-sub">${esc(name)} cleared the floor · +${impact.points || 50}</div>`
+      : `<div class="ib-title">💥 THULLA!</div><div class="ib-sub">${esc(name)} picks up ${cards.length} cards</div>`;
+    void banner.offsetWidth; // restart slam animation
+    banner.classList.add('slam');
+  }
+  const wrap = $('tableWrap');
+  if (wrap) {
+    wrap.classList.remove('impact-shake'); void wrap.offsetWidth;
+    wrap.classList.add('impact-shake');
+    setTimeout(() => wrap.classList.remove('impact-shake'), 600);
+  }
+  const layer = $('giftLayer');
+  if (layer) {
+    const ring = document.createElement('div');
+    ring.className = 'impact-ring' + (kind === 'seep' ? ' seep' : '');
+    layer.appendChild(ring); setTimeout(() => ring.remove(), 850);
+    // Cards fly centre -> picker seat (after render, so seat exists).
+    const seatEl = document.querySelector(`.seatbox[data-seat="${picker}"] .avatar`);
+    const wrapRect = wrap ? wrap.getBoundingClientRect() : null;
+    if (seatEl && wrapRect && cards.length) {
+      const r = seatEl.getBoundingClientRect();
+      const tx = r.left + r.width / 2 - wrapRect.left;
+      const ty = r.top + r.height / 2 - wrapRect.top;
+      const cx = wrapRect.width / 2, cy = wrapRect.height / 2;
+      cards.slice(0, 8).forEach((card, i) => {
+        const el = document.createElement('div');
+        el.className = 'impact-fly-card';
+        el.innerHTML = cardHTML(card, true, state.seats[picker] && state.seats[picker].deckSkin);
+        const sx = cx + (i - (Math.min(cards.length, 8) - 1) / 2) * 26;
+        el.style.left = (sx - 29) + 'px'; el.style.top = (cy - 40) + 'px';
+        layer.appendChild(el);
+        const dx = tx - sx, dy = ty - cy;
+        if (el.animate) {
+          el.animate([
+            { transform: 'translate(0,0) scale(1.25) rotate(' + (i * 7 - 14) + 'deg)', opacity: 1 },
+            { transform: `translate(${dx * 0.55}px, ${dy * 0.55 - 46}px) scale(1) rotate(${i * 11 - 20}deg)`, opacity: 1, offset: 0.55 },
+            { transform: `translate(${dx}px, ${dy}px) scale(.32) rotate(${i * 16 - 24}deg)`, opacity: 0.15 },
+          ], { duration: 780, delay: 260 + i * 85, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+        }
+        setTimeout(() => el.remove(), 1300 + i * 85);
+      });
+    }
+  }
+  const seatBox = document.querySelector(`.seatbox[data-seat="${picker}"]`);
+  if (seatBox) {
+    seatBox.classList.add('impact-picker');
+    setTimeout(() => seatBox.classList.remove('impact-picker'), 1700);
+  }
+  playImpactSound(kind);
+  vibrateImpact(kind);
+  setTimeout(() => speakLine(kind === 'seep'
+    ? 'Seep! ' + name + ' cleared the floor. Plus ' + (impact.points || 50) + '!'
+    : 'Thulla! ' + name + ' picks up ' + cards.length + ' cards.',
+    kind === 'seep' ? 1.2 : 0.9), 300);
+  clearTimeout(impactTimer);
+  impactTimer = setTimeout(() => { if (banner) banner.classList.add('hidden'); }, 1750);
+}
+
 function showTrickWin(prev, cur, winnerSeat) {
   if ($('screen-game').classList.contains('hidden')) return;
   const winIndex = (prev.currentTrick || []).findIndex((pl) => pl.seat === winnerSeat);
@@ -2830,7 +2980,16 @@ socket.on('state', (s) => {
       until: Date.now() + 4000,
     };
   }
+  // Thulla / Seep impact — fire once per server seq, never on first
+  // state / join / rejoin (lastImpactSeq starts null).
+  let pendingImpact = null;
+  if (s.impact && typeof s.impact.seq === 'number') {
+    if (lastImpactSeq !== null && s.impact.seq !== lastImpactSeq &&
+        prevState && prevState.code === s.code) pendingImpact = s.impact;
+    lastImpactSeq = s.impact.seq;
+  }
   render();
+  if (pendingImpact) showImpact(pendingImpact);
 });
 
 $('createBtn').addEventListener('click', () => {

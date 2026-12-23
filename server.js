@@ -158,6 +158,7 @@ function newTable(hostName, rules, avatar, gameType) {
     floor: [], houses: [], captured: [[],[]], seepDeck: [], bidValue: null,
     bidderSeat: null, seepFirstPlay: false, lastCaptureSeat: null,
     seepSweeps: [0,0], seepDealPoints: [0,0], seepPlays: 0,
+    impact: null, impactSeq: 0, // {kind,seat,cards,points,seq,ts} thulla/seep effect
   };
   table.seats[0] = makeSeat(hostName, false, avatar);
   tables.set(code, table);
@@ -218,6 +219,7 @@ function publicState(table, forSeat) {
     bidderSeat: table.bidderSeat,
     seepFirstPlay: table.seepFirstPlay,
     seepSweeps: table.seepSweeps.slice(),
+    impact: table.impact || null,
     seepDealPoints: table.seepDealPoints.slice(),
   };
 }
@@ -567,7 +569,7 @@ function resetCommon(table){
   table.autoPlayNotice=null; table.autoTrumpNotice=null;
   table.trumpSuit=null; table.trumpChooserSeat=null; table.currentTrick=[];
   table.currentHandTricks=[]; table.tricksWon=[0,0]; table.tricksWonBySeat=[0,0,0,0];
-  table.trickNumber=0; table.lastHandResult=null; table.notice=null;
+  table.trickNumber=0; table.lastHandResult=null; table.notice=null; table.impact=null;
 }
 function startBhabhi(table){
   table.handNumber++; resetCommon(table);
@@ -585,6 +587,9 @@ function nextActiveSeat(table, from){
   for(let k=1;k<=4;k++){ const i=(from+k)%4; if(table.seats[i].hand.length>0) return i; }
   return null;
 }
+function setImpact(table,kind,seat,cards,points){
+  table.impact={kind,seat,cards:cards.map(c=>({suit:c.suit,rank:c.rank})),points:points||0,seq:++table.impactSeq,ts:Date.now()};
+}
 function finishBhabhiTrick(table){
   const trick=table.currentTrick; if(!trick.length) return;
   const led=trick[0].card.suit;
@@ -596,6 +601,7 @@ function finishBhabhiTrick(table){
     trick.forEach(p=>table.seats[highest.seat].hand.push(p.card));
     table.seats[highest.seat].revealed=table.seats[highest.seat].hand.length;
     table.notice=`Thulla! ${table.seats[highest.seat].name} picks up ${trick.length} cards.`;
+    setImpact(table,'thulla',highest.seat,trick.map(p=>p.card),0);
     leader=highest.seat;
   } else {
     table.wasteCount+=trick.length;
@@ -785,6 +791,7 @@ function doPlaySeep(table,seat,card,sel){
       sweepPts=isFirst?25:50;
       table.seepSweeps[team]+=sweepPts/50;
       table.notice=`SEEP! ${s.name} cleared the floor (+${sweepPts}).`;
+      setImpact(table,'seep',seat,got,sweepPts);
     } else {
       table.notice=`${s.name} picked up ${got.length} cards.`;
     }
