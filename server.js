@@ -36,6 +36,11 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 const PORT = process.env.PORT || 3000;
 const BOT_DELAY_MS = parseInt(process.env.BOT_DELAY_MS || '800', 10);
+// Seep opening: 4 floor cards are dealt face-up before the bid. A bot
+// bidder must pause on the bid AND on its first play so humans actually
+// see those 4 floor cards before they are captured/built on (Dec 22 bug:
+// bot bid+played in ~1.6s, floor looked like it was never dealt).
+const SEEP_OPENING_DELAY_MS = Math.max(0, parseInt(process.env.SEEP_OPENING_DELAY_MS || '2600', 10) || 0);
 const TRICK_DELAY_MS = parseInt(process.env.TRICK_DELAY_MS || '1200', 10);
 const TURN_SECONDS = Math.max(1, parseInt(process.env.TURN_SECONDS || '30', 10) || 30);
 const TRUMP_SECONDS = Math.max(1, parseInt(process.env.TRUMP_SECONDS || '30', 10) || 30);
@@ -644,7 +649,9 @@ function startSeep(table){
   }
   table.seats[table.bidderSeat].revealed=4;
   table.status='bid'; table.turnSeat=table.bidderSeat;
-  table.notice='Bidder: bid 9 to 13 from your 4 cards.';
+  // Floor is dealt face-up first (4 cards, centre table) — say so plainly
+  // so nobody thinks the first thrown card started the floor.
+  table.notice='4 cards on the floor. Bidder: bid 9 to 13 from your 4 cards.';
   armTurnTimer(table); broadcast(table); maybeBotAct(table);
 }
 function botChooseBid(table,seat){
@@ -891,6 +898,11 @@ function maybeBotAct(table) {
   if (actor == null) return;
   const s = table.seats[actor];
   if (!s || !s.isBot) return;
+  // Seep opening (bid, then bidder's first play): hold longer so the
+  // 4 dealt floor cards stay visible before the bot touches them.
+  const isSeepOpening = table.gameType === 'seep' &&
+    (table.status === 'bid' || (table.status === 'playing' && table.seepFirstPlay));
+  const delay = isSeepOpening ? Math.max(BOT_DELAY_MS, SEEP_OPENING_DELAY_MS) : BOT_DELAY_MS;
   table.botTimer = setTimeout(() => {
     if (table.status === 'trump' && table.trumpChooserSeat === actor) {
       doChooseTrump(table, actor, botChooseTrump(table.seats[actor].hand.slice(0, table.seats[actor].revealed || 0)));
@@ -901,7 +913,7 @@ function maybeBotAct(table) {
       else if (table.gameType === 'bhabhi') doPlayCard(table, actor, botChooseBhabhiCard(table, actor));
       else doPlayCard(table, actor, botChooseCard(table, actor));
     }
-  }, BOT_DELAY_MS);
+  }, delay);
 }
 
 // ---------- Socket handling ----------
