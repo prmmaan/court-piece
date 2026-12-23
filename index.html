@@ -96,6 +96,15 @@
   button:active { transform: scale(.98); }
   button:disabled { opacity: .45; cursor: default; }
   .btn-gold { background: var(--gold); color: #231a00; }
+  .ml-public{position:relative;z-index:2;width:100%;min-height:64px;margin-top:10px;border-radius:16px;cursor:pointer;
+    background:linear-gradient(180deg,#38bdf8,#0369a1);color:#fff;font-size:24px;font-weight:900;letter-spacing:.5px;
+    border:2px solid rgba(255,255,255,.65);box-shadow:0 8px 22px rgba(0,0,0,.45)}
+  .ml-public small{display:block;font-size:14px;font-weight:800;margin-top:2px}
+  .public-row{display:flex;gap:8px;align-items:center;justify-content:space-between;
+    background:rgba(255,255,255,.07);border:1px solid rgba(245,197,66,.35);border-radius:12px;padding:10px;margin-top:8px}
+  .public-row .pr-main{font-size:16px;font-weight:800;line-height:1.35}
+  .public-row .pr-sub{font-size:13px;opacity:.8;font-weight:600}
+  .public-row button{width:auto;margin-top:0;min-height:52px;padding:10px 16px;font-size:17px;white-space:nowrap}
   .btn-ghost { background: transparent; color: var(--cream); border: 1px solid rgba(255,255,255,.4); }
   .btn-small { width: auto; padding: 8px 12px; font-size: 14px; margin-top: 0; }
   .error { color: #ffb3b3; font-size: 14px; min-height: 18px; margin-top: 8px; }
@@ -1213,6 +1222,7 @@
         <button type="button" data-botlevel="advanced"><span data-i18n="botAdvanced">🔥 Advanced</span><small data-i18n="botAdvancedSub">strong · full fight</small></button>
       </div>
       <button class="ml-play" id="createBtn">▶ PLAY<small id="playSub">Create Court Piece table</small></button>
+      <button class="ml-public" id="findMatchBtn">🌍 FIND MATCH<small>Public · real players · ਸਭ ਨਾਲ ਖੇਡੋ</small></button>
       <div class="error" id="homeErrorTop"></div>
     </div>
     <div class="card-box">
@@ -1272,8 +1282,15 @@
       <label for="codeInput" data-i18n="tableCode">Table code</label>
       <input type="text" id="codeInput" placeholder="e.g. K7QX2" data-i18n-ph="codePh" maxlength="5" autocomplete="off" style="text-transform:uppercase">
       <button class="btn-gold" id="joinBtn" data-i18n="joinBtn">Join table</button>
+      <button class="btn-ghost" id="watchBtn">👁 Watch this table · ਦੇਖੋ</button>
       <div class="error" id="homeError"></div>
       <div class="hint" data-i18n="soloHint">Solo test? Create a table, then tap “Fill empty seats with bots” in the lobby. Bots are only for testing alone — never in a real friend table.</div>
+    </div>
+
+    <div class="card-box" id="publicCard">
+      <h2>🌍 Public tables · 👁 Watch live</h2>
+      <div id="publicList"><div class="hint">Tap refresh — real tables waiting / playing now.</div></div>
+      <button class="btn-ghost" id="refreshPublicBtn">↻ Refresh public tables</button>
     </div>
   </section>
 
@@ -1301,6 +1318,7 @@
         <button class="btn-gold" id="startBtn" data-i18n="startGame">Start game</button>
       </div>
       <div class="hint" id="lobbyHint"></div>
+      <div class="hint" id="lobbyWatchers" style="text-align:center;font-size:16px"></div>
       <button class="btn-ghost" id="leaveLobbyBtn" data-i18n="leaveTable">Leave table</button>
     </div>
     <div class="card-box">
@@ -2765,7 +2783,7 @@ function updateCommentary(prev, cur) {
   if (cur.gameType && cur.gameType !== 'court') {
     commentarySpec = null; commentaryText = cur.notice || ''; renderCommentary(); return;
   }
-  const myTeam = cur.you % 2;
+  const myTeam = (cur.you == null ? 0 : cur.you) % 2;
   const scoreParams = { us: cur.tricksWon[myTeam], them: cur.tricksWon[1 - myTeam] };
   const name = (seat) => (cur.seats[seat] ? displayName(cur.seats[seat].name) : t('seatN', { n: seat + 1 }));
   const sameHand = prev && prev.handNumber === cur.handNumber && prev.code === cur.code;
@@ -2991,7 +3009,7 @@ function showTrickWin(prev, cur, winnerSeat) {
   const isAce = card && card.rank === 14;
   const isTrump = card && trump && card.suit === trump;
   const big = !!(isAce || isTrump);
-  const myTeam = cur.you % 2;
+  const myTeam = (cur.you == null ? 0 : cur.you) % 2;
   const name = cur.seats[winnerSeat] ? displayName(cur.seats[winnerSeat].name) : t('seatN', { n: winnerSeat + 1 });
   const banner = $('trickWinBanner');
   if (banner) banner.classList.add('hidden'); // no flash banner — voice call instead
@@ -3089,7 +3107,8 @@ socket.on('connect', () => {
   // its Rejoin button stay in charge there.)
   if (isReconnect && state && state.code && myName) {
     flashNoticeKey('reconnectedReclaim');
-    socket.emit('joinTable', { code: state.code, name: myName, avatar: myAvatar || undefined }, (res) => {
+    const reconnectEvent = state.youSpectator ? 'spectateTable' : 'joinTable';
+    socket.emit(reconnectEvent, { code: state.code, name: myName, avatar: myAvatar || undefined }, (res) => {
       if (res && res.error) {
         // Seat could not be reclaimed (e.g. server restarted, table gone).
         // Say so plainly and go home instead of showing a frozen game.
@@ -3201,6 +3220,67 @@ $('joinBtn').addEventListener('click', () => {
   setError('');
   socket.emit('joinTable', { code, name, avatar: myAvatar || undefined }, (res) => { if (res && res.error) setError(res.error); });
 });
+
+function rulesFromHome() {
+  return {
+    matchTarget: parseInt($('targetSel').value, 10),
+    kot: $('kotChk').checked,
+    redeal: $('redealChk').checked,
+    dealerRotation: $('dealerSel').value,
+  };
+}
+$('findMatchBtn').addEventListener('click', () => {
+  const name = currentName();
+  if (!name) { setError(t('enterNameFirst')); $('nameInput').scrollIntoView({ behavior:'smooth', block:'center' }); setTimeout(()=>$('nameInput').focus(), 350); return; }
+  if (!socket.connected) return setError(t('notConnected'));
+  setError('');
+  $('findMatchBtn').disabled = true;
+  socket.emit('findMatch', { name, gameType: selectedGame, botLevel: selectedBotLevel,
+    avatar: myAvatar || undefined, rules: rulesFromHome() }, (res) => {
+    $('findMatchBtn').disabled = false;
+    if (res && res.error) setError(res.error);
+  });
+});
+$('watchBtn').addEventListener('click', () => {
+  const name = currentName() || 'Watcher';
+  const code = $('codeInput').value.trim().toUpperCase();
+  if (!code) return setError(t('enterCode'));
+  if (!socket.connected) return setError(t('notConnected'));
+  setError('');
+  socket.emit('spectateTable', { code, name, avatar: myAvatar || undefined }, (res) => {
+    if (res && res.error) setError(res.error);
+  });
+});
+function refreshPublicTables() {
+  if (!socket.connected) { $('publicList').innerHTML = '<div class="hint">' + esc(t('notConnected')) + '</div>'; return; }
+  socket.emit('listPublicTables', {}, (res) => {
+    const list = (res && res.tables) || [];
+    if (!list.length) {
+      $('publicList').innerHTML = '<div class="hint">No public tables yet — tap 🌍 FIND MATCH and be first. Real players will find you.</div>';
+      return;
+    }
+    $('publicList').innerHTML = list.map((tb) => {
+      const names = (tb.players || []).filter(Boolean).join(', ') || '—';
+      const action = tb.joinable
+        ? `<button class="btn-gold" data-pub-join="${esc(tb.code)}">▶ Join ${tb.filled}/4</button>`
+        : `<button class="btn-gold" data-pub-watch="${esc(tb.code)}">👁 Watch</button>`;
+      return `<div class="public-row"><div><div class="pr-main">${esc(GAME_NAMES[tb.gameType] || tb.gameType)} · ${tb.joinable ? 'Waiting ' + tb.filled + '/4' : '▶ Live'}</div>` +
+        `<div class="pr-sub">${esc(names)}${tb.spectatorCount ? ' · 👁 ' + tb.spectatorCount : ''}</div></div>${action}</div>`;
+    }).join('');
+    $('publicList').querySelectorAll('[data-pub-join]').forEach((b) => b.addEventListener('click', () => {
+      const name = currentName();
+      if (!name) return setError(t('enterNameFirst'));
+      socket.emit('joinTable', { code: b.dataset.pubJoin, name, avatar: myAvatar || undefined },
+        (r) => { if (r && r.error) { setError(r.error); refreshPublicTables(); } });
+    }));
+    $('publicList').querySelectorAll('[data-pub-watch]').forEach((b) => b.addEventListener('click', () => {
+      socket.emit('spectateTable', { code: b.dataset.pubWatch, name: currentName() || 'Watcher', avatar: myAvatar || undefined },
+        (r) => { if (r && r.error) setError(r.error); });
+    }));
+  });
+}
+$('refreshPublicBtn').addEventListener('click', refreshPublicTables);
+socket.on('connect', () => setTimeout(refreshPublicTables, 300));
 
 $('rejoinBtn').addEventListener('click', () => {
   const name = currentName();
@@ -3343,12 +3423,20 @@ function renderLobby() {
   $('appTitle').textContent = GAME_NAMES[state.gameType||'court'];
   const isHost = state.you === state.hostSeat;
   $('lobbyHostBtns').style.display = isHost ? 'block' : 'none';
+  $('lobbyWatchers').textContent =
+    (state.visibility === 'public' ? '🌍 Public table' : '🔒 Private table') +
+    (state.spectatorCount ? ' · 👁 ' + state.spectatorCount + ' watching' : '') +
+    (state.youSpectator ? ' · 👁 You are watching' : '');
   if (state.botLevel) { selectedBotLevel = state.botLevel; syncBotPickers(selectedBotLevel); }
   document.querySelectorAll('#botPickLobby button').forEach((b) => { b.disabled = !isHost; });
   const filled = state.seats.filter(Boolean).length;
   $('startBtn').disabled = filled < 4;
-  $('lobbyHint').textContent = isHost
-    ? (filled < 4 ? t('waitingMore', { n: 4 - filled }) : t('allFilled'))
+  $('lobbyHint').textContent = state.youSpectator
+    ? '👁 Watching — game starts when host starts.'
+    : isHost
+    ? (filled < 4 ? (state.visibility === 'public'
+        ? '🌍 Waiting for real players… ' + filled + '/4 (share code too)'
+        : t('waitingMore', { n: 4 - filled })) : t('allFilled'))
     : t('waitingHostStart');
   // Four seat cards in a 2x2 room grid — avatar + name per seat, empty seats
   // say "Waiting…" so the lobby feels like a room friends sit in.
@@ -3429,7 +3517,8 @@ function currentTrickWinnerSeat() {
 }
 
 function renderGame() {
-  const you = state.you;
+  const spectator = !!state.youSpectator || state.you == null;
+  const you = spectator ? 0 : state.you; // seat 0 at bottom for watchers
   const myTeam = you % 2;
   // Rang is the big emblem in the middle of the table (below), not a top pill.
   $('appTitle').textContent = GAME_NAMES[state.gameType||'court'];
@@ -3491,6 +3580,11 @@ function renderGame() {
     banner.className = '';
     banner.textContent = '';
   }
+  if (spectator) {
+    banner.className = 'theirs';
+    banner.textContent = '👁 Watching' + (state.spectatorCount > 1 ? ' · 👁 ' + state.spectatorCount : '') +
+      (banner.textContent ? ' · ' + banner.textContent.replace(/^▶ /, '') : '');
+  }
 
   // Table seats (relative to you: 0 bottom, 1 left, 2 top/partner, 3 right)
   const posClass = ['pos-bottom', 'pos-left', 'pos-top', 'pos-right'];
@@ -3522,12 +3616,12 @@ function renderGame() {
       : state.gameType==='seep'
       ? ('🏠'+(state.capturedCounts?state.capturedCounts[seat%2]:0))
       : ('🏆 '+tricks);
-    const teamCls = s.team === myTeam ? 'team-us' : 'team-them';
+    const teamCls = spectator ? '' : (s.team === myTeam ? 'team-us' : 'team-them');
     const isDealing = state.status === 'dealing' && state.dealingSeat === seat;
     const isTrickWinner = trickWinFlash.seat === seat && Date.now() < trickWinFlash.until;
-    html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''}${isDealing ? ' dealing' : ''}${isTrickWinner ? ' trick-winner' : ''} ${teamCls}${seat !== you ? ' tappable' : ''}" data-seat="${seat}"${seat !== you ? ` title="${esc(t('tapPlayerTitle'))}"` : ''}>` +
+    html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''}${isDealing ? ' dealing' : ''}${isTrickWinner ? ' trick-winner' : ''} ${teamCls}${(spectator || seat !== you) ? ' tappable' : ''}" data-seat="${seat}"${(spectator || seat !== you) ? ` title="${esc(t('tapPlayerTitle'))}"` : ''}>` +
       `<div class="avatar">${avatarHTML(s)}${isTurn ? `<span class="seat-count"></span>` : ''}</div>` +
-      `<div class="nm">${esc(displayName(s.name))}${seat === you ? esc(t('youSuffix')) : ''}</div>` +
+      `<div class="nm">${esc(displayName(s.name))}${(!spectator && seat === you) ? esc(t('youSuffix')) : ''}</div>` +
       `<div class="counts">🂠${s.cardCount} ${countLabel}${badges}</div></div>`;
   }
   // Seep: floor cards + houses in the centre of the oval table.
@@ -3569,7 +3663,7 @@ function renderGame() {
     seepSelHouse=seepSelHouse===i?null:i;
     renderGame();
   }));
-  if (playerMenuSeat != null && (!state.seats[playerMenuSeat] || playerMenuSeat === you)) closePlayerMenu();
+  if (playerMenuSeat != null && (!state.seats[playerMenuSeat] || (!spectator && playerMenuSeat === you))) closePlayerMenu();
   const commEl = $('commentaryLine');
   if (commEl && commEl.textContent !== commentaryText) commEl.textContent = commentaryText;
 
@@ -3578,7 +3672,7 @@ function renderGame() {
   // Buttons only send the same playCard + sel the old tap-twice flow sent;
   // server rules are unchanged.
   const seepEl=$('seepActions'), bidEl=$('bidPick');
-  if (state.gameType==='seep') {
+  if (state.gameType==='seep' && !spectator) {
     seepEl.classList.remove('hidden');
     const sval=(c)=>c.rank===14?1:c.rank;
     const srank=(v)=>v===1?'A':v===11?'J':v===12?'Q':v===13?'K':String(v);
@@ -3688,7 +3782,8 @@ function renderGame() {
   if (!myTurn) selectedCard = null;
   if (selectedCard && !isLegal(selectedCard)) selectedCard = null;
   const handCards = displayHand(state.yourHand || []);
-  $('myHandLabel').textContent = '🃏 ' + handCards.length + (myTurn || iChoose ? ' 👇' : '');
+  $('myHandLabel').textContent = spectator ? '👁 Watching — hands hidden' : '🃏 ' + handCards.length + (myTurn || iChoose ? ' 👇' : '');
+  $('myHandWrap').style.display = spectator ? 'none' : '';
   // Face-down backs for the rest of the current deal round (5 / 9 / 13).
   const roundTarget = handCards.length < 5 ? 5 : handCards.length < 9 ? 9 : 13;
   const backs = (state.gameType==='court' && (state.status === 'trump' || state.status === 'dealing'))
@@ -3817,7 +3912,7 @@ function renderResultOverlay() {
     return;
   }
   const r = state.lastHandResult;
-  const myTeam = state.you % 2;
+  const myTeam = (state.you == null ? 0 : state.you) % 2;
   if (state.gameType==='bhabhi' || state.gameType==='seep') {
     const isHost2 = state.you === state.hostSeat;
     if (state.gameType==='bhabhi') {
@@ -3859,7 +3954,7 @@ function renderResultOverlay() {
   $('nextHandBtn').style.display = isHost ? 'block' : 'none';
   // At match end, non-hosts can ask the host for a rematch (posts in chat).
   const sug = $('suggestRematchBtn');
-  sug.style.display = (state.status === 'matchEnd' && !isHost) ? 'block' : 'none';
+  sug.style.display = (state.status === 'matchEnd' && !isHost && !state.youSpectator) ? 'block' : 'none';
   if (state.status === 'matchEnd' && !isHost && !rematchAsked) {
     sug.disabled = false;
     sug.textContent = t('wantRematch');
@@ -3984,7 +4079,7 @@ function renderGiftPicker() {
 
 socket.on('gift', (g) => {
   if (!state || (g.code && g.code !== state.code)) return;
-  const rel = (g.toSeat - state.you + 4) % 4;
+  const rel = (g.toSeat - (state.you == null ? 0 : state.you) + 4) % 4;
   const el = document.createElement('div');
   el.className = 'gift-fly';
   el.textContent = g.emoji;
@@ -4022,7 +4117,7 @@ socket.on('react', (r) => {
   // Floats over the table by the reacting player's seat (game screen only —
   // in the lobby the chat line carries it).
   if (!state || (r.code && r.code !== state.code) || $('screen-game').classList.contains('hidden')) return;
-  const rel = (((r.toSeat != null ? r.toSeat : r.seat)) - state.you + 4) % 4;
+  const rel = (((r.toSeat != null ? r.toSeat : (r.seat == null ? 0 : r.seat))) - (state.you == null ? 0 : state.you) + 4) % 4;
   const el = document.createElement('div');
   el.className = 'gift-fly';
   el.textContent = r.emoji;
@@ -4283,6 +4378,7 @@ async function toggleVoice() {
   });
 }
 $('voiceBtn').addEventListener('click', () => {
+  if (state && state.youSpectator) { flashNotice('👁 Watchers: chat only, no voice.'); return; }
   const sheet = $('voiceSheet');
   const opening = sheet.classList.contains('hidden');
   sheet.classList.toggle('hidden', !opening);

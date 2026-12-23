@@ -11,6 +11,12 @@
  *  - House rules: kot on/off, redeal on/off, dealer rotation rotate/winner/loser.
  *  - Server-side shuffle. Full hand history (every trick) shown after each hand.
  *  - Reconnect-and-resume: rejoin with table code + same name to reclaim your seat.
+ *  - Public matchmaking: findMatch joins a real public lobby (same game,
+ *    most-filled first) or creates a public table for others to find.
+ *    No fake players: public tables wait for real humans (host may still
+ *    fill bots explicitly). Spectators (spectateTable by code, or from the
+ *    public list) watch live with NO hidden hands — yourHand is empty,
+ *    only public cards/scores/chat; they cannot play, bid, trump, or voice.
  *  - Bots exist ONLY for solo testing (host fills empty seats in the lobby).
  *    A table of 4 humans never contains bots.
  *  - Table chat (last 50 messages kept per table), free virtual gifts, and
@@ -119,12 +125,14 @@ function makeSeat(name, isBot, avatar, botLevel) {
 
 const tables = new Map();
 
-function newTable(hostName, rules, avatar, gameType, botLevel) {
+function newTable(hostName, rules, avatar, gameType, botLevel, visibility) {
   const code = makeCode();
   const table = {
     code,
     gameType: ['court','bhabhi','seep'].includes(gameType) ? gameType : 'court',
     botLevel: cleanBotLevel(botLevel || (rules && rules.botLevel)), // beginner | advanced (all bots at table)
+    visibility: visibility === 'public' ? 'public' : 'private',
+    spectators: new Map(), // socketId -> {name, avatar, socketId} (watch-only, no hidden cards)
     createdAt: Date.now(),
     lastActivity: Date.now(),
     hostSeat: 0,
@@ -177,10 +185,15 @@ function newTable(hostName, rules, avatar, gameType, botLevel) {
 }
 
 function publicState(table, forSeat) {
+  const spectator = forSeat == null;
   return {
     code: table.code,
     gameType: table.gameType,
     botLevel: table.botLevel || 'beginner',
+    visibility: table.visibility || 'private',
+    youSpectator: spectator,
+    spectatorCount: table.spectators ? table.spectators.size : 0,
+    spectators: table.spectators ? [...table.spectators.values()].map((x) => ({ name: x.name, avatar: x.avatar || null })) : [],
     status: table.status,
     rules: table.rules,
     hostSeat: table.hostSeat,
@@ -244,6 +257,12 @@ function broadcast(table) {
       io.to(s.socketId).emit('state', publicState(table, i));
     }
   });
+  // Spectators get the same live state minus every hidden hand
+  // (publicState with forSeat=null => yourHand: []).
+  if (table.spectators) {
+    const specState = publicState(table, null);
+    table.spectators.forEach((sp) => io.to(sp.socketId).emit('state', specState));
+  }
 }
 
 // Emit one event to every connected human at the table (chat, gifts, voice).
@@ -251,6 +270,31 @@ function emitToTable(table, event, payload) {
   table.seats.forEach((s) => {
     if (s && s.socketId && !s.isBot) io.to(s.socketId).emit(event, payload);
   });
+  if (table.spectators) table.spectators.forEach((sp) => io.to(sp.socketId).emit(event, payload));
+}
+
+// Public lobby listing: joinable public lobbies + spectatable public games.
+function publicTableList(gameType) {
+  const out = [];
+  for (const table of tables.values()) {
+    if (table.visibility !== 'public') continue;
+    if (gameType && table.gameType !== gameType) continue;
+    const filled = table.seats.filter(Boolean).length;
+    const humans = table.seats.filter((x) => x && !x.isBot).length;
+    if (!humans && !(table.spectators && table.spectators.size)) continue;
+    out.push({
+      code: table.code, gameType: table.gameType, status: table.status,
+      filled, humans, botLevel: table.botLevel,
+      players: table.seats.map((x) => (x ? x.name : null)),
+      spectatorCount: table.spectators ? table.spectators.size : 0,
+      joinable: table.status === 'lobby' && filled < 4,
+      spectatable: true,
+      createdAt: table.createdAt,
+    });
+  }
+  // Joinable first (most filled), then live games to watch.
+  out.sort((a, b) => (b.joinable - a.joinable) || (b.filled - a.filled) || (a.createdAt - b.createdAt));
+  return out.slice(0, 30);
 }
 
 function pushChat(table, msg) {
@@ -1073,6 +1117,21 @@ function seatOf(socket) {
   return { table, seat };
 }
 
+// Spectator identity for this socket, if it is watching a table.
+function spectatorOf(socket) {
+  const code = socket.data && socket.data.spectateCode;
+  if (!code) return { table: null, spectator: null };
+  const table = tables.get(code);
+  if (!table || !table.spectators) return { table: null, spectator: null };
+  return { table, spectator: table.spectators.get(socket.id) || null };
+}
+
+function leaveSpectating(socket) {
+  const { table } = spectatorOf(socket);
+  if (socket.data) socket.data.spectateCode = null;
+  if (table && table.spectators && table.spectators.delete(socket.id)) broadcast(table);
+}
+
 // If the host seat is empty, a bot, or disconnected, hand host to the next
 // connected human (wrapping around) so the match can always continue —
 // next hand, rematch, and lobby controls never wait on a dead phone.
@@ -1095,6 +1154,7 @@ function promoteHostIfNeeded(table) {
 // if needed. Used by leaveTable and before create/join so a socket is
 // never seated at two tables at once.
 function leaveCurrentSeat(socket) {
+  leaveSpectating(socket);
   const { table, seat } = seatOf(socket);
   socket.data.code = null;
   socket.data.seat = null;
@@ -1118,12 +1178,12 @@ io.on('connection', (socket) => {
     const name = cleanName(data && data.name);
     if (!name) return ack && ack({ error: 'Enter your name.' });
     leaveCurrentSeat(socket); // never seated at two tables at once
-    const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar), data && data.gameType, data && data.botLevel);
+    const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar), data && data.gameType, data && data.botLevel, data && data.visibility);
     table.seats[0].socketId = socket.id;
     table.seats[0].connected = true;
     socket.data.code = table.code;
     socket.data.seat = 0;
-    ack && ack({ ok: true, code: table.code, seat: 0, gameType: table.gameType });
+    ack && ack({ ok: true, code: table.code, seat: 0, gameType: table.gameType, visibility: table.visibility });
     broadcast(table);
   });
 
@@ -1183,6 +1243,68 @@ io.on('connection', (socket) => {
     socket.data.seat = empty;
     promoteHostIfNeeded(table);
     ack && ack({ ok: true, code, seat: empty });
+    broadcast(table);
+  });
+
+  // Public matchmaking (real humans, no fake players): join the
+  // most-filled public lobby for this game with an open seat; if none,
+  // create a public table and wait there for others to find it.
+  socket.on('findMatch', (data, ack) => {
+    const name = cleanName(data && data.name);
+    if (!name) return ack && ack({ error: 'Enter your name.' });
+    const gameType = ['court','bhabhi','seep'].includes(data && data.gameType) ? data.gameType : 'court';
+    const candidates = [...tables.values()]
+      .filter((t) => t.visibility === 'public' && t.gameType === gameType &&
+        t.status === 'lobby' && t.seats.some((x) => !x) &&
+        // not a table we already sit at / a name already seated there
+        !(socket.data.code === t.code) &&
+        !t.seats.some((x) => x && !x.isBot && x.name.toLowerCase() === name.toLowerCase()))
+      .sort((a, b) => (b.seats.filter(Boolean).length - a.seats.filter(Boolean).length) ||
+        (a.createdAt - b.createdAt));
+    leaveCurrentSeat(socket);
+    if (candidates.length) {
+      const table = candidates[0];
+      const empty = table.seats.findIndex((x) => !x);
+      table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar));
+      table.seats[empty].socketId = socket.id;
+      table.seats[empty].connected = true;
+      socket.data.code = table.code;
+      socket.data.seat = empty;
+      promoteHostIfNeeded(table);
+      ack && ack({ ok: true, code: table.code, seat: empty, gameType, visibility: 'public', matched: true });
+      broadcast(table);
+      return;
+    }
+    const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar),
+      gameType, data && data.botLevel, 'public');
+    table.seats[0].socketId = socket.id;
+    table.seats[0].connected = true;
+    socket.data.code = table.code;
+    socket.data.seat = 0;
+    ack && ack({ ok: true, code: table.code, seat: 0, gameType, visibility: 'public', matched: false, waiting: true });
+    broadcast(table);
+  });
+
+  socket.on('listPublicTables', (data, ack) => {
+    const gameType = ['court','bhabhi','seep'].includes(data && data.gameType) ? data.gameType : null;
+    ack && ack({ ok: true, tables: publicTableList(gameType) });
+  });
+
+  // Spectator mode: watch any table by code (private code = invite to
+  // watch; public tables are listed). No seat, no hidden hands, no play.
+  socket.on('spectateTable', (data, ack) => {
+    const code = String((data && data.code) || '').toUpperCase().trim();
+    const name = cleanName(data && data.name) || 'Watcher';
+    const table = tables.get(code);
+    if (!table) return ack && ack({ error: 'Table not found. Check the code.' });
+    if (socket.data.code === code && socket.data.seat != null) {
+      return ack && ack({ error: 'You are already playing at this table.' });
+    }
+    leaveCurrentSeat(socket);
+    if (!table.spectators) table.spectators = new Map();
+    table.spectators.set(socket.id, { name, avatar: cleanAvatar(data && data.avatar), socketId: socket.id });
+    socket.data.spectateCode = code;
+    ack && ack({ ok: true, code, spectator: true, gameType: table.gameType, visibility: table.visibility });
     broadcast(table);
   });
 
@@ -1270,19 +1392,30 @@ io.on('connection', (socket) => {
   // ---------- Chat, gifts, voice (social features) ----------
 
   socket.on('chat', (data, ack) => {
-    const { table, seat } = seatOf(socket);
-    if (!table || seat == null) return ack && ack({ error: 'Not at a table.' });
+    let { table, seat } = seatOf(socket);
+    let spectatorName = null;
+    if (!table || seat == null) {
+      const sp = spectatorOf(socket);
+      if (!sp.table || !sp.spectator) return ack && ack({ error: 'Not at a table.' });
+      table = sp.table; seat = null; spectatorName = sp.spectator.name;
+    }
     const text = String((data && data.text) || '').trim().slice(0, CHAT_TEXT_MAX);
     if (!text) return ack && ack({ error: 'Type a message first.' });
-    const msg = { code: table.code, seat, name: table.seats[seat].name, text, ts: Date.now() };
+    const msg = { code: table.code, seat, spectator: !!spectatorName,
+      name: spectatorName ? ('👁 ' + spectatorName) : table.seats[seat].name, text, ts: Date.now() };
     pushChat(table, msg);
     emitToTable(table, 'chat', msg);
     ack && ack({ ok: true });
   });
 
   socket.on('gift', (data, ack) => {
-    const { table, seat } = seatOf(socket);
-    if (!table || seat == null) return ack && ack({ error: 'Not at a table.' });
+    let { table, seat } = seatOf(socket);
+    let spectatorName = null;
+    if (!table || seat == null) {
+      const sp = spectatorOf(socket);
+      if (!sp.table || !sp.spectator) return ack && ack({ error: 'Not at a table.' });
+      table = sp.table; seat = null; spectatorName = sp.spectator.name;
+    }
     const gift = GIFT_CATALOG.find((g) => g.id === (data && data.giftId));
     if (!gift) return ack && ack({ error: 'Unknown gift.' });
     const toSeat = data && data.toSeat;
@@ -1292,7 +1425,7 @@ io.on('connection', (socket) => {
     const payload = {
       code: table.code,
       fromSeat: seat,
-      fromName: table.seats[seat].name,
+      fromName: spectatorName ? ('👁 ' + spectatorName) : table.seats[seat].name,
       toSeat,
       toName: table.seats[toSeat].name,
       giftId: gift.id,
@@ -1312,8 +1445,13 @@ io.on('connection', (socket) => {
   });
 
   socket.on('react', (data, ack) => {
-    const { table, seat } = seatOf(socket);
-    if (!table || seat == null) return ack && ack({ error: 'Not at a table.' });
+    let { table, seat } = seatOf(socket);
+    let spectatorName = null;
+    if (!table || seat == null) {
+      const sp = spectatorOf(socket);
+      if (!sp.table || !sp.spectator) return ack && ack({ error: 'Not at a table.' });
+      table = sp.table; seat = null; spectatorName = sp.spectator.name;
+    }
     const emoji = data && data.emoji;
     if (!REACT_EMOJIS.includes(emoji)) return ack && ack({ error: 'Unknown reaction.' });
     // Optional target (tap-a-player emoji): still broadcast to ALL seats
@@ -1327,7 +1465,8 @@ io.on('connection', (socket) => {
       toSeat = data.toSeat;
     }
     const payload = {
-      code: table.code, seat, name: table.seats[seat].name, emoji,
+      code: table.code, seat, spectator: !!spectatorName,
+      name: spectatorName ? ('👁 ' + spectatorName) : table.seats[seat].name, emoji,
       toSeat, toName: toSeat != null ? table.seats[toSeat].name : null,
       ts: Date.now(),
     };
@@ -1406,6 +1545,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => {
+    leaveSpectating(socket);
     const { table, seat } = seatOf(socket);
     if (!table || seat == null) return;
     const s = table.seats[seat];
@@ -1423,7 +1563,7 @@ io.on('connection', (socket) => {
 setInterval(() => {
   const now = Date.now();
   for (const [code, table] of tables) {
-    const anyHumanConnected = table.seats.some((s) => s && !s.isBot && s.connected);
+    const anyHumanConnected = table.seats.some((s) => s && !s.isBot && s.connected) || (table.spectators && table.spectators.size > 0);
     if (!anyHumanConnected && now - table.lastActivity > 2 * 60 * 60 * 1000) {
       clearTimeout(table.botTimer);
       clearTimeout(table.trickTimer);
