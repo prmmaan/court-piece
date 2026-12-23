@@ -850,14 +850,59 @@
   .game-pick button{font-size:19px;font-weight:800;padding:18px 6px;border-radius:14px;border:2px solid rgba(245,197,66,.45);background:rgba(255,255,255,.06);color:inherit;cursor:pointer}
   .game-pick button.sel{background:#f5c542;color:#221a00;border-color:#fff}
   .game-pick small{display:block;font-size:12px;font-weight:600;margin-top:5px;opacity:.85}
-  #seepFloor{margin:10px 0;padding:12px;border:2px dashed rgba(245,197,66,.55);border-radius:16px;background:rgba(0,0,0,.22)}
-  #seepFloor h3{margin:0 0 8px;font-size:19px}
-  .floor-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+  /* Seep King-style table (Dec 22): floor cards live in the centre of the
+     oval, score on top, Throw / Combine / Collect big buttons below. */
+  .seep-score{display:flex;gap:6px;align-items:stretch;justify-content:center;width:100%;flex-wrap:wrap}
+  .seep-score .sc{min-width:74px;padding:5px 12px;border-radius:12px;text-align:center;color:#fff;
+    border:2px solid rgba(255,255,255,.55);box-shadow:0 4px 12px rgba(0,0,0,.45)}
+  .seep-score .sc.us{background:linear-gradient(180deg,#2563eb,#1e3a8a)}
+  .seep-score .sc.them{background:linear-gradient(180deg,#dc2626,#7f1d1d)}
+  .seep-score .sc b{display:block;font-size:26px;line-height:1}
+  .seep-score .sc small{font-size:11px;font-weight:800;letter-spacing:.6px}
+  .seep-score .sc.meta{background:rgba(0,0,0,.5);border-color:rgba(245,197,66,.65);display:flex;flex-direction:column;justify-content:center}
+  .seep-score .sc.meta b{font-size:17px;color:var(--gold)}
+  .seep-centre{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(62%,330px);max-height:62%;display:flex;flex-wrap:wrap;gap:8px;
+    align-items:center;justify-content:center;align-content:center}
+  .seep-empty{background:rgba(0,0,0,.5);border:2px solid rgba(245,197,66,.7);color:var(--gold);
+    font-size:20px;font-weight:900;padding:10px 18px;border-radius:24px;text-align:center}
   .floor-card{cursor:pointer;border-radius:12px;padding:3px}
-  .floor-card.sel{outline:4px solid #f5c542;background:rgba(245,197,66,.25)}
-  .house-box{cursor:pointer;border:2px solid #f5c542;border-radius:14px;padding:8px;background:rgba(245,197,66,.12);font-weight:800;text-align:center}
-  .house-box.sel{outline:4px solid #fff}
-  .house-cards{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;margin-top:5px}
+  .floor-card .pcard.small{width:62px;height:88px}
+  .floor-card .pcard.small .idx b{font-size:19px}
+  .floor-card .pcard.small .idx i{font-size:16px}
+  .floor-card .pcard.small .pip{font-size:34px}
+  .floor-card.sel{outline:4px solid #4ade80;background:rgba(74,222,128,.28);transform:translateY(-6px)}
+  .house-box{cursor:pointer;border:3px solid #f5c542;border-radius:14px;padding:5px 7px 7px;
+    background:rgba(0,0,0,.42);font-weight:900;text-align:center;color:#fff}
+  .house-box.sel{outline:4px solid #4ade80;transform:translateY(-6px)}
+  .house-box .hv{display:inline-block;background:#f5c542;color:#221a00;border-radius:14px;
+    padding:1px 10px;font-size:16px;line-height:1.25}
+  .house-box small{display:block;font-size:10.5px;opacity:.9;margin-top:1px}
+  .house-cards{display:flex;justify-content:center;margin-top:4px}
+  .house-cards .pcard.small{width:38px;height:54px;margin-left:-20px}
+  .house-cards .pcard.small:first-child{margin-left:0}
+  .house-cards .pcard.small .idx b{font-size:13px}
+  .house-cards .pcard.small .pip{font-size:19px}
+  #seepActions{margin:6px 0 2px}
+  #seepHint{text-align:center;font-size:16px;font-weight:800;min-height:22px;color:#fde68a}
+  .seep-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px}
+  .seep-btn{min-height:64px;border-radius:16px;border:3px solid rgba(255,255,255,.65);cursor:pointer;
+    font-size:21px;font-weight:900;color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.5);margin:0;padding:6px 2px}
+  .seep-btn small{display:block;font-size:12.5px;font-weight:800;opacity:.92}
+  .seep-btn.throw{background:linear-gradient(180deg,#64748b,#334155)}
+  .seep-btn.combine{background:linear-gradient(180deg,#b45309,#78350f)}
+  .seep-btn.collect{background:linear-gradient(180deg,#22c55e,#15803d)}
+  .seep-btn:disabled{opacity:.32;box-shadow:none;cursor:default}
+  .seep-btn:not(:disabled):active{transform:scale(.97)}
+  .seep-centre.many{width:min(70%,360px);gap:6px}
+  .seep-centre.many .floor-card .pcard.small{width:48px;height:68px}
+  .seep-centre.many .floor-card .pcard.small .idx b{font-size:16px}
+  .seep-centre.many .floor-card .pcard.small .pip{font-size:26px}
+  @media (max-width:420px){
+    .seep-centre{width:64%}
+    .floor-card .pcard.small{width:56px;height:80px}
+    .seep-btn{font-size:19px;min-height:60px}
+  }
   #bidPick{margin:12px 0;padding:14px;border-radius:16px;background:rgba(245,197,66,.14);text-align:center}
   .bidbtn{font-size:24px;font-weight:900;min-width:58px;padding:14px;margin:5px;border-radius:14px;border:2px solid #f5c542;background:#221a00;color:#f5c542;cursor:pointer}
   .bidbtn:disabled{opacity:.3}
@@ -1090,7 +1135,7 @@
 
     <div id="commentaryLine" aria-live="polite"></div>
 
-    <div id="seepFloor" class="hidden"></div>
+    <div id="seepActions" class="hidden"></div>
     <div id="bidPick" class="hidden"></div>
 
     <div id="myHandWrap">
@@ -3052,9 +3097,11 @@ function renderGame() {
       `<span class="pill">${t('handPill', { n: state.handNumber })}</span>`;
   } else if (state.gameType === 'seep') {
     $('topbar').innerHTML =
-      `<span class="pill">🏠 Points us ${state.capturedPoints?state.capturedPoints[myTeam]:0} · them ${state.capturedPoints?state.capturedPoints[1-myTeam]:0}</span>` +
-      `<span class="pill">Baazi ${state.score[myTeam]}–${state.score[1-myTeam]} (lead 100)</span>` +
-      `<span class="pill">${state.bidValue?('Bid '+state.bidValue):'Bidding…'}</span>`;
+      `<div class="seep-score">` +
+      `<span class="sc us"><b>${state.capturedPoints?state.capturedPoints[myTeam]:0}</b><small>US · ਅਸੀਂ</small></span>` +
+      `<span class="sc them"><b>${state.capturedPoints?state.capturedPoints[1-myTeam]:0}</b><small>THEM · ਉਹ</small></span>` +
+      `<span class="sc meta"><b>Baazi ${state.score[myTeam]}–${state.score[1-myTeam]}</b><small>lead 100 wins</small></span>` +
+      `<span class="sc meta"><b>${state.bidValue?('CALL '+state.bidValue):'Bidding…'}</b><small>bid 9–13</small></span></div>`;
   } else {
   $('topbar').innerHTML =
     `<span class="pill">${t('tricksPill', { us: state.tricksWon[myTeam], them: state.tricksWon[1 - myTeam] })}</span>` +
@@ -3085,7 +3132,7 @@ function renderGame() {
   const banner = $('turnBanner');
   if (state.status === 'playing' && state.turnSeat === you) {
     banner.className = 'mine';
-    banner.textContent = t('yourTurn');
+    banner.textContent = state.gameType==='seep' ? '▶ YOUR TURN — tap your card, then Throw / Combine / Collect' : t('yourTurn');
   } else if (state.status === 'playing' && state.turnSeat != null) {
     banner.className = 'theirs';
     banner.textContent = t('playersTurn', { name: seatName(state.turnSeat) });
@@ -3109,7 +3156,7 @@ function renderGame() {
   let html = state.gameType==='bhabhi'
     ? `<div class="rang-emblem"><div class="emblem-suit">😅</div><div class="emblem-label">Bhabhi · follow suit, thulla picks up</div></div>`
     : state.gameType==='seep'
-    ? `<div class="rang-emblem"><div class="emblem-suit">🏠</div><div class="emblem-label">Seep · ${state.bidValue?('bid '+state.bidValue):'bid 9–13'}</div></div>`
+    ? '' /* floor cards fill the centre — no emblem */
     : state.trumpSuit
     ? `<div class="rang-emblem${isRed(state.trumpSuit) ? ' red' : ''}"><div class="emblem-suit">${SUIT_SYM[state.trumpSuit]}</div>` +
       `<div class="emblem-label">${esc(t('rangEmblem', { suit: suitName(state.trumpSuit), name: seatName(state.trumpChooserSeat) }))}</div></div>` +
@@ -3130,7 +3177,7 @@ function renderGame() {
     const countLabel = state.gameType==='bhabhi'
       ? ((state.safeSeats||[]).includes(seat) ? '✅ Safe' : '😅×'+((state.bhabhiCount||[])[seat]||0))
       : state.gameType==='seep'
-      ? ('🏠 '+(state.capturedCounts?state.capturedCounts[seat%2]:0)+' picked')
+      ? ((state.capturedCounts?state.capturedCounts[seat%2]:0)+' picked')
       : ('🏆 '+tricks);
     const teamCls = s.team === myTeam ? 'team-us' : 'team-them';
     const isDealing = state.status === 'dealing' && state.dealingSeat === seat;
@@ -3139,6 +3186,14 @@ function renderGame() {
       `<div class="avatar">${avatarHTML(s)}${isTurn ? `<span class="seat-count"></span>` : ''}</div>` +
       `<div class="nm">${esc(displayName(s.name))}${seat === you ? esc(t('youSuffix')) : ''}</div>` +
       `<div class="counts">🂠 ${s.cardCount} · ${countLabel}${badges}</div></div>`;
+  }
+  // Seep: floor cards + houses in the centre of the oval table.
+  if (state.gameType==='seep') {
+    const floorHtml=(state.floor||[]).map((c,i)=>
+      `<div class="floor-card${seepSelFloor.has(i)?' sel':''}" data-floor="${i}">${cardHTML(c,true)}</div>`).join('');
+    const housesHtml=(state.houses||[]).map((h,i)=>
+      `<div class="house-box${seepSelHouse===i?' sel':''}" data-house="${i}"><span class="hv">${h.value}${h.cemented?' 🔒':''}</span><small>${esc(seatName(h.ownerSeat))}${h.cemented?' · pukka':''}</small><div class="house-cards">${h.cards.map(c=>cardHTML(c,true)).join('')}</div></div>`).join('');
+    html += `<div class="seep-centre${(floorHtml&&housesHtml)||((state.floor||[]).length+(state.houses||[]).length>6)?' many':''}">${floorHtml}${housesHtml}${(!floorHtml&&!housesHtml)?'<div class="seep-empty">Floor empty — Seep!</div>':''}</div>`;
   }
   // Gold ring on the card currently winning the trick.
   const winSeat = currentTrickWinnerSeat();
@@ -3158,42 +3213,110 @@ function renderGame() {
       openPlayerMenu(parseInt(el.dataset.seat, 10));
     });
   });
+  $('tableArea').querySelectorAll('[data-floor]').forEach(el=>el.addEventListener('click',()=>{
+    const i=parseInt(el.dataset.floor,10);
+    seepSelFloor.has(i)?seepSelFloor.delete(i):seepSelFloor.add(i);
+    renderGame();
+  }));
+  $('tableArea').querySelectorAll('[data-house]').forEach(el=>el.addEventListener('click',()=>{
+    const i=parseInt(el.dataset.house,10);
+    seepSelHouse=seepSelHouse===i?null:i;
+    renderGame();
+  }));
   if (playerMenuSeat != null && (!state.seats[playerMenuSeat] || playerMenuSeat === you)) closePlayerMenu();
   const commEl = $('commentaryLine');
   if (commEl && commEl.textContent !== commentaryText) commEl.textContent = commentaryText;
 
-  // Seep floor + bid picker
-  const seepEl=$('seepFloor'), bidEl=$('bidPick');
+  // Seep actions (Throw / Combine / Collect) + bid picker.
+  // Floor cards themselves are in the centre of the table (above).
+  // Buttons only send the same playCard + sel the old tap-twice flow sent;
+  // server rules are unchanged.
+  const seepEl=$('seepActions'), bidEl=$('bidPick');
   if (state.gameType==='seep') {
     seepEl.classList.remove('hidden');
-    const floorHtml=(state.floor||[]).map((c,i)=>
-      `<div class="floor-card${seepSelFloor.has(i)?' sel':''}" data-floor="${i}">${cardHTML(c,true)}</div>`).join('') || '<div class="hint">Floor is empty — Seep!</div>';
-    const housesHtml=(state.houses||[]).map((h,i)=>
-      `<div class="house-box${seepSelHouse===i?' sel':''}" data-house="${i}">🏠 House ${h.value}${h.cemented?' 🔒 pukka':''}<br><small>${esc(seatName(h.ownerSeat))}</small><div class="house-cards">${h.cards.map(c=>cardHTML(c,true)).join('')}</div></div>`).join('');
-    seepEl.innerHTML=`<h3>Floor — tap cards to select, then tap your card twice to play</h3>
-      <div class="hint">Capture: your card = floor cards added up. Build house 9–13: select floor cards + play a card to reach 9–13 (keep that number in hand). No select = auto pick-up or throw.</div>
-      <div class="floor-row">${floorHtml}${housesHtml}</div>`;
-    seepEl.querySelectorAll('[data-floor]').forEach(el=>el.addEventListener('click',()=>{
-      const i=parseInt(el.dataset.floor,10);
-      seepSelFloor.has(i)?seepSelFloor.delete(i):seepSelFloor.add(i);
-      renderGame();
-    }));
-    seepEl.querySelectorAll('[data-house]').forEach(el=>el.addEventListener('click',()=>{
-      const i=parseInt(el.dataset.house,10);
-      seepSelHouse=seepSelHouse===i?null:i;
-      renderGame();
+    const sval=(c)=>c.rank===14?1:c.rank;
+    const srank=(v)=>v===1?'A':v===11?'J':v===12?'Q':v===13?'K':String(v);
+    const mySeepTurn = state.status==='playing' && state.turnSeat===you;
+    const selCard = (mySeepTurn && selectedCard &&
+      (state.yourHand||[]).some(c=>c.suit===selectedCard.suit&&c.rank===selectedCard.rank))
+      ? selectedCard : null;
+    const v = selCard ? sval(selCard) : null;
+    const floorCards = state.floor||[], houses = state.houses||[];
+    const selFloorIdx=[...seepSelFloor].filter(i=>floorCards[i]);
+    const selSum=selFloorIdx.reduce((a,i)=>a+sval(floorCards[i]),0);
+    const selHouse=(seepSelHouse!=null&&houses[seepSelHouse])?houses[seepSelHouse]:null;
+    const isFirst=!!state.seepFirstPlay && mySeepTurn;
+    const handAfter=(state.yourHand||[]).filter(c=>!(selCard&&c.suit===selCard.suit&&c.rank===selCard.rank));
+    const holds=(val)=>handAfter.some(c=>sval(c)===val);
+    // Can this card collect? A house of its value, or floor cards adding to it.
+    let subsetCollect=false;
+    if (v!=null) {
+      const n=Math.min(floorCards.length,20);
+      for(let mask=1;mask<(1<<n)&&!subsetCollect;mask++){
+        let sum=0;
+        for(let i=0;i<n;i++) if(mask>>i&1){sum+=sval(floorCards[i]); if(sum>v)break;}
+        if(sum===v) subsetCollect=true;
+      }
+    }
+    const canCollect = v!=null && (!isFirst||v===state.bidValue) &&
+      (houses.some(h=>h.value===v)||subsetCollect);
+    // Can it combine? Build 9–13, or raise/cement the tapped house,
+    // keeping the capture card in hand (same checks as the server).
+    let combineTo=null;
+    if (v!=null && selHouse && !selHouse.cemented) {
+      const add=selSum+v;
+      if (add===selHouse.value && holds(selHouse.value) && !(v===selHouse.value&&!selFloorIdx.length))
+        combineTo=selHouse.value;
+      else if (selHouse.value+add>=9 && selHouse.value+add<=13 && holds(selHouse.value+add))
+        combineTo=selHouse.value+add;
+      if (isFirst && combineTo!==state.bidValue) combineTo=null;
+    } else if (v!=null && !selHouse && selFloorIdx.length) {
+      const H=selSum+v;
+      if (H>=9&&H<=13&&H!==v&&holds(H)&&(!isFirst||H===state.bidValue)) combineTo=H;
+    }
+    const canCombine = combineTo!=null;
+    const canThrow = v!=null && !canCollect && (!isFirst||v===state.bidValue);
+    let hint;
+    if (state.status==='bid') hint='';
+    else if (!mySeepTurn) hint = state.status==='playing' ? seatName(state.turnSeat)+' is playing…' : '';
+    else if (!selCard) hint='👇 Tap your card below';
+    else {
+      hint=srank(v)+' selected';
+      if (selFloorIdx.length) hint+=' · floor '+selSum;
+      if (selHouse) hint+=' · house '+selHouse.value;
+      if (canCollect) hint+=' — Collect! ✅';
+      else if (canCombine) hint+=' — Combine to '+combineTo+' ✅';
+      else if (isFirst&&v!==state.bidValue) hint+=' — first play must use your call '+state.bidValue;
+      else if (selFloorIdx.length||selHouse) hint+=' — tap floor cards to make 9–13, or Throw';
+      else hint+=' — Throw, or tap floor cards to Combine';
+    }
+    seepEl.innerHTML =
+      `<div id="seepHint">${esc(hint)}</div><div class="seep-btns">`+
+      `<button type="button" class="seep-btn throw" data-seep-act="throw" ${canThrow?'':'disabled'}>Throw<small>ਸੁੱਟੋ · फेंको</small></button>`+
+      `<button type="button" class="seep-btn combine" data-seep-act="combine" ${canCombine?'':'disabled'}>Combine${combineTo?' '+combineTo:''}<small>ਜੋੜੋ · जोड़ो</small></button>`+
+      `<button type="button" class="seep-btn collect" data-seep-act="collect" ${canCollect?'':'disabled'}>Collect<small>ਚੁੱਕੋ · उठाओ</small></button></div>`;
+    seepEl.querySelectorAll('[data-seep-act]').forEach(b=>b.addEventListener('click',()=>{
+      if(!selCard) return;
+      const act=b.dataset.seepAct;
+      let sel={floor:[],house:null};
+      if(act==='combine') sel={floor:selFloorIdx,house:seepSelHouse};
+      else if(act==='collect'&&selFloorIdx.length&&selSum===v) sel={floor:selFloorIdx,house:null};
+      else if(act==='collect'&&selHouse&&selHouse.value===v) sel={floor:[],house:seepSelHouse};
+      // Collect with no exact selection: empty sel = server auto-picks best groups.
+      selectedCard=null; seepSelFloor=new Set(); seepSelHouse=null;
+      socket.emit('playCard',{card:selCard,sel},ackError);
     }));
     if (state.status==='bid' && state.turnSeat===you) {
       bidEl.classList.remove('hidden');
       const held=new Set((state.yourHand||[]).map(c=>c.rank===14?1:c.rank));
-      bidEl.innerHTML='<div style="font-weight:800;font-size:20px">Your bid — you must hold that card</div>'+
-        [9,10,11,12,13].map(v=>`<button type="button" class="bidbtn" data-bid="${v}" ${held.has(v)?'':'disabled'}>${v===11?'J':v===12?'Q':v===13?'K':v}</button>`).join('');
+      bidEl.innerHTML='<div style="font-weight:800;font-size:20px">Your call — you must hold that card</div>'+
+        [9,10,11,12,13].map(v2=>`<button type="button" class="bidbtn" data-bid="${v2}" ${held.has(v2)?'':'disabled'}>${v2===11?'J':v2===12?'Q':v2===13?'K':v2}</button>`).join('');
       bidEl.querySelectorAll('[data-bid]').forEach(b=>b.addEventListener('click',()=>{
         socket.emit('chooseBid',{value:parseInt(b.dataset.bid,10)},ackError);
       }));
     } else if (state.status==='bid') {
       bidEl.classList.remove('hidden');
-      bidEl.innerHTML=`<div style="font-weight:800;font-size:19px">${esc(seatName(state.turnSeat))} is bidding 9–13…</div>`;
+      bidEl.innerHTML=`<div style="font-weight:800;font-size:19px">${esc(seatName(state.turnSeat))} is calling 9–13…</div>`;
     } else bidEl.classList.add('hidden');
   } else { seepEl.classList.add('hidden'); bidEl.classList.add('hidden'); }
 
@@ -3220,7 +3343,8 @@ function renderGame() {
   if (selectedCard && !isLegal(selectedCard)) selectedCard = null;
   const handCards = displayHand(state.yourHand || []);
   $('myHandLabel').textContent = t('yourCardsCount', { n: handCards.length }) +
-    (iChoose ? t('handChoose')
+    (state.gameType==='seep' ? ' — tap one card'
+    : iChoose ? t('handChoose')
       : (myTurn ? t('handPlay')
       : (state.status === 'dealing' ? t('handDealing') : t('handArrange'))));
   // Face-down backs for the rest of the current deal round (5 / 9 / 13).
@@ -3272,7 +3396,7 @@ function renderGame() {
       dy = e.clientY - startY;
       if (!mode) {
         if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy)) mode = 'reorder';
-        else if (playable && dy < -14 && Math.abs(dy) >= Math.abs(dx)) mode = 'play';
+        else if (playable && state.gameType!=='seep' && dy < -14 && Math.abs(dy) >= Math.abs(dx)) mode = 'play';
       }
       if (mode === 'reorder') {
         el.classList.add('dragging');
@@ -3307,7 +3431,12 @@ function renderGame() {
         if (choosable) { chooseTrump(el.dataset.suit); return; }
         if (!playable) return;
         const card = { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) };
-        if (selectedCard && selectedCard.suit === card.suit && selectedCard.rank === card.rank) playEl(el);
+        if (state.gameType==='seep') {
+          // Buttons play the card; tapping again just puts it back down.
+          selectedCard = (selectedCard && selectedCard.suit === card.suit && selectedCard.rank === card.rank) ? null : card;
+          renderGame();
+        }
+        else if (selectedCard && selectedCard.suit === card.suit && selectedCard.rank === card.rank) playEl(el);
         else { selectedCard = card; renderGame(); }
       }
     };
