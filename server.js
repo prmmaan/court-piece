@@ -108,17 +108,23 @@ function cleanAvatar(a) {
   return (t && [...t].length <= 8) ? t : null; // emoji avatar
 }
 
-function makeSeat(name, isBot, avatar) {
-  return { name, isBot: !!isBot, avatar: avatar || null, socketId: null, connected: false, hand: [], revealed: 0 };
+const BOT_LEVELS = ['beginner', 'advanced'];
+function cleanBotLevel(v, fallback) {
+  return BOT_LEVELS.includes(v) ? v : (fallback || 'beginner');
+}
+function makeSeat(name, isBot, avatar, botLevel) {
+  return { name, isBot: !!isBot, botLevel: isBot ? cleanBotLevel(botLevel) : null,
+    avatar: avatar || null, socketId: null, connected: false, hand: [], revealed: 0 };
 }
 
 const tables = new Map();
 
-function newTable(hostName, rules, avatar, gameType) {
+function newTable(hostName, rules, avatar, gameType, botLevel) {
   const code = makeCode();
   const table = {
     code,
     gameType: ['court','bhabhi','seep'].includes(gameType) ? gameType : 'court',
+    botLevel: cleanBotLevel(botLevel || (rules && rules.botLevel)), // beginner | advanced (all bots at table)
     createdAt: Date.now(),
     lastActivity: Date.now(),
     hostSeat: 0,
@@ -174,6 +180,7 @@ function publicState(table, forSeat) {
   return {
     code: table.code,
     gameType: table.gameType,
+    botLevel: table.botLevel || 'beginner',
     status: table.status,
     rules: table.rules,
     hostSeat: table.hostSeat,
@@ -182,6 +189,7 @@ function publicState(table, forSeat) {
       seat: i,
       name: s.name,
       isBot: s.isBot,
+      botLevel: s.isBot ? cleanBotLevel(s.botLevel || table.botLevel) : null,
       avatar: s.avatar || null,
       connected: s.connected,
       cardCount: Math.min(s.revealed || 0, s.hand.length),
@@ -654,9 +662,27 @@ function startSeep(table){
   table.notice='4 cards on the floor. Bidder: bid 9 to 13 from your 4 cards.';
   armTurnTimer(table); broadcast(table); maybeBotAct(table);
 }
-function botChooseBid(table,seat){
-  const vals=table.seats[seat].hand.map(seepValue).filter(v=>v>=9);
-  return vals.length?Math.max(...vals):9;
+function botChooseBid(table,seat,level){
+  const hand=table.seats[seat].hand;
+  const vals=[...new Set(hand.map(seepValue).filter(v=>v>=9))];
+  if(!vals.length) return 9;
+  if(cleanBotLevel(level,'advanced')==='beginner') return Math.min(...vals); // lowest bid, no floor read
+  // Advanced: bid the value it can capture/build best with the floor,
+  // preferring a non-spade bid card (spades are points to keep/capture).
+  let best=vals[0],bestScore=-1e9;
+  for(const v of vals){
+    const g=bestCaptureGroups(table.floor,v);
+    let score=g.points*3+g.idx.length;
+    // Can it build a v house? floor subset + a smaller card = v, keeping v.
+    const others=hand.filter(c=>seepValue(c)!==v);
+    for(const c of others){
+      const need=v-seepValue(c);
+      if(need>0&&bestCaptureGroups(table.floor,need).idx.length) score+=6;
+    }
+    if(hand.some(c=>seepValue(c)===v&&c.suit!=='S')) score+=2;
+    if(score>bestScore){bestScore=score;best=v;}
+  }
+  return best;
 }
 function doChooseBid(table,seat,value){
   if(table.gameType!=='seep'||table.status!=='bid') return 'Not bidding right now.';
@@ -828,66 +854,178 @@ function afterSeepPlay(table,seat,captured){
   armTurnTimer(table); broadcast(table); maybeBotAct(table);
   return null;
 }
-function botChooseSeepCard(table,seat){
-  const hand=table.seats[seat].hand;
-  if(table.seepFirstPlay&&seat===table.bidderSeat){
-    const bidCard=hand.find(c=>seepValue(c)===table.bidValue);
-    if(bidCard) return {card:bidCard,sel:{}};
+function seepSubsetsSumming(floor,target){
+  // All loose-card subsets summing to target (floor stays small in practice).
+  const out=[]; const n=floor.length;
+  if(n>16||target<=0) return out;
+  for(let mask=1;mask<(1<<n);mask++){
+    let sum=0; const idx=[];
+    for(let i=0;i<n;i++) if(mask>>i&1){sum+=seepValue(floor[i]);idx.push(i); if(sum>target)break;}
+    if(sum===target) out.push(idx);
   }
-  let best=null,bestScore=-1;
+  return out;
+}
+function botChooseSeepCard(table,seat,level){
+  const hand=table.seats[seat].hand;
+  const isFirst=table.seepFirstPlay&&seat===table.bidderSeat;
+  const byThrow=(a,b)=>seepPoints(a)-seepPoints(b)||seepValue(a)-seepValue(b);
+  if(cleanBotLevel(level,'advanced')==='beginner'){
+    // Beginner: no houses, no floor maths — throw the cheapest card
+    // (first play: cheapest bid card). Server still forces a capture
+    // if that card happens to capture.
+    const pool=isFirst?hand.filter(c=>seepValue(c)===table.bidValue):hand;
+    return {card:(pool.length?pool:hand).slice().sort(byThrow)[0],sel:{}};
+  }
+  // Advanced: score captures, builds, cements and raises; throw safe.
+  const team=teamOf(seat);
+  let best=null,bestScore=-1e9;
+  const consider=(score,card,sel)=>{ if(score>bestScore){bestScore=score;best={card,sel};} };
   for(const c of hand){
     const v=seepValue(c);
+    const handAfter=hand.filter(x=>x!==c);
+    const holds=(val)=>handAfter.some(x=>seepValue(x)===val);
+    // Capture houses of v + best loose groups.
     const g=bestCaptureGroups(table.floor,v);
-    const housePts=table.houses.filter(h=>h.value===v)
-      .reduce((a,h)=>a+h.cards.reduce((x,y)=>x+seepPoints(y),0),0);
-    const score=g.points+housePts+(g.idx.length||housePts?5:0);
-    if(score>bestScore){bestScore=score;best=c;}
+    const capHouses=table.houses.filter(h=>h.value===v);
+    if((g.idx.length||capHouses.length)&&(!isFirst||v===table.bidValue)){
+      const housePts=capHouses.reduce((a,h)=>a+h.cards.reduce((x,y)=>x+seepPoints(y),0),0);
+      const houseCards=capHouses.reduce((a,h)=>a+h.cards.length,0);
+      const clears=(table.floor.length===g.idx.length&&table.houses.length===capHouses.length);
+      consider((g.points+housePts+seepPoints(c))*3+(g.idx.length+houseCards)+(clears?150:0),c,{});
+    }
+    if(isFirst&&v===table.bidValue) continue; // bid card: capture or throw only
+    // Build a new house H = subset + v, keeping an H card.
+    for(let H=9;H<=13;H++){
+      if(isFirst&&H!==table.bidValue) continue;
+      if(H<=v||!holds(H)) continue;
+      for(const idx of seepSubsetsSumming(table.floor,H-v)){
+        const pts=idx.reduce((a,i)=>a+seepPoints(table.floor[i]),0);
+        consider(pts*2.4+idx.length+8,c,{floor:idx,house:null});
+      }
+    }
+    // Cement / raise houses (own or partner's; never feed opponents').
+    table.houses.forEach((h,hi)=>{
+      if(h.cemented||teamOf(h.ownerSeat)!==team||isFirst) return;
+      // Cement: subset + v = house value, keeping the value card.
+      if(v<h.value&&holds(h.value)){
+        for(const idx of seepSubsetsSumming(table.floor,h.value-v)){
+          const pts=h.cards.reduce((a,x)=>a+seepPoints(x),0);
+          consider(pts*1.5+10,c,{floor:idx,house:hi});
+        }
+      }
+      // Raise: house + v (+ subset) = H, keeping an H card.
+      if(v!==h.value){
+        for(let H=Math.max(9,h.value+v);H<=13;H++){
+          if(!holds(H)) continue;
+          const need=H-h.value-v;
+          const subsets=need===0?[[]]:seepSubsetsSumming(table.floor,need);
+          for(const idx of subsets) consider(6+idx.length,c,{floor:idx,house:hi});
+        }
+      }
+    });
   }
-  if(best&&bestScore>0) return {card:best,sel:{}};
-  const throwCard=hand.slice().sort((a,b)=>seepPoints(a)-seepPoints(b)||seepValue(a)-seepValue(b))[0];
-  return {card:throwCard,sel:{}};
+  if(best&&bestScore>0) return best;
+  // Throw: cheapest points first; on the first play it must be the bid.
+  const pool=isFirst?hand.filter(c=>seepValue(c)===table.bidValue):hand;
+  return {card:(pool.length?pool:hand).slice().sort(byThrow)[0],sel:{}};
 }
-function botChooseBhabhiCard(table,seat){
+function botChooseBhabhiCard(table,seat,level){
   const legal=legalCards(table,seat);
-  if(table.currentTrick.length===0)
-    return legal.slice().sort((a,b)=>b.rank-a.rank)[0];
+  const byRank=(a,b)=>a.rank-b.rank;
+  if(cleanBotLevel(level,'advanced')==='beginner'){
+    // Beginner: leads/follows high (risks picking up), dumps low on thulla.
+    if(table.currentTrick.length===0) return legal.slice().sort(byRank).pop();
+    const led0=table.currentTrick[0].card.suit;
+    const follow0=legal.filter(c=>c.suit===led0);
+    return follow0.length?follow0.slice().sort(byRank).pop()
+      :legal.slice().sort(byRank)[0];
+  }
+  // Advanced: lead low (someone else is highest if a thulla comes),
+  // duck under the current highest, shed high only when last to play,
+  // dump the highest card on a thulla (prefer making a new void).
+  if(table.currentTrick.length===0){
+    if(legal.length===1) return legal[0];
+    const suitCount={}; legal.forEach(c=>suitCount[c.suit]=(suitCount[c.suit]||0)+1);
+    return legal.slice().sort((a,b)=>(suitCount[b.suit]-suitCount[a.suit])||a.rank-b.rank)[0];
+  }
   const led=table.currentTrick[0].card.suit;
-  const follow=legal.filter(c=>c.suit===led);
-  if(follow.length) return follow.slice().sort((a,b)=>a.rank-b.rank)[0];
-  return legal.slice().sort((a,b)=>b.rank-a.rank)[0]; // thulla: dump highest
+  const follow=legal.filter(c=>c.suit===led).sort(byRank);
+  if(!follow.length){
+    const suitCount={}; legal.forEach(c=>suitCount[c.suit]=(suitCount[c.suit]||0)+1);
+    return legal.slice().sort((a,b)=>(b.rank-a.rank)||(suitCount[a.suit]-suitCount[b.suit]))[0];
+  }
+  const activeCount=[0,1,2,3].filter(i=>table.seats[i].hand.length>0||
+    table.currentTrick.some(p=>p.seat===i)).length;
+  const lastToPlay=table.currentTrick.length>=activeCount-1;
+  if(lastToPlay) return follow[follow.length-1]; // saaf for sure: shed high
+  const highest=Math.max(...table.currentTrick.filter(p=>p.card.suit===led).map(p=>p.card.rank));
+  const under=follow.filter(c=>c.rank<highest);
+  return under.length?under[under.length-1]:follow[0];
 }
 
 // ---------- Bots (solo test only) ----------
 
-function botChooseTrump(hand) {
+function botChooseTrump(hand, level) {
+  const beginner = cleanBotLevel(level, 'advanced') === 'beginner';
   let best = 'S';
   let bestScore = -1;
   for (const s of SUITS) {
     const cards = hand.filter((c) => c.suit === s);
-    const score = cards.length * 2 + cards.reduce((acc, c) => acc + (c.rank >= 11 ? c.rank - 9 : 0), 0);
+    // Beginner counts cards only; advanced weighs honours too.
+    const score = beginner ? cards.length
+      : cards.length * 2 + cards.reduce((acc, c) => acc + (c.rank >= 11 ? c.rank - 9 : 0), 0);
     if (score > bestScore) { bestScore = score; best = s; }
   }
   return best;
 }
 
-function botChooseCard(table, seat) {
+function botChooseCard(table, seat, level) {
   const legal = legalCards(table, seat);
   const sorted = legal.slice().sort((x, y) => x.rank - y.rank);
   const trick = table.currentTrick;
   const trump = table.trumpSuit;
+  if (cleanBotLevel(level, 'advanced') === 'beginner') {
+    // Beginner: leads its highest non-trump, then just plays low —
+    // never tries to win a trick, wastes trump when void.
+    if (trick.length === 0) {
+      const nonTrump = sorted.filter((c) => c.suit !== trump);
+      return nonTrump.length ? nonTrump[nonTrump.length - 1] : sorted[sorted.length - 1];
+    }
+    return sorted[0];
+  }
+  // Advanced Court Piece.
   if (trick.length === 0) {
     const nonTrump = sorted.filter((c) => c.suit !== trump);
     const ace = nonTrump.find((c) => c.rank === 14);
-    if (ace) return ace;
-    return nonTrump.length ? nonTrump[nonTrump.length - 1] : sorted[sorted.length - 1];
+    if (ace) return ace; // cash a side ace
+    if (nonTrump.length) {
+      // Lead low from the longest side suit, keep honours back.
+      const suitCount = {};
+      nonTrump.forEach((c) => { suitCount[c.suit] = (suitCount[c.suit] || 0) + 1; });
+      return nonTrump.slice().sort((a, b) =>
+        (suitCount[b.suit] - suitCount[a.suit]) || (a.rank - b.rank))[0];
+    }
+    return sorted[0]; // only trump left: lead low trump
   }
   const currentWinner = trickWinnerSeat(trick, trump);
-  if (teamOf(currentWinner) === teamOf(seat)) return sorted[0]; // partner winning: play low
+  const partnerWinning = teamOf(currentWinner) === teamOf(seat);
+  const partnerYetToPlay = trick.length === 1; // leader, us, partner, opp
   const winning = legal.filter((c) => trickWinnerSeat([...trick, { seat, card: c }], trump) === seat)
     .sort((x, y) => x.rank - y.rank);
-  if (winning.length) return winning[0]; // win as cheaply as possible
-  const discards = sorted.filter((c) => c.suit !== trump);
-  return discards.length ? discards[0] : sorted[0];
+  const lowDiscard = () => {
+    const discards = sorted.filter((c) => c.suit !== trump);
+    return discards.length ? discards[0] : sorted[0];
+  };
+  if (partnerWinning) return lowDiscard(); // don't overtake partner
+  if (winning.length) {
+    const cheapest = winning[0];
+    // Second seat with partner still to play: don't burn trump or an
+    // honour to beat the leader — partner may win it cheaper.
+    if (partnerYetToPlay && (cheapest.suit === trump || cheapest.rank >= 13) &&
+        trick[0].card.rank < 14) return lowDiscard();
+    return cheapest; // win as cheaply as possible
+  }
+  return lowDiscard(); // can't win: shed low, keep trump
 }
 
 function maybeBotAct(table) {
@@ -904,14 +1042,23 @@ function maybeBotAct(table) {
     (table.status === 'bid' || (table.status === 'playing' && table.seepFirstPlay));
   const delay = isSeepOpening ? Math.max(BOT_DELAY_MS, SEEP_OPENING_DELAY_MS) : BOT_DELAY_MS;
   table.botTimer = setTimeout(() => {
+    const level = cleanBotLevel(table.botLevel);
     if (table.status === 'trump' && table.trumpChooserSeat === actor) {
-      doChooseTrump(table, actor, botChooseTrump(table.seats[actor].hand.slice(0, table.seats[actor].revealed || 0)));
+      doChooseTrump(table, actor, botChooseTrump(table.seats[actor].hand.slice(0, table.seats[actor].revealed || 0), level));
     } else if (table.status === 'bid' && table.turnSeat === actor) {
-      doChooseBid(table, actor, botChooseBid(table, actor));
+      doChooseBid(table, actor, botChooseBid(table, actor, level));
     } else if (table.status === 'playing' && table.turnSeat === actor) {
-      if (table.gameType === 'seep') { const m=botChooseSeepCard(table,actor); doPlayCard(table, actor, m.card, m.sel); }
-      else if (table.gameType === 'bhabhi') doPlayCard(table, actor, botChooseBhabhiCard(table, actor));
-      else doPlayCard(table, actor, botChooseCard(table, actor));
+      let err;
+      if (table.gameType === 'seep') { const m=botChooseSeepCard(table,actor,level); err=doPlayCard(table, actor, m.card, m.sel); }
+      else if (table.gameType === 'bhabhi') err=doPlayCard(table, actor, botChooseBhabhiCard(table, actor, level));
+      else err=doPlayCard(table, actor, botChooseCard(table, actor, level));
+      if (err) {
+        // Safety net: a bot move must never stall the table — fall back
+        // to the first card the server accepts.
+        for (const c of table.seats[actor].hand.slice()) {
+          if (!doPlayCard(table, actor, c, table.gameType==='seep'?{}:undefined)) break;
+        }
+      }
     }
   }, delay);
 }
@@ -971,7 +1118,7 @@ io.on('connection', (socket) => {
     const name = cleanName(data && data.name);
     if (!name) return ack && ack({ error: 'Enter your name.' });
     leaveCurrentSeat(socket); // never seated at two tables at once
-    const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar), data && data.gameType);
+    const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar), data && data.gameType, data && data.botLevel);
     table.seats[0].socketId = socket.id;
     table.seats[0].connected = true;
     socket.data.code = table.code;
@@ -1039,20 +1186,35 @@ io.on('connection', (socket) => {
     broadcast(table);
   });
 
-  socket.on('fillBots', (_data, ack) => {
+  socket.on('fillBots', (data, ack) => {
     const { table, seat } = seatOf(socket);
     if (!table) return ack && ack({ error: 'Not at a table.' });
     if (seat !== table.hostSeat) return ack && ack({ error: 'Only the host can add bots.' });
     if (table.status !== 'lobby') return ack && ack({ error: 'Bots can only be added in the lobby.' });
+    if (data && BOT_LEVELS.includes(data.botLevel)) table.botLevel = data.botLevel;
     let n = 0;
     table.seats.forEach((s, i) => {
       if (!s) {
         n++;
-        table.seats[i] = makeSeat(`Bot ${n}`, true);
+        table.seats[i] = makeSeat(`Bot ${n}`, true, null, table.botLevel);
         table.seats[i].connected = true;
-      }
+      } else if (s.isBot) s.botLevel = table.botLevel;
     });
-    ack && ack({ ok: true });
+    ack && ack({ ok: true, botLevel: table.botLevel });
+    broadcast(table);
+  });
+
+  // Host picks beginner/advanced bots in the table lobby (applies to
+  // every bot seat; can be changed until the game starts).
+  socket.on('setBotLevel', (data, ack) => {
+    const { table, seat } = seatOf(socket);
+    if (!table) return ack && ack({ error: 'Not at a table.' });
+    if (seat !== table.hostSeat) return ack && ack({ error: 'Only the host can change bot level.' });
+    if (table.status !== 'lobby') return ack && ack({ error: 'Bot level can only be changed in the lobby.' });
+    if (!data || !BOT_LEVELS.includes(data.botLevel)) return ack && ack({ error: 'Pick beginner or advanced.' });
+    table.botLevel = data.botLevel;
+    table.seats.forEach((s) => { if (s && s.isBot) s.botLevel = table.botLevel; });
+    ack && ack({ ok: true, botLevel: table.botLevel });
     broadcast(table);
   });
 
