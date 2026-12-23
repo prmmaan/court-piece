@@ -899,6 +899,9 @@
   .game-pick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:10px 0}
   .game-pick button{font-size:19px;font-weight:800;padding:18px 6px;border-radius:14px;border:2px solid rgba(245,197,66,.45);background:rgba(255,255,255,.06);color:inherit;cursor:pointer}
   .game-pick button.sel{background:#f5c542;color:#221a00;border-color:#fff}
+  .bot-pick{grid-template-columns:1fr 1fr}
+  .bot-pick button:disabled{opacity:.55;cursor:default}
+  .ml-bot-label{position:relative;z-index:2;font-size:15px;font-weight:900;letter-spacing:2px;color:var(--gold);text-align:center;margin-top:6px}
   .game-pick small{display:block;font-size:12px;font-weight:600;margin-top:5px;opacity:.85}
   /* Seep King-style table (Dec 22): floor cards live in the centre of the
      oval, score on top, Throw / Combine / Collect big buttons below. */
@@ -1204,6 +1207,11 @@
         <button type="button" data-game="bhabhi">😅 Bhabhi<small>Thulla · last one loses</small></button>
         <button type="button" data-game="seep">🏠 Seep<small>Houses · partners</small></button>
       </div>
+      <div class="ml-bot-label" data-i18n="botLevel">🤖 BOTS</div>
+      <div class="game-pick bot-pick" id="botPickHome">
+        <button type="button" data-botlevel="beginner" class="sel"><span data-i18n="botBeginner">🌱 Beginner</span><small data-i18n="botBeginnerSub">easy · learning</small></button>
+        <button type="button" data-botlevel="advanced"><span data-i18n="botAdvanced">🔥 Advanced</span><small data-i18n="botAdvancedSub">strong · full fight</small></button>
+      </div>
       <button class="ml-play" id="createBtn">▶ PLAY<small id="playSub">Create Court Piece table</small></button>
       <div class="error" id="homeErrorTop"></div>
     </div>
@@ -1280,6 +1288,13 @@
     <div class="card-box">
       <h2 data-i18n="seatsPartners">Seats — partners sit opposite</h2>
       <div id="seatList"></div>
+      <div id="lobbyBotBox">
+        <div class="ml-bot-label" data-i18n="botLevel">🤖 BOTS</div>
+        <div class="game-pick bot-pick" id="botPickLobby">
+          <button type="button" data-botlevel="beginner"><span data-i18n="botBeginner">🌱 Beginner</span><small data-i18n="botBeginnerSub">easy · learning</small></button>
+          <button type="button" data-botlevel="advanced"><span data-i18n="botAdvanced">🔥 Advanced</span><small data-i18n="botAdvancedSub">strong · full fight</small></button>
+        </div>
+      </div>
       <div id="lobbyHostBtns">
         <button class="btn-ghost" id="fillBotsBtn" data-i18n="fillBots">Fill empty seats with bots (solo test)</button>
         <button class="btn-ghost" id="removeBotsBtn" data-i18n="removeBots">Remove bots</button>
@@ -1467,6 +1482,11 @@ const I18N = {
   "copyInvitePrompt": "Copy this invite link:",
   "seatsPartners": "Seats — partners sit opposite",
   "fillBots": "Fill empty seats with bots (solo test)",
+  "botLevel": "🤖 BOTS",
+  "botBeginner": "🌱 Beginner",
+  "botBeginnerSub": "easy · learning",
+  "botAdvanced": "🔥 Advanced",
+  "botAdvancedSub": "strong · full fight",
   "removeBots": "Remove bots",
   "startGame": "Start game",
   "leaveTable": "Leave table",
@@ -1713,6 +1733,11 @@ const I18N = {
   "copyInvitePrompt": "ਇਹ ਸੱਦਾ ਲਿੰਕ ਕਾਪੀ ਕਰੋ:",
   "seatsPartners": "ਸੀਟਾਂ — ਜੋੜੀਦਾਰ ਆਹਮੋ-ਸਾਹਮਣੇ ਬੈਠਦੇ ਹਨ",
   "fillBots": "ਖਾਲੀ ਸੀਟਾਂ ਬੋਟਾਂ ਨਾਲ ਭਰੋ (ਇਕੱਲੇ ਟੈਸਟ)",
+  "botLevel": "🤖 ਬੋਟ",
+  "botBeginner": "🌱 ਸ਼ੁਰੂਆਤੀ",
+  "botBeginnerSub": "ਸੌਖਾ · ਸਿੱਖਣ ਲਈ",
+  "botAdvanced": "🔥 ਮਾਹਰ",
+  "botAdvancedSub": "ਤਕੜਾ · ਪੂਰੀ ਟੱਕਰ",
   "removeBots": "ਬੋਟ ਹਟਾਓ",
   "startGame": "ਖੇਡ ਸ਼ੁਰੂ ਕਰੋ",
   "leaveTable": "ਮੇਜ਼ ਛੱਡੋ",
@@ -1959,6 +1984,11 @@ const I18N = {
   "copyInvitePrompt": "यह निमंत्रण लिंक कॉपी करें:",
   "seatsPartners": "सीटें — जोड़ीदार आमने-सामने बैठते हैं",
   "fillBots": "खाली सीटें बॉट से भरें (अकेले टेस्ट)",
+  "botLevel": "🤖 बॉट",
+  "botBeginner": "🌱 शुरुआती",
+  "botBeginnerSub": "आसान · सीखने के लिए",
+  "botAdvanced": "🔥 माहिर",
+  "botAdvancedSub": "मज़बूत · पूरी टक्कर",
   "removeBots": "बॉट हटाएँ",
   "startGame": "खेल शुरू करें",
   "leaveTable": "मेज़ छोड़ें",
@@ -2297,6 +2327,25 @@ document.querySelectorAll('#gamePick button').forEach(b=>b.addEventListener('cli
   $('appTitle').textContent=GAME_NAMES[selectedGame];
   if ($('heroTitle')) $('heroTitle').textContent = GAME_SHORT[selectedGame];
   if ($('playSub')) $('playSub').textContent = 'Create ' + GAME_SHORT[selectedGame] + ' table';
+}));
+// Bot level: 🌱 beginner / 🔥 advanced — picked on the home lobby,
+ // remembered on this device, changeable by the host in the table lobby.
+let selectedBotLevel = localStorage.getItem('cp_botLevel') === 'advanced' ? 'advanced' : 'beginner';
+function syncBotPickers(level) {
+  document.querySelectorAll('#botPickHome button, #botPickLobby button').forEach((b) =>
+    b.classList.toggle('sel', b.dataset.botlevel === level));
+}
+syncBotPickers(selectedBotLevel);
+document.querySelectorAll('#botPickHome button').forEach((b) => b.addEventListener('click', () => {
+  selectedBotLevel = b.dataset.botlevel;
+  localStorage.setItem('cp_botLevel', selectedBotLevel);
+  syncBotPickers(selectedBotLevel);
+}));
+document.querySelectorAll('#botPickLobby button').forEach((b) => b.addEventListener('click', () => {
+  selectedBotLevel = b.dataset.botlevel;
+  localStorage.setItem('cp_botLevel', selectedBotLevel);
+  syncBotPickers(selectedBotLevel);
+  socket.emit('setBotLevel', { botLevel: selectedBotLevel }, ackError);
 }));
 if ($('nameInput')) $('nameInput').addEventListener('input', syncPlayerChip);
 document.querySelectorAll('[data-friend-slot]').forEach(b=>b.addEventListener('click',()=>{
@@ -3132,6 +3181,7 @@ $('createBtn').addEventListener('click', () => {
   socket.emit('createTable', {
     name,
     gameType: selectedGame,
+    botLevel: selectedBotLevel,
     avatar: myAvatar || undefined,
     rules: {
       matchTarget: parseInt($('targetSel').value, 10),
@@ -3170,7 +3220,7 @@ $('copyLinkBtn').addEventListener('click', async () => {
   }
 });
 
-$('fillBotsBtn').addEventListener('click', () => socket.emit('fillBots', {}, ackError));
+$('fillBotsBtn').addEventListener('click', () => socket.emit('fillBots', { botLevel: selectedBotLevel }, ackError));
 $('removeBotsBtn').addEventListener('click', () => socket.emit('removeBots', {}, ackError));
 $('startBtn').addEventListener('click', () => socket.emit('startGame', {}, (res) => {
   if (res && res.error) $('lobbyHint').textContent = translateServerText(res.error);
@@ -3293,6 +3343,8 @@ function renderLobby() {
   $('appTitle').textContent = GAME_NAMES[state.gameType||'court'];
   const isHost = state.you === state.hostSeat;
   $('lobbyHostBtns').style.display = isHost ? 'block' : 'none';
+  if (state.botLevel) { selectedBotLevel = state.botLevel; syncBotPickers(selectedBotLevel); }
+  document.querySelectorAll('#botPickLobby button').forEach((b) => { b.disabled = !isHost; });
   const filled = state.seats.filter(Boolean).length;
   $('startBtn').disabled = filled < 4;
   $('lobbyHint').textContent = isHost
@@ -3305,7 +3357,7 @@ function renderLobby() {
     if (!s) return `<div class="lobby-seat empty"><div class="avatar">👤</div><div class="nm">${esc(t('waiting'))}</div><div class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</div></div>`;
     let badges = '';
     if (i === state.hostSeat) badges += `<span class="badge">${esc(t('hostBadge'))}</span>`;
-    if (s.isBot) badges += `<span class="badge bot" title="Bot">🤖</span>`;
+    if (s.isBot) badges += `<span class="badge bot" title="Bot">${s.botLevel === 'advanced' ? '🔥' : '🌱'} 🤖</span>`;
     if (!s.connected && !s.isBot) badges += `<span class="badge off" title="Offline">📴</span>`;
     if (i === state.you) badges += `<span class="badge">${esc(t('youBadge'))}</span>`;
     return `<div class="lobby-seat"><div class="avatar">${avatarHTML(s)}</div><div class="nm">${esc(displayName(s.name))}</div><div>${badges}</div><div class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</div></div>`;
@@ -3461,7 +3513,7 @@ function renderGame() {
     const isTurn = state.turnSeat === seat || (state.status === 'trump' && state.trumpChooserSeat === seat);
     let badges = '';
     if (seat === state.dealerSeat) badges += `<span class="badge" title="Dealer">🎴</span>`;
-    if (s.isBot) badges += `<span class="badge bot">${esc(t('botBadge'))}</span>`;
+    if (s.isBot) badges += `<span class="badge bot">${s.botLevel === 'advanced' ? '🔥' : '🌱'} ${esc(t('botBadge'))}</span>`;
     if (!s.connected && !s.isBot) badges += `<span class="badge off">${esc(t('offlineBadge'))}</span>`;
     if (voiceSeats.includes(seat)) badges += '<span class="badge">🎤</span>';
     const tricks = state.tricksWonBySeat ? state.tricksWonBySeat[seat] : 0;
@@ -3676,14 +3728,27 @@ function renderGame() {
     const playable = el.classList.contains('playable');
     const choosable = el.classList.contains('choosable');
     let startX = 0, startY = 0, dx = 0, dy = 0, mode = null; // mode: 'reorder' | 'play'
+    let activePointerId = null; // only the first finger on this card drives it;
+    // a second touch resetting startX made dx jump and flung the card
+    // far right / off-screen until release (Dec 22 fan-scatter bug).
     el.addEventListener('pointerdown', (e) => {
+      if (activePointerId !== null) return;
+      activePointerId = e.pointerId;
       startX = e.clientX; startY = e.clientY; dx = 0; dy = 0; mode = null;
       el.setPointerCapture(e.pointerId);
       el.style.transition = 'none';
     });
     el.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== activePointerId) return;
       dx = e.clientX - startX;
       dy = e.clientY - startY;
+      // Keep a sideways drag inside the fan: the card can travel at most
+      // to the first/last slot, never stranded past the edge of the hand.
+      if (mode === 'reorder' || (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy))) {
+        const fromIdx = parseInt(el.dataset.idx, 10) || 0;
+        dx = Math.max(-fromIdx * STEP_PX,
+          Math.min((handCards.length - 1 - fromIdx) * STEP_PX, dx));
+      }
       if (!mode) {
         if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy)) mode = 'reorder';
         else if (playable && state.gameType!=='seep' && dy < -14 && Math.abs(dy) >= Math.abs(dx)) mode = 'play';
@@ -3696,7 +3761,9 @@ function renderGame() {
           `translateY(${Math.min(0, dy)}px)`;
       }
     });
-    const finish = () => {
+    const finish = (e) => {
+      if (e && e.pointerId !== activePointerId) return;
+      activePointerId = null;
       el.style.transition = '';
       el.style.transform = '';
       el.classList.remove('dragging');
@@ -3731,7 +3798,9 @@ function renderGame() {
       }
     };
     el.addEventListener('pointerup', finish);
-    el.addEventListener('pointercancel', () => {
+    el.addEventListener('pointercancel', (e) => {
+      if (e.pointerId !== activePointerId) return;
+      activePointerId = null; mode = null; dx = 0; dy = 0;
       el.style.transition = ''; el.style.transform = ''; el.classList.remove('dragging');
     });
   });
