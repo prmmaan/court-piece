@@ -35,20 +35,20 @@ const io = new Server(server);
 app.use(express.static(path.join(__dirname, 'public')));
 
 const PORT = process.env.PORT || 3000;
-const BOT_DELAY_MS = parseInt(process.env.BOT_DELAY_MS || '800', 10);
+const BOT_DELAY_MS = parseInt(process.env.BOT_DELAY_MS || '1900', 10); // slow, human pace (Dec 22)
 // Seep opening: 4 floor cards are dealt face-up before the bid. A bot
 // bidder must pause on the bid AND on its first play so humans actually
 // see those 4 floor cards before they are captured/built on (Dec 22 bug:
 // bot bid+played in ~1.6s, floor looked like it was never dealt).
-const SEEP_OPENING_DELAY_MS = Math.max(0, parseInt(process.env.SEEP_OPENING_DELAY_MS || '2600', 10) || 0);
-const TRICK_DELAY_MS = parseInt(process.env.TRICK_DELAY_MS || '1200', 10);
-const TURN_SECONDS = Math.max(1, parseInt(process.env.TURN_SECONDS || '30', 10) || 30);
-const TRUMP_SECONDS = Math.max(1, parseInt(process.env.TRUMP_SECONDS || '30', 10) || 30);
+const SEEP_OPENING_DELAY_MS = Math.max(0, parseInt(process.env.SEEP_OPENING_DELAY_MS || '3200', 10) || 0);
+const TRICK_DELAY_MS = parseInt(process.env.TRICK_DELAY_MS || '2100', 10); // let everyone see the trick
+const TURN_SECONDS = Math.max(1, parseInt(process.env.TURN_SECONDS || '45', 10) || 45);
+const TRUMP_SECONDS = Math.max(1, parseInt(process.env.TRUMP_SECONDS || '45', 10) || 45);
 // Dealing pace: one player receives their cards, then this pause while
 // everyone looks, then the next player — like a real table. Rounds are
 // 5 → (trump call) → 4 → 4, dealt player by player clockwise from the
 // trump caller. 2500 ms ≈ deliberate but not boring; tweak here or via env.
-const DEAL_STEP_MS = Math.max(0, parseInt(process.env.DEAL_STEP_MS || '2500', 10) || 0);
+const DEAL_STEP_MS = Math.max(0, parseInt(process.env.DEAL_STEP_MS || '3000', 10) || 0);
 
 const SUITS = ['S', 'H', 'D', 'C'];
 const SUIT_NAMES = { S: 'Spades', H: 'Hearts', D: 'Diamonds', C: 'Clubs' };
