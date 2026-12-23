@@ -1035,6 +1035,122 @@
     .ml-title{font-size:33px}.ml-friends{width:74px;top:126px}
     .ml-stage .game-pick button{font-size:18px;min-height:78px}
   }
+
+  /* ===== Dec 22: visual table first — seated players, less wording,
+     landscape play. Overrides only; game logic untouched. ===== */
+  body.in-game header{padding:2px 10px}
+  body.in-game header h1{display:none}
+  body.in-game main{max-width:760px}
+  #commentaryLine{display:none}
+  #noticeLine{font-size:11px;min-height:0}
+  #statusLine{font-size:11px}
+  #turnBanner{font-size:17px;padding:5px 18px;border-radius:999px}
+  #topbar{font-size:14px}
+  .pill{padding:3px 10px;font-weight:800}
+  .seep-score .sc{min-width:64px;padding:3px 10px}
+  .seep-score .sc b{font-size:24px}
+  .seep-score .sc.meta b{font-size:16px}
+  #tableWrap{padding:16px 12px 8px}
+  #tableArea{
+    border-radius:50%/42%;
+    border:12px solid #4a2a12;
+    outline:3px solid rgba(245,197,66,.75);outline-offset:-9px;
+    background:
+      radial-gradient(ellipse at 50% 42%,rgba(255,255,255,.14),transparent 46%),
+      repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 2px,transparent 2px 5px),
+      repeating-linear-gradient(-45deg,rgba(0,0,0,.05) 0 2px,transparent 2px 5px),
+      radial-gradient(ellipse at center,var(--felt) 0%,var(--felt-dark) 78%);
+    box-shadow:inset 0 0 0 3px rgba(245,197,66,.35),inset 0 0 70px rgba(0,0,0,.65),
+      0 18px 38px rgba(0,0,0,.55),0 4px 0 #2b1708;
+    overflow:visible;
+  }
+  /* Players sitting AT the table: chair back + shoulders behind/under
+     a big face, name plate in front like a real seat. */
+  .seatbox{width:92px}
+  .seatbox::before{ /* chair */
+    content:"";position:absolute;left:50%;top:-7px;width:66px;height:66px;
+    transform:translateX(-50%);border-radius:20px 20px 12px 12px;z-index:-2;
+    background:linear-gradient(180deg,#7c4a21,#3d2110);
+    border:3px solid rgba(245,197,66,.65);box-shadow:0 8px 16px rgba(0,0,0,.55);
+  }
+  .seatbox::after{ /* shoulders / body */
+    content:"";position:absolute;left:50%;top:40px;width:74px;height:34px;
+    transform:translateX(-50%);border-radius:40px 40px 12px 12px;z-index:-1;
+    background:linear-gradient(180deg,#334155,#111827);
+    border:2px solid rgba(255,255,255,.28);box-shadow:0 6px 12px rgba(0,0,0,.5);
+  }
+  .seatbox.team-us::after{background:linear-gradient(180deg,#92600f,#4a2c05)}
+  .seatbox .avatar{width:56px;height:56px;font-size:30px;border-width:4px;background:radial-gradient(circle at 50% 35%,#475569,#111827)}
+  .seatbox .nm{font-size:13px;margin-top:17px;background:rgba(0,0,0,.62);
+    border:1px solid rgba(245,197,66,.55);border-radius:999px;padding:1px 7px;
+    display:inline-block;max-width:92px}
+  .seatbox .counts{font-size:12px;font-weight:800;margin-top:2px;
+    text-shadow:0 1px 3px #000}
+  .seatbox .badge{font-size:11px;padding:0 5px}
+  .pos-top{top:-20px}.pos-bottom{bottom:-8px}
+  .pos-left{left:-14px}.pos-right{right:-14px}
+  .rang-emblem .emblem-label{display:none}
+  .rang-corner{font-size:0;padding:2px 7px}
+  .rang-corner .rc-suit{font-size:22px}
+  #myHandLabel{font-size:14px;font-weight:800;opacity:.95}
+  #seepHint{font-size:18px;min-height:24px}
+  .seep-btn small{font-size:13px}
+  .btnrow button{padding:6px 10px;font-size:14px}
+  /* Rotate prompt — game only, portrait phones, dismissible */
+  #rotatePrompt{display:none}
+  @media (orientation:portrait) and (max-width:900px){
+    body.in-game:not(.rotate-dismissed) #rotatePrompt{
+      display:flex;position:fixed;inset:0;z-index:200;flex-direction:column;
+      align-items:center;justify-content:center;gap:14px;text-align:center;
+      background:rgba(2,10,20,.93);color:#fff;padding:24px}
+    #rotatePrompt .rp-icon{font-size:84px;animation:rpTurn 1.6s ease-in-out infinite}
+    #rotatePrompt .rp-big{font-size:32px;font-weight:900;line-height:1.15}
+    #rotatePrompt .rp-sub{font-size:20px;color:#fde68a;font-weight:800}
+    #rotatePrompt button{width:auto;font-size:19px;font-weight:900;padding:14px 26px;
+      border-radius:999px;background:var(--gold);color:#231a00}
+  }
+  @keyframes rpTurn{0%,25%{transform:rotate(0)}65%,100%{transform:rotate(90deg)}}
+  /* Landscape: table owns the screen, hand + buttons compact below */
+  @media (orientation:landscape) and (max-height:620px){
+    body.in-game main{max-width:none;padding:0 10px 4px}
+    body.in-game header{position:absolute;right:4px;top:0;z-index:60}
+    #screen-game{position:relative;min-height:100dvh;height:100dvh}
+    #topbar{margin:2px 54px 0 0;flex-wrap:nowrap}
+    #turnBanner{font-size:15px;padding:3px 16px;margin:2px auto}
+    #statusLine,#noticeLine{font-size:10px;line-height:1.1}
+    #tableWrap{min-height:0;padding:14px 26px 4px}
+    #tableArea{min-height:0;margin-bottom:0}
+    .seatbox{width:84px}
+    .seatbox .avatar{width:48px;height:48px;font-size:26px}
+    .seatbox::before{width:58px;height:58px}
+    .seatbox::after{top:34px;width:66px;height:28px}
+    .seatbox .nm{font-size:12px;margin-top:13px}
+    .pos-top{top:-16px}.pos-bottom{bottom:-6px}
+    .pos-left{left:-20px}.pos-right{right:-20px}
+    .trickcard .pcard.small{width:62px;height:86px}
+    .tc-top{top:max(70px,calc(50% - 96px))}
+    .tc-bottom{bottom:max(70px,calc(50% - 96px))}
+    .tc-left{left:max(96px,calc(50% - 96px))}
+    .tc-right{right:max(96px,calc(50% - 96px))}
+    .seep-centre{width:min(54%,430px);max-height:78%}
+    .floor-card .pcard.small{width:54px;height:76px}
+    #seepActions{margin:2px auto 0;width:min(680px,92%)}
+    #seepHint{font-size:15px;min-height:19px}
+    .seep-btn{min-height:48px;font-size:19px;padding:3px 2px}
+    .seep-btn small{display:inline;margin-left:7px;font-size:13px}
+    #myHandWrap{margin-top:0}
+    #myHandLabel{display:none}
+    #myHand{padding:14px 2px 0}
+    #myHand .pcard{width:58px;height:82px;margin-left:-31px}
+    #myHand .pcard:first-child{margin-left:0}
+    #socialBar{bottom:104px;right:6px}
+    .social-btn{width:40px;height:40px}
+    #screen-game .btnrow{position:absolute;left:8px;bottom:6px;width:auto;z-index:50}
+    #screen-game .btnrow button{width:auto;padding:5px 10px;font-size:13px;
+      background:rgba(0,0,0,.45)}
+    .seep-score .sc b{font-size:20px}
+    .seep-score .sc{min-width:56px;padding:2px 8px}
+  }
 </style>
 </head>
 <body>
@@ -1046,6 +1162,12 @@
   </span>
 </header>
 <main>
+<div id="rotatePrompt" role="dialog" aria-label="Turn phone sideways">
+  <div class="rp-icon">📱</div>
+  <div class="rp-big">Turn phone sideways</div>
+  <div class="rp-sub">ਫ਼ੋਨ ਪਾਸੇ ਕਰੋ · फ़ोन घुमाओ</div>
+  <button type="button" id="rotateDismiss">Play upright</button>
+</div>
 
   <!-- HOME -->
   <section id="screen-home">
@@ -1201,7 +1323,7 @@
     </div>
 
     <div id="trumpPick" class="hidden">
-      <div style="font-weight:700" data-i18n="trumpPickHint">Your first 5 cards — tap a card to choose its colour, or tap a suit below:</div>
+      <div style="font-weight:900;font-size:22px;text-align:center">♠ ♥ ♦ ♣ ?</div>
       <div class="suits">
         <button class="suitbtn" data-suit="S">♠</button>
         <button class="suitbtn red" data-suit="H">♥</button>
@@ -1268,8 +1390,8 @@
     </div>
 
     <div class="btnrow">
-      <button class="btn-ghost" id="historyBtn" data-i18n="handHistory">Hand history</button>
-      <button class="btn-ghost" id="leaveGameBtn" data-i18n="leave">Leave</button>
+      <button class="btn-ghost" id="historyBtn" title="Hand history" aria-label="Hand history">🕘</button>
+      <button class="btn-ghost" id="leaveGameBtn" title="Leave" aria-label="Leave">🚪</button>
     </div>
   </section>
 </main>
@@ -2859,7 +2981,11 @@ function show(screen) {
   for (const id of ['screen-home', 'screen-lobby', 'screen-game']) {
     $(id).classList.toggle('hidden', id !== screen);
   }
+  document.body.classList.toggle('in-game', screen === 'screen-game');
 }
+$('rotateDismiss').addEventListener('click', () => {
+  document.body.classList.add('rotate-dismissed');
+});
 
 function setError(msg) { const m = translateServerText(msg); $('homeError').textContent = m; const top = $('homeErrorTop'); if (top) top.textContent = m; }
 
@@ -3179,8 +3305,8 @@ function renderLobby() {
     if (!s) return `<div class="lobby-seat empty"><div class="avatar">👤</div><div class="nm">${esc(t('waiting'))}</div><div class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</div></div>`;
     let badges = '';
     if (i === state.hostSeat) badges += `<span class="badge">${esc(t('hostBadge'))}</span>`;
-    if (s.isBot) badges += `<span class="badge bot">${esc(t('botBadge'))}</span>`;
-    if (!s.connected && !s.isBot) badges += `<span class="badge off">${esc(t('offlineBadge'))}</span>`;
+    if (s.isBot) badges += `<span class="badge bot" title="Bot">🤖</span>`;
+    if (!s.connected && !s.isBot) badges += `<span class="badge off" title="Offline">📴</span>`;
     if (i === state.you) badges += `<span class="badge">${esc(t('youBadge'))}</span>`;
     return `<div class="lobby-seat"><div class="avatar">${avatarHTML(s)}</div><div class="nm">${esc(displayName(s.name))}</div><div>${badges}</div><div class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</div></div>`;
   }).join('');
@@ -3257,21 +3383,21 @@ function renderGame() {
   $('appTitle').textContent = GAME_NAMES[state.gameType||'court'];
   if (state.gameType === 'bhabhi') {
     $('topbar').innerHTML =
-      `<span class="pill">😅 Bhabhi × ${(state.bhabhiCount||[])[you]||0}</span>` +
-      `<span class="pill">Safe: ${(state.safeSeats||[]).length}/3</span>` +
-      `<span class="pill">${t('handPill', { n: state.handNumber })}</span>`;
+      `<span class="pill">😅 ×${(state.bhabhiCount||[])[you]||0}</span>` +
+      `<span class="pill">✅ ${(state.safeSeats||[]).length}/3</span>` +
+      `<span class="pill">#${state.handNumber}</span>`;
   } else if (state.gameType === 'seep') {
     $('topbar').innerHTML =
       `<div class="seep-score">` +
-      `<span class="sc us"><b>${state.capturedPoints?state.capturedPoints[myTeam]:0}</b><small>US · ਅਸੀਂ</small></span>` +
-      `<span class="sc them"><b>${state.capturedPoints?state.capturedPoints[1-myTeam]:0}</b><small>THEM · ਉਹ</small></span>` +
-      `<span class="sc meta"><b>Baazi ${state.score[myTeam]}–${state.score[1-myTeam]}</b><small>lead 100 wins</small></span>` +
-      `<span class="sc meta"><b>${state.bidValue?('CALL '+state.bidValue):'Bidding…'}</b><small>bid 9–13</small></span></div>`;
+      `<span class="sc us"><b>${state.capturedPoints?state.capturedPoints[myTeam]:0}</b><small>ਅਸੀਂ</small></span>` +
+      `<span class="sc them"><b>${state.capturedPoints?state.capturedPoints[1-myTeam]:0}</b><small>ਉਹ</small></span>` +
+      `<span class="sc meta"><b>${state.score[myTeam]}–${state.score[1-myTeam]}</b><small>ਬਾਜ਼ੀ</small></span>` +
+      `<span class="sc meta"><b>${state.bidValue?('📣 '+state.bidValue):'📣 …'}</b><small>9–13</small></span></div>`;
   } else {
   $('topbar').innerHTML =
-    `<span class="pill">${t('tricksPill', { us: state.tricksWon[myTeam], them: state.tricksWon[1 - myTeam] })}</span>` +
-    `<span class="pill">${t('matchPill', { us: state.score[myTeam], them: state.score[1 - myTeam], target: state.rules.matchTarget })}</span>` +
-    `<span class="pill">${t('handPill', { n: state.handNumber })}</span>`;
+    `<span class="pill">🏆 ${state.tricksWon[myTeam]}–${state.tricksWon[1 - myTeam]}</span>` +
+    `<span class="pill">⭐ ${state.score[myTeam]}–${state.score[1 - myTeam]}/${state.rules.matchTarget}</span>` +
+    `<span class="pill">#${state.handNumber}</span>`;
   }
 
   // Status line — the turn banner covers whose turn it is, so this only
@@ -3289,7 +3415,7 @@ function renderGame() {
   $('statusLine').textContent = status;
   $('noticeLine').textContent = (autoPlayFlash && Date.now() < autoPlayFlash.until)
     ? (autoPlayFlash.key ? t(autoPlayFlash.key, autoPlayFlash.params) : autoPlayFlash.text)
-    : translateServerText(state.notice || '');
+    : '';
 
   // Turn banner — clear whose turn it is. No seconds here any more: the
   // countdown lives as a ring around the current player's seat box (see the
@@ -3297,18 +3423,18 @@ function renderGame() {
   const banner = $('turnBanner');
   if (state.status === 'playing' && state.turnSeat === you) {
     banner.className = 'mine';
-    banner.textContent = state.gameType==='seep' ? '▶ YOUR TURN — tap your card, then Throw / Combine / Collect' : t('yourTurn');
+    banner.textContent = '▶ YOUR TURN';
   } else if (state.status === 'playing' && state.turnSeat != null) {
     banner.className = 'theirs';
-    banner.textContent = t('playersTurn', { name: seatName(state.turnSeat) });
+    banner.textContent = '▶ ' + seatName(state.turnSeat);
   } else if (state.status === 'bid') {
     banner.className = state.turnSeat === you ? 'mine' : 'theirs';
-    banner.textContent = state.turnSeat === you ? 'Your bid — pick 9 to 13' : seatName(state.turnSeat) + ' is bidding…';
+    banner.textContent = state.turnSeat === you ? '📣 9–13 ?' : '📣 ' + seatName(state.turnSeat) + '…';
   } else if (state.status === 'trump') {
     banner.className = state.trumpChooserSeat === you ? 'mine' : 'theirs';
     banner.textContent = state.trumpChooserSeat === you
-      ? t('yourCall')
-      : t('choosingTrump', { name: seatName(state.trumpChooserSeat) });
+      ? '♠♥♦♣ ?'
+      : '♠♥♦♣ ' + seatName(state.trumpChooserSeat) + '…';
   } else {
     banner.className = '';
     banner.textContent = '';
@@ -3319,30 +3445,30 @@ function renderGame() {
   const tcClass = ['tc-bottom', 'tc-left', 'tc-top', 'tc-right'];
   // Big Rang suit emblem in the centre of the table, behind played cards.
   let html = state.gameType==='bhabhi'
-    ? `<div class="rang-emblem"><div class="emblem-suit">😅</div><div class="emblem-label">Bhabhi · follow suit, thulla picks up</div></div>`
+    ? `<div class="rang-emblem"><div class="emblem-suit">😅</div></div>`
     : state.gameType==='seep'
     ? '' /* floor cards fill the centre — no emblem */
     : state.trumpSuit
     ? `<div class="rang-emblem${isRed(state.trumpSuit) ? ' red' : ''}"><div class="emblem-suit">${SUIT_SYM[state.trumpSuit]}</div>` +
-      `<div class="emblem-label">${esc(t('rangEmblem', { suit: suitName(state.trumpSuit), name: seatName(state.trumpChooserSeat) }))}</div></div>` +
+`</div>` +
       ['tl','tr','bl','br'].map((c) =>
         `<div class="rang-corner ${c}${isRed(state.trumpSuit) ? ' red' : ''}"><span class="rc-suit">${SUIT_SYM[state.trumpSuit]}</span>${esc(suitName(state.trumpSuit))}</div>`).join('')
-    : `<div class="rang-emblem none"><div class="emblem-suit">♠</div><div class="emblem-label">${esc(t('rangNotChosen'))}</div></div>`;
+    : `<div class="rang-emblem none"><div class="emblem-suit">♠</div></div>`;
   for (let seat = 0; seat < 4; seat++) {
     const s = state.seats[seat];
     if (!s) continue;
     const rel = (seat - you + 4) % 4;
     const isTurn = state.turnSeat === seat || (state.status === 'trump' && state.trumpChooserSeat === seat);
     let badges = '';
-    if (seat === state.dealerSeat) badges += `<span class="badge">${esc(t('dealerBadge'))}</span>`;
+    if (seat === state.dealerSeat) badges += `<span class="badge" title="Dealer">🎴</span>`;
     if (s.isBot) badges += `<span class="badge bot">${esc(t('botBadge'))}</span>`;
     if (!s.connected && !s.isBot) badges += `<span class="badge off">${esc(t('offlineBadge'))}</span>`;
     if (voiceSeats.includes(seat)) badges += '<span class="badge">🎤</span>';
     const tricks = state.tricksWonBySeat ? state.tricksWonBySeat[seat] : 0;
     const countLabel = state.gameType==='bhabhi'
-      ? ((state.safeSeats||[]).includes(seat) ? '✅ Safe' : '😅×'+((state.bhabhiCount||[])[seat]||0))
+      ? ((state.safeSeats||[]).includes(seat) ? '✅' : '😅×'+((state.bhabhiCount||[])[seat]||0))
       : state.gameType==='seep'
-      ? ((state.capturedCounts?state.capturedCounts[seat%2]:0)+' picked')
+      ? ('🏠'+(state.capturedCounts?state.capturedCounts[seat%2]:0))
       : ('🏆 '+tricks);
     const teamCls = s.team === myTeam ? 'team-us' : 'team-them';
     const isDealing = state.status === 'dealing' && state.dealingSeat === seat;
@@ -3350,18 +3476,18 @@ function renderGame() {
     html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''}${isDealing ? ' dealing' : ''}${isTrickWinner ? ' trick-winner' : ''} ${teamCls}${seat !== you ? ' tappable' : ''}" data-seat="${seat}"${seat !== you ? ` title="${esc(t('tapPlayerTitle'))}"` : ''}>` +
       `<div class="avatar">${avatarHTML(s)}${isTurn ? `<span class="seat-count"></span>` : ''}</div>` +
       `<div class="nm">${esc(displayName(s.name))}${seat === you ? esc(t('youSuffix')) : ''}</div>` +
-      `<div class="counts">🂠 ${s.cardCount} · ${countLabel}${badges}</div></div>`;
+      `<div class="counts">🂠${s.cardCount} ${countLabel}${badges}</div></div>`;
   }
   // Seep: floor cards + houses in the centre of the oval table.
   if (state.gameType==='seep') {
     const floorHtml=(state.floor||[]).map((c,i)=>
       `<div class="floor-card${seepSelFloor.has(i)?' sel':''}" data-floor="${i}">${cardHTML(c,true)}</div>`).join('');
     const housesHtml=(state.houses||[]).map((h,i)=>
-      `<div class="house-box${seepSelHouse===i?' sel':''}" data-house="${i}"><span class="hv">${h.value}${h.cemented?' 🔒':''}</span><small>${esc(seatName(h.ownerSeat))}${h.cemented?' · pukka':''}</small><div class="house-cards">${h.cards.map(c=>cardHTML(c,true)).join('')}</div></div>`).join('');
+      `<div class="house-box${seepSelHouse===i?' sel':''}" data-house="${i}"><span class="hv">${h.value}${h.cemented?' 🔒':''}</span><small>${esc(seatName(h.ownerSeat))}</small><div class="house-cards">${h.cards.map(c=>cardHTML(c,true)).join('')}</div></div>`).join('');
     const seepOpening = state.status==='bid' || !!state.seepFirstPlay;
     const floorLabel = seepOpening && (state.floor||[]).length
-      ? `<div class="seep-floor-label">🏠 FLOOR — ${(state.floor||[]).length} cards dealt</div>` : '';
-    html += `<div class="seep-centre${seepOpening?' opening':''}${(floorHtml&&housesHtml)||((state.floor||[]).length+(state.houses||[]).length>6)?' many':''}">${floorLabel}${floorHtml}${housesHtml}${(!floorHtml&&!housesHtml)?'<div class="seep-empty">Floor empty — Seep!</div>':''}</div>`;
+      ? `<div class="seep-floor-label">🏠 ${(state.floor||[]).length}</div>` : '';
+    html += `<div class="seep-centre${seepOpening?' opening':''}${(floorHtml&&housesHtml)||((state.floor||[]).length+(state.houses||[]).length>6)?' many':''}">${floorLabel}${floorHtml}${housesHtml}${(!floorHtml&&!housesHtml)?'<div class="seep-empty">🏠 SEEP!</div>':''}</div>`;
   }
   // Gold ring on the card currently winning the trick.
   const winSeat = currentTrickWinnerSeat();
@@ -3446,23 +3572,23 @@ function renderGame() {
     const canThrow = v!=null && !canCollect && (!isFirst||v===state.bidValue);
     let hint;
     if (state.status==='bid') hint='';
-    else if (!mySeepTurn) hint = state.status==='playing' ? seatName(state.turnSeat)+' is playing…' : '';
-    else if (!selCard) hint='👇 Tap your card below';
+    else if (!mySeepTurn) hint = state.status==='playing' ? '▶ '+seatName(state.turnSeat) : '';
+    else if (!selCard) hint='👇 🃏';
     else {
-      hint=srank(v)+' selected';
-      if (selFloorIdx.length) hint+=' · floor '+selSum;
-      if (selHouse) hint+=' · house '+selHouse.value;
+      hint=srank(v);
+      if (selFloorIdx.length) hint+=' + '+selSum;
+      if (selHouse) hint+=' 🏠'+selHouse.value;
       if (canCollect) hint+=' — Collect! ✅';
       else if (canCombine) hint+=' — Combine to '+combineTo+' ✅';
-      else if (isFirst&&v!==state.bidValue) hint+=' — first play must use your call '+state.bidValue;
-      else if (selFloorIdx.length||selHouse) hint+=' — tap floor cards to make 9–13, or Throw';
-      else hint+=' — Throw, or tap floor cards to Combine';
+      else if (isFirst&&v!==state.bidValue) hint+=' — 📣 '+state.bidValue;
+      else if (selFloorIdx.length||selHouse) hint+=' — 9–13 ?';
+      else hint+=' — 👆🏠 ?';
     }
     seepEl.innerHTML =
       `<div id="seepHint">${esc(hint)}</div><div class="seep-btns">`+
-      `<button type="button" class="seep-btn throw" data-seep-act="throw" ${canThrow?'':'disabled'}>Throw<small>ਸੁੱਟੋ · फेंको</small></button>`+
-      `<button type="button" class="seep-btn combine" data-seep-act="combine" ${canCombine?'':'disabled'}>Combine${combineTo?' '+combineTo:''}<small>ਜੋੜੋ · जोड़ो</small></button>`+
-      `<button type="button" class="seep-btn collect" data-seep-act="collect" ${canCollect?'':'disabled'}>Collect<small>ਚੁੱਕੋ · उठाओ</small></button></div>`;
+      `<button type="button" class="seep-btn throw" data-seep-act="throw" ${canThrow?'':'disabled'}>Throw<small>ਸੁੱਟੋ</small></button>`+
+      `<button type="button" class="seep-btn combine" data-seep-act="combine" ${canCombine?'':'disabled'}>Combine${combineTo?' '+combineTo:''}<small>ਜੋੜੋ</small></button>`+
+      `<button type="button" class="seep-btn collect" data-seep-act="collect" ${canCollect?'':'disabled'}>Collect<small>ਚੁੱਕੋ</small></button></div>`;
     seepEl.querySelectorAll('[data-seep-act]').forEach(b=>b.addEventListener('click',()=>{
       if(!selCard) return;
       const act=b.dataset.seepAct;
@@ -3477,14 +3603,14 @@ function renderGame() {
     if (state.status==='bid' && state.turnSeat===you) {
       bidEl.classList.remove('hidden');
       const held=new Set((state.yourHand||[]).map(c=>c.rank===14?1:c.rank));
-      bidEl.innerHTML='<div style="font-weight:800;font-size:20px">Your call — you must hold that card</div>'+
+      bidEl.innerHTML='<div style="font-weight:800;font-size:22px">📣 ?</div>'+
         [9,10,11,12,13].map(v2=>`<button type="button" class="bidbtn" data-bid="${v2}" ${held.has(v2)?'':'disabled'}>${v2===11?'J':v2===12?'Q':v2===13?'K':v2}</button>`).join('');
       bidEl.querySelectorAll('[data-bid]').forEach(b=>b.addEventListener('click',()=>{
         socket.emit('chooseBid',{value:parseInt(b.dataset.bid,10)},ackError);
       }));
     } else if (state.status==='bid') {
       bidEl.classList.remove('hidden');
-      bidEl.innerHTML=`<div style="font-weight:800;font-size:19px">${esc(seatName(state.turnSeat))} is calling 9–13…</div>`;
+      bidEl.innerHTML=`<div style="font-weight:800;font-size:20px">📣 ${esc(seatName(state.turnSeat))}…</div>`;
     } else bidEl.classList.add('hidden');
   } else { seepEl.classList.add('hidden'); bidEl.classList.add('hidden'); }
 
@@ -3510,11 +3636,7 @@ function renderGame() {
   if (!myTurn) selectedCard = null;
   if (selectedCard && !isLegal(selectedCard)) selectedCard = null;
   const handCards = displayHand(state.yourHand || []);
-  $('myHandLabel').textContent = t('yourCardsCount', { n: handCards.length }) +
-    (state.gameType==='seep' ? ' — tap one card'
-    : iChoose ? t('handChoose')
-      : (myTurn ? t('handPlay')
-      : (state.status === 'dealing' ? t('handDealing') : t('handArrange'))));
+  $('myHandLabel').textContent = '🃏 ' + handCards.length + (myTurn || iChoose ? ' 👇' : '');
   // Face-down backs for the rest of the current deal round (5 / 9 / 13).
   const roundTarget = handCards.length < 5 ? 5 : handCards.length < 9 ? 9 : 13;
   const backs = (state.gameType==='court' && (state.status === 'trump' || state.status === 'dealing'))
