@@ -916,6 +916,12 @@
     align-items:center;justify-content:center;align-content:center}
   .seep-empty{background:rgba(0,0,0,.5);border:2px solid rgba(245,197,66,.7);color:var(--gold);
     font-size:20px;font-weight:900;padding:10px 18px;border-radius:24px;text-align:center}
+  /* Opening floor label: the 4 dealt floor cards, named big so they
+     cannot be missed before the bidder's first play. */
+  .seep-floor-label{flex-basis:100%;text-align:center;background:rgba(0,0,0,.55);
+    border:2px solid #f5c542;color:#fde68a;font-size:18px;font-weight:900;
+    padding:5px 12px;border-radius:20px;letter-spacing:.4px}
+  .seep-centre.opening .floor-card{filter:drop-shadow(0 0 10px rgba(245,197,66,.85))}
   .floor-card{cursor:pointer;border-radius:12px;padding:3px}
   .floor-card .pcard.small{width:62px;height:88px}
   .floor-card .pcard.small .idx b{font-size:19px}
@@ -3352,7 +3358,10 @@ function renderGame() {
       `<div class="floor-card${seepSelFloor.has(i)?' sel':''}" data-floor="${i}">${cardHTML(c,true)}</div>`).join('');
     const housesHtml=(state.houses||[]).map((h,i)=>
       `<div class="house-box${seepSelHouse===i?' sel':''}" data-house="${i}"><span class="hv">${h.value}${h.cemented?' 🔒':''}</span><small>${esc(seatName(h.ownerSeat))}${h.cemented?' · pukka':''}</small><div class="house-cards">${h.cards.map(c=>cardHTML(c,true)).join('')}</div></div>`).join('');
-    html += `<div class="seep-centre${(floorHtml&&housesHtml)||((state.floor||[]).length+(state.houses||[]).length>6)?' many':''}">${floorHtml}${housesHtml}${(!floorHtml&&!housesHtml)?'<div class="seep-empty">Floor empty — Seep!</div>':''}</div>`;
+    const seepOpening = state.status==='bid' || !!state.seepFirstPlay;
+    const floorLabel = seepOpening && (state.floor||[]).length
+      ? `<div class="seep-floor-label">🏠 FLOOR — ${(state.floor||[]).length} cards dealt</div>` : '';
+    html += `<div class="seep-centre${seepOpening?' opening':''}${(floorHtml&&housesHtml)||((state.floor||[]).length+(state.houses||[]).length>6)?' many':''}">${floorLabel}${floorHtml}${housesHtml}${(!floorHtml&&!housesHtml)?'<div class="seep-empty">Floor empty — Seep!</div>':''}</div>`;
   }
   // Gold ring on the card currently winning the trick.
   const winSeat = currentTrickWinnerSeat();
