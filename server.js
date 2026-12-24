@@ -188,6 +188,7 @@ function publicState(table, forSeat) {
   const spectator = forSeat == null;
   return {
     code: table.code,
+    createdAt: table.createdAt, // unique table id (client rank match key)
     gameType: table.gameType,
     botLevel: table.botLevel || 'beginner',
     visibility: table.visibility || 'private',
