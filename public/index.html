@@ -346,8 +346,16 @@
   body.card-modern .pcard.small .idx b { font-size: 15px; }
   body.card-modern .pcard.small .idx i { font-size: 13px; }
 
-  #myHandWrap { margin-top: 2px; }
+  #myHandWrap { margin-top: 2px; position: relative; }
+  #handBar { display: flex; align-items: center; justify-content: center; gap: 12px; }
   #myHandLabel { font-size: 11.5px; opacity: .85; margin-bottom: 2px; text-align: center; }
+  /* v15 big SORT toggle: flip hand low→high / high→low, one tap */
+  #sortBtn { min-width: 92px; min-height: 46px; padding: 6px 14px; margin: 0;
+    border-radius: 14px; border: 3px solid #fff3c4; cursor: pointer;
+    background: linear-gradient(180deg,#ffe98a,#f5c542 55%,#d99a16); color: #231a00;
+    font-size: 19px; font-weight: 900; letter-spacing: .3px; white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(0,0,0,.5); touch-action: manipulation; }
+  #sortBtn:active { transform: scale(.96); }
   #myHand {
     display: flex; padding: 20px 2px 4px;
     justify-content: center;
@@ -1289,8 +1297,17 @@
     .tc-bottom{bottom:max(66px,calc(50% - 92px))}
     .tc-left{left:max(122px,calc(50% - 96px))}
     .tc-right{right:max(122px,calc(50% - 96px))}
-    .seep-centre{width:min(47%,480px);max-height:calc(100% - 138px);gap:8px}
-    .seep-centre.many{width:min(54%,540px);gap:6px}
+    /* v15: floor stays in the free band between seats — width leaves
+       118px each side for left/right seats, one row (nowrap, cards
+       shrink) so nothing wraps onto the top/bottom seats. Opening
+       label wraps above its 4 cards only. */
+    .seep-centre{width:min(560px,calc(100% - 236px));max-height:calc(100% - 136px);
+      gap:7px;flex-wrap:nowrap}
+    .seep-centre.many{width:min(600px,calc(100% - 236px));gap:6px}
+    .seep-centre.opening{flex-wrap:wrap}
+    .seep-centre .floor-card{flex:0 1 58px;min-width:0}
+    .seep-centre .floor-card .pcard.small{width:100%}
+    .seep-centre .house-box{flex:0 1 82px;min-width:0;overflow:hidden}
     .floor-card{padding:3px}
     .floor-card .pcard.small{width:52px;height:74px}
     .floor-card .pcard.small .idx b{font-size:19px}
@@ -1317,6 +1334,8 @@
     /* compact hand strip, still big tappable cards */
     #myHandWrap{margin:0}
     #myHandLabel{display:none}
+    #handBar{position:absolute;left:8px;bottom:38px;z-index:66}
+    #sortBtn{min-width:88px;min-height:52px;font-size:20px;padding:6px 12px}
     #myHand{padding:11px 2px 2px}
     #myHand .pcard{width:54px;height:74px;margin-left:-26px}
     #myHand .pcard:first-child{margin-left:0}
@@ -1520,7 +1539,11 @@
     <div id="bidPick" class="hidden"></div>
 
     <div id="myHandWrap">
-      <div id="myHandLabel" data-i18n="yourCards">Your cards</div>
+      <div id="handBar">
+        <div id="myHandLabel" data-i18n="yourCards">Your cards</div>
+        <button type="button" id="sortBtn" title="Sort cards low to high / high to low"
+          aria-label="Sort cards low to high / high to low">⇅ Sort ↑</button>
+      </div>
       <div id="myHand"></div>
     </div>
 
@@ -1800,6 +1823,8 @@ const I18N = {
   "handPlay": " — tap to lift, tap again to play · drag ↔ to arrange",
   "handDealing": " — dealing…",
   "handArrange": " · drag ↔ to arrange",
+  "sortCards": "Sort",
+  "sortCardsTitle": "Sort cards low to high / high to low",
   "yourTeamWinsMatch": "🏆 Your team wins the match!",
   "matchOverOther": "Match over — other team wins",
   "rematchSame": "🔁 Rematch — same table",
@@ -2051,6 +2076,8 @@ const I18N = {
   "handPlay": " — ਚੁੱਕਣ ਲਈ ਦਬਾਓ, ਦੁਬਾਰਾ ਦਬਾ ਕੇ ਖੇਡੋ · ਸਜਾਉਣ ਲਈ ↔ ਖਿੱਚੋ",
   "handDealing": " — ਵੰਡ ਰਹੇ ਹਨ…",
   "handArrange": " · ਸਜਾਉਣ ਲਈ ↔ ਖਿੱਚੋ",
+  "sortCards": "ਸਜਾਓ",
+  "sortCardsTitle": "ਪੱਤੇ ਛੋਟੇ ਤੋਂ ਵੱਡੇ / ਵੱਡੇ ਤੋਂ ਛੋਟੇ ਸਜਾਓ",
   "yourTeamWinsMatch": "🏆 ਤੁਹਾਡੀ ਟੀਮ ਮੈਚ ਜਿੱਤ ਗਈ!",
   "matchOverOther": "ਮੈਚ ਖ਼ਤਮ — ਦੂਜੀ ਟੀਮ ਜਿੱਤੀ",
   "rematchSame": "🔁 ਦੁਬਾਰਾ ਮੈਚ — ਉਹੀ ਮੇਜ਼",
@@ -2302,6 +2329,8 @@ const I18N = {
   "handPlay": " — उठाने के लिए दबाएँ, दोबारा दबाकर खेलें · सजाने के लिए ↔ खींचें",
   "handDealing": " — बाँट रहे हैं…",
   "handArrange": " · सजाने के लिए ↔ खींचें",
+  "sortCards": "सजाएँ",
+  "sortCardsTitle": "पत्ते छोटे से बड़े / बड़े से छोटे सजाएँ",
   "yourTeamWinsMatch": "🏆 आपकी टीम मैच जीत गई!",
   "matchOverOther": "मैच ख़त्म — दूसरी टीम जीती",
   "rematchSame": "🔁 दोबारा मैच — वही मेज़",
@@ -2631,6 +2660,12 @@ document.querySelectorAll('[data-friend-slot]').forEach(b=>b.addEventListener('c
   const j = $('joinCard'); if (j) j.scrollIntoView({ behavior:'smooth', block:'center' });
 }));
 syncPlayerChip();
+$('sortBtn').addEventListener('click', () => {
+  sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+  localStorage.setItem('cp_sortDir', sortDir);
+  manualOrder = null; // sort wins over manual drag order until next drag
+  if (state) renderGame();
+});
 let myName = localStorage.getItem('cp_name') || '';
 let lastCode = localStorage.getItem('cp_code') || '';
 let selectedCard = null; // {suit, rank} currently lifted in hand
@@ -2638,13 +2673,22 @@ let lastAutoPlayTs = 0; // last timeout auto-play we've already flashed
 let lastAutoTrumpTs = 0; // last timeout trump auto-pick we've already flashed
 let prevHandKeys = new Set(); // card keys shown last render — new arrivals animate in
 let prevHandKey = ''; // match:hand — reset deal animation + manual order each hand
-// Manual card arranging: cards arrive sorted by suit/rank (server order).
-// Drag a card sideways to put it where you want; that order then sticks
-// for the whole hand, and later-dealt cards append at the end.
+// Manual card arranging: drag a card sideways to put it where you want;
+// that order then sticks for the whole hand (later-dealt cards append),
+// until the SORT toggle is tapped again.
+// v15 SORT toggle: ascending = low→high (suit S,H,C,D, then rank 2→A),
+// descending = exact reverse (high→low). Remembered on this device.
 let manualOrder = null; // array of card keys, once the player rearranges
+let sortDir = localStorage.getItem('cp_sortDir') === 'desc' ? 'desc' : 'asc';
 const cardKey = (c) => c.suit + c.rank;
+const SUIT_SORT = { S: 0, H: 1, C: 2, D: 3 };
+function sortedHand(cards) {
+  const dir = sortDir === 'desc' ? -1 : 1;
+  return cards.slice().sort((a, b) =>
+    dir * ((SUIT_SORT[a.suit] - SUIT_SORT[b.suit]) || (a.rank - b.rank)));
+}
 function displayHand(cards) {
-  if (!manualOrder) return cards; // default: sorted as dealt by the server
+  if (!manualOrder) return sortedHand(cards);
   const byKey = new Map(cards.map((c) => [cardKey(c), c]));
   const ordered = manualOrder.filter((k) => byKey.has(k)).map((k) => byKey.get(k));
   const seen = new Set(ordered.map(cardKey));
@@ -4341,6 +4385,13 @@ function renderGame() {
   if (selectedCard && !isLegal(selectedCard)) selectedCard = null;
   const handCards = displayHand(state.yourHand || []);
   $('myHandLabel').textContent = spectator ? '👁 Watching — hands hidden' : '🃏 ' + handCards.length + (myTurn || iChoose ? ' 👇' : '');
+  const sortBtn = $('sortBtn');
+  if (sortBtn) {
+    sortBtn.textContent = '⇅ ' + t('sortCards') + (sortDir === 'asc' ? ' ↑' : ' ↓');
+    sortBtn.title = t('sortCardsTitle');
+    sortBtn.setAttribute('aria-label', t('sortCardsTitle'));
+    sortBtn.setAttribute('aria-pressed', sortDir === 'desc' ? 'true' : 'false');
+  }
   $('myHandWrap').style.display = spectator ? 'none' : '';
   // Face-down backs for the rest of the current deal round (5 / 9 / 13).
   const roundTarget = handCards.length < 5 ? 5 : handCards.length < 9 ? 9 : 13;
