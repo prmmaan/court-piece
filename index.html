@@ -2938,6 +2938,135 @@
     #mlStage .perim-right{padding-bottom:6px}
   }
 
+  /* ===== v37 exact-reference lobby repair =====
+     Rotated portrait local size is appRoot 100dvh x 100dvw. The stage
+     must use 100% of that local box (not max-height:100dvh, which is
+     the portrait height). Navy only: legacy emerald radial blob,
+     ::before oval and ribbons are fully disabled. */
+  #screen-home{min-width:0;min-height:0}
+  #mlStage{width:100%;height:100%;max-width:none;max-height:none;min-width:0;min-height:0;
+    padding:10px 12px;gap:8px;border:none;border-radius:0;box-shadow:none;
+    grid-template-columns:164px minmax(0,1fr) 208px;
+    grid-template-rows:44px minmax(0,1fr) 44px;
+    background:
+      radial-gradient(ellipse 52% 62% at 50% 42%,rgba(37,64,140,.42),transparent 68%),
+      radial-gradient(ellipse 34% 30% at 50% 0%,rgba(212,175,55,.14),transparent 70%),
+      linear-gradient(180deg,#07122e 0%,#050b1d 58%,#040817 100%)}
+  #mlStage::before,#mlStage::after{content:none !important;display:none !important}
+  #mlStage .ml-ribbon{display:none !important}
+  #mlStage > *:not(.lobby-panel){min-width:0;min-height:0;position:relative;z-index:1}
+  /* player pill: normal reference width, name + rank only */
+  #mlStage .perim-player{width:min(292px,100%);max-width:292px;height:44px;
+    padding:3px 14px 3px 4px;gap:9px;flex:none}
+  #mlStage .perim-player .ml-ava{width:36px;height:36px;flex:0 0 36px}
+  #mlStage .perim-player .hud-ptext{flex:1 1 auto;min-width:0}
+  #mlStage .perim-player .ml-pname{max-width:none;font-size:15px}
+  #mlStage .perim-player .ml-lv{font-size:12px}
+  #mlStage .perim-player .ml-lv i,#mlStage .perim-player #regionChip{display:none !important}
+  #mlStage .perim-icons{gap:8px}
+  #mlStage .perim-icon{width:36px;height:36px;min-height:36px;flex:0 0 36px}
+  /* left rail: wide horizontal pills like reference */
+  #mlStage .perim-left{justify-content:center;gap:8px}
+  #mlStage .perim-left > button,#mlStage .perim-left .play-rejoin{
+    flex:0 0 46px;height:46px;width:100%}
+  #mlStage .rail-btn{flex-direction:row;justify-content:flex-start;gap:9px;
+    padding:5px 12px;border-radius:13px;text-align:left}
+  #mlStage .rail-btn .ic{width:20px;height:20px;flex:0 0 20px}
+  #mlStage .rail-btn .ha-name{font-size:14px;letter-spacing:0;text-transform:none;
+    text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mlStage .perim-left .play-rejoin{padding:0;border:none;background:none}
+  #mlStage .perim-left .play-rejoin > span{display:none !important}
+  #mlStage .perim-left #rejoinBtn{width:100%;height:46px;min-height:46px;flex:none;
+    padding:4px 10px;border-radius:13px;font-size:14px;line-height:1.15;
+    white-space:normal;text-align:center}
+  /* centre ace */
+  #mlStage .perim-centre{gap:3px;padding:0 4px}
+  #mlStage .perim-title{font-size:14px;letter-spacing:2.6px}
+  #mlStage .perim-emblem{height:108px;max-height:118px;flex:0 1 auto}
+  #mlStage .ace-emblem .ace-rank{font-size:40px}
+  #mlStage .ace-emblem .ace-suit .ic{width:36px;height:36px}
+  #mlStage .perim-mode-name{font-size:25px}
+  #mlStage .perim-tagline{font-size:12.5px;letter-spacing:1.2px}
+  #mlStage #homeErrorTop{min-height:14px;font-size:11.5px}
+  /* right launch */
+  #mlStage .perim-right{justify-content:center;gap:9px;padding-bottom:0}
+  #mlStage .mode-switcher{flex-basis:50px;height:50px}
+  #mlStage #findMatchBtn{flex-basis:54px;height:54px}
+  #mlStage #shopBtn{flex-basis:42px;height:42px}
+  /* bottom */
+  #mlStage .perim-bottom{gap:8px}
+  #mlStage .bottom-tab,#mlStage #rankCardHome{height:44px;font-size:13px}
+  /* Local landscape height <=350: landscape max-height, or rotated
+     portrait where local height = viewport width. */
+  @media (max-height:350px), (orientation:portrait) and (max-width:350px){
+    #mlStage{padding:7px 10px;gap:6px;
+      grid-template-columns:148px minmax(0,1fr) 188px;
+      grid-template-rows:40px minmax(0,1fr) 40px}
+    #mlStage .perim-player{height:40px;width:min(264px,100%)}
+    #mlStage .perim-player .ml-ava{width:32px;height:32px;flex-basis:32px}
+    #mlStage .perim-icon{width:33px;height:33px;min-height:33px;flex-basis:33px}
+    #mlStage .perim-left{gap:6px}
+    #mlStage .perim-left > button,#mlStage .perim-left .play-rejoin,
+    #mlStage .perim-left #rejoinBtn{flex-basis:41px;height:41px;min-height:41px}
+    #mlStage .rail-btn{padding:4px 9px;gap:7px}
+    #mlStage .rail-btn .ha-name{font-size:12.5px}
+    #mlStage .perim-title{font-size:12px}
+    #mlStage .perim-emblem{height:82px}
+    #mlStage .ace-emblem .ace-rank{font-size:31px}
+    #mlStage .ace-emblem .ace-suit .ic{width:28px;height:28px}
+    #mlStage .perim-mode-name{font-size:21px}
+    #mlStage .perim-tagline{font-size:11px}
+    #mlStage .mode-switcher{flex-basis:44px;height:44px}
+    #mlStage #findMatchBtn{flex-basis:47px;height:47px}
+    #mlStage #shopBtn{flex-basis:38px;height:38px}
+    #mlStage .bottom-tab,#mlStage #rankCardHome{height:40px;font-size:12px}
+  }
+  /* Local landscape width <=700 (rotated: viewport height). */
+  @media (orientation:landscape) and (max-width:700px),
+         (orientation:portrait) and (max-height:700px){
+    #mlStage{grid-template-columns:142px minmax(0,1fr) 180px}
+    #mlStage .perim-title{letter-spacing:1.6px}
+  }
+
+  /* ===== v37 rewards: Season Pass / Daily / Rewarded Video =====
+     Centre duplicate title removed; rewards row takes its space.
+     Gold pill = REAL rank pts (never spent, no fake coins). */
+  #mlStage .perim-title{display:none !important}
+  #mlStage .rewards-row{display:flex;align-items:center;justify-content:center;gap:6px;
+    width:100%;max-width:430px;flex:0 0 34px}
+  #mlStage .pts-pill{flex:0 0 auto;display:flex;align-items:center;gap:5px;height:30px;
+    padding:0 11px;border-radius:999px;font-size:13px;font-weight:1000;color:#231a00;
+    background:linear-gradient(180deg,#ffe98a,#f5c542 60%,#d99a16);
+    border:1.5px solid #fff3c4;box-shadow:0 6px 16px rgba(245,197,66,.35);white-space:nowrap}
+  #mlStage .pts-pill .ic{width:15px;height:15px;color:#231a00}
+  #mlStage .reward-btn{position:relative;flex:1 1 0;min-width:0;height:30px;margin:0;
+    padding:0 6px;border-radius:999px;cursor:pointer;display:flex;align-items:center;
+    justify-content:center;gap:5px;font-size:11.5px;font-weight:1000;color:#ffe98a;
+    background:rgba(6,11,28,.62);border:1.5px solid rgba(245,197,66,.65);white-space:nowrap}
+  #mlStage .reward-btn .ic{width:15px;height:15px;color:var(--gold);flex:0 0 auto}
+  #mlStage .reward-btn .rw-dot{display:none;position:absolute;top:-3px;right:-2px;
+    width:10px;height:10px;border-radius:50%;background:#f43f5e;border:2px solid #fff}
+  #mlStage .reward-btn.claimable .rw-dot{display:block}
+  #mlStage .perim-emblem{height:96px}
+  #rewardsPanel{background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(245,197,66,.18),transparent 60%),
+    linear-gradient(180deg,#0a1736,#050b1d)}
+  .rw-tabs{display:flex;gap:8px;padding:0 14px}
+  .rw-tab{flex:1;height:42px;margin:0;border-radius:12px;cursor:pointer;font-size:14px;
+    font-weight:1000;color:#ffe98a;background:rgba(6,11,28,.62);
+    border:1.5px solid rgba(245,197,66,.55)}
+  .rw-tab.sel{background:linear-gradient(180deg,#ffe98a,#f5c542);color:#231a00;border-color:#fff3c4}
+  .rw-body{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 16px}
+  .rw-body h3{margin:4px 0 8px;color:#ffe98a;font-family:Georgia,serif}
+  .rw-note{font-size:13px;line-height:1.45;opacity:.92;margin:8px 0}
+  .rw-soon{text-align:center;padding:22px 14px;border:1.5px dashed rgba(245,197,66,.65);
+    border-radius:16px;background:rgba(6,11,28,.5)}
+  .rw-soon .big{font-family:Georgia,serif;font-size:24px;font-weight:900;color:#ffe98a}
+  @media (max-height:350px), (orientation:portrait) and (max-width:350px){
+    #mlStage .rewards-row{flex-basis:30px;gap:5px}
+    #mlStage .pts-pill,#mlStage .reward-btn{height:27px;font-size:10.5px}
+    #mlStage .perim-emblem{height:74px}
+  }
+
 </style>
 </head>
 <body>
@@ -3021,7 +3150,12 @@
         </button>
       </nav>
       <div class="perim-centre">
-        <div class="perim-title">COURT PIECE • RANG</div>
+        <div class="rewards-row" aria-label="Rewards">
+          <span class="pts-pill" id="rankPtsPill" title="Your real rank points — unlocks, never spent"><svg class="ic"><use href="#ic-trophy"/></svg><span id="rankPtsText">0 pts</span></span>
+          <button type="button" class="reward-btn" id="seasonPassBtn" title="Season Pass"><svg class="ic"><use href="#ic-medal"/></svg><span>Season</span><span class="rw-dot" aria-hidden="true"></span></button>
+          <button type="button" class="reward-btn" id="dailyLoginBtn" title="Daily Login"><svg class="ic"><use href="#ic-gift"/></svg><span>Daily</span><span class="rw-dot" aria-hidden="true"></span></button>
+          <button type="button" class="reward-btn" id="rewardedVideoBtn" title="Rewarded Video — coming soon"><svg class="ic"><use href="#ic-eye"/></svg><span>Video</span></button>
+        </div>
         <div class="perim-emblem" id="heroTrick" aria-hidden="true"></div>
         <div class="perim-mode-name" id="heroTitle">Court Piece</div>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
@@ -3176,6 +3310,18 @@
             <div class="lg-list" id="lgList"></div>
           </div>
         </div>
+      </div>
+      <!-- REWARDS: Season Pass / Daily Login / Rewarded Video -->
+      <div id="rewardsPanel" class="lobby-panel hidden" role="dialog" aria-label="Rewards">
+        <div class="panel-head"><h2><svg class="ic ic-gold"><use href="#ic-gift"/></svg> Rewards</h2>
+          <span class="pts-pill" style="display:flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;font-size:13px;font-weight:1000;color:#231a00;background:linear-gradient(180deg,#ffe98a,#f5c542);border:1.5px solid #fff3c4"><span id="rankPtsText2">0 pts</span></span>
+          <button type="button" class="panel-close" data-close-panel="rewardsPanel" aria-label="Close">✕</button></div>
+        <div class="rw-tabs" role="tablist">
+          <button type="button" class="rw-tab" data-rw-tab="season">Season Pass</button>
+          <button type="button" class="rw-tab" data-rw-tab="daily">Daily Login</button>
+          <button type="button" class="rw-tab" data-rw-tab="video">Rewarded Video</button>
+        </div>
+        <div class="rw-body" id="rewardsBody"></div>
       </div>
     </div>
     <div id="homeSheet" class="hidden" role="dialog" aria-label="Profile">
@@ -3417,7 +3563,7 @@ const $ = (id) => document.getElementById(id);
    or under prefers-reduced-motion. A panel over the lobby freezes
    the hero shuffle to a static premium frame. Any tap resumes. */
 const REDUCED_MQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-const PANEL_IDS = ['modePanel','playPanel','rulesPanel','shopPanel','leaguesPanel',
+const PANEL_IDS = ['modePanel','playPanel','rulesPanel','shopPanel','leaguesPanel','rewardsPanel',
   'homeSheet','learnSheet','settingsSheet','chatSheet','voiceSheet','playerMenu','historyOverlay'];
 let batterySaver = false, userIdle = false, idleTimer = null;
 function anyPanelOpen() {
@@ -4546,6 +4692,8 @@ function renderRank() {
   const chip = $('rankChipText');
   if (chip) chip.textContent = `${r.leagueName} · ${myRank.points} pts`;
   const bar = $('rankChipBar'); if (bar) bar.style.width = Math.round(r.prog * 100) + '%';
+  const pill = $('rankPtsText'); if (pill) pill.textContent = myRank.points + ' pts';
+  const pill2 = $('rankPtsText2'); if (pill2) pill2.textContent = myRank.points + ' rank pts';
 }
 // Matches we actually played in this session (joining at matchEnd or
 // spectating never earns/loses rank).
@@ -5081,6 +5229,62 @@ function pfSeasonHTML() {
   return `<h3>🏆 Season progress — ${esc(myProfile.season.id)} · ${pts} pts</h3>` +
     `<div class="pf-note">Win matches (+25 season pts) and claim daily rewards to move along the free season track.</div>` + rows;
 }
+function pfClaimDaily() {
+  myProfile = pfLoad();
+  if (myProfile.daily.last === pfToday()) return false;
+  const reward = PF_DAILY[myProfile.daily.claimed % 7];
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+  const yStr = yesterday.getFullYear() + '-' + String(yesterday.getMonth() + 1).padStart(2, '0') + '-' + String(yesterday.getDate()).padStart(2, '0');
+  myProfile.daily.streak = myProfile.daily.last === yStr ? (myProfile.daily.streak || 0) + 1 : 1;
+  myProfile.daily.last = pfToday(); myProfile.daily.claimed++;
+  if (reward.pts) myProfile.season.pts += reward.pts;
+  if (reward.item) pfGrant(reward.item);
+  pfSave(); return true;
+}
+function pfClaimSeason(at) {
+  myProfile = pfLoad();
+  const r = PF_SEASON.find((x) => x.at === at);
+  if (!r || myProfile.season.pts < r.at || myProfile.season.claimed.includes(r.at)) return false;
+  myProfile.season.claimed.push(r.at); pfGrant(r.item); pfSave(); return true;
+}
+// v37 Rewards panel: real daily/season claims (same data as Profile),
+// rewarded video honest coming-soon (no fake ad, no fake reward).
+let rwTab = 'season';
+function syncRewardsUI() {
+  myProfile = pfLoad();
+  const dailyBtn = $('dailyLoginBtn'), seasonBtn = $('seasonPassBtn');
+  if (dailyBtn) dailyBtn.classList.toggle('claimable', myProfile.daily.last !== pfToday());
+  if (seasonBtn) seasonBtn.classList.toggle('claimable',
+    PF_SEASON.some((r) => myProfile.season.pts >= r.at && !myProfile.season.claimed.includes(r.at)));
+  renderRank();
+}
+function renderRewards() {
+  const body = $('rewardsBody'); if (!body) return;
+  myProfile = pfLoad(); pfSave();
+  document.querySelectorAll('[data-rw-tab]').forEach((b) =>
+    b.classList.toggle('sel', b.dataset.rwTab === rwTab));
+  if (rwTab === 'daily') {
+    body.innerHTML = pfDailyHTML().replace('id="pfDailyClaim"', 'id="rwDailyClaim"');
+    const dc = $('rwDailyClaim');
+    if (dc) dc.addEventListener('click', () => { pfClaimDaily(); renderRewards(); syncRewardsUI(); });
+  } else if (rwTab === 'video') {
+    body.innerHTML = `<div class="rw-soon"><div class="big">🎬 Rewarded Video</div>` +
+      `<div class="rw-note">Coming soon — ads are not live yet, so there is no video to watch and no reward to claim today. When it launches, watching a short video will earn a real bonus (extra daily reward / name change).</div>` +
+      `<button type="button" class="btn-ghost" disabled>Coming soon</button></div>`;
+  } else {
+    body.innerHTML = pfSeasonHTML() +
+      `<div class="rw-note">This is the <b>free Season Pass track</b> — real unlocks at 25 / 75 / 150 / 300 season pts. A premium pass is coming later; nothing to buy yet, no fake coins. Your gold pill shows real rank pts (${myRank.points}), earned by winning (+25) and never spent.</div>`;
+    body.querySelectorAll('[data-pf-season]').forEach((b) =>
+      b.addEventListener('click', () => { pfClaimSeason(parseInt(b.dataset.pfSeason, 10)); renderRewards(); syncRewardsUI(); }));
+  }
+}
+function openRewards(tab) {
+  rwTab = tab || 'season';
+  closeLobbyPanels(); closeHomeSheet();
+  renderRewards();
+  $('rewardsPanel').classList.remove('hidden');
+  refreshAnimState();
+}
 function renderProfile() {
   const tabs = $('pfTabs'), box = $('pfContent');
   if (!tabs || !box) return;
@@ -5168,25 +5372,9 @@ function renderProfile() {
       }));
   }
   const dc = $('pfDailyClaim');
-  if (dc) dc.addEventListener('click', () => {
-    myProfile = pfLoad();
-    if (myProfile.daily.last === pfToday()) { renderProfile(); return; }
-    const reward = PF_DAILY[myProfile.daily.claimed % 7];
-    const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
-    const yStr = yesterday.getFullYear() + '-' + String(yesterday.getMonth() + 1).padStart(2, '0') + '-' + String(yesterday.getDate()).padStart(2, '0');
-    myProfile.daily.streak = myProfile.daily.last === yStr ? (myProfile.daily.streak || 0) + 1 : 1;
-    myProfile.daily.last = pfToday(); myProfile.daily.claimed++;
-    if (reward.pts) myProfile.season.pts += reward.pts;
-    if (reward.item) pfGrant(reward.item);
-    pfSave(); renderProfile();
-  });
+  if (dc) dc.addEventListener('click', () => { pfClaimDaily(); renderProfile(); syncRewardsUI(); });
   box.querySelectorAll('[data-pf-season]').forEach((b) =>
-    b.addEventListener('click', () => {
-      myProfile = pfLoad();
-      const r = PF_SEASON.find((x) => x.at === parseInt(b.dataset.pfSeason, 10));
-      if (!r || myProfile.season.pts < r.at || myProfile.season.claimed.includes(r.at)) return;
-      myProfile.season.claimed.push(r.at); pfGrant(r.item); pfSave(); renderProfile();
-    }));
+    b.addEventListener('click', () => { pfClaimSeason(parseInt(b.dataset.pfSeason, 10)); renderProfile(); syncRewardsUI(); }));
 }
 
 // ===== v22 Leagues panel: your league/division, region picker +
@@ -6671,7 +6859,7 @@ const GAME_RULES = {
   },
 };
 function closeLobbyPanels() {
-  ['playPanel', 'rulesPanel', 'shopPanel', 'leaguesPanel'].forEach((id) => { const el = $(id); if (el) el.classList.add('hidden'); });
+  ['playPanel', 'rulesPanel', 'shopPanel', 'leaguesPanel', 'rewardsPanel'].forEach((id) => { const el = $(id); if (el) el.classList.add('hidden'); });
 }
 function showPlayView(view) {
   const priv = view === 'private' || view === 'create' || view === 'join' || view === 'choices' || !view;
@@ -8497,6 +8685,12 @@ $('homeLeaguesBtn').addEventListener('click', () => $('rankCardHome').click());
 $('homeRulesBtn').addEventListener('click', () => openRules(selectedGame));
 $('homeStatsBtn').addEventListener('click', () => { pfTab = 'achievements'; openHomeSheet('nameBox'); });
 $('homeDeckBtn').addEventListener('click', () => { shopCat = 'deck'; openShop(); });
+$('seasonPassBtn').addEventListener('click', () => openRewards('season'));
+$('dailyLoginBtn').addEventListener('click', () => openRewards('daily'));
+$('rewardedVideoBtn').addEventListener('click', () => openRewards('video'));
+document.querySelectorAll('[data-rw-tab]').forEach((b) =>
+  b.addEventListener('click', () => { rwTab = b.dataset.rwTab; renderRewards(); }));
+syncRewardsUI();
 updateModeSwitcher(selectedGame);
 $('playBackBtn').addEventListener('click', () => $('playPanel').classList.add('hidden'));
 $('settingsCloseBtn').addEventListener('click', () => $('settingsSheet').classList.add('hidden'));
