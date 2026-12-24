@@ -2774,6 +2774,170 @@
     .ml-stage.has-rejoin .ml-bottom{flex-basis:34px}
     .ml-stage.has-rejoin .ml-bottom #rankCardHome{height:34px}
   }
+  /* ===== v36 perimeter HUD lobby (Mobile Legends style, zero overlap) =====
+     Strict grid: 84px left rail | open centre | 155px right launch,
+     rows 40px top HUD / 1fr / 44px bottom nav. Nothing absolute in the
+     lobby flow (modals only); rejoin is a left-rail item that shrinks
+     its siblings via flex, so it can never cover another control.
+     Bounds: 844x390 main row 274 · rotated ~750x360 main 244 ·
+     667x320 main 204. Left rail max 4 items (Practice/Private/Rejoin/
+     Watch) flex-share main row. Centre emblem height
+     min(118px,30dvh,30dvw) so rotated portrait shrinks too. */
+  #mlStage{height:100%;max-height:100dvh;overflow:hidden;box-sizing:border-box;
+    display:grid;padding:8px;gap:8px;
+    grid-template-columns:84px minmax(0,1fr) 155px;
+    grid-template-rows:40px minmax(0,1fr) 44px;
+    grid-template-areas:"player player icons" "left centre right" "bottom bottom bottom"}
+  #mlStage .ml-ribbon{display:none}
+  #mlStage .perim-player{grid-area:player;justify-self:start;align-self:center;
+    width:min(262px,100%);height:40px;max-width:262px;margin:0;padding:2px 12px 2px 2px;
+    display:flex;align-items:center;gap:8px;border-radius:999px;cursor:pointer;
+    color:var(--ivory);background:rgba(6,11,28,.55);border:1.5px solid var(--glass-line);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16)}
+  #mlStage .perim-player .ml-ava{width:34px;height:34px;flex:0 0 34px;font-size:19px;
+    border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;
+    color:var(--gold);background:radial-gradient(circle at 50% 32%,#1d3a2a,var(--emerald2));
+    border:2px solid rgba(245,197,66,.8)}
+  #mlStage .perim-player .ml-ava img{width:100%;height:100%;object-fit:cover}
+  #mlStage .perim-player .ml-ava .ic{width:19px;height:19px}
+  #mlStage .perim-player .hud-ptext{min-width:0;flex:1;text-align:left}
+  #mlStage .perim-player .ml-pname{display:block;font-size:15px;font-weight:1000;line-height:1.1;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mlStage .perim-player .ml-lv{display:flex;align-items:center;gap:6px;font-size:11px;
+    font-weight:900;color:#ffe98a;white-space:nowrap;line-height:1.15}
+  #mlStage .perim-player .ml-lv i{display:block;flex:0 1 44px;min-width:16px;height:5px;
+    border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+  #mlStage .perim-player .ml-lv i b{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#b8860b,#ffe98a)}
+  #mlStage .perim-player .ml-edit{color:var(--gold);display:flex}
+  #mlStage .perim-player .ml-edit .ic{width:14px;height:14px}
+  #mlStage .perim-icons{grid-area:icons;justify-self:end;align-self:center;
+    display:flex;gap:8px;align-items:center}
+  #mlStage .perim-icon{width:32px;height:32px;min-height:32px;flex:0 0 32px;margin:0;padding:0;
+    border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;
+    color:var(--ivory);background:rgba(6,11,28,.55);border:1.5px solid var(--glass-line);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  #mlStage .perim-icon .ic{width:17px;height:17px;color:var(--gold)}
+  #mlStage .perim-icon.muted{color:#fca5a5;border-color:rgba(252,165,165,.65)}
+  #mlStage .perim-icon.muted .ic{color:#fca5a5}
+  /* left rail */
+  #mlStage .perim-left{grid-area:left;min-height:0;display:flex;flex-direction:column;gap:6px}
+  #mlStage .perim-left > button,#mlStage .perim-left .play-rejoin{
+    grid-area:auto;flex:1 1 0;min-height:0;width:100%;margin:0}
+  #mlStage .rail-btn{height:auto;padding:4px 2px;border-radius:14px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    color:var(--ivory);background:rgba(6,11,28,.5);border:1.5px solid var(--glass-line);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 6px 16px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.14)}
+  #mlStage .rail-btn .ic{width:21px;height:21px;color:var(--gold)}
+  #mlStage .rail-btn .ha-name{font-size:11px;font-weight:1000;letter-spacing:.3px;
+    text-transform:uppercase;text-align:center;line-height:1.12;white-space:normal}
+  #mlStage .rail-btn .ha-sub{display:none}
+  #mlStage .rail-btn.practice{border-style:dashed}
+  #mlStage .perim-left .play-rejoin{position:relative;left:auto;bottom:auto;transform:none;
+    display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:3px;
+    padding:5px 4px;border-radius:14px;box-sizing:border-box;
+    background:rgba(6,11,28,.5);border:1.5px dashed rgba(245,197,66,.7)}
+  #mlStage .perim-left .play-rejoin > span{font-size:9.5px;font-weight:1000;letter-spacing:.6px;
+    text-transform:uppercase;text-align:center;color:#ffe98a;line-height:1.1}
+  #mlStage .perim-left #rejoinBtn{flex:1 1 auto;min-height:0;height:auto;margin:0;padding:3px 2px;
+    border-radius:10px;font-size:11px;font-weight:1000;line-height:1.15;white-space:normal;
+    word-break:break-word}
+  /* centre: open, emblem + mode name + tagline, nothing underneath */
+  #mlStage .perim-centre{grid-area:centre;min-width:0;min-height:0;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    text-align:center}
+  #mlStage .perim-title{font-family:Georgia,'Times New Roman',serif;font-size:15px;font-weight:900;
+    letter-spacing:3px;white-space:nowrap;line-height:1.15;
+    background:linear-gradient(180deg,#fff6d8,#f5c542 55%,#b8860b);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.65))}
+  #mlStage .perim-emblem{height:min(118px,30dvh,30dvw);max-height:150px;flex:0 1 auto;
+    display:flex;align-items:center;justify-content:center}
+  #mlStage .ace-emblem{height:100%;aspect-ratio:5/7;border-radius:10px;position:relative;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    color:#14213d;background:linear-gradient(160deg,#fffdf4,#f3ead2 70%,#e7d9b8);
+    border:2px solid #d4af37;box-shadow:0 14px 30px rgba(0,0,0,.55),
+      inset 0 0 0 4px rgba(212,175,55,.35),0 0 34px rgba(245,197,66,.35)}
+  #mlStage .ace-emblem .ace-rank{font-family:Georgia,serif;font-weight:900;line-height:1;
+    font-size:min(44px,11dvh,11dvw)}
+  #mlStage .ace-emblem .ace-suit{display:flex;color:#14213d}
+  #mlStage .ace-emblem .ace-suit .ic{width:min(40px,10dvh,10dvw);height:min(40px,10dvh,10dvw)}
+  #mlStage .ace-emblem.red{color:#b91c1c}#mlStage .ace-emblem.red .ace-suit{color:#b91c1c}
+  #mlStage .ace-emblem .ace-corner{position:absolute;top:5px;left:7px;font-family:Georgia,serif;
+    font-weight:900;font-size:14px;line-height:1}
+  #mlStage .perim-mode-name{font-family:Georgia,'Times New Roman',serif;font-size:26px;
+    font-weight:900;line-height:1.1;color:var(--ivory);white-space:nowrap;
+    text-shadow:0 3px 8px rgba(0,0,0,.7)}
+  #mlStage .perim-tagline{font-size:13px;font-weight:900;letter-spacing:1.6px;
+    text-transform:uppercase;color:#ffe98a;white-space:nowrap;line-height:1.2}
+  #mlStage #homeErrorTop{position:relative;left:auto;bottom:auto;transform:none;margin:0;
+    min-height:16px;font-size:12px;line-height:1.3;max-width:100%;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* right launch column */
+  #mlStage .perim-right{grid-area:right;min-height:0;display:flex;flex-direction:column;
+    justify-content:flex-end;gap:8px;padding-bottom:14px;box-sizing:border-box}
+  #mlStage .mode-switcher{flex:0 0 48px;height:48px;display:flex;align-items:stretch;
+    border-radius:14px;overflow:hidden;background:rgba(6,11,28,.55);
+    border:1.5px solid var(--glass-line);backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);box-shadow:0 6px 16px rgba(0,0,0,.4)}
+  #mlStage .mode-arrow{flex:0 0 30px;width:30px;margin:0;padding:0;border:none;cursor:pointer;
+    background:rgba(255,255,255,.06);color:#ffe98a;font-size:19px;font-weight:1000;
+    display:flex;align-items:center;justify-content:center}
+  #mlStage .mode-current{flex:1 1 auto;min-width:0;margin:0;padding:2px 0;border:none;cursor:pointer;
+    background:none;color:var(--ivory);display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:0;line-height:1.12}
+  #mlStage .mode-current small{font-size:9px;font-weight:1000;letter-spacing:2.4px;color:#ffe98a}
+  #mlStage .mode-current .mode-name-row{display:flex;align-items:center;gap:5px;max-width:100%}
+  #mlStage .mode-current .mode-ic{display:flex;color:var(--gold)}
+  #mlStage .mode-current .mode-ic .ic{width:16px;height:16px}
+  #mlStage .mode-current .mode-name{font-size:14.5px;font-weight:1000;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  #mlStage #findMatchBtn{grid-area:auto;flex:0 0 48px;height:48px;width:100%;margin:0;
+    border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+    padding:4px 8px;color:#231a00;border:2px solid #fff3c4;
+    background:linear-gradient(180deg,#ffe98a,#f5c542 60%,#d99a16);
+    box-shadow:0 10px 24px rgba(245,197,66,.4),inset 0 1px 0 #fff}
+  #mlStage #findMatchBtn .ic{width:22px;height:22px;color:#231a00}
+  #mlStage #findMatchBtn .ha-name{font-size:16.5px;font-weight:1000;letter-spacing:.6px;
+    text-transform:uppercase;white-space:nowrap;line-height:1.1}
+  #mlStage #findMatchBtn .ha-sub{display:none}
+  #mlStage #shopBtn{grid-area:auto;flex:0 0 44px;height:44px;width:100%;margin:0;padding:4px 8px;
+    border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;
+    font-size:14px;font-weight:1000;letter-spacing:1px;color:#ffe98a;
+    background:rgba(6,11,28,.55);border:1.5px solid rgba(245,197,66,.7);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  #mlStage #shopBtn .ic{width:18px;height:18px;color:var(--gold)}
+  /* bottom nav 44px */
+  #mlStage .perim-bottom{grid-area:bottom;height:44px;display:flex;gap:8px;min-width:0}
+  #mlStage .perim-bottom > *{flex:1 1 0;min-width:0;margin:0}
+  #mlStage .bottom-tab{height:44px;padding:3px 4px;border-radius:12px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    font-size:12px;font-weight:1000;letter-spacing:.8px;text-transform:uppercase;
+    color:var(--ivory);background:rgba(6,11,28,.55);border:1.5px solid var(--glass-line);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  #mlStage .bottom-tab .ic{width:17px;height:17px;color:var(--gold);flex:0 0 auto}
+  #mlStage .bottom-tab > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mlStage #rankCardHome{height:44px;padding:3px 4px;border-radius:12px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+    background:rgba(6,11,28,.55);border:1.5px solid var(--glass-line);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  #mlStage #rankCardHome .rk-bar,#mlStage #rankCardHome .lg-strip-sub{display:none}
+  #mlStage #rankCardHome .lg-strip-top{display:flex;align-items:center;justify-content:center;gap:7px;
+    font-size:12px;font-weight:1000;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
+  #mlStage #rankCardHome .lg-strip-top .ic{width:17px;height:17px;color:var(--gold)}
+  #mlStage #rankCardHome .lg-strip-top > span:last-child{display:none}
+  #mlStage #rankCardHome .lg-k{display:flex;align-items:center;gap:7px}
+  /* hidden legacy mode carousel: handlers/IDs preserved, switcher drives it */
+  #mlStage .mode-carousel{display:none}
+  @media (max-height:340px){
+    #mlStage .perim-mode-name{font-size:22px}
+    #mlStage .perim-title{font-size:13px}
+    #mlStage .rail-btn .ic{width:18px;height:18px}
+    #mlStage .perim-right{padding-bottom:6px}
+  }
+
 </style>
 </head>
 <body>
@@ -2826,85 +2990,94 @@
   <section id="screen-home">
     <div class="ml-stage" id="mlStage">
       <div class="ml-ribbon r1"></div><div class="ml-ribbon r2"></div>
-      <div class="ml-top hud">
-        <button type="button" class="ml-player" id="mlPlayer" aria-label="Profile" title="Profile · ਪ੍ਰੋਫ਼ਾਈਲ · प्रोफ़ाइल">
-          <span class="ml-ava" id="mlAva"><svg class="ic"><use href="#ic-person"/></svg></span>
-          <span class="hud-ptext"><span class="ml-pname" id="mlPname">Player</span>
-          <span class="ml-lv"><span id="rankChipText">Bronze · 0 pts</span><i><b id="rankChipBar"></b></i><span id="regionChip"></span></span></span>
-          <span class="ml-edit" aria-hidden="true"><svg class="ic"><use href="#ic-edit"/></svg></span>
+      <button type="button" class="ml-player perim-player" id="mlPlayer" aria-label="Profile" title="Profile · ਪ੍ਰੋਫ਼ਾਈਲ · प्रोफ़ाइल">
+        <span class="ml-ava" id="mlAva"><svg class="ic"><use href="#ic-person"/></svg></span>
+        <span class="hud-ptext"><span class="ml-pname" id="mlPname">Player</span>
+        <span class="ml-lv"><span id="rankChipText">Bronze · 0 pts</span><i><b id="rankChipBar"></b></i><span id="regionChip"></span></span></span>
+        <span class="ml-edit" aria-hidden="true"><svg class="ic"><use href="#ic-edit"/></svg></span>
+      </button>
+      <div class="perim-icons">
+        <button type="button" class="perim-icon" id="homeLeaguesBtn" aria-label="Leagues" title="Leagues"><svg class="ic"><use href="#ic-trophy"/></svg></button>
+        <button type="button" class="perim-icon" id="homeSoundBtn" aria-label="Sound on/off" title="Sound on/off"><svg class="ic"><use href="#ic-speaker"/></svg></button>
+        <button type="button" class="perim-icon" id="homeSettingsBtn" aria-label="Settings"><svg class="ic"><use href="#ic-gear"/></svg></button>
+      </div>
+      <nav class="perim-left" aria-label="Play options">
+        <button type="button" class="rail-btn practice" id="practiceBtn">
+          <svg class="ic"><use href="#ic-bot"/></svg>
+          <span class="ha-name" data-v18="practice">Practice vs AI</span>
+          <span class="ha-sub" data-v18="practiceSub">You + 3 bots · starts now</span>
         </button>
-        <div class="hud-emblem" aria-hidden="true">
-          <span class="hud-emblem-main"><svg class="ic ic-gold"><use href="#ic-spade"/></svg>COURT PIECE <em>•</em> RANG<svg class="ic ic-gold"><use href="#ic-crown"/></svg></span>
-          <span class="hud-emblem-sub" id="heroTitle">Court Piece</span>
+        <button type="button" class="rail-btn private" id="friendsBtn">
+          <svg class="ic"><use href="#ic-users"/></svg>
+          <span class="ha-name">Private Table</span>
+          <span class="ha-sub">Create · enter code</span>
+        </button>
+        <div class="play-rejoin" id="rejoinBox" style="display:none">
+          <span data-i18n="backToTable">Back to your table</span>
+          <button class="btn-gold" id="rejoinBtn" data-i18n="rejoinPlain">Rejoin table</button>
         </div>
-        <div class="ml-utils">
-          <button type="button" id="shopBtn" aria-label="Shop"><svg class="ic"><use href="#ic-bag"/></svg><span>SHOP</span><span class="shop-shimmer" aria-hidden="true"></span></button>
-          <button type="button" id="homeSoundBtn" aria-label="Sound on/off" title="Sound on/off"><svg class="ic"><use href="#ic-speaker"/></svg></button>
-          <button type="button" id="homeSettingsBtn" aria-label="Settings"><svg class="ic"><use href="#ic-gear"/></svg></button>
+        <button type="button" class="rail-btn watch" id="publicChoiceBtn" aria-label="Public tables — watch live" title="Public tables · Watch live">
+          <svg class="ic"><use href="#ic-eye"/></svg><span class="ha-name">Watch Live</span>
+        </button>
+      </nav>
+      <div class="perim-centre">
+        <div class="perim-title">COURT PIECE • RANG</div>
+        <div class="perim-emblem" id="heroTrick" aria-hidden="true"></div>
+        <div class="perim-mode-name" id="heroTitle">Court Piece</div>
+        <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
+        <div class="error" id="homeErrorTop"></div>
+      </div>
+      <div class="perim-right">
+        <div class="mode-switcher" role="group" aria-label="Choose game mode">
+          <button type="button" class="mode-arrow" id="modePrevBtn" aria-label="Previous mode">‹</button>
+          <button type="button" class="mode-current" id="modeCurrentBtn" aria-label="Change game mode">
+            <small>MODE</small>
+            <span class="mode-name-row"><span class="mode-ic" id="modeSwitchIcon"><svg class="ic"><use href="#ic-spade"/></svg></span><span class="mode-name" id="modeSwitchName">Court Piece</span></span>
+          </button>
+          <button type="button" class="mode-arrow" id="modeNextBtn" aria-label="Next mode">›</button>
         </div>
-      </div>
-      <div class="ml-hero">
-        <div class="hero-glow" aria-hidden="true"></div>
-        <div class="hero-ring" aria-hidden="true"></div>
-        <div id="heroTrick" aria-hidden="true"></div>
-        <div id="heroTrickLabel"></div>
-      </div>
-      <div class="mode-carousel" id="homeModes" role="radiogroup" aria-label="Choose game">
-        <article class="home-mode sel" data-mode-card="court">
-          <button type="button" class="home-mode-main" data-home-game="court" aria-label="Court Piece">
-            <span class="hm-suit"><svg class="ic"><use href="#ic-spade"/></svg></span>
-            <span class="hm-name">Court Piece</span>
-            <span class="hm-tag">Rang • Partners</span>
-          </button>
-          <button type="button" class="hm-info" data-home-rules="court" aria-label="Court Piece rules and tricks"><svg class="ic"><use href="#ic-info"/></svg></button>
-          <span class="hm-check" aria-hidden="true"><svg class="ic"><use href="#ic-check"/></svg></span>
-        </article>
-        <article class="home-mode" data-mode-card="bhabhi">
-          <button type="button" class="home-mode-main" data-home-game="bhabhi" aria-label="Bhabhi">
-            <span class="hm-suit"><svg class="ic"><use href="#ic-diamond"/></svg></span>
-            <span class="hm-name">Bhabhi</span>
-            <span class="hm-tag">Thulla • Last One Loses</span>
-          </button>
-          <button type="button" class="hm-info" data-home-rules="bhabhi" aria-label="Bhabhi rules and tricks"><svg class="ic"><use href="#ic-info"/></svg></button>
-          <span class="hm-check" aria-hidden="true"><svg class="ic"><use href="#ic-check"/></svg></span>
-        </article>
-        <article class="home-mode" data-mode-card="seep">
-          <button type="button" class="home-mode-main" data-home-game="seep" aria-label="Seep">
-            <span class="hm-suit"><svg class="ic"><use href="#ic-house"/></svg></span>
-            <span class="hm-name">Seep</span>
-            <span class="hm-tag">Houses • Partners</span>
-          </button>
-          <button type="button" class="hm-info" data-home-rules="seep" aria-label="Seep rules and tricks"><svg class="ic"><use href="#ic-info"/></svg></button>
-          <span class="hm-check" aria-hidden="true"><svg class="ic"><use href="#ic-check"/></svg></span>
-        </article>
-      </div>
-      <div class="play-rejoin" id="rejoinBox" style="display:none">
-        <span data-i18n="backToTable">Back to your table</span>
-        <button class="btn-gold" id="rejoinBtn" data-i18n="rejoinPlain">Rejoin table</button>
-      </div>
-      <div class="home-actions">
         <button type="button" class="home-action primary" id="findMatchBtn">
           <svg class="ic"><use href="#ic-globe"/></svg>
           <span class="ha-text"><span class="ha-name" data-v18="findMatch">Find Match</span>
           <span class="ha-sub">Public · live tables</span></span>
         </button>
-        <button type="button" class="home-action watch" id="publicChoiceBtn" aria-label="Public tables — watch live" title="Public tables · Watch live">
-          <svg class="ic"><use href="#ic-eye"/></svg><span>Watch</span>
-        </button>
-        <button type="button" class="home-action private" id="friendsBtn">
-          <svg class="ic"><use href="#ic-users"/></svg>
-          <span class="ha-text"><span class="ha-name">Private Table</span>
-          <span class="ha-sub">Create · enter code</span></span>
-        </button>
-        <button type="button" class="home-action practice" id="practiceBtn">
-          <svg class="ic"><use href="#ic-bot"/></svg>
-          <span class="ha-text"><span class="ha-name" data-v18="practice">Practice vs AI</span>
-          <span class="ha-sub" data-v18="practiceSub">You + 3 bots · starts now</span></span>
-        </button>
+        <button type="button" id="shopBtn" aria-label="Royal Shop"><svg class="ic"><use href="#ic-bag"/></svg><span>ROYAL SHOP</span><span class="shop-shimmer" aria-hidden="true"></span></button>
       </div>
-      <div class="ml-bottom">
+      <nav class="perim-bottom" aria-label="Lobby">
         <div class="rank-card rank-slim" id="rankCardHome" role="button" tabindex="0" aria-label="Leagues and leaderboards" title="Leagues"></div>
-      </div><!-- /.ml-bottom -->
+        <button type="button" class="bottom-tab" id="homeRulesBtn" aria-label="Rules and tricks"><svg class="ic"><use href="#ic-book"/></svg><span>Rules</span></button>
+        <button type="button" class="bottom-tab" id="homeStatsBtn" aria-label="Stats and achievements"><svg class="ic"><use href="#ic-medal"/></svg><span>Stats</span></button>
+        <button type="button" class="bottom-tab" id="homeDeckBtn" aria-label="Card decks shop"><svg class="ic"><use href="#ic-cards"/></svg><span>Deck</span></button>
+      </nav>
+      <div class="mode-carousel" id="homeModes" role="radiogroup" aria-label="Choose game" aria-hidden="true">
+        <article class="home-mode sel" data-mode-card="court">
+          <button type="button" class="home-mode-main" data-home-game="court" tabindex="-1" aria-label="Court Piece">
+            <span class="hm-suit"><svg class="ic"><use href="#ic-spade"/></svg></span>
+            <span class="hm-name">Court Piece</span>
+            <span class="hm-tag">Rang • Partners</span>
+          </button>
+          <button type="button" class="hm-info" data-home-rules="court" tabindex="-1" aria-label="Court Piece rules and tricks"><svg class="ic"><use href="#ic-info"/></svg></button>
+          <span class="hm-check" aria-hidden="true"><svg class="ic"><use href="#ic-check"/></svg></span>
+        </article>
+        <article class="home-mode" data-mode-card="bhabhi">
+          <button type="button" class="home-mode-main" data-home-game="bhabhi" tabindex="-1" aria-label="Bhabhi">
+            <span class="hm-suit"><svg class="ic"><use href="#ic-diamond"/></svg></span>
+            <span class="hm-name">Bhabhi</span>
+            <span class="hm-tag">Thulla • Last One Loses</span>
+          </button>
+          <button type="button" class="hm-info" data-home-rules="bhabhi" tabindex="-1" aria-label="Bhabhi rules and tricks"><svg class="ic"><use href="#ic-info"/></svg></button>
+          <span class="hm-check" aria-hidden="true"><svg class="ic"><use href="#ic-check"/></svg></span>
+        </article>
+        <article class="home-mode" data-mode-card="seep">
+          <button type="button" class="home-mode-main" data-home-game="seep" tabindex="-1" aria-label="Seep">
+            <span class="hm-suit"><svg class="ic"><use href="#ic-house"/></svg></span>
+            <span class="hm-name">Seep</span>
+            <span class="hm-tag">Houses • Partners</span>
+          </button>
+          <button type="button" class="hm-info" data-home-rules="seep" tabindex="-1" aria-label="Seep rules and tricks"><svg class="ic"><use href="#ic-info"/></svg></button>
+          <span class="hm-check" aria-hidden="true"><svg class="ic"><use href="#ic-check"/></svg></span>
+        </article>
+      </div>
       <!-- PRIVATE split modal: Create (left) | Enter code (right);
            PUBLIC live tables view. Landscape, inside the stage. -->
       <div id="playPanel" class="lobby-panel hidden" role="dialog" aria-label="Private table">
@@ -3004,7 +3177,6 @@
           </div>
         </div>
       </div>
-      <div class="error" id="homeErrorTop"></div>
     </div>
     <div id="homeSheet" class="hidden" role="dialog" aria-label="Profile">
       <div class="hs-head">
@@ -4206,8 +4378,22 @@ function selectGame(g) {
     : GAME_SHORT[g] + ': own rules — tap Create table, share the code.';
   $('appTitle').textContent = GAME_NAMES[g];
   if ($('heroTitle')) $('heroTitle').textContent = GAME_SHORT[g];
+  if (typeof updateModeSwitcher === 'function') updateModeSwitcher(g);
   if (typeof heroTrickForMode === 'function') heroTrickForMode(g);
   if (typeof applyLookForMode === 'function') applyLookForMode(g);
+}
+const MODE_ORDER = ['court', 'bhabhi', 'seep'];
+const MODE_ICON = { court: 'ic-spade', bhabhi: 'ic-diamond', seep: 'ic-house' };
+function updateModeSwitcher(g) {
+  const name = $('modeSwitchName'), ic = $('modeSwitchIcon');
+  if (name) name.textContent = GAME_SHORT[g] || g;
+  if (ic) ic.innerHTML = '<svg class="ic"><use href="#' + (MODE_ICON[g] || 'ic-spade') + '"/></svg>';
+  const lab = $('heroTrickLabel');
+  if (lab) lab.textContent = GAME_SUB[g] || '';
+}
+function cycleMode(dir) {
+  const i = MODE_ORDER.indexOf(selectedGame);
+  selectGame(MODE_ORDER[(i + dir + MODE_ORDER.length) % MODE_ORDER.length]);
 }
 // ---------- v14 RANK progression (replaces easy/hard picker) ----------
 // Win a match +25, lose -15. Tiers Bronze->Silver->Gold->Platinum->
@@ -6525,12 +6711,16 @@ function renderLobbyV18() {
 // Governor stops the cycle when hidden/idle/panel-open/not in lobby.
 let heroTrickIdx = 0, heroTimer = null, heroResting = false;
 function showHeroTrick() {
+  // v36: centre is a static royal ace emblem (perimeter HUD, open centre,
+  // zero battery). In-game shuffle/dealing animation is untouched.
   const wrap = $('heroTrick'); if (!wrap) return;
   wrap.classList.remove('resting'); heroResting = false;
-  wrap.innerHTML = deck27HTML();
-  animateDeck27(wrap.querySelector('.deck27'), 3, 1200);
+  const icon = MODE_ICON[selectedGame] || 'ic-spade';
+  wrap.innerHTML = '<div class="ace-emblem' + (selectedGame === 'bhabhi' ? ' red' : '') + '">' +
+    '<span class="ace-corner">A</span><span class="ace-rank">A</span>' +
+    '<span class="ace-suit"><svg class="ic"><use href="#' + icon + '"/></svg></span></div>';
   const lab = $('heroTrickLabel');
-  if (lab) lab.textContent = '🎴 ' + trickText(TRICKS[0].name);
+  if (lab) lab.textContent = GAME_SUB[selectedGame] || '';
 }
 function heroTrickForMode(g) {
   heroTrickIdx = 0; // v27: same centre-deck riffle for every mode
@@ -6539,9 +6729,8 @@ function heroTrickForMode(g) {
 }
 function stopHeroCycle() { clearTimeout(heroTimer); heroTimer = null; }
 function scheduleHeroCycle(delay) {
-  if (heroTimer || animPaused() || reducedMotion() || anyPanelOpen() ||
-      !document.body.classList.contains('on-home')) return;
-  heroTimer = setTimeout(heroStep, delay == null ? 4000 : delay);
+  // v36: static emblem — no lobby animation cycle (battery).
+  return;
 }
 function heroStep() {
   heroTimer = null;
@@ -8300,6 +8489,15 @@ document.querySelectorAll('#dealerSeg button').forEach((b) =>
   }));
 $('createTableBtn').addEventListener('click', createFriendsTable);
 $('publicChoiceBtn').addEventListener('click', () => openPlayPanel('public'));
+// v36 perimeter HUD: new buttons delegate to existing handlers/panels.
+$('modePrevBtn').addEventListener('click', () => cycleMode(-1));
+$('modeNextBtn').addEventListener('click', () => cycleMode(1));
+$('modeCurrentBtn').addEventListener('click', () => cycleMode(1));
+$('homeLeaguesBtn').addEventListener('click', () => $('rankCardHome').click());
+$('homeRulesBtn').addEventListener('click', () => openRules(selectedGame));
+$('homeStatsBtn').addEventListener('click', () => { pfTab = 'achievements'; openHomeSheet('nameBox'); });
+$('homeDeckBtn').addEventListener('click', () => { shopCat = 'deck'; openShop(); });
+updateModeSwitcher(selectedGame);
 $('playBackBtn').addEventListener('click', () => $('playPanel').classList.add('hidden'));
 $('settingsCloseBtn').addEventListener('click', () => $('settingsSheet').classList.add('hidden'));
 
