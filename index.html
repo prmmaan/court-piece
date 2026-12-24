@@ -1961,9 +1961,99 @@
     justify-content:center;align-items:center;padding:0}
   @media (prefers-reduced-motion: reduce){
     .d27-half,.d27-card{display:none}}
+
+  /* ===== v28: deduped icons + premium home sheet =====
+     Only 👤 Profile + ⚙️ Settings top-right. Sheet = compact
+     landscape panel inside stage bounds: 844x390 -> inset10 =>
+     824x370; head48 + rejoin0/52 + pane rest; panes 2 cols,
+     everything visible, no scroll, no native dropdowns. */
+  #screen-home{position:relative}
+  #homeSheet{position:absolute;inset:10px;left:10px;right:10px;top:10px;bottom:10px;
+    transform:none;width:auto;max-height:none;overflow:hidden;z-index:60;
+    display:flex;flex-direction:column;padding:12px 16px;border-radius:20px;
+    background:linear-gradient(180deg,rgba(24,10,58,.98),rgba(10,16,48,.98));
+    border:2px solid rgba(245,197,66,.75);
+    box-shadow:0 18px 50px rgba(0,0,0,.7),inset 0 0 60px rgba(88,28,135,.35)}
+  #homeSheet.hidden{display:none}
+  .hs-head{flex:0 0 48px;display:flex;align-items:center;gap:12px}
+  .hs-tabs{display:flex;gap:8px;flex:1;min-width:0}
+  .hs-tab{flex:1;width:auto;margin:0;min-height:46px;border-radius:13px;
+    font-size:18px;font-weight:900;color:#fff;cursor:pointer;
+    background:rgba(0,0,0,.42);border:1.5px solid rgba(245,197,66,.55)}
+  .hs-tab.sel{background:linear-gradient(180deg,#ffe98a,#f5c542);color:#231a00;border-color:#fff3c4}
+  #homeSheetClose{position:static;float:none;flex:0 0 46px;width:46px;height:46px;margin:0;
+    border-radius:50%;font-size:19px;font-weight:900;color:#231a00;background:var(--gold)}
+  .hs-rejoin{flex:0 0 auto;display:flex;align-items:center;gap:12px;margin-top:8px;
+    padding:6px 6px 6px 16px;border-radius:14px;font-weight:900;font-size:16px;
+    background:rgba(245,197,66,.14);border:1.5px solid rgba(245,197,66,.7)}
+  .hs-rejoin button{flex:1;width:auto;margin:0;min-height:42px;font-size:17px;font-weight:900;border-radius:11px}
+  .hs-pane{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+  .hs-pane.hidden{display:none}
+  .hs-col{min-width:0;min-height:0;overflow:hidden;padding:12px 14px;border-radius:16px;
+    background:linear-gradient(180deg,rgba(49,46,129,.75),rgba(15,23,42,.85));
+    border:1.5px solid rgba(245,197,66,.45)}
+  .hs-col h2{margin:2px 0 10px;font-size:19px;color:var(--gold)}
+  .hs-col .hint{font-size:12.5px}
+  .hs-label{font-size:13px;font-weight:800;opacity:.9;margin:8px 0 6px}
+  .hs-col input[type="text"]{padding:11px 12px;font-size:17px;border-radius:11px;
+    background:rgba(0,0,0,.45);border:1.5px solid rgba(245,197,66,.55)}
+  .hs-col .lang-row button{min-height:46px;font-size:16px;font-weight:900;border-radius:11px}
+  .hs-col .avatar-row{gap:7px}
+  .hs-picbtns{display:flex;gap:8px;margin-top:10px}
+  .hs-picbtns button{flex:1;width:auto;margin:0;min-height:46px;font-size:15px;font-weight:900;border-radius:11px}
+  .seg{display:flex;gap:7px}
+  .seg button{flex:1;width:auto;margin:0;min-height:48px;padding:6px 4px;border-radius:12px;
+    font-size:16px;font-weight:900;color:#fff;cursor:pointer;
+    background:rgba(0,0,0,.45);border:1.5px solid rgba(245,197,66,.5)}
+  .seg button.sel{background:linear-gradient(180deg,#ffe98a,#f5c542);color:#231a00;border-color:#fff3c4;
+    box-shadow:0 4px 14px rgba(245,197,66,.45)}
+  .seg-col{flex-direction:column}
+  .seg-col button{min-height:38px;font-size:15.5px;text-align:left;padding:6px 14px}
+  .hs-check{display:flex;align-items:center;gap:11px;margin:0 0 10px;padding:11px 12px;
+    border-radius:12px;font-size:15.5px;font-weight:800;cursor:pointer;opacity:1;
+    background:rgba(0,0,0,.4);border:1.5px solid rgba(245,197,66,.45)}
+  .hs-check input{position:absolute;opacity:0;width:1px;height:1px}
+  .hs-box{flex:0 0 28px;width:28px;height:28px;border-radius:8px;position:relative;
+    border:2px solid rgba(245,197,66,.8);background:rgba(0,0,0,.5)}
+  .hs-check input:checked + .hs-box{background:linear-gradient(180deg,#ffe98a,#f5c542)}
+  .hs-check input:checked + .hs-box::after{content:"✓";position:absolute;inset:0;
+    display:flex;align-items:center;justify-content:center;color:#231a00;font-weight:900;font-size:19px}
+  .hs-check input:focus-visible + .hs-box{outline:3px solid #fff;outline-offset:2px}
+  .hs-big{width:100%;margin:8px 0 0;min-height:54px;font-size:19px;font-weight:900;border-radius:13px}
+  .hs-big2{width:100%;margin:8px 0 0;min-height:46px;font-size:16px;font-weight:900;border-radius:12px}
+  #publicList{max-height:104px;overflow-y:auto}
+  #publicList .public-row{padding:7px 10px;margin-top:6px}
+  #publicList .public-row button{min-height:42px;font-size:15px}
+  .hs-col .avatar-btn{width:42px;height:42px;font-size:23px}
+  .hs-col h2{margin-bottom:7px}
+  .play-subrow{flex:0 0 52px;display:flex;gap:10px;margin-top:10px}
+  .play-subrow button{flex:1;width:auto;margin:0;min-height:52px;border-radius:14px;
+    font-size:17px;font-weight:900;color:#fff;cursor:pointer;
+    background:rgba(0,0,0,.45);border:1.5px solid rgba(245,197,66,.65)}
+
+  /* v28 wait countdown + abandon penalty */
+  #waitBox{margin-top:10px;padding:12px;border-radius:14px;text-align:center;
+    background:linear-gradient(180deg,rgba(49,46,129,.85),rgba(15,23,42,.92));
+    border:2px solid rgba(245,197,66,.7)}
+  #waitBox.hidden{display:none}
+  #waitText{font-size:19px;font-weight:900;color:#ffe98a}
+  .wait-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.15);
+    overflow:hidden;margin:8px 0}
+  .wait-bar b{display:block;height:100%;background:linear-gradient(90deg,#f5c542,#ffe98a);
+    border-radius:99px;transition:width .5s linear}
+  .wait-btns{display:flex;gap:8px}
+  .wait-btns button{flex:1;width:auto;margin:0;min-height:48px;font-size:15px;
+    font-weight:900;border-radius:12px}
+  .wait-pen{margin-top:8px;font-size:13.5px;font-weight:700;opacity:.92}
+  #penaltyToast{position:fixed;left:50%;top:16px;transform:translateX(-50%);
+    z-index:200;max-width:92%;padding:13px 20px;border-radius:14px;text-align:center;
+    font-size:17px;font-weight:900;color:#fff;background:linear-gradient(180deg,#991b1b,#7f1d1d);
+    border:2px solid #fca5a5;box-shadow:0 12px 34px rgba(0,0,0,.65)}
+  #penaltyToast.hidden{display:none}
 </style>
 </head>
 <body>
+<div id="penaltyToast" class="hidden" role="alert"></div>
 <div id="appRoot">
 <header>
   <h1 id="appTitle">♠ Court Piece — Rang</h1>
@@ -1984,10 +2074,7 @@
           <div class="ml-lv"><span id="rankChipText">🥉 Bronze</span><i><b id="rankChipBar"></b></i><span id="regionChip"></span></div></div>
         </div>
         <div class="ml-utils">
-          <button type="button" data-open-sheet="nameBox" title="Name · ਨਾਮ · नाम" aria-label="Name">👤</button>
-          <button type="button" data-open-sheet="joinCard" title="Join · ਜੁੜੋ · जुड़ें" aria-label="Join table">🔑</button>
-          <button type="button" data-open-sheet="publicCard" title="Public tables" aria-label="Public tables">🌍</button>
-          <button type="button" id="learnBtn" title="Learn tricks · ਸਿੱਖੋ · सीखें" aria-label="Learn card tricks">🪄</button>
+          <button type="button" data-open-sheet="nameBox" title="Name · ਨਾਮ · नाम" aria-label="Profile">👤</button>
           <button type="button" id="homeSettingsBtn" aria-label="Settings">⚙️</button>
         </div>
       </div>
@@ -2055,6 +2142,11 @@
             <div class="pc-icon">🌍</div><div class="pc-name" data-v18="findMatch">Find Match</div>
             <div class="pc-sub" data-v18="findMatchSub">Public · real players</div></button>
         </div>
+        <div class="play-subrow">
+          <button type="button" id="playJoinBtn">🔑 Join with code</button>
+          <button type="button" id="playPublicBtn">🌍 Public tables · 👁 Watch</button>
+          <button type="button" id="playCreateBtn">♠ Table rules</button>
+        </div>
       </div>
       <!-- Rules per game -->
       <div id="rulesPanel" class="lobby-panel hidden" role="dialog" aria-label="Rules">
@@ -2097,75 +2189,90 @@
       </div>
       <div class="error" id="homeErrorTop"></div>
     </div>
-    <div id="homeSheet" class="hidden" role="dialog" aria-label="More">
-      <button type="button" id="homeSheetClose" aria-label="Close">✕</button>
-    <div class="card-box">
-      <h2 data-i18n="language">Language</h2>
-      <div class="lang-row">
-        <button type="button" class="btn-ghost lang-btn" data-lang="en">English</button>
-        <button type="button" class="btn-ghost lang-btn" data-lang="pa">ਪੰਜਾਬੀ</button>
-        <button type="button" class="btn-ghost lang-btn" data-lang="hi">हिन्दी</button>
+    <div id="homeSheet" class="hidden" role="dialog" aria-label="Profile and tables">
+      <div class="hs-head">
+        <div class="hs-tabs" role="tablist">
+          <button type="button" class="hs-tab sel" data-hs-tab="profile">👤 Profile</button>
+          <button type="button" class="hs-tab" data-hs-tab="create">♠ Create</button>
+          <button type="button" class="hs-tab" data-hs-tab="join">🔑 Join</button>
+        </div>
+        <button type="button" id="homeSheetClose" aria-label="Close">✕</button>
       </div>
-    </div>
-
-    <div class="card-box" id="nameBox">
-      <h2 data-i18n="yourName">Your name</h2>
-      <input type="text" id="nameInput" placeholder="e.g. Paramjit" data-i18n-ph="namePh" maxlength="20" autocomplete="off">
-      <div class="hint" data-i18n="nameHint">Use the same name to rejoin your seat if your phone disconnects.</div>
-    </div>
-
-    <div class="card-box">
-      <h2 data-i18n="yourPicture">Your picture (optional)</h2>
-      <div class="avatar-row" id="avatarRow"></div>
-      <div class="btnrow">
-        <button type="button" class="btn-ghost" id="avatarUploadBtn" data-i18n="uploadPhoto">📷 Upload photo</button>
-        <button type="button" class="btn-ghost" id="avatarNoneBtn" data-i18n="noPicture">No picture</button>
+      <div class="hs-rejoin" id="rejoinBox" style="display:none">
+        <span data-i18n="backToTable">Back to your table</span>
+        <button class="btn-gold" id="rejoinBtn" data-i18n="rejoinPlain">Rejoin table</button>
       </div>
-      <input type="file" id="avatarFile" accept="image/*" class="hidden">
-      <div class="hint" data-i18n="pictureHint">Shown on your seat at the table. Saved on this device.</div>
-    </div>
-
-    <div class="card-box" id="rejoinBox" style="display:none">
-      <h2 data-i18n="backToTable">Back to your table</h2>
-      <button class="btn-gold" id="rejoinBtn" data-i18n="rejoinPlain">Rejoin table</button>
-    </div>
-
-    <div class="card-box">
-      <h2 data-i18n="createTable">Create a table</h2>
-      <div id="courtRules">
-      <label for="targetSel" data-i18n="matchTarget">Match target — first to (points)</label>
-      <select id="targetSel">
-        <option value="5" data-i18n="points5">5 points</option>
-        <option value="7" selected data-i18n="points7">7 points</option>
-        <option value="10" data-i18n="points10">10 points</option>
-      </select>
-      <label for="dealerSel" data-i18n="dealerNext">Dealer for next hand</label>
-      <select id="dealerSel">
-        <option value="rotate" selected data-i18n="dealerRotate">Rotate each hand (traditional)</option>
-        <option value="winner" data-i18n="dealerWinner">Winning team deals</option>
-        <option value="loser" data-i18n="dealerLoser">Losing team deals</option>
-      </select>
-      <div class="checkrow"><input type="checkbox" id="kotChk" checked><label for="kotChk" style="margin:0" data-i18n="kotRule">Kot (all 13 tricks) = 2 points</label></div>
-      <div class="checkrow"><input type="checkbox" id="redealChk"><label for="redealChk" style="margin:0" data-i18n="redealRule">Redeal if a player gets no face cards</label></div>
+      <!-- PROFILE -->
+      <div class="hs-pane" data-hs-pane="profile">
+        <div class="hs-col">
+          <h2 data-i18n="language">Language</h2>
+          <div class="lang-row">
+            <button type="button" class="btn-ghost lang-btn" data-lang="en">English</button>
+            <button type="button" class="btn-ghost lang-btn" data-lang="pa">ਪੰਜਾਬੀ</button>
+            <button type="button" class="btn-ghost lang-btn" data-lang="hi">हिन्दी</button>
+          </div>
+          <div id="nameBox">
+            <h2 data-i18n="yourName">Your name</h2>
+            <input type="text" id="nameInput" placeholder="e.g. Paramjit" data-i18n-ph="namePh" maxlength="20" autocomplete="off">
+            <div class="hint" data-i18n="nameHint">Use the same name to rejoin your seat if your phone disconnects.</div>
+          </div>
+        </div>
+        <div class="hs-col">
+          <h2 data-i18n="yourPicture">Your picture (optional)</h2>
+          <div class="avatar-row" id="avatarRow"></div>
+          <div class="btnrow hs-picbtns">
+            <button type="button" class="btn-ghost" id="avatarUploadBtn" data-i18n="uploadPhoto">📷 Upload photo</button>
+            <button type="button" class="btn-ghost" id="avatarNoneBtn" data-i18n="noPicture">No picture</button>
+          </div>
+          <input type="file" id="avatarFile" accept="image/*" class="hidden">
+          <div class="hint" data-i18n="pictureHint">Shown on your seat at the table. Saved on this device.</div>
+        </div>
       </div>
-      <div class="hint">Set the rules here, then tap ▶ PLAY → 👥 Play with Friends.</div>
-    </div>
-
-    <div class="card-box" id="joinCard">
-      <h2 data-i18n="joinTable">Join a table</h2>
-      <label for="codeInput" data-i18n="tableCode">Table code</label>
-      <input type="text" id="codeInput" placeholder="e.g. K7QX2" data-i18n-ph="codePh" maxlength="5" autocomplete="off" style="text-transform:uppercase">
-      <button class="btn-gold" id="joinBtn" data-i18n="joinBtn">Join table</button>
-      <button class="btn-ghost" id="watchBtn">👁 Watch this table · ਦੇਖੋ</button>
-      <div class="error" id="homeError"></div>
-      <div class="hint" data-i18n="soloHint">Practice alone? Tap ▶ PLAY → 🤖 Practice vs AI. Bots are only for practice — never in a real friend table.</div>
-    </div>
-
-    <div class="card-box" id="publicCard">
-      <h2>🌍 Public tables · 👁 Watch live</h2>
-      <div id="publicList"><div class="hint">Tap refresh — real tables waiting / playing now.</div></div>
-      <button class="btn-ghost" id="refreshPublicBtn">↻ Refresh public tables</button>
-    </div>
+      <!-- CREATE -->
+      <div class="hs-pane hidden" data-hs-pane="create">
+        <div class="hs-col">
+          <h2 data-i18n="createTable">Create a table</h2>
+          <div id="courtRules">
+            <div class="hs-label" data-i18n="matchTarget">Match target — first to (points)</div>
+            <div class="seg" id="targetSeg" role="radiogroup" aria-label="Match target">
+              <button type="button" data-target="5"><span data-i18n="points5">5 points</span></button>
+              <button type="button" data-target="7" class="sel"><span data-i18n="points7">7 points</span></button>
+              <button type="button" data-target="10"><span data-i18n="points10">10 points</span></button>
+            </div>
+            <div class="hs-label" data-i18n="dealerNext">Dealer for next hand</div>
+            <div class="seg seg-col" id="dealerSeg" role="radiogroup" aria-label="Dealer">
+              <button type="button" data-dealer="rotate" class="sel"><span data-i18n="dealerRotate">Rotate each hand (traditional)</span></button>
+              <button type="button" data-dealer="winner"><span data-i18n="dealerWinner">Winning team deals</span></button>
+              <button type="button" data-dealer="loser"><span data-i18n="dealerLoser">Losing team deals</span></button>
+            </div>
+          </div>
+          <div class="hint" id="createModeHint">Rules apply to Court Piece. Bhabhi / Seep use their own rules.</div>
+        </div>
+        <div class="hs-col">
+          <h2>House rules</h2>
+          <label class="hs-check"><input type="checkbox" id="kotChk" checked><span class="hs-box" aria-hidden="true"></span><span data-i18n="kotRule">Kot (all 13 tricks) = 2 points</span></label>
+          <label class="hs-check"><input type="checkbox" id="redealChk"><span class="hs-box" aria-hidden="true"></span><span data-i18n="redealRule">Redeal if a player gets no face cards</span></label>
+          <button class="btn-gold hs-big" id="createTableBtn">👥 <span data-i18n="createBtn">Create table</span></button>
+          <div class="hint">Creates your table and opens the waiting lobby — share the code with friends.</div>
+        </div>
+      </div>
+      <!-- JOIN -->
+      <div class="hs-pane hidden" data-hs-pane="join">
+        <div class="hs-col" id="joinCard">
+          <h2 data-i18n="joinTable">Join a table</h2>
+          <div class="hs-label" data-i18n="tableCode">Table code</div>
+          <input type="text" id="codeInput" placeholder="e.g. K7QX2" data-i18n-ph="codePh" maxlength="5" autocomplete="off" style="text-transform:uppercase">
+          <button class="btn-gold hs-big" id="joinBtn" data-i18n="joinBtn">Join table</button>
+          <button class="btn-ghost hs-big2" id="watchBtn">👁 Watch this table · ਦੇਖੋ</button>
+          <div class="error" id="homeError"></div>
+        </div>
+        <div class="hs-col" id="publicCard">
+          <h2>🌍 Public tables · 👁 Watch live</h2>
+          <div id="publicList"><div class="hint">Tap refresh — real tables waiting / playing now.</div></div>
+          <button class="btn-ghost hs-big2" id="refreshPublicBtn">↻ Refresh public tables</button>
+          <div class="hint" data-i18n="soloHint">Practice alone? Tap ▶ PLAY → 🤖 Practice vs AI. Bots are only for practice — never in a real friend table.</div>
+        </div>
+      </div>
     </div><!-- /#homeSheet -->
   </section>
 
@@ -2187,6 +2294,16 @@
         <button class="btn-gold" id="startBtn" data-i18n="startGame">Start game</button>
       </div>
       <div class="hint" id="lobbyHint"></div>
+      <div id="waitBox" class="hidden">
+        <div id="waitText"></div>
+        <div class="wait-bar"><b id="waitBarFill"></b></div>
+        <div class="wait-btns" id="waitBtns">
+          <button type="button" class="btn-gold" id="waitFillBtn">🤖 Fill bots &amp; start now</button>
+          <button type="button" class="btn-ghost" id="waitExtendBtn">⏳ Wait +60s</button>
+          <button type="button" class="btn-ghost" id="waitCancelBtn">✕ Cancel auto-start</button>
+        </div>
+        <div class="wait-pen">⚠️ Leaving / no-show = <b>−40 rank pts</b> (win +25 · lose −15). Host who waits: no penalty.</div>
+      </div>
       <div class="hint" id="lobbyWatchers" style="text-align:center;font-size:16px"></div>
       <button class="btn-ghost" id="leaveLobbyBtn" data-i18n="leaveTable">Leave table</button>
     </div>
@@ -4950,7 +5067,7 @@ function renderLearn(restart) {
 function openLearn() {
   closeHomeSheet(); $('learnSheet').classList.remove('hidden'); renderLearn(true);
 }
-$('learnBtn').addEventListener('click', openLearn);
+const _learnBtn=$('learnBtn'); if(_learnBtn) _learnBtn.addEventListener('click', openLearn);
 $('learnClose').addEventListener('click', () => $('learnSheet').classList.add('hidden'));
 $('learnPrev').addEventListener('click', () => { learnIdx = (learnIdx + TRICKS.length - 1) % TRICKS.length; renderLearn(true); });
 $('learnNext').addEventListener('click', () => { learnIdx = (learnIdx + 1) % TRICKS.length; renderLearn(true); });
@@ -5086,13 +5203,23 @@ refreshAnimState();
 
 
 // v16: secondary home stuff lives in a bottom sheet over the lobby.
+let homeTarget = 7, homeDealer = 'rotate';
+function showHomeTab(tab) {
+  document.querySelectorAll('[data-hs-tab]').forEach((b) =>
+    b.classList.toggle('sel', b.dataset.hsTab === tab));
+  document.querySelectorAll('[data-hs-pane]').forEach((p) =>
+    p.classList.toggle('hidden', p.dataset.hsPane !== tab));
+  if (tab === 'join') refreshPublicTables();
+}
 function openHomeSheet(targetId) {
   const sheet = $('homeSheet'); if (!sheet) return;
+  const tab = targetId === 'joinCard' || targetId === 'publicCard' ? 'join'
+    : targetId === 'createCard' ? 'create' : 'profile';
+  showHomeTab(tab);
   sheet.classList.remove('hidden');
-  const target = targetId && $(targetId);
-  if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+  refreshAnimState();
 }
-function closeHomeSheet() { const sh = $('homeSheet'); if (sh) sh.classList.add('hidden'); }
+function closeHomeSheet() { const sh = $('homeSheet'); if (sh) sh.classList.add('hidden'); refreshAnimState(); }
 
 function show(screen) {
   for (const id of ['screen-home', 'screen-lobby', 'screen-game']) {
@@ -5252,7 +5379,7 @@ function requireNameConnected() {
 }
 function createFriendsTable() {
   const name = requireNameConnected(); if (!name) return;
-  closeLobbyPanels();
+  closeLobbyPanels(); closeHomeSheet();
   socket.emit('createTable', {
     name,
     gameType: selectedGame,
@@ -5264,7 +5391,7 @@ function createFriendsTable() {
 }
 function startPractice() {
   const name = requireNameConnected(); if (!name) return;
-  closeLobbyPanels();
+  closeLobbyPanels(); closeHomeSheet();
   socket.emit('createTable', {
     name, gameType: selectedGame, botLevel: botLevelForRank(),
     avatar: myAvatar || undefined, look: myLook, region: myRegion, rules: rulesFromHome(),
@@ -5304,10 +5431,10 @@ $('joinBtn').addEventListener('click', () => {
 
 function rulesFromHome() {
   return {
-    matchTarget: parseInt($('targetSel').value, 10),
+    matchTarget: homeTarget,
     kot: $('kotChk').checked,
     redeal: $('redealChk').checked,
-    dealerRotation: $('dealerSel').value,
+    dealerRotation: homeDealer,
   };
 }
 $('findMatchBtn').addEventListener('click', () => {
@@ -5405,6 +5532,61 @@ function leaveTable() {
   show('screen-home');
 }
 $('leaveLobbyBtn').addEventListener('click', leaveTable);
+// v28 waiting countdown (server deadline) + -40 abandon penalty.
+let waitTotalMs = 60000;
+function renderWaitBox() {
+  const box = $('waitBox'); if (!box || !state) return;
+  const filled = state.seats.filter(Boolean).length;
+  const show = state.status === 'lobby' && filled < 4 && !state.youSpectator;
+  box.classList.toggle('hidden', !show);
+  if (!show) return;
+  const isHost = state.you === state.hostSeat;
+  $('waitBtns').style.display = isHost ? 'flex' : 'none';
+  $('waitCancelBtn').textContent = state.waitCancelled ? '▶ Resume 60s countdown' : '✕ Cancel auto-start';
+  tickWaitBox();
+}
+function tickWaitBox() {
+  if (!state || state.status !== 'lobby') return;
+  const txt = $('waitText'), fill = $('waitBarFill');
+  if (!txt) return;
+  if (state.waitCancelled || !state.waitDeadline) {
+    txt.textContent = '⏳ Auto-start cancelled — waiting for players…';
+    if (fill) fill.style.width = '100%';
+    return;
+  }
+  const left = Math.max(0, state.waitDeadline - Date.now());
+  if (left > waitTotalMs) waitTotalMs = left;
+  const secs = Math.ceil(left / 1000);
+  txt.textContent = '⏰ Bots fill empty seats & game starts in ' + secs + 's';
+  if (fill) fill.style.width = Math.max(0, Math.min(100, left / waitTotalMs * 100)) + '%';
+}
+setInterval(() => { if (!document.hidden) tickWaitBox(); }, 500);
+function waitControl(action) {
+  socket.emit('waitControl', { action, botLevel: botLevelForRank() }, ackError);
+}
+$('waitFillBtn').addEventListener('click', () => waitControl('fill'));
+$('waitExtendBtn').addEventListener('click', () => waitControl('extend'));
+$('waitCancelBtn').addEventListener('click', () =>
+  waitControl(state && state.waitCancelled ? 'resume' : 'cancel'));
+let penaltyToastTimer = null;
+socket.on('rankPenalty', (pen) => {
+  if (!pen || !pen.id) return;
+  const key = 'pen|' + pen.id;
+  if (myRank.applied[key]) return; // once only
+  const before = myRank.points;
+  myRank.points = Math.max(0, before + (pen.delta || -40));
+  myRank.losses++;
+  myRank.applied[key] = { delta: myRank.points - before, points: myRank.points, won: false };
+  saveRank(); renderRank();
+  if (typeof maybeAutoSubmitScore === 'function') maybeAutoSubmitScore();
+  const toast = $('penaltyToast');
+  toast.textContent = '⚠️ ' + (pen.reason || 'Abandoned') + ': ' +
+    (myRank.points - before) + ' rank pts (now ' + myRank.points + ')';
+  toast.classList.remove('hidden');
+  clearTimeout(penaltyToastTimer);
+  penaltyToastTimer = setTimeout(() => toast.classList.add('hidden'), 6000);
+});
+
 $('leaveGameBtn').addEventListener('click', leaveTable);
 
 // Trump (Rang) choice — one tap on one of your first 5 cards, or one of
@@ -5514,6 +5696,7 @@ function renderLobby() {
   renderRank();
   const filled = state.seats.filter(Boolean).length;
   $('startBtn').disabled = filled < 4;
+  renderWaitBox();
   $('lobbyHint').textContent = state.youSpectator
     ? '👁 Watching — game starts when host starts.'
     : isHost
@@ -6647,6 +6830,24 @@ document.querySelectorAll('[data-open-sheet]').forEach((b) =>
   b.addEventListener('click', () => openHomeSheet(b.dataset.openSheet)));
 $('homeSheetClose').addEventListener('click', closeHomeSheet);
 $('homeSettingsBtn').addEventListener('click', openSettings);
+document.querySelectorAll('[data-hs-tab]').forEach((b) =>
+  b.addEventListener('click', () => showHomeTab(b.dataset.hsTab)));
+document.querySelectorAll('#targetSeg button').forEach((b) =>
+  b.addEventListener('click', () => {
+    homeTarget = parseInt(b.dataset.target, 10);
+    document.querySelectorAll('#targetSeg button').forEach((x) =>
+      x.classList.toggle('sel', x === b));
+  }));
+document.querySelectorAll('#dealerSeg button').forEach((b) =>
+  b.addEventListener('click', () => {
+    homeDealer = b.dataset.dealer;
+    document.querySelectorAll('#dealerSeg button').forEach((x) =>
+      x.classList.toggle('sel', x === b));
+  }));
+$('createTableBtn').addEventListener('click', createFriendsTable);
+$('playJoinBtn').addEventListener('click', () => { closeLobbyPanels(); openHomeSheet('joinCard'); });
+$('playPublicBtn').addEventListener('click', () => { closeLobbyPanels(); openHomeSheet('publicCard'); });
+$('playCreateBtn').addEventListener('click', () => { closeLobbyPanels(); openHomeSheet('createCard'); });
 $('settingsCloseBtn').addEventListener('click', () => $('settingsSheet').classList.add('hidden'));
 
 // ---------- Voice chat (WebRTC mesh; signaling via Socket.IO) ----------
