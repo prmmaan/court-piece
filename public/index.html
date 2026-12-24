@@ -238,15 +238,11 @@
     border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.5);
   }
   .seat-count.show { display: flex; animation: countBlink .5s steps(2) infinite; }
-  @keyframes turnGlow {
-    0%, 100% { box-shadow: 0 0 6px rgba(74,222,128,.55); }
-    50% { box-shadow: 0 0 22px rgba(74,222,128,1); }
-  }
+  .seatbox.turn .avatar { box-shadow: 0 0 14px rgba(74,222,128,.8); }
+  @keyframes turnGlow { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
   .seatbox.turn.urgent .avatar { animation: urgentFlash .4s steps(2) infinite; }
-  @keyframes urgentFlash {
-    0%, 100% { box-shadow: 0 0 6px rgba(239,68,68,.6); }
-    50% { box-shadow: 0 0 24px rgba(239,68,68,1); }
-  }
+  .seatbox.turn.urgent .avatar { box-shadow: 0 0 16px rgba(239,68,68,.9); }
+  @keyframes urgentFlash { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
   .pos-top { top: 10px; left: 50%; transform: translateX(-50%); }
   .pos-left { left: 10px; top: 50%; transform: translateY(-50%); }
   .pos-right { right: 10px; top: 50%; transform: translateY(-50%); }
@@ -418,7 +414,8 @@
      Must sit AFTER .disabled (same specificity): choosable cards also
      carry .disabled during 'trump', and they must stay full-opacity. */
   #myHand .pcard.choosable { opacity: 1; outline: 3px solid var(--gold); cursor: pointer; z-index: 5; animation: choosePulse 1.2s infinite; }
-  @keyframes choosePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(245,197,66,.55); } 50% { box-shadow: 0 0 14px 3px rgba(245,197,66,.55); } }
+  #myHand .pcard.choosable { box-shadow: 0 0 12px 2px rgba(245,197,66,.55); }
+  @keyframes choosePulse { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   /* Chooser's first 5: deal in first, then pulse. */
   #myHand .pcard.dealt.choosable { animation: dealIn .45s ease-out backwards, choosePulse 1.2s .5s infinite; }
   #myHand .pcard.back {
@@ -525,7 +522,6 @@
     font-size: 30px; line-height: 1; font-weight: 900;
     text-shadow: 0 0 16px currentColor, 0 2px 3px rgba(0,0,0,.65);
     animation: suitBurst 1s cubic-bezier(.12,.7,.3,1) forwards;
-    will-change: transform, opacity;
   }
   .suit-particle.suit-S { color: #f5c542; }
   .suit-particle.suit-H { color: #ff5a6e; }
@@ -662,7 +658,7 @@
     0% { opacity: 1; transform: translate(-50%,-50%) scale(.5); }
     100% { opacity: 0; transform: translate(-50%,-50%) scale(4.2); }
   }
-  .impact-fly-card { position: absolute; z-index: 39; pointer-events: none; will-change: transform, opacity; }
+  .impact-fly-card { position: absolute; z-index: 39; pointer-events: none; }
   .impact-fly-card .pcard.small { width: 58px; height: 80px; box-shadow: 0 10px 24px rgba(0,0,0,.65); }
   /* --- v12 impact (Dec 23): iPhone Safari has NO vibrate API, so the
      sweep/thulla hit is visual — screenshot-style full-screen flash,
@@ -701,7 +697,6 @@
     position: absolute; left: 50%; top: 50%; z-index: 42; pointer-events: none;
     width: 9px; height: 9px; margin: -4px 0 0 -4px; border-radius: 50%;
     background: #fde68a; box-shadow: 0 0 14px 3px rgba(245,197,66,.95);
-    will-change: transform, opacity;
   }
   .impact-spark.seep { background: #bbf7d0; box-shadow: 0 0 14px 3px rgba(34,197,94,.95); }
   .impact-spark.thulla { background: #fecaca; box-shadow: 0 0 14px 3px rgba(239,68,68,.95); }
@@ -1136,12 +1131,12 @@
   .ml-card{width:96px;height:138px;border-radius:14px;background:linear-gradient(165deg,#fffdf4,#f3e5c0);
     border:3px solid var(--gold);box-shadow:0 16px 34px rgba(0,0,0,.6),0 0 26px rgba(245,197,66,.45);
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    font-size:52px;font-weight:900;line-height:1;color:#1a1a1a;animation:mlFloat 3.2s ease-in-out infinite}
+    font-size:52px;font-weight:900;line-height:1;color:#1a1a1a;animation:mlFloat 3.2s ease-in-out 4}
   .ml-card span{font-size:46px}
   .ml-card.c1{transform:rotate(-15deg) translate(16px,12px);color:#d62828;animation-delay:.35s}
   .ml-card.c2{z-index:2;width:106px;height:150px;font-size:60px}
   .ml-card.c3{transform:rotate(15deg) translate(-16px,12px);color:#d62828;animation-delay:.7s}
-  @keyframes mlFloat{0%,100%{margin-bottom:0}50%{margin-bottom:10px}}
+  @keyframes mlFloat{0%,100%{translate:0 0}50%{translate:0 -10px}}
   .ml-title{font-size:40px;font-weight:900;letter-spacing:.5px;color:#fff;margin-top:8px;
     text-shadow:0 3px 0 rgba(124,58,237,.9),0 6px 22px rgba(0,0,0,.8)}
   .ml-hero .hint{font-size:14.5px;opacity:.95;max-width:340px;margin:6px auto 0;text-shadow:0 1px 3px #000}
@@ -1455,7 +1450,7 @@
     60%{transform:translateY(-14px) scale(1.08);opacity:1}100%{transform:none;opacity:1}}
   @keyframes dealerOut{to{transform:translateY(80px) scale(.5);opacity:0}}
   .dealer-char{text-align:center;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
-  .dealer-char .d-face{font-size:74px;line-height:1;animation:dealerBob .5s ease-in-out infinite alternate}
+  .dealer-char .d-face{font-size:74px;line-height:1;animation:dealerBob .5s ease-in-out 8 alternate}
   .dealer-char .d-body{font-size:40px;line-height:.9;margin-top:-16px}
   .dealer-char .d-name{display:inline-block;margin-top:2px;background:rgba(0,0,0,.72);
     border:1.5px solid rgba(245,197,66,.85);color:#fff8dc;border-radius:999px;
@@ -1470,7 +1465,7 @@
   .trick-card{position:absolute;left:50%;top:50%;width:52px;height:76px;margin:-38px 0 0 -26px;
     border-radius:7px;border:2px solid #e8dcc3;box-shadow:0 4px 10px rgba(0,0,0,.5);
     background:repeating-linear-gradient(45deg,#7a1f2b 0 5px,#5d1620 5px 10px);
-    animation:trickMove 1.9s ease-in-out var(--d,0ms) both;will-change:transform}
+    animation:trickMove 1.9s ease-in-out var(--d,0ms) both;}
   .trick-card::after{content:"♠";position:absolute;inset:0;display:flex;align-items:center;
     justify-content:center;color:rgba(245,197,66,.9);font-size:26px}
   .trick-stage.loop .trick-card{animation-iteration-count:infinite;animation-direction:alternate}
@@ -1551,7 +1546,7 @@
   .hs-shadow{position:absolute;left:50%;bottom:2px;width:340px;height:34px;
     transform:translateX(-50%);border-radius:50%;pointer-events:none;
     background:radial-gradient(ellipse at center,rgba(0,0,0,.7),transparent 68%);
-    animation:hsShadow 2.9s ease-in-out infinite}
+    animation:hsShadow 4s ease-in-out 1 both}
   @keyframes hsShadow{0%,100%{transform:translateX(-50%) scaleX(.9);opacity:.7}
     50%{transform:translateX(-50%) scaleX(1.08);opacity:1}}
   /* deck stacks with real thickness: layered card edges + side face */
@@ -1569,7 +1564,7 @@
     border-radius:0 0 4px 4px;transform:rotateX(-42deg);transform-origin:center top;
     background:repeating-linear-gradient(90deg,#e9dcba 0 2px,#b3a075 2px 4px)}
   .hcard{position:absolute;left:50%;top:52%;width:62px;height:88px;margin:-44px 0 0 -31px;
-    border-radius:8px;will-change:transform,opacity;transform-style:preserve-3d;
+    border-radius:8px;transform-style:preserve-3d;
     border:1.5px solid #f5c542;
     background:
       radial-gradient(circle at 50% 50%,rgba(245,197,66,.36) 0 12px,transparent 13px),
@@ -1578,7 +1573,7 @@
       linear-gradient(155deg,#2b3580,#141a45 58%,#0b0f30);
     box-shadow:0 16px 26px rgba(0,0,0,.6),0 3px 7px rgba(0,0,0,.55),
       inset 0 0 0 3px rgba(11,15,48,.9),inset 0 0 0 5px rgba(245,197,66,.8);
-    animation:hcardMove 2.9s cubic-bezier(.3,.7,.25,1) var(--d,0ms) infinite both}
+    animation:hcardMove 2.9s cubic-bezier(.3,.7,.25,1) var(--d,0ms) 1 both}
   .hcard::before{content:"";position:absolute;inset:0;border-radius:8px;
     transform:translateZ(-3px);background:linear-gradient(160deg,#fdf6e0,#d8c9a3);
     box-shadow:0 2px 0 #b7a67e}
@@ -1592,7 +1587,7 @@
     52%{opacity:1;transform:translate3d(var(--mx),var(--my),var(--mz,90px)) rotateX(var(--mrx,0deg)) rotateY(var(--mry,0deg)) rotate(var(--mr))}
     76%{opacity:1;transform:translate3d(var(--tx),var(--ty),var(--tz,0px)) rotateX(0deg) rotateY(0deg) rotate(var(--tr))}
     93%{opacity:1;transform:translate3d(var(--tx),var(--ty),var(--tz,0px)) rotate(var(--tr))}
-    100%{opacity:0;transform:translate3d(var(--tx),var(--ty),var(--tz,0px)) rotate(var(--tr))}}
+    100%{opacity:1;transform:translate3d(var(--tx),var(--ty),var(--tz,0px)) rotate(var(--tr))}}
   #heroTrickLabel{position:relative;z-index:2;font-size:15px;font-weight:900;color:#ffe98a;
     text-shadow:0 1px 4px #000;line-height:1.2;white-space:nowrap;max-width:100%}
   .ml-title{position:relative;z-index:2;font-size:34px;margin-top:1px;line-height:1.05}
@@ -1685,13 +1680,13 @@
   .shop-item.equipped{border-color:#4ade80;box-shadow:0 0 18px rgba(74,222,128,.5)}
   .shop-item.locked{opacity:.82}
   .shop-prev{height:86px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  .shop-prev .pcard{width:52px;height:72px;animation:shopFan 2.2s ease-in-out infinite}
+  .shop-prev .pcard{width:52px;height:72px;animation:shopFan 2.2s ease-in-out 3}
   .shop-prev .pcard:nth-child(2){margin-left:-18px;animation-delay:.25s}
   .shop-prev .pcard:nth-child(3){margin-left:-18px;animation-delay:.5s}
   @keyframes shopFan{0%,100%{transform:rotate(-7deg) translateY(3px)}50%{transform:rotate(7deg) translateY(-5px)}}
-  .shop-char{font-size:58px;line-height:1;animation:shopBob 1.8s ease-in-out infinite}
+  .shop-char{font-size:58px;line-height:1;animation:shopBob 1.8s ease-in-out 3}
   @keyframes shopBob{0%,100%{transform:translateY(3px)}50%{transform:translateY(-5px) scale(1.05)}}
-  .shop-fx{font-size:30px;font-weight:1000;color:#fff;animation:shopSlam 1.6s cubic-bezier(.16,1.4,.3,1) infinite}
+  .shop-fx{font-size:30px;font-weight:1000;color:#fff;animation:shopSlam 1.6s cubic-bezier(.16,1.4,.3,1) 3}
   @keyframes shopSlam{0%{transform:scale(2.1);opacity:0}25%{transform:scale(1);opacity:1}75%{opacity:1}100%{transform:scale(.92);opacity:.25}}
   .shop-name{font-size:17px;font-weight:1000;line-height:1.15;margin-top:4px}
   .shop-req{font-size:12.5px;font-weight:800;opacity:.9;margin:3px 0 7px}
@@ -1780,7 +1775,7 @@
     box-shadow:0 0 26px rgba(245,197,66,.65)}
   .pod.p3{background:linear-gradient(180deg,rgba(120,53,15,.92),rgba(41,20,8,.97));border-color:rgba(251,146,60,.65)}
   .pod .pod-medal{font-size:30px;line-height:1.1}
-  .pod.p1 .pod-medal{font-size:40px;animation:podCrown 1.5s ease-in-out infinite}
+  .pod.p1 .pod-medal{font-size:40px;animation:podCrown 1.5s ease-in-out 4}
   @keyframes podCrown{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
   .pod .pod-name{font-size:18px;font-weight:1000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pod .pod-sub{font-size:12.5px;font-weight:800;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1852,13 +1847,35 @@
     border:3px solid rgba(245,197,66,.85);
     box-shadow:0 0 28px rgba(245,197,66,.5),inset 0 0 0 3px rgba(0,0,0,.4),
       inset 0 0 0 5px rgba(245,197,66,.45);
-    text-shadow:0 0 16px rgba(245,197,66,.9);animation:dealerBob .5s ease-in-out infinite alternate}
+    text-shadow:0 0 16px rgba(245,197,66,.9);animation:dealerBob .5s ease-in-out 8 alternate}
   .dealer-char .d-medal .d-flag{position:absolute;right:-4px;bottom:-2px;font-size:24px;
     background:rgba(0,0,0,.65);border:1.5px solid rgba(245,197,66,.8);
     border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center}
   #learnStageWrap .dealer-char .d-medal{width:76px;height:76px;font-size:42px}
   @media (prefers-reduced-motion: reduce){
     .emblem-ring::before,.dealer-char .d-medal{animation:none}}
+
+  /* ===== v25 battery: pause everything when hidden/idle/saver,
+     static premium hero frame when a panel covers the lobby or the
+     shuffle is resting between tricks. Tap/activity resumes. ===== */
+  body.anim-paused *, body.anim-paused *::before, body.anim-paused *::after{
+    animation-play-state:paused !important}
+  body.hero-static #heroTrick .hcard, #heroTrick.resting .hcard{
+    animation:none;opacity:1;
+    transform:translate3d(var(--tx),var(--ty),var(--tz,0px)) rotate(var(--tr))}
+  body.hero-static .hs-shadow, #heroTrick.resting .hs-shadow{animation:none;opacity:.85}
+  body.reduced-motion .shop-prev .pcard, body.reduced-motion .shop-char,
+  body.reduced-motion .shop-fx, body.reduced-motion .pod.p1 .pod-medal,
+  body.reduced-motion .emblem-ring::before, body.reduced-motion .dealer-char .d-face,
+  body.reduced-motion .dealer-char .d-medal, body.reduced-motion .ml-card,
+  body.reduced-motion .seatbox.turn .avatar, body.reduced-motion #turnBanner.mine,
+  body.reduced-motion #myHand .pcard.choosable,
+  body.battery-saver .shop-prev .pcard, body.battery-saver .shop-char,
+  body.battery-saver .shop-fx, body.battery-saver .pod.p1 .pod-medal,
+  body.battery-saver .emblem-ring::before, body.battery-saver .dealer-char .d-face,
+  body.battery-saver .dealer-char .d-medal, body.battery-saver .ml-card,
+  body.battery-saver .seatbox.turn .avatar, body.battery-saver #turnBanner.mine,
+  body.battery-saver #myHand .pcard.choosable{animation:none}
 </style>
 </head>
 <body>
@@ -2249,7 +2266,72 @@
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const socket = io();
+
 const $ = (id) => document.getElementById(id);
+/* ===== v25 battery governor =====
+   Pauses all animation + repeating timers when the tab is hidden,
+   after 30s with no touch/key, in battery saver (discharging <=20%),
+   or under prefers-reduced-motion. A panel over the lobby freezes
+   the hero shuffle to a static premium frame. Any tap resumes. */
+const REDUCED_MQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+const PANEL_IDS = ['modePanel','playPanel','rulesPanel','shopPanel','leaguesPanel',
+  'homeSheet','learnSheet','settingsSheet','chatSheet','voiceSheet','playerMenu','historyOverlay'];
+let batterySaver = false, userIdle = false, idleTimer = null;
+function anyPanelOpen() {
+  return PANEL_IDS.some((id) => { const el = $(id); return el && !el.classList.contains('hidden'); });
+}
+function reducedMotion() { return !!(REDUCED_MQ && REDUCED_MQ.matches); }
+function animPaused() { // hard pause: hidden / idle / battery saver
+  return document.hidden || userIdle || batterySaver;
+}
+function refreshAnimState() {
+  const paused = animPaused();
+  document.body.classList.toggle('anim-paused', paused);
+  document.body.classList.toggle('battery-saver', batterySaver);
+  document.body.classList.toggle('reduced-motion', reducedMotion());
+  document.body.classList.toggle('hero-static',
+    paused || reducedMotion() || anyPanelOpen() ||
+    !document.body.classList.contains('on-home'));
+  try { // hero/music live further down the script (TDZ-safe)
+    if (paused || reducedMotion() || anyPanelOpen() ||
+        !document.body.classList.contains('on-home')) stopHeroCycle();
+    else scheduleHeroCycle();
+    if (paused) stopMusic();
+    else if (prefs.music === 'on') startMusic();
+  } catch (e) { /* not initialised yet; hero section calls refresh */ }
+}
+function noteActivity() {
+  const wasIdle = userIdle;
+  userIdle = false;
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => { userIdle = true; refreshAnimState(); }, 30000);
+  if (wasIdle) refreshAnimState();
+}
+['pointerdown','touchstart','keydown','wheel'].forEach((ev) =>
+  document.addEventListener(ev, noteActivity, { passive: true }));
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) noteActivity();
+  refreshAnimState();
+});
+if (REDUCED_MQ && REDUCED_MQ.addEventListener)
+  REDUCED_MQ.addEventListener('change', refreshAnimState);
+if (navigator.getBattery) navigator.getBattery().then((bat) => {
+  const upd = () => {
+    const saver = !bat.charging && bat.level <= 0.2;
+    if (saver !== batterySaver) { batterySaver = saver; refreshAnimState(); }
+  };
+  bat.addEventListener('levelchange', upd);
+  bat.addEventListener('chargingchange', upd);
+  upd();
+}).catch(() => {});
+// Panels open/close by toggling .hidden — watch and freeze/resume hero.
+let lastPanelOpen = false;
+new MutationObserver((muts) => {
+  if (!muts.some((m) => PANEL_IDS.includes(m.target.id))) return;
+  const open = anyPanelOpen();
+  if (open !== lastPanelOpen) { lastPanelOpen = open; refreshAnimState(); }
+}).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+noteActivity();
 
 // ---------- Languages (round 4): English / Punjabi / Hindi ----------
 // Full UI i18n. Player names and chat text stay as-is; server error and
@@ -3993,9 +4075,7 @@ const unlockOnGesture = () => {
 };
 document.addEventListener('pointerdown', unlockOnGesture, { passive: true });
 document.addEventListener('touchend', unlockOnGesture, { passive: true });
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && prefs.music === 'on') startMusic();
-});
+// visibility/music handled by the v25 battery governor above.
 
 // Player avatar (optional): emoji or uploaded photo, saved on this device.
 const AVATAR_EMOJIS = ['🦁', '🐯', '🐺', '🦅', '🐘', '🦄', '🐸', '🐵', '🦊', '🐼', '😎', '🚜'];
@@ -4782,10 +4862,13 @@ function renderLobbyV18() {
       !$('leaguesPanel').classList.contains('hidden')) renderLeagues();
   if (typeof heroTrickIdx !== 'undefined') showHeroTrick();
 }
-// Animated hero: shuffle tricks cycle in the centre (premium gold glow).
-let heroTrickIdx = 0, heroTimer = null;
+// Animated hero: one 3D trick (~4s incl. stagger), then a static
+// premium rest frame (2.6s) — capped cycle, no constant motion.
+// Governor stops the cycle when hidden/idle/panel-open/not in lobby.
+let heroTrickIdx = 0, heroTimer = null, heroResting = false;
 function showHeroTrick() {
   const wrap = $('heroTrick'); if (!wrap) return;
+  wrap.classList.remove('resting'); heroResting = false;
   const trick = TRICKS[heroTrickIdx % TRICKS.length];
   wrap.innerHTML = heroShuffleHTML(trick);
   const lab = $('heroTrickLabel');
@@ -4794,18 +4877,29 @@ function showHeroTrick() {
 function heroTrickForMode(g) {
   heroTrickIdx = { court: 0, bhabhi: 2, seep: 3 }[g] || 0; // riffle / fan / spring
   showHeroTrick();
+  stopHeroCycle(); scheduleHeroCycle(4000);
+}
+function stopHeroCycle() { clearTimeout(heroTimer); heroTimer = null; }
+function scheduleHeroCycle(delay) {
+  if (heroTimer || animPaused() || reducedMotion() || anyPanelOpen() ||
+      !document.body.classList.contains('on-home')) return;
+  heroTimer = setTimeout(heroStep, delay == null ? 4000 : delay);
+}
+function heroStep() {
+  heroTimer = null;
+  if (animPaused() || anyPanelOpen() ||
+      !document.body.classList.contains('on-home')) return;
+  if (!heroResting) { // trick landed: hold the premium frame, rest
+    heroResting = true;
+    const wrap = $('heroTrick'); if (wrap) wrap.classList.add('resting');
+    scheduleHeroCycle(2600);
+    return;
+  }
+  heroTrickIdx++; showHeroTrick(); scheduleHeroCycle(4000);
 }
 showHeroTrick();
 renderLobbyV18();
-heroTimer = setInterval(() => {
-  if (!document.body.classList.contains('on-home')) return; // only in lobby
-  if (!$('modePanel').classList.contains('hidden') ||
-      !$('playPanel').classList.contains('hidden') ||
-      !$('rulesPanel').classList.contains('hidden') ||
-      !$('shopPanel').classList.contains('hidden') ||
-      !$('leaguesPanel').classList.contains('hidden')) return;
-  heroTrickIdx++; showHeroTrick();
-}, 3000);
+refreshAnimState();
 
 
 // v16: secondary home stuff lives in a bottom sheet over the lobby.
@@ -4824,6 +4918,7 @@ function show(screen) {
   document.body.classList.toggle('in-game', screen === 'screen-game');
   document.body.classList.toggle('on-home', screen === 'screen-home');
   document.body.classList.toggle('on-lobby', screen === 'screen-lobby');
+  refreshAnimState();
 }
 
 function setError(msg) { const m = translateServerText(msg); $('homeError').textContent = m; const top = $('homeErrorTop'); if (top) top.textContent = m; }
@@ -5283,6 +5378,7 @@ function avatarHTML(s) {
 let lastDeadline = null;
 let turnTotalMs = 30000;
 setInterval(() => {
+  if (document.hidden || userIdle) return; // v25: no timer work unseen
   const box = document.querySelector('.seatbox.turn');
   const badge = box ? box.querySelector('.seat-count') : null;
   if (!state || !state.turnDeadline || state.status !== 'playing') {
@@ -6423,6 +6519,7 @@ function setupAnalyser(seat, stream) {
 
 // Speaking highlight: poll analysers, glow the seatbox of whoever is talking.
 setInterval(() => {
+  if (document.hidden || !analysers.size) return; // v25
   analysers.forEach(({ an, data }, seat) => {
     an.getByteTimeDomainData(data);
     let sum = 0;
