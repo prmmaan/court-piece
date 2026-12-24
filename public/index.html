@@ -2694,6 +2694,45 @@
     .ha-sub{display:none}
     .home-actions{grid-template-columns:minmax(0,1.2fr) 54px minmax(0,1fr) minmax(0,1fr);gap:7px}
   }
+  /* ===== v34 Web Audio juice: speaker, gold banner, card flight ===== */
+  .hud #homeSoundBtn{width:42px;height:42px;min-height:42px;flex:0 0 42px;margin:0;padding:0;
+    border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ivory);
+    background:var(--glass);border:1.5px solid var(--glass-line);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .hud #homeSoundBtn .ic{width:21px;height:21px}
+  .hud #homeSoundBtn.muted,#soundBtn.muted{color:#fca5a5;border-color:rgba(252,165,165,.65)}
+  body.on-home #soundBtn{display:none}
+  @media (max-height:360px){.hud #homeSoundBtn{width:38px;height:38px;flex-basis:38px}}
+  #juiceBanner{position:absolute;left:50%;top:42%;z-index:44;pointer-events:none;
+    transform:translate(-50%,-50%);text-align:center;padding:12px 30px 11px;border-radius:18px;
+    color:#231a00;background:linear-gradient(180deg,#fff3c4,#f5c542 58%,#d99a16);
+    border:2px solid #fff8dc;box-shadow:0 14px 38px rgba(0,0,0,.6),0 0 34px rgba(245,197,66,.65);
+    opacity:0;max-width:86%}
+  #juiceBanner .jb-title{font-family:Georgia,'Times New Roman',serif;font-size:clamp(25px,5vw,42px);
+    font-weight:1000;letter-spacing:2px;line-height:1.05;white-space:nowrap}
+  #juiceBanner .jb-sub{font-size:14px;font-weight:900;margin-top:3px;white-space:nowrap}
+  #juiceBanner.show{animation:juiceBanner 1.55s cubic-bezier(.16,1.35,.3,1) forwards}
+  @keyframes juiceBanner{0%{opacity:0;transform:translate(-50%,-38%) scale(.72)}
+    18%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}
+    28%,78%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+    100%{opacity:0;transform:translate(-50%,-58%) scale(.96)}}
+  .juice-fly{position:absolute;left:0;top:0;z-index:43;pointer-events:none;
+    filter:drop-shadow(0 10px 16px rgba(0,0,0,.6))}
+  .juice-fly .pcard.small{width:58px;height:80px}
+  /* Playable cards sit lifted on your turn; selected lifts higher. */
+  #myHand .pcard.playable{transform:var(--fan,none) translateY(-10px)}
+  body.hand-straight #myHand .pcard.playable{transform:translateY(-10px)}
+  body.hand-straight #myHand .pcard.selected{transform:translateY(-34px) scale(1.07)}
+  /* Finite pulses only (battery): no endless turn/choose animation. */
+  .seatbox.turn .avatar{animation:turnGlow 1s ease-in-out 3}
+  .seatbox.turn.urgent .avatar{animation:urgentFlash .4s steps(2) 8}
+  #turnBanner.mine{animation:turnPulse 1.1s ease-in-out 3}
+  #myHand .pcard.choosable{animation:choosePulse 1.2s ease-in-out 4}
+  #myHand .pcard.dealt.choosable{animation:dealIn .45s ease-out backwards,choosePulse 1.2s .5s ease-in-out 4}
+  .seat-count.show{animation:countBlink .5s steps(2) 10}
+  body.reduced-motion #juiceBanner.show,body.battery-saver #juiceBanner.show{animation:juiceStill 1.2s linear forwards}
+  @keyframes juiceStill{0%,82%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}
+
 </style>
 </head>
 <body>
@@ -2727,6 +2766,8 @@
 <symbol id="ic-cards" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="16" rx="2" transform="rotate(-10 9 14)" fill="none" stroke="currentColor" stroke-width="2"/><rect x="9" y="3" width="12" height="16" rx="2" transform="rotate(8 15 11)" fill="currentColor" opacity=".85"/></symbol>
 <symbol id="ic-medal" viewBox="0 0 24 24"><circle cx="12" cy="15" r="5.5" fill="currentColor"/><path d="M8.5 10.5L5.5 3h4.7L12 7l1.8-4h4.7l-3 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
 <symbol id="ic-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 1 0-6.4-6.4l-1.7 1.7M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 1 0 6.4 6.4l1.7-1.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="ic-speaker" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9c1.2 1.7 1.2 4.3 0 6M18.5 6.5c2.3 3.2 2.3 7.8 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="ic-speaker-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
 <symbol id="ic-key" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11.2 10.8L20 2M16.5 5.5l3 3M13.8 8.2l2.4 2.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 </defs></svg>
 <div id="penaltyToast" class="hidden" role="alert"></div>
@@ -2734,6 +2775,7 @@
 <header>
   <h1 id="appTitle">♠ Court Piece — Rang</h1>
   <span class="head-right">
+    <button type="button" class="head-btn" id="soundBtn" title="Sound on/off" aria-label="Sound on/off"><svg class="ic"><use href="#ic-speaker"/></svg></button>
     <button type="button" class="head-btn" id="settingsBtn" title="Settings" aria-label="Settings" data-i18n-title="settingsBtn" data-i18n-aria="settingsBtn"><svg class="ic"><use href="#ic-gear"/></svg></button>
     <span id="connDot" title="connection" data-i18n-title="connection"></span>
   </span>
@@ -2756,6 +2798,7 @@
         </div>
         <div class="ml-utils">
           <button type="button" id="shopBtn" aria-label="Shop"><svg class="ic"><use href="#ic-bag"/></svg><span>SHOP</span><span class="shop-shimmer" aria-hidden="true"></span></button>
+          <button type="button" id="homeSoundBtn" aria-label="Sound on/off" title="Sound on/off"><svg class="ic"><use href="#ic-speaker"/></svg></button>
           <button type="button" id="homeSettingsBtn" aria-label="Settings"><svg class="ic"><use href="#ic-gear"/></svg></button>
         </div>
       </div>
@@ -3015,6 +3058,7 @@
       <div id="giftLayer"></div>
       <div id="trickWinBanner" class="hidden" aria-live="polite"></div>
       <div id="impactBanner" class="hidden" aria-live="assertive"></div>
+      <div id="juiceBanner" class="hidden" aria-live="polite"></div>
       <div id="shuffleShow" class="hidden" role="button" aria-label="Skip shuffle"></div>
     </div>
 
@@ -5147,6 +5191,7 @@ let soundVolume = (() => {
   return Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : 70;
 })();
 let sfxMaster = null;   // master gain -> destination (volume slider)
+let sfxReverb = null;   // generated impulse reverb send (no audio files)
 let noiseBuffer = null; // cached white-noise buffer for the card snap
 let musicTimer = null;
 let musicChordIdx = 0;
@@ -5168,6 +5213,18 @@ function ensureAudio() { // call ONLY from a user-gesture handler
       sfxMaster = audioCtx.createGain();
       sfxMaster.gain.value = Math.pow(soundVolume / 100, 1.6);
       sfxMaster.connect(audioCtx.destination);
+      // Subtle generated room reverb: decaying noise impulse, zero files.
+      try {
+        const len = Math.floor(audioCtx.sampleRate * 0.55);
+        const impulse = audioCtx.createBuffer(2, len, audioCtx.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = impulse.getChannelData(ch);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+        }
+        const conv = audioCtx.createConvolver(); conv.buffer = impulse;
+        sfxReverb = audioCtx.createGain(); sfxReverb.gain.value = 0.16;
+        sfxReverb.connect(conv); conv.connect(sfxMaster);
+      } catch (e) { sfxReverb = null; }
     }
     // Classic iOS unlock: play a 1-sample silent buffer inside the gesture
     // so the context is truly running before any scheduled sound.
@@ -5195,6 +5252,7 @@ function setSoundVolume(v) {
   if (sfxMaster && audioCtx) {
     sfxMaster.gain.setTargetAtTime(Math.pow(soundVolume / 100, 1.6), audioCtx.currentTime, 0.03);
   }
+  if (typeof syncSoundButtons === 'function') syncSoundButtons();
 }
 // Soft card snap/whoosh when a card lands. Normal plays stay quiet
 // (round 5); only the decisive last-player Ace/Rang drop (big=true,
@@ -5241,8 +5299,107 @@ function playTone(freq, at, dur, peak) {
   g.gain.exponentialRampToValueAtTime(peak, at + 0.02);
   g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
   osc.connect(g); g.connect(sfxMaster);
+  if (sfxReverb) g.connect(sfxReverb);
   osc.start(at); osc.stop(at + dur + 0.05);
 }
+
+// --- v34 zero-dependency Web Audio engine (Court/Bhabhi/Seep) ---
+function getNoiseBuffer() {
+  if (!noiseBuffer) {
+    noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.35, audioCtx.sampleRate);
+    const d = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  return noiseBuffer;
+}
+function noiseBurst(at, dur, peak, fromHz, toHz, type) {
+  const src = audioCtx.createBufferSource(); src.buffer = getNoiseBuffer();
+  const f = audioCtx.createBiquadFilter(); f.type = type || 'bandpass'; f.Q.value = 0.8;
+  f.frequency.setValueAtTime(fromHz, at);
+  f.frequency.exponentialRampToValueAtTime(Math.max(60, toHz), at + dur);
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(peak, at + Math.min(0.035, dur * 0.3));
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  src.connect(f); f.connect(g); g.connect(sfxMaster);
+  if (sfxReverb) g.connect(sfxReverb);
+  src.start(at); src.stop(at + dur + 0.03);
+}
+function playCardDeal() { // soft paper slide
+  if (prefs.soundFx !== 'on' || !audioReady()) return;
+  try { noiseBurst(audioCtx.currentTime, 0.19, 0.13, 900 + Math.random() * 500, 2600, 'bandpass'); } catch (e) {}
+}
+function playCardSnap(big) { playCardSound(!!big); }
+function playTrumpReveal() { // deep royal chime
+  if (prefs.soundFx !== 'on' || !audioReady()) return;
+  try {
+    const t = audioCtx.currentTime;
+    [196.00, 293.66, 392.00, 587.33].forEach((f, i) => playTone(f, t + i * 0.11, 1.05, 0.17));
+    noiseBurst(t, 0.34, 0.045, 3200, 5200, 'highpass');
+  } catch (e) {}
+}
+function playThullaBuzz() { // buzzer + flip whoosh
+  if (prefs.soundFx !== 'on' || !audioReady()) return;
+  try {
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator(); osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(150, t);
+    osc.frequency.exponentialRampToValueAtTime(82, t + 0.34);
+    const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 720;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+    osc.connect(lp); lp.connect(g); g.connect(sfxMaster);
+    if (sfxReverb) g.connect(sfxReverb);
+    osc.start(t); osc.stop(t + 0.42);
+    noiseBurst(t + 0.03, 0.30, 0.16, 650, 3000, 'bandpass');
+  } catch (e) {}
+}
+function playTurnChime() { // gentle bell, your turn only
+  if (prefs.soundFx !== 'on' || !audioReady()) return;
+  try {
+    const t = audioCtx.currentTime;
+    playTone(1318.51, t, 0.55, 0.10);
+    playTone(1760.00, t + 0.09, 0.65, 0.08);
+  } catch (e) {}
+}
+function playWinFanfare() { // warm major arpeggio + chord
+  if (prefs.soundFx !== 'on' || !audioReady()) return;
+  try {
+    const t = audioCtx.currentTime;
+    [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => playTone(f, t + i * 0.13, 0.85, 0.17));
+    [523.25, 659.25, 783.99].forEach((f) => playTone(f, t + 0.55, 1.05, 0.11));
+  } catch (e) {}
+}
+function syncSoundButtons() {
+  const muted = prefs.soundFx !== 'on' || soundVolume === 0;
+  ['homeSoundBtn', 'soundBtn'].forEach((id) => {
+    const b = $(id); if (!b) return;
+    b.classList.toggle('muted', muted);
+    b.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    b.title = muted ? 'Sound off — tap to turn on' : 'Sound on — tap to mute';
+    b.innerHTML = '<svg class="ic"><use href="#ic-speaker' + (muted ? '-off' : '') + '"/></svg>';
+  });
+}
+function toggleSoundMute() {
+  prefs.soundFx = prefs.soundFx === 'on' ? 'off' : 'on';
+  localStorage.setItem('cp_soundFx', prefs.soundFx);
+  syncSoundButtons();
+  if (prefs.soundFx === 'on') unlockAudioThen(() => playTurnChime());
+  if (typeof renderSettings === 'function' &&
+      !$('settingsSheet').classList.contains('hidden')) renderSettings();
+}
+const soundManager = {
+  unlock: () => unlockAudioThen(() => {}),
+  deal: playCardDeal, snap: playCardSnap, trump: playTrumpReveal,
+  thulla: playThullaBuzz, turn: playTurnChime, win: playWinFanfare,
+  setVolume: (v) => { setSoundVolume(v); syncSoundButtons(); },
+  toggleMute: toggleSoundMute,
+  isMuted: () => prefs.soundFx !== 'on' || soundVolume === 0,
+};
+window.soundManager = soundManager;
+
 // Gentle chime on trick win; Ace/Rang wins get a little arpeggio.
 // Spoken rank call when a big card lands (Ace/King/Queen/Jack).
 // English test first; Punjabi/Hindi wording ready in I18N rank11-14.
@@ -5614,6 +5771,7 @@ function playImpactSound(kind) {
     og.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
     osc.connect(og); og.connect(sfxMaster); osc.start(t); osc.stop(t + 0.38);
     playCardSound(true);
+    if (kind !== 'seep') playThullaBuzz();
     if (kind === 'seep') {
       [659.25, 880.00, 1046.50, 1318.51].forEach((f, i) => playTone(f, t + 0.08 + i * 0.09, 0.6, 0.17));
     } else {
@@ -5751,6 +5909,61 @@ function showImpact(impact) {
   impactTimer = setTimeout(() => { if (banner) banner.classList.add('hidden'); }, 1750);
 }
 
+
+// --- v34 gold banners + card flight (seat -> centre -> winner) ---
+let juiceBannerTimer = null;
+function showJuiceBanner(title, sub) {
+  const b = $('juiceBanner'); if (!b) return;
+  b.innerHTML = `<div class="jb-title">${esc(title)}</div>` +
+    (sub ? `<div class="jb-sub">${esc(sub)}</div>` : '');
+  b.classList.remove('hidden', 'show'); void b.offsetWidth;
+  b.classList.add('show');
+  clearTimeout(juiceBannerTimer);
+  juiceBannerTimer = setTimeout(() => b.classList.add('hidden'), 1600);
+}
+function juiceStill() {
+  return reducedMotion() || document.body.classList.contains('battery-saver') ||
+    document.body.classList.contains('anim-paused');
+}
+function trickCentreXY(seat) {
+  const layer = $('giftLayer'); if (!layer) return null;
+  const W = layer.clientWidth || 600, H = layer.clientHeight || 300;
+  const you = state && state.you != null ? state.you : 0;
+  const rel = (seat - you + 4) % 4;
+  return [{ x: W / 2, y: H / 2 + 54 }, { x: W / 2 - 72, y: H / 2 },
+          { x: W / 2, y: H / 2 - 54 }, { x: W / 2 + 72, y: H / 2 }][rel];
+}
+function flyJuiceCard(card, from, to, delay, deckSkin) {
+  const layer = $('giftLayer');
+  if (!layer || !card || !from || !to || juiceStill()) return;
+  const el = document.createElement('div');
+  el.className = 'juice-fly';
+  el.innerHTML = cardHTML(card, true, deckSkin);
+  layer.appendChild(el);
+  const midX = (from.x + to.x) / 2, midY = (from.y + to.y) / 2 - 34;
+  if (el.animate) {
+    el.animate([
+      { transform: `translate(${from.x - 29}px, ${from.y - 40}px) rotate(-7deg) scale(.92)`, opacity: 1 },
+      { transform: `translate(${midX - 29}px, ${midY - 40}px) rotate(5deg) scale(1.06)`, opacity: 1, offset: .55 },
+      { transform: `translate(${to.x - 29}px, ${to.y - 40}px) rotate(0deg) scale(1)`, opacity: .92 },
+    ], { duration: 430, delay: delay || 0, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'both' });
+  }
+  setTimeout(() => el.remove(), 500 + (delay || 0));
+}
+function flyPlayedCard(play) {
+  if (!play || $('screen-game').classList.contains('hidden')) return;
+  const from = seatCentreInLayer(play.seat);
+  flyJuiceCard(play.card, from, trickCentreXY(play.seat), 0,
+    state.seats[play.seat] && state.seats[play.seat].deckSkin);
+}
+function sweepTrickToWinner(prev, winnerSeat) {
+  const to = seatCentreInLayer(winnerSeat);
+  (prev.currentTrick || []).forEach((play, i) => {
+    flyJuiceCard(play.card, trickCentreXY(play.seat), to, i * 70,
+      prev.seats[play.seat] && prev.seats[play.seat].deckSkin);
+  });
+}
+
 function showTrickWin(prev, cur, winnerSeat) {
   if ($('screen-game').classList.contains('hidden')) return;
   const winIndex = (prev.currentTrick || []).findIndex((pl) => pl.seat === winnerSeat);
@@ -5783,6 +5996,7 @@ function showTrickWin(prev, cur, winnerSeat) {
     }
   }
   trickWinFlash = { seat: winnerSeat, until: Date.now() + 1250 };
+  sweepTrickToWinner(prev, winnerSeat);
   playTrickChime(big);
   clearTimeout(trickWinTimer);
   trickWinTimer = setTimeout(() => {
@@ -6077,7 +6291,7 @@ function dealFlyToSeats(counts, floorCount, startSeat) {
         { transform: `translate(${mx}px,${my}px) rotate(${(k % 5 - 2) * 7}deg) scale(1.08)`, opacity: 1, offset: .55 },
         { transform: `translate(${dx}px,${dy}px) rotate(${(k % 3 - 1) * 6}deg) scale(.82)`, opacity: .25 },
       ], { duration: flight, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'both' });
-      if (typeof playCardSound === 'function' && k % 2 === 0) playCardSound(false);
+      if (typeof playCardDeal === 'function' && k % 2 === 0) playCardDeal();
       setTimeout(() => f.remove(), flight + 60);
     }, k * step));
   });
@@ -6091,8 +6305,8 @@ function showShuffleShow(handNumber, cur) {
     `<div class="trick-label">🎴 ${esc(trickText(TRICKS[0].name))}</div>` +
     `<div class="trick-skip">👆 ${esc(trickText(TRICK_UI.skip))}</div>`;
   const shuffleMs = reduced ? 350 : animateDeck27(el.querySelector('.deck27'), 2, 1150) || 2300;
-  if (!reduced && typeof playCardSound === 'function') {
-    [150, 800, 1450].forEach((ms) => shuffleDealTimers.push(setTimeout(() => playCardSound(false), ms)));
+  if (!reduced && typeof playCardDeal === 'function') {
+    [150, 800, 1450].forEach((ms) => shuffleDealTimers.push(setTimeout(() => playCardDeal(), ms)));
   }
   // After 2 riffles: deal individually to the 4 seats, correct order.
   let dealMs = 0;
@@ -6426,7 +6640,8 @@ socket.on('state', (s) => {
       lastDecisiveBurstKey = decisiveBurstKey(s.handNumber, s.trickNumber, landedPlay);
       suitBurst(landedPlay.card, s.trumpSuit, s.seats[landedPlay.seat] && s.seats[landedPlay.seat].fx && s.seats[landedPlay.seat].fx.ace);
     }
-    playCardSound(decisive);
+    flyPlayedCard(landedPlay);
+    playCardSnap(decisive);
     announceRank(landedPlay.card);
   }
   // Trick just won (a seat's trick count went up): flash/pop-up.
@@ -6434,6 +6649,34 @@ socket.on('state', (s) => {
       prevState.tricksWonBySeat && s.tricksWonBySeat) {
     const winnerSeat = s.tricksWonBySeat.findIndex((n, i) => n > (prevState.tricksWonBySeat[i] || 0));
     if (winnerSeat >= 0) showTrickWin(prevState, s, winnerSeat);
+  }
+
+  // v34 juice state diffs: Rang reveal, your-turn bell, Kot/win.
+  if (prevState && prevState.code === s.code && !s.youSpectator && s.you != null) {
+    if (s.gameType === 'court' && s.trumpSuit && !prevState.trumpSuit &&
+        prevState.handNumber === s.handNumber) {
+      playTrumpReveal();
+      showJuiceBanner('RANG REVEALED!', SUIT_SYM[s.trumpSuit] + ' ' + suitName(s.trumpSuit));
+    }
+    const myTurnNow = (s.status === 'playing' || s.status === 'bid') && s.turnSeat === s.you ||
+      (s.status === 'trump' && s.trumpChooserSeat === s.you);
+    const myTurnBefore = (prevState.status === 'playing' || prevState.status === 'bid') &&
+        prevState.turnSeat === s.you ||
+      (prevState.status === 'trump' && prevState.trumpChooserSeat === s.you);
+    if (myTurnNow && !myTurnBefore) playTurnChime();
+    const endedNow = (s.status === 'handEnd' || s.status === 'matchEnd') &&
+      prevState.status !== s.status && s.lastHandResult;
+    if (endedNow) {
+      const r = s.lastHandResult, myTeam = s.you % 2;
+      const won = s.gameType === 'bhabhi' ? r.bhabhiSeat !== s.you : r.winnerTeam === myTeam;
+      if (s.gameType === 'court' && r.kot) {
+        if (won) playWinFanfare();
+        showJuiceBanner('KOT SWEEP!', won ? 'All 13 tricks · 2 points' : 'Other team took all 13');
+      } else if (won) {
+        playWinFanfare();
+        if (s.status === 'matchEnd') showJuiceBanner('YOU WIN!', s.gameType === 'seep' ? 'Baazi won' : 'Match won');
+      }
+    }
   }
   localStorage.setItem('cp_code', s.code);
   lastCode = s.code;
@@ -7945,7 +8188,7 @@ function setPref(key, value) {
   if (state) render(); // refresh the table/hand so the new look shows at once
   // Sound toggles act at once (this click is the unlocking gesture).
   if (key === 'music') { if (value === 'on') startMusic(); else stopMusic(); }
-  if (key === 'soundFx' && value === 'on') unlockAudioThen(() => playCardSound(false));
+  if (key === 'soundFx') { syncSoundButtons(); if (value === 'on') unlockAudioThen(() => playTurnChime()); }
 }
 
 function renderSettings() {
@@ -7993,6 +8236,9 @@ $('settingsBtn').addEventListener('click', openSettings);
 $('mlPlayer').addEventListener('click', () => openHomeSheet('nameBox'));
 $('homeSheetClose').addEventListener('click', closeHomeSheet);
 $('homeSettingsBtn').addEventListener('click', openSettings);
+$('homeSoundBtn').addEventListener('click', toggleSoundMute);
+$('soundBtn').addEventListener('click', toggleSoundMute);
+syncSoundButtons();
 document.querySelectorAll('#targetSeg button').forEach((b) =>
   b.addEventListener('click', () => {
     homeTarget = parseInt(b.dataset.target, 10);
