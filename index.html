@@ -994,9 +994,44 @@
   .game-pick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:10px 0}
   .game-pick button{font-size:19px;font-weight:800;padding:18px 6px;border-radius:14px;border:2px solid rgba(245,197,66,.45);background:rgba(255,255,255,.06);color:inherit;cursor:pointer}
   .game-pick button.sel{background:#f5c542;color:#221a00;border-color:#fff}
-  .bot-pick{grid-template-columns:1fr 1fr}
-  .bot-pick button:disabled{opacity:.55;cursor:default}
-  .ml-bot-label{position:relative;z-index:2;font-size:15px;font-weight:900;letter-spacing:2px;color:var(--gold);text-align:center;margin-top:6px}
+  /* v14 RANK card (replaces easy/hard picker): Bronze->Master progression,
+     stored on this device. Win +25, lose -15. Bots scale with rank. */
+  .rank-card{position:relative;z-index:2;margin:10px 0 12px;padding:10px 14px;border-radius:16px;
+    background:linear-gradient(180deg,rgba(49,46,129,.92),rgba(15,23,42,.95));
+    border:2px solid rgba(245,197,66,.65);box-shadow:0 8px 20px rgba(0,0,0,.5);color:#fff}
+  .rank-card .rk-top{display:flex;align-items:center;gap:10px}
+  .rank-card .rk-icon{font-size:38px;line-height:1}
+  .rank-card .rk-name{font-size:24px;font-weight:900;letter-spacing:.5px}
+  .rank-card .rk-stars{font-size:17px;color:var(--gold);letter-spacing:2px}
+  .rank-card .rk-pts{margin-left:auto;text-align:right;font-size:15px;font-weight:800}
+  .rank-card .rk-pts small{display:block;font-size:11.5px;opacity:.8;font-weight:700}
+  .rank-card .rk-bar{height:12px;border-radius:8px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:8px}
+  .rank-card .rk-bar b{display:block;height:100%;border-radius:8px;
+    background:linear-gradient(90deg,#38bdf8,#4ade80,#f5c542);transition:width .5s}
+  .rank-card .rk-sub{font-size:12.5px;font-weight:700;opacity:.9;margin-top:5px;text-align:center}
+  .rank-card.small{margin:8px 0;padding:8px 12px}
+  .rank-card.small .rk-icon{font-size:28px}.rank-card.small .rk-name{font-size:19px}
+  .badge.rank{background:linear-gradient(180deg,#ffe27a,#f5c542);color:#231a00}
+  .rank-delta{margin:12px auto 2px;max-width:340px;text-align:center;padding:10px 14px;border-radius:14px;
+    font-size:21px;font-weight:900;background:rgba(0,0,0,.35);border:2px solid rgba(245,197,66,.7)}
+  .rank-delta small{display:block;font-size:13.5px;font-weight:800;opacity:.92;margin-top:2px}
+  .rank-delta.up{color:#86efac}.rank-delta.down{color:#fca5a5}
+  /* v14 Seep drag: highlight the drop target under the finger */
+  .floor-card,.house-box{touch-action:none}
+  .floor-card.drag-over,.house-box.drag-over{outline:5px solid #4ade80!important;
+    background:rgba(74,222,128,.4)!important;transform:translateY(-6px) scale(1.07)}
+  .floor-card.dragging,.house-box.dragging{z-index:25;position:relative;
+    filter:drop-shadow(0 14px 20px rgba(0,0,0,.65))}
+  #tableArea.drag-over{outline:4px solid rgba(74,222,128,.9);outline-offset:-6px}
+  /* Collect basket in your own corner of the felt (tap or drag onto it) */
+  #collectCorner{position:absolute;right:10px;bottom:10px;z-index:5;width:82px;padding:6px 2px;
+    text-align:center;border-radius:14px;font-size:27px;line-height:1.05;cursor:pointer;
+    background:rgba(0,0,0,.5);border:2.5px dashed rgba(245,197,66,.85);color:#fff;
+    text-shadow:0 1px 3px #000;user-select:none}
+  #collectCorner small{display:block;font-size:11.5px;font-weight:900}
+  #collectCorner.dim{opacity:.45}
+  #collectCorner.drag-over{background:rgba(34,197,94,.75);border-style:solid;
+    outline:4px solid #bbf7d0;transform:scale(1.12)}
   .game-pick small{display:block;font-size:12px;font-weight:600;margin-top:5px;opacity:.85}
   /* Seep King-style table (Dec 22): floor cards live in the centre of the
      oval, score on top, Throw / Combine / Collect big buttons below. */
@@ -1185,8 +1220,8 @@
   .seatbox .counts{font-size:12px;font-weight:800;margin-top:2px;
     text-shadow:0 1px 3px #000}
   .seatbox .badge{font-size:11px;padding:0 5px}
-  .pos-top{top:-20px}.pos-bottom{bottom:-8px}
-  .pos-left{left:-14px}.pos-right{right:-14px}
+  .pos-top{top:8px}.pos-bottom{bottom:8px}
+  .pos-left{left:10px}.pos-right{right:10px}
   .rang-emblem .emblem-label{display:none}
   .rang-corner{font-size:0;padding:2px 7px}
   .rang-corner .rc-suit{font-size:22px}
@@ -1204,76 +1239,91 @@
     body.in-game main{max-width:none;width:100%;padding:0}
     body.in-game header{position:absolute;right:4px;top:2px;z-index:80;padding:0}
     #screen-game{position:relative;height:100dvh;min-height:100dvh;overflow:hidden}
-    /* score / turn / status: floating pills, zero layout height */
-    #topbar{position:absolute;top:4px;left:6px;right:52px;z-index:70;
+    /* score top-left, turn top-right: floating pills, zero layout height,
+       clear of the top-centre partner seat */
+    #topbar{position:absolute;top:5px;left:7px;z-index:70;
       margin:0;flex-wrap:nowrap;justify-content:flex-start;pointer-events:none}
     .seep-score{justify-content:flex-start;width:auto}
-    .seep-score .sc{min-width:52px;padding:2px 8px;border-radius:10px}
+    .seep-score .sc{min-width:50px;padding:2px 8px;border-radius:10px}
     .seep-score .sc b{font-size:19px}
     .seep-score .sc small{font-size:9.5px}
     .seep-score .sc.meta b{font-size:14px}
-    #turnBanner{position:absolute;top:4px;left:50%;transform:translateX(-50%);
-      z-index:71;font-size:15px;padding:3px 16px;margin:0;white-space:nowrap;
+    #topbar .pill{font-size:14px;padding:4px 10px}
+    #turnBanner{position:absolute;top:5px;right:48px;left:auto;transform:none;
+      z-index:71;font-size:15px;padding:4px 16px;margin:0;white-space:nowrap;
       box-shadow:0 4px 14px rgba(0,0,0,.5)}
-    #turnBanner.mine{animation:none} /* pulse transform would un-centre it */
-    #statusLine,#noticeLine{position:absolute;left:50%;transform:translateX(-50%);
-      z-index:71;font-size:11px;line-height:1.15;white-space:nowrap;
-      background:rgba(0,0,0,.55);border-radius:999px;padding:1px 10px}
-    #statusLine{top:38px}#noticeLine{top:56px}
-    #statusLine:empty,#noticeLine:empty{display:none}
-    /* the felt: full width, all leftover height */
-    #tableWrap{flex:1 1 auto;min-height:0;padding:6px 8px 0}
-    #tableArea{flex:1 1 auto;min-height:0;margin:0;border-width:10px}
-    /* bigger seats sitting at the felt edge */
-    .seatbox{width:96px}
-    .seatbox .avatar{width:56px;height:56px;font-size:30px}
-    .seatbox::before{width:68px;height:68px;top:-8px}
-    .seatbox::after{top:42px;width:78px;height:32px}
-    .seatbox .nm{font-size:12.5px;margin-top:16px;max-width:96px}
-    .seatbox .counts{font-size:12px}
-    .pos-top{top:2px}.pos-bottom{bottom:0}
-    .pos-left{left:2px}.pos-right{right:2px}
-    /* bigger played / floor / house cards */
-    .trickcard .pcard.small{width:74px;height:104px}
-    .trickcard .pcard.small .idx b{font-size:21px}
-    .trickcard .pcard.small .pip{font-size:40px}
-    .tc-top{top:max(78px,calc(50% - 112px))}
-    .tc-bottom{bottom:max(78px,calc(50% - 112px))}
-    .tc-left{left:max(108px,calc(50% - 104px))}
-    .tc-right{right:max(108px,calc(50% - 104px))}
-    .seep-centre{width:min(60%,580px);max-height:94%;gap:10px}
-    .seep-centre.many{width:min(66%,620px)}
-    .floor-card{padding:4px}
-    .floor-card .pcard.small{width:68px;height:96px}
-    .floor-card .pcard.small .idx b{font-size:21px}
-    .floor-card .pcard.small .idx i{font-size:18px}
-    .floor-card .pcard.small .pip{font-size:40px}
-    .seep-centre.many .floor-card .pcard.small{width:56px;height:80px}
-    .seep-centre.many .floor-card .pcard.small .idx b{font-size:18px}
-    .seep-centre.many .floor-card .pcard.small .pip{font-size:30px}
-    .house-box{padding:6px 9px 8px;border-radius:16px}
-    .house-box .hv{font-size:19px;padding:1px 13px}
-    .house-box small{font-size:11.5px}
-    .house-cards .pcard.small{width:48px;height:68px;margin-left:-24px}
+    #turnBanner.mine{animation:none}
+    #statusLine{display:none}
+    #noticeLine{position:absolute;top:42px;left:7px;z-index:71;font-size:11.5px;
+      line-height:1.2;max-width:29%;text-align:left;
+      background:rgba(0,0,0,.55);border-radius:10px;padding:2px 9px}
+    #noticeLine:empty{display:none}
+    /* the felt: full width, all leftover height, rounded-rectangle (not a
+       narrow oval) so all 4 seats sit INSIDE it, fully visible */
+    #tableWrap{flex:1 1 auto;min-height:0;padding:4px 6px 0}
+    #tableArea{flex:1 1 auto;min-height:0;margin:0;border-width:8px;border-radius:76px}
+    /* seats: big face + name plate + counts, compact height, inside felt */
+    .seatbox{width:112px}
+    .seatbox .avatar{width:48px;height:48px;font-size:27px}
+    .seatbox::before{width:58px;height:58px;top:-6px}
+    .seatbox::after{top:34px;width:68px;height:26px}
+    /* name plate overlaps avatar bottom; counts pill top-right of seat:
+       seat is ~60px tall total, so centre cards clear top/bottom seats */
+    .seatbox .nm{position:relative;z-index:3;font-size:13.5px;margin-top:-9px;
+      max-width:112px;padding:1px 9px}
+    .seatbox .counts{position:absolute;top:-5px;right:0;z-index:4;
+      font-size:12px;font-weight:900;margin:0;white-space:nowrap;
+      background:rgba(0,0,0,.6);border:1px solid rgba(245,197,66,.5);
+      border-radius:999px;padding:0 7px}
+    .seatbox .badge{font-size:10.5px}
+    .pos-top{top:5px}.pos-bottom{bottom:5px}
+    .pos-left{left:7px}.pos-right{right:7px}
+    .rang-corner.tl{left:17%;top:16%}.rang-corner.tr{right:17%;top:16%}
+    .rang-corner.bl{left:17%;bottom:16%}.rang-corner.br{right:17%;bottom:16%}
+    .rang-emblem .emblem-suit{font-size:150px}
+    /* played / floor / house cards sized to clear the seats */
+    .trickcard .pcard.small{width:56px;height:80px}
+    .trickcard .pcard.small .idx b{font-size:20px}
+    .trickcard .pcard.small .pip{font-size:36px}
+    .tc-top{top:max(66px,calc(50% - 92px))}
+    .tc-bottom{bottom:max(66px,calc(50% - 92px))}
+    .tc-left{left:max(122px,calc(50% - 96px))}
+    .tc-right{right:max(122px,calc(50% - 96px))}
+    .seep-centre{width:min(47%,480px);max-height:calc(100% - 138px);gap:8px}
+    .seep-centre.many{width:min(54%,540px);gap:6px}
+    .floor-card{padding:3px}
+    .floor-card .pcard.small{width:52px;height:74px}
+    .floor-card .pcard.small .idx b{font-size:19px}
+    .floor-card .pcard.small .idx i{font-size:16px}
+    .floor-card .pcard.small .pip{font-size:33px}
+    .seep-centre.many .floor-card .pcard.small{width:47px;height:66px}
+    .seep-centre.many .floor-card .pcard.small .idx b{font-size:16px}
+    .seep-centre.many .floor-card .pcard.small .pip{font-size:26px}
+    .house-box{padding:4px 7px 6px;border-radius:14px}
+    .house-box .hv{font-size:17px;padding:0 12px}
+    .house-box small{font-size:10.5px}
+    .house-cards .pcard.small{width:34px;height:48px;margin-left:-17px}
     .house-cards .pcard.small:first-child{margin-left:0}
-    .house-cards .pcard.small .idx b{font-size:15px}
-    .house-cards .pcard.small .pip{font-size:24px}
-    .seep-floor-label{font-size:16px;padding:3px 12px}
-    /* compact action strip */
-    #seepActions{margin:3px auto 0;width:min(620px,86%)}
-    #seepHint{font-size:14px;min-height:17px;line-height:1.15}
-    .seep-btns{gap:8px;margin-top:2px}
-    .seep-btn{min-height:44px;font-size:19px;padding:2px;border-radius:13px}
-    .seep-btn small{display:inline;margin-left:7px;font-size:13px}
+    .house-cards .pcard.small .idx b{font-size:13px}
+    .house-cards .pcard.small .pip{font-size:19px}
+    .seep-floor-label{font-size:15px;padding:2px 12px}
+    #collectCorner{width:76px;font-size:24px;right:8px;bottom:8px}
+    /* compact secondary buttons (drag is the main control) */
+    #seepActions{margin:2px auto 0;width:min(520px,64%)}
+    #seepHint{font-size:15px;min-height:18px;line-height:1.15}
+    .seep-btns{gap:7px;margin-top:2px}
+    .seep-btn{min-height:36px;font-size:16px;padding:2px;border-radius:12px;border-width:2px}
+    .seep-btn small{display:inline;margin-left:6px;font-size:12px}
     /* compact hand strip, still big tappable cards */
     #myHandWrap{margin:0}
     #myHandLabel{display:none}
-    #myHand{padding:16px 2px 2px}
-    #myHand .pcard{width:64px;height:90px;margin-left:-34px}
+    #myHand{padding:11px 2px 2px}
+    #myHand .pcard{width:54px;height:74px;margin-left:-26px}
     #myHand .pcard:first-child{margin-left:0}
-    #myHand .pcard .idx b{font-size:19px}
-    #socialBar{bottom:118px;right:6px}
-    .social-btn{width:42px;height:42px}
+    #myHand .pcard .idx b{font-size:18px}
+    #myHand .pcard .pip{font-size:31px}
+    #socialBar{bottom:8px;right:6px}
+    .social-btn{width:40px;height:40px}
     #screen-game .btnrow{position:absolute;left:8px;bottom:6px;width:auto;z-index:60;margin:0}
     #screen-game .btnrow button{width:auto;padding:5px 10px;font-size:13px;
       background:rgba(0,0,0,.45)}
@@ -1318,7 +1368,7 @@
         <div class="ml-player">
           <div class="ml-ava" id="mlAva">👤</div>
           <div><div class="ml-pname" id="mlPname">Player</div>
-          <div class="ml-lv"><span>Lv.1</span><i><b></b></i></div></div>
+          <div class="ml-lv"><span id="rankChipText">🥉 Bronze</span><i><b id="rankChipBar"></b></i></div></div>
         </div>
         <div class="ml-coins" title="Free coins">
           <span class="ml-coin">🪙 7,544</span><span class="ml-gem">💎 0</span>
@@ -1345,11 +1395,7 @@
         <button type="button" data-game="bhabhi">😅 Bhabhi<small>Thulla · last one loses</small></button>
         <button type="button" data-game="seep">🏠 Seep<small>Houses · partners</small></button>
       </div>
-      <div class="ml-bot-label" data-i18n="botLevel">🤖 BOTS</div>
-      <div class="game-pick bot-pick" id="botPickHome">
-        <button type="button" data-botlevel="beginner" class="sel"><span data-i18n="botBeginner">🌱 Beginner</span><small data-i18n="botBeginnerSub">easy · learning</small></button>
-        <button type="button" data-botlevel="advanced"><span data-i18n="botAdvanced">🔥 Advanced</span><small data-i18n="botAdvancedSub">strong · full fight</small></button>
-      </div>
+      <div class="rank-card" id="rankCardHome"></div>
       <button class="ml-play" id="createBtn">▶ PLAY<small id="playSub">Create Court Piece table</small></button>
       <button class="ml-public" id="findMatchBtn">🌍 FIND MATCH<small>Public · real players · ਸਭ ਨਾਲ ਖੇਡੋ</small></button>
       <div class="error" id="homeErrorTop"></div>
@@ -1434,13 +1480,7 @@
     <div class="card-box">
       <h2 data-i18n="seatsPartners">Seats — partners sit opposite</h2>
       <div id="seatList"></div>
-      <div id="lobbyBotBox">
-        <div class="ml-bot-label" data-i18n="botLevel">🤖 BOTS</div>
-        <div class="game-pick bot-pick" id="botPickLobby">
-          <button type="button" data-botlevel="beginner"><span data-i18n="botBeginner">🌱 Beginner</span><small data-i18n="botBeginnerSub">easy · learning</small></button>
-          <button type="button" data-botlevel="advanced"><span data-i18n="botAdvanced">🔥 Advanced</span><small data-i18n="botAdvancedSub">strong · full fight</small></button>
-        </div>
-      </div>
+      <div class="rank-card small" id="rankCardLobby"></div>
       <div id="lobbyHostBtns">
         <button class="btn-ghost" id="fillBotsBtn" data-i18n="fillBots">Fill empty seats with bots (solo test)</button>
         <button class="btn-ghost" id="removeBotsBtn" data-i18n="removeBots">Remove bots</button>
@@ -2476,25 +2516,116 @@ document.querySelectorAll('#gamePick button').forEach(b=>b.addEventListener('cli
   if ($('heroTitle')) $('heroTitle').textContent = GAME_SHORT[selectedGame];
   if ($('playSub')) $('playSub').textContent = 'Create ' + GAME_SHORT[selectedGame] + ' table';
 }));
-// Bot level: 🌱 beginner / 🔥 advanced — picked on the home lobby,
- // remembered on this device, changeable by the host in the table lobby.
-let selectedBotLevel = localStorage.getItem('cp_botLevel') === 'advanced' ? 'advanced' : 'beginner';
-function syncBotPickers(level) {
-  document.querySelectorAll('#botPickHome button, #botPickLobby button').forEach((b) =>
-    b.classList.toggle('sel', b.dataset.botlevel === level));
+// ---------- v14 RANK progression (replaces easy/hard picker) ----------
+// Win a match +25, lose -15. Tiers Bronze->Silver->Gold->Platinum->
+// Diamond->Master, 5 stars inside each tier. Stored on THIS device
+// (localStorage) — real per-device progression, no fake leaderboard.
+// Bots auto-scale with rank: below Gold they play beginner, Gold+ advanced.
+const RANK_TIERS = [
+  { name: 'Bronze',   icon: '🥉', at: 0 },
+  { name: 'Silver',   icon: '🥈', at: 100 },
+  { name: 'Gold',     icon: '🥇', at: 250 },
+  { name: 'Platinum', icon: '💠', at: 450 },
+  { name: 'Diamond',  icon: '💎', at: 700 },
+  { name: 'Master',   icon: '👑', at: 1000 },
+];
+const RANK_WIN = 25, RANK_LOSE = -15;
+function loadRank() {
+  try {
+    const r = JSON.parse(localStorage.getItem('cp_rank_v1') || 'null');
+    if (r && typeof r.points === 'number') {
+      return { points: Math.max(0, r.points|0), wins: r.wins|0, losses: r.losses|0,
+               applied: (r.applied && typeof r.applied === 'object') ? r.applied : {} };
+    }
+  } catch (e) {}
+  return { points: 0, wins: 0, losses: 0, applied: {} };
 }
-syncBotPickers(selectedBotLevel);
-document.querySelectorAll('#botPickHome button').forEach((b) => b.addEventListener('click', () => {
-  selectedBotLevel = b.dataset.botlevel;
-  localStorage.setItem('cp_botLevel', selectedBotLevel);
-  syncBotPickers(selectedBotLevel);
-}));
-document.querySelectorAll('#botPickLobby button').forEach((b) => b.addEventListener('click', () => {
-  selectedBotLevel = b.dataset.botlevel;
-  localStorage.setItem('cp_botLevel', selectedBotLevel);
-  syncBotPickers(selectedBotLevel);
-  socket.emit('setBotLevel', { botLevel: selectedBotLevel }, ackError);
-}));
+let myRank = loadRank();
+function saveRank() {
+  const keys = Object.keys(myRank.applied);
+  while (keys.length > 60) delete myRank.applied[keys.shift()]; // cap stored match keys
+  try { localStorage.setItem('cp_rank_v1', JSON.stringify(myRank)); } catch (e) {}
+}
+function rankInfo(points) {
+  let i = 0;
+  RANK_TIERS.forEach((t, j) => { if (points >= t.at) i = j; });
+  const tier = RANK_TIERS[i], next = RANK_TIERS[i + 1] || null;
+  const span = next ? next.at - tier.at : 1;
+  const prog = next ? Math.min(1, (points - tier.at) / span) : 1;
+  const stars = next ? Math.min(5, Math.floor(prog * 5)) : 5;
+  return { tier, next, prog, stars,
+           starText: '★'.repeat(stars) + '☆'.repeat(5 - stars),
+           toNext: next ? next.at - points : 0 };
+}
+function botLevelForRank() { return myRank.points >= 250 ? 'advanced' : 'beginner'; }
+function rankCardHTML(small) {
+  const r = rankInfo(myRank.points);
+  return `<div class="rk-top"><span class="rk-icon">${r.tier.icon}</span>` +
+    `<span><span class="rk-name">${r.tier.name}</span> <span class="rk-stars">${r.starText}</span></span>` +
+    `<span class="rk-pts">${myRank.points} pts<small>🏆 ${myRank.wins} · 💔 ${myRank.losses}</small></span></div>` +
+    `<div class="rk-bar"><b style="width:${Math.round(r.prog * 100)}%"></b></div>` +
+    `<div class="rk-sub">${r.next
+      ? `${r.toNext} pts to ${r.next.icon} ${r.next.name} · Win +${RANK_WIN} · Lose ${RANK_LOSE} · 🤖 bots match your rank`
+      : `👑 Top rank! · Win +${RANK_WIN} · Lose ${RANK_LOSE} · 🤖 bots match your rank`}</div>`;
+}
+function renderRank() {
+  const home = $('rankCardHome'); if (home) home.innerHTML = rankCardHTML(false);
+  const lob = $('rankCardLobby'); if (lob) lob.innerHTML = rankCardHTML(true);
+  const r = rankInfo(myRank.points);
+  const chip = $('rankChipText');
+  if (chip) chip.textContent = `${r.tier.icon} ${r.tier.name} ${r.starText}`;
+  const bar = $('rankChipBar'); if (bar) bar.style.width = Math.round(r.prog * 100) + '%';
+}
+// Matches we actually played in this session (joining at matchEnd or
+// spectating never earns/loses rank).
+const rankSeenPlaying = new Set();
+function rankMatchKey(st) {
+  return [st.code, st.createdAt || 0, st.matchNumber || 1, st.gameType,
+          st.gameType === 'bhabhi' ? st.handNumber : ''].join('|');
+}
+function noteRankPlaying(st) {
+  if (!st || st.you == null || st.youSpectator) return;
+  if (['playing', 'bid', 'trump', 'dealing'].includes(st.status)) {
+    rankSeenPlaying.add(rankMatchKey(st));
+  }
+}
+// Apply win/loss once per completed match. Returns {delta, points, won}
+// (stored value on re-render), or null when this result earns no rank.
+function applyRankResult(st) {
+  if (!st || st.you == null || st.youSpectator || !st.lastHandResult) return null;
+  const seat = st.seats && st.seats[st.you];
+  if (!seat || seat.isBot) return null;
+  const r = st.lastHandResult;
+  let won = null;
+  if (st.gameType === 'bhabhi') {
+    if (st.status !== 'handEnd') return null;
+    won = r.bhabhiSeat !== st.you; // not-last wins, Bhabhi loses
+  } else {
+    if (st.status !== 'matchEnd') return null; // Court match / Seep baazi only
+    won = r.winnerTeam === (st.you % 2);
+  }
+  const key = rankMatchKey(st);
+  if (myRank.applied[key]) return myRank.applied[key];
+  if (!rankSeenPlaying.has(key)) return null; // joined late / reloaded at end
+  const before = myRank.points;
+  myRank.points = Math.max(0, before + (won ? RANK_WIN : RANK_LOSE));
+  if (won) myRank.wins++; else myRank.losses++;
+  const rec = { delta: myRank.points - before, points: myRank.points, won };
+  myRank.applied[key] = rec;
+  saveRank(); renderRank();
+  return rec;
+}
+function rankResultHTML(st) {
+  const rec = applyRankResult(st);
+  if (!rec) return '';
+  const r = rankInfo(rec.points);
+  const sign = rec.delta > 0 ? '+' : '';
+  return `<div class="rank-delta ${rec.delta >= 0 ? 'up' : 'down'}">` +
+    `${rec.won ? '🏆' : '💔'} ${sign}${rec.delta} rank pts` +
+    `<small>${r.tier.icon} ${r.tier.name} ${r.starText} · ${rec.points} pts` +
+    `${r.next ? ` · ${r.toNext} to ${r.next.icon} ${r.next.name}` : ' · 👑 top rank'}</small></div>`;
+}
+renderRank();
 if ($('nameInput')) $('nameInput').addEventListener('input', syncPlayerChip);
 document.querySelectorAll('[data-friend-slot]').forEach(b=>b.addEventListener('click',()=>{
   const j = $('joinCard'); if (j) j.scrollIntoView({ behavior:'smooth', block:'center' });
@@ -3382,7 +3513,7 @@ $('createBtn').addEventListener('click', () => {
   socket.emit('createTable', {
     name,
     gameType: selectedGame,
-    botLevel: selectedBotLevel,
+    botLevel: botLevelForRank(), // bots auto-scale with host rank
     avatar: myAvatar || undefined,
     rules: {
       matchTarget: parseInt($('targetSel').value, 10),
@@ -3417,7 +3548,7 @@ $('findMatchBtn').addEventListener('click', () => {
   if (!socket.connected) return setError(t('notConnected'));
   setError('');
   $('findMatchBtn').disabled = true;
-  socket.emit('findMatch', { name, gameType: selectedGame, botLevel: selectedBotLevel,
+  socket.emit('findMatch', { name, gameType: selectedGame, botLevel: botLevelForRank(),
     avatar: myAvatar || undefined, rules: rulesFromHome() }, (res) => {
     $('findMatchBtn').disabled = false;
     if (res && res.error) setError(res.error);
@@ -3482,7 +3613,7 @@ $('copyLinkBtn').addEventListener('click', async () => {
   }
 });
 
-$('fillBotsBtn').addEventListener('click', () => socket.emit('fillBots', { botLevel: selectedBotLevel }, ackError));
+$('fillBotsBtn').addEventListener('click', () => socket.emit('fillBots', { botLevel: botLevelForRank() }, ackError));
 $('removeBotsBtn').addEventListener('click', () => socket.emit('removeBots', {}, ackError));
 $('startBtn').addEventListener('click', () => socket.emit('startGame', {}, (res) => {
   if (res && res.error) $('lobbyHint').textContent = translateServerText(res.error);
@@ -3595,6 +3726,7 @@ function teamLabel(team) {
 
 function render() {
   if (!state) return;
+  noteRankPlaying(state);
   if (state.status === 'lobby') { renderLobby(); show('screen-lobby'); }
   else { renderGame(); show('screen-game'); }
 }
@@ -3609,8 +3741,7 @@ function renderLobby() {
     (state.visibility === 'public' ? '🌍 Public table' : '🔒 Private table') +
     (state.spectatorCount ? ' · 👁 ' + state.spectatorCount + ' watching' : '') +
     (state.youSpectator ? ' · 👁 You are watching' : '');
-  if (state.botLevel) { selectedBotLevel = state.botLevel; syncBotPickers(selectedBotLevel); }
-  document.querySelectorAll('#botPickLobby button').forEach((b) => { b.disabled = !isHost; });
+  renderRank();
   const filled = state.seats.filter(Boolean).length;
   $('startBtn').disabled = filled < 4;
   $('lobbyHint').textContent = state.youSpectator
@@ -3627,9 +3758,10 @@ function renderLobby() {
     if (!s) return `<div class="lobby-seat empty"><div class="avatar">👤</div><div class="nm">${esc(t('waiting'))}</div><div class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</div></div>`;
     let badges = '';
     if (i === state.hostSeat) badges += `<span class="badge">${esc(t('hostBadge'))}</span>`;
-    if (s.isBot) badges += `<span class="badge bot" title="Bot">${s.botLevel === 'advanced' ? '🔥' : '🌱'} 🤖</span>`;
+    if (s.isBot) badges += `<span class="badge bot" title="Bot">🤖</span>`;
     if (!s.connected && !s.isBot) badges += `<span class="badge off" title="Offline">📴</span>`;
-    if (i === state.you) badges += `<span class="badge">${esc(t('youBadge'))}</span>`;
+    if (i === state.you) badges += `<span class="badge">${esc(t('youBadge'))}</span>` +
+      `<span class="badge rank">${rankInfo(myRank.points).tier.icon} ${myRank.points}</span>`;
     return `<div class="lobby-seat"><div class="avatar">${avatarHTML(s)}</div><div class="nm">${esc(displayName(s.name))}</div><div>${badges}</div><div class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</div></div>`;
   }).join('');
 }
@@ -3696,6 +3828,164 @@ function currentTrickWinnerSeat() {
     else if (c.suit === b.suit && c.rank > b.rank) best = p;
   }
   return best.seat;
+}
+
+// ---------- v14 Seep drag controls ----------
+// Drag hand card -> empty felt = Throw. Drag hand card onto floor/house =
+// Combine (auto-selects matching floor cards). Drag floor/house -> your
+// corner basket (or tap basket) = Collect. Tap-tap + small buttons remain
+// as fallback. All legality mirrors the server; server re-checks anyway.
+const seepVal = (c) => (c.rank === 14 ? 1 : c.rank);
+const seepPts = (c) => (c.suit === 'S' ? seepVal(c) : c.rank === 14 ? 1
+  : (c.suit === 'D' && c.rank === 10) ? 6 : 0);
+let seepDragSuppressClickUntil = 0;
+function seepMyTurn() {
+  return state && state.gameType === 'seep' && !state.youSpectator &&
+    state.you != null && state.status === 'playing' && state.turnSeat === state.you;
+}
+function seepSubsets(floor, target, mustInclude) {
+  // Loose-card subsets summing to target (fewest cards first).
+  const out = [], n = Math.min(floor.length, 16);
+  if (target < 0) return out;
+  if (target === 0) return mustInclude == null ? [[]] : [];
+  for (let mask = 1; mask < (1 << n); mask++) {
+    if (mustInclude != null && !(mask >> mustInclude & 1)) continue;
+    let sum = 0; const idx = [];
+    for (let i = 0; i < n; i++) if (mask >> i & 1) {
+      sum += seepVal(floor[i]); idx.push(i); if (sum > target) break;
+    }
+    if (sum === target) out.push(idx);
+  }
+  return out.sort((a, b) => a.length - b.length);
+}
+function seepCapturePossible(card) {
+  const v = seepVal(card);
+  return (state.houses || []).some((h) => h.value === v) ||
+    seepSubsets(state.floor || [], v, null).length > 0;
+}
+// Legal combine selection for card onto a target, or null.
+// target: {floor:i} | {house:i} | null (use tapped selection).
+function seepCombineSel(card, target) {
+  const v = seepVal(card), floor = state.floor || [], houses = state.houses || [];
+  const isFirst = !!state.seepFirstPlay;
+  const handAfter = (state.yourHand || []).filter(
+    (c) => !(c.suit === card.suit && c.rank === card.rank));
+  const holds = (val) => handAfter.some((c) => seepVal(c) === val);
+  const okFirst = (H) => !isFirst || H === state.bidValue;
+  if (target && target.house != null) {
+    const h = houses[target.house];
+    if (!h || h.cemented) return null;
+    // Cement: subset + v = house value, keeping the value card.
+    if (v < h.value && holds(h.value) && okFirst(h.value)) {
+      const sub = seepSubsets(floor, h.value - v, null)[0];
+      if (sub) return { sel: { floor: sub, house: target.house }, to: h.value };
+    }
+    // Raise: house + v + subset = H (9-13), keeping an H card.
+    for (let H = Math.max(9, h.value + v); H <= 13; H++) {
+      if (!holds(H) || !okFirst(H)) continue;
+      const sub = seepSubsets(floor, H - h.value - v, null)[0];
+      if (sub) return { sel: { floor: sub, house: target.house }, to: H };
+    }
+    return null;
+  }
+  // Build a new house including the dropped-on floor card (or tapped set).
+  const must = target && target.floor != null ? target.floor : null;
+  if (must == null && seepSelFloor.size) {
+    const idx = [...seepSelFloor].filter((i) => floor[i]);
+    const H = idx.reduce((a, i) => a + seepVal(floor[i]), 0) + v;
+    if (H >= 9 && H <= 13 && H !== v && holds(H) && okFirst(H)) {
+      return { sel: { floor: idx, house: null }, to: H };
+    }
+    return null;
+  }
+  if (must == null) return null;
+  for (let H = 13; H >= 9; H--) { // biggest house first
+    if (H === v || !holds(H) || !okFirst(H)) continue;
+    const sub = seepSubsets(floor, H - v, must)[0];
+    if (sub) return { sel: { floor: sub, house: null }, to: H };
+  }
+  return null;
+}
+function seepCollectLegal(card) {
+  const v = seepVal(card);
+  if (state.seepFirstPlay && v !== state.bidValue) return false;
+  return seepCapturePossible(card);
+}
+function seepThrowLegal(card) {
+  const v = seepVal(card);
+  if (state.seepFirstPlay && v !== state.bidValue) return false;
+  return !seepCapturePossible(card);
+}
+// Best hand card to collect a dragged target with (selected card wins).
+function seepBestCollectCard(target) {
+  const hand = state.yourHand || [], floor = state.floor || [], houses = state.houses || [];
+  const fits = (card) => {
+    if (!seepCollectLegal(card)) return false;
+    const v = seepVal(card);
+    if (target && target.house != null) return houses[target.house] && houses[target.house].value === v;
+    if (target && target.floor != null) {
+      return seepSubsets(floor, v, target.floor).length > 0;
+    }
+    return true;
+  };
+  if (selectedCard && fits(selectedCard)) return selectedCard;
+  let best = null, bestScore = -1;
+  for (const card of hand) {
+    if (!fits(card)) continue;
+    const v = seepVal(card);
+    const housePts = houses.filter((h) => h.value === v)
+      .reduce((a, h) => a + h.cards.reduce((x, c) => x + seepPts(c), 0), 0);
+    const score = housePts * 3 + v + seepPts(card);
+    if (score > bestScore) { bestScore = score; best = card; }
+  }
+  return best;
+}
+function sendSeepPlay(card, sel) {
+  selectedCard = null; seepSelFloor = new Set(); seepSelHouse = null;
+  seepDragSuppressClickUntil = Date.now() + 350;
+  socket.emit('playCard', { card, sel: sel || { floor: [], house: null } }, ackError);
+}
+function seepCollectWith(card, target) {
+  // Exact tapped/target selection when it sums right; else empty sel and
+  // the server auto-picks the best capture groups + houses of that value.
+  const v = seepVal(card), floor = state.floor || [], houses = state.houses || [];
+  let sel = { floor: [], house: null };
+  const tapped = [...seepSelFloor].filter((i) => floor[i]);
+  if (tapped.length && tapped.reduce((a, i) => a + seepVal(floor[i]), 0) === v) {
+    sel = { floor: tapped, house: null };
+  } else if (target && target.house != null && houses[target.house] &&
+             houses[target.house].value === v) {
+    sel = { floor: [], house: target.house };
+  } else if (target && target.floor != null) {
+    const sub = seepSubsets(floor, v, target.floor)[0];
+    if (sub) sel = { floor: sub, house: null };
+  }
+  sendSeepPlay(card, sel);
+}
+function seepHintFlash(text) {
+  const el = $('seepHint'); if (el) el.textContent = text;
+}
+function clearDragOver() {
+  document.querySelectorAll('.drag-over').forEach((el) => el.classList.remove('drag-over'));
+}
+// What is under the finger? Returns {kind:'floor'|'house'|'corner'|'seat'|'felt'|'hand', idx}
+function seepDropTarget(clientX, clientY) {
+  // Skip the dragged card/pile itself (it follows the finger on top).
+  const els = document.elementsFromPoint ? document.elementsFromPoint(clientX, clientY) : [];
+  const el = els.find((x) => !x.closest('#myHand .pcard.dragging,.floor-card.dragging,.house-box.dragging')) ||
+    document.elementFromPoint(clientX, clientY);
+  if (!el) return null;
+  const corner = el.closest('#collectCorner');
+  if (corner) return { kind: 'corner', el: corner };
+  const fl = el.closest('[data-floor]');
+  if (fl) return { kind: 'floor', idx: parseInt(fl.dataset.floor, 10), el: fl };
+  const ho = el.closest('[data-house]');
+  if (ho) return { kind: 'house', idx: parseInt(ho.dataset.house, 10), el: ho };
+  const seat = el.closest('.seatbox');
+  if (seat) return { kind: 'seat', idx: parseInt(seat.dataset.seat, 10), el: seat };
+  if (el.closest('#myHandWrap')) return { kind: 'hand', el: null };
+  if (el.closest('#tableArea')) return { kind: 'felt', el: $('tableArea') };
+  return null;
 }
 
 function renderGame() {
@@ -3789,9 +4079,10 @@ function renderGame() {
     const isTurn = state.turnSeat === seat || (state.status === 'trump' && state.trumpChooserSeat === seat);
     let badges = '';
     if (seat === state.dealerSeat) badges += `<span class="badge" title="Dealer">🎴</span>`;
-    if (s.isBot) badges += `<span class="badge bot">${s.botLevel === 'advanced' ? '🔥' : '🌱'} ${esc(t('botBadge'))}</span>`;
+    if (s.isBot) badges += `<span class="badge bot">🤖 ${esc(t('botBadge'))}</span>`;
     if (!s.connected && !s.isBot) badges += `<span class="badge off">${esc(t('offlineBadge'))}</span>`;
     if (voiceSeats.includes(seat)) badges += '<span class="badge">🎤</span>';
+    if (!spectator && seat === you) badges += `<span class="badge rank">${rankInfo(myRank.points).tier.icon} ${myRank.points}</span>`;
     const tricks = state.tricksWonBySeat ? state.tricksWonBySeat[seat] : 0;
     const countLabel = state.gameType==='bhabhi'
       ? ((state.safeSeats||[]).includes(seat) ? '✅' : '😅×'+((state.bhabhiCount||[])[seat]||0))
@@ -3817,6 +4108,10 @@ function renderGame() {
     const floorLabel = seepOpening && (state.floor||[]).length
       ? `<div class="seep-floor-label">🏠 ${(state.floor||[]).length}</div>` : '';
     html += `<div class="seep-centre${seepOpening?' opening':''}${(floorHtml&&housesHtml)||((state.floor||[]).length+(state.houses||[]).length>6)?' many':''}">${floorLabel}${floorHtml}${housesHtml}${(!floorHtml&&!housesHtml)?'<div class="seep-empty">🏠 SEEP!</div>':''}</div>`;
+    if (!spectator) {
+      const myTurnNow = state.status==='playing' && state.turnSeat===you;
+      html += `<div id="collectCorner" class="${myTurnNow?'':'dim'}" title="Collect">🧺<small>Collect · ਚੁੱਕੋ</small></div>`;
+    }
   }
   // Gold ring on the card currently winning the trick.
   const winSeat = currentTrickWinnerSeat();
@@ -3836,16 +4131,96 @@ function renderGame() {
       openPlayerMenu(parseInt(el.dataset.seat, 10));
     });
   });
-  $('tableArea').querySelectorAll('[data-floor]').forEach(el=>el.addEventListener('click',()=>{
-    const i=parseInt(el.dataset.floor,10);
-    seepSelFloor.has(i)?seepSelFloor.delete(i):seepSelFloor.add(i);
-    renderGame();
-  }));
-  $('tableArea').querySelectorAll('[data-house]').forEach(el=>el.addEventListener('click',()=>{
-    const i=parseInt(el.dataset.house,10);
-    seepSelHouse=seepSelHouse===i?null:i;
-    renderGame();
-  }));
+  // v14: drag floor card / house to your corner basket (or your seat /
+  // hand) to Collect with the best legal hand card; a tap still just
+  // selects it (tap fallback for old people).
+  const attachPileDrag = (el, target) => {
+    let pid = null, sx = 0, sy = 0, ldx = 0, ldy = 0, dragging = false;
+    el.addEventListener('pointerdown', (e) => {
+      if (pid !== null || !seepMyTurn()) return;
+      pid = e.pointerId; sx = e.clientX; sy = e.clientY; ldx = 0; ldy = 0; dragging = false;
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== pid) return;
+      let dx = e.clientX - sx, dy = e.clientY - sy;
+      if (window.matchMedia && window.matchMedia('(orientation:portrait) and (max-width:900px)').matches &&
+          document.body.classList.contains('in-game')) { const t = dx; dx = dy; dy = -t; }
+      ldx = dx; ldy = dy;
+      if (!dragging && Math.hypot(dx, dy) > 14) {
+        dragging = true;
+        el.classList.add('dragging');
+        el.style.transition = 'none';
+        seepHintFlash('🏠 ➜ 🧺 Collect · ਚੁੱਕੋ');
+      }
+      if (dragging) {
+        el.style.transform = `translate(${dx}px, ${dy}px) scale(1.06)`;
+        clearDragOver();
+        const t = seepDropTarget(e.clientX, e.clientY);
+        if (t && (t.kind === 'corner' || (t.kind === 'seat' && t.idx === state.you))) {
+          const c = $('collectCorner'); if (c) c.classList.add('drag-over');
+        }
+      }
+    });
+    const endPile = (e, cancelled) => {
+      if (e && e.pointerId !== pid) return;
+      pid = null;
+      el.classList.remove('dragging');
+      el.style.pointerEvents = ''; el.style.transition = ''; el.style.transform = '';
+      clearDragOver();
+      if (cancelled) { renderGame(); return; }
+      if (!dragging) { // tap = select / deselect (old way still works)
+        if (target.floor != null) {
+          seepSelFloor.has(target.floor) ? seepSelFloor.delete(target.floor) : seepSelFloor.add(target.floor);
+        } else {
+          seepSelHouse = seepSelHouse === target.house ? null : target.house;
+        }
+        renderGame();
+        return;
+      }
+      dragging = false;
+      seepDragSuppressClickUntil = Date.now() + 350;
+      const t = seepDropTarget(e.clientX, e.clientY);
+      const toCorner = t && (t.kind === 'corner' || t.kind === 'hand' ||
+        (t.kind === 'seat' && t.idx === state.you));
+      if (toCorner && seepMyTurn()) {
+        const card = seepBestCollectCard(target);
+        if (card) { seepCollectWith(card, target); return; }
+        seepHintFlash('🚫 🧺 — no card takes it');
+      }
+      renderGame(); // snap back
+    };
+    el.addEventListener('pointerup', (e) => endPile(e, false));
+    el.addEventListener('pointercancel', (e) => endPile(e, true));
+  };
+  $('tableArea').querySelectorAll('[data-floor]').forEach((el) =>
+    attachPileDrag(el, { floor: parseInt(el.dataset.floor, 10), house: null }));
+  $('tableArea').querySelectorAll('[data-house]').forEach((el) =>
+    attachPileDrag(el, { floor: null, house: parseInt(el.dataset.house, 10) }));
+  // Tap basket / your own seat = Collect (selected or best legal card).
+  const tapCollect = () => {
+    if (!seepMyTurn() || Date.now() < seepDragSuppressClickUntil) return;
+    const target = seepSelHouse != null ? { floor: null, house: seepSelHouse }
+      : seepSelFloor.size ? { floor: [...seepSelFloor][0], house: null } : null;
+    const card = seepBestCollectCard(target);
+    if (card) seepCollectWith(card, target);
+    else seepHintFlash('🚫 🧺 — no card takes it');
+  };
+  const cornerEl = $('collectCorner');
+  if (cornerEl) cornerEl.addEventListener('click', (e) => { e.stopPropagation(); tapCollect(); });
+  if (!spectator && state.gameType === 'seep') {
+    const ownSeat = $('tableArea').querySelector(`.seatbox[data-seat="${you}"]`);
+    if (ownSeat) ownSeat.addEventListener('click', (e) => { e.stopPropagation(); tapCollect(); });
+    // Tap empty felt with a card lifted = Throw it there.
+    $('tableArea').onclick = (e) => {
+      if (!seepMyTurn() || !selectedCard || Date.now() < seepDragSuppressClickUntil) return;
+      if (e.target.closest('[data-floor],[data-house],.seatbox,#collectCorner')) return;
+      if (seepThrowLegal(selectedCard)) sendSeepPlay(selectedCard, { floor: [], house: null });
+      else seepHintFlash('🧺 Collect first — card can take');
+    };
+  } else {
+    $('tableArea').onclick = null;
+  }
   if (playerMenuSeat != null && (!state.seats[playerMenuSeat] || (!spectator && playerMenuSeat === you))) closePlayerMenu();
   const commEl = $('commentaryLine');
   if (commEl && commEl.textContent !== commentaryText) commEl.textContent = commentaryText;
@@ -3902,7 +4277,7 @@ function renderGame() {
     let hint;
     if (state.status==='bid') hint='';
     else if (!mySeepTurn) hint = state.status==='playing' ? '▶ '+seatName(state.turnSeat) : '';
-    else if (!selCard) hint='👇 🃏';
+    else if (!selCard) hint='🃏➜🏠 Combine · 🃏➜⬜ Throw · 🏠➜🧺 Collect';
     else {
       hint=srank(v);
       if (selFloorIdx.length) hint+=' + '+selSum;
@@ -3911,7 +4286,7 @@ function renderGame() {
       else if (canCombine) hint+=' — Combine to '+combineTo+' ✅';
       else if (isFirst&&v!==state.bidValue) hint+=' — 📣 '+state.bidValue;
       else if (selFloorIdx.length||selHouse) hint+=' — 9–13 ?';
-      else hint+=' — 👆🏠 ?';
+      else hint+=' — 🃏➜🏠 / ⬜ / 🧺';
     }
     seepEl.innerHTML =
       `<div id="seepHint">${esc(hint)}</div><div class="seep-btns">`+
@@ -4036,7 +4411,13 @@ function renderGame() {
       }
       if (!mode) {
         if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy)) mode = 'reorder';
-        else if (playable && state.gameType!=='seep' && dy < -14 && Math.abs(dy) >= Math.abs(dx)) mode = 'play';
+        else if (playable && dy < -14 && Math.abs(dy) >= Math.abs(dx) * 0.6) {
+          mode = state.gameType === 'seep' ? 'seepdrag' : 'play';
+          if (mode === 'seepdrag') {
+            el.classList.add('dragging');
+            el.style.zIndex = '30';
+          }
+        }
       }
       if (mode === 'reorder') {
         el.classList.add('dragging');
@@ -4044,6 +4425,23 @@ function renderGame() {
       } else if (mode === 'play') {
         el.style.transform = (prefs.handLayout === 'straight' ? '' : 'var(--fan, none) ') +
           `translateY(${Math.min(0, dy)}px)`;
+      } else if (mode === 'seepdrag') {
+        // Card follows the finger onto the table; highlight + name the drop.
+        el.style.transform = `translate(${dx}px, ${dy}px) scale(1.05)`;
+        clearDragOver();
+        const card = { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) };
+        const t = seepDropTarget(e.clientX, e.clientY);
+        if (t && t.el) t.el.classList.add('drag-over');
+        if (t && (t.kind === 'floor' || t.kind === 'house')) {
+          const target = t.kind === 'floor' ? { floor: t.idx, house: null } : { floor: null, house: t.idx };
+          const comb = seepCombineSel(card, target);
+          seepHintFlash(comb ? `🏠 Combine to ${comb.to} ✅`
+            : seepCollectLegal(card) ? '🧺 Collect ✅' : '🚫 9–13 ?');
+        } else if (t && (t.kind === 'corner' || (t.kind === 'seat' && t.idx === state.you))) {
+          seepHintFlash(seepCollectLegal(card) ? '🧺 Collect ✅' : '🚫 🧺');
+        } else if (t && t.kind === 'felt') {
+          seepHintFlash(seepThrowLegal(card) ? '⬜ Throw · ਸੁੱਟੋ ✅' : '🧺 Collect first');
+        }
       }
     });
     const finish = (e) => {
@@ -4062,6 +4460,35 @@ function renderGame() {
           manualOrder = keys;
         }
         renderGame();
+        return;
+      }
+      if (mode === 'seepdrag') {
+        el.style.pointerEvents = ''; el.style.zIndex = '';
+        clearDragOver();
+        const card = { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) };
+        const t = seepDropTarget(e.clientX, e.clientY);
+        if (t && (t.kind === 'floor' || t.kind === 'house')) {
+          const target = t.kind === 'floor' ? { floor: t.idx, house: null } : { floor: null, house: t.idx };
+          const comb = seepCombineSel(card, target); // auto-select matching floor cards
+          if (comb) { sendSeepPlay(card, comb.sel); return; }
+          if (seepCollectLegal(card)) { seepCollectWith(card, target); return; }
+          selectedCard = card; renderGame();
+          seepHintFlash('🚫 9–13 ? — keep the house card');
+          return;
+        }
+        if (t && (t.kind === 'corner' || (t.kind === 'seat' && t.idx === state.you))) {
+          if (seepCollectLegal(card)) { seepCollectWith(card, null); return; }
+          selectedCard = card; renderGame();
+          seepHintFlash('🚫 🧺 — this card takes nothing');
+          return;
+        }
+        if (t && t.kind === 'felt') { // empty table = Throw
+          if (seepThrowLegal(card)) { sendSeepPlay(card, { floor: [], house: null }); return; }
+          selectedCard = card; renderGame();
+          seepHintFlash('🧺 Collect first — card can take');
+          return;
+        }
+        selectedCard = card; renderGame(); // dropped back home: just lift it
         return;
       }
       if (mode === 'play') {
@@ -4087,6 +4514,7 @@ function renderGame() {
       if (e.pointerId !== activePointerId) return;
       activePointerId = null; mode = null; dx = 0; dy = 0;
       el.style.transition = ''; el.style.transform = ''; el.classList.remove('dragging');
+      el.style.pointerEvents = ''; el.style.zIndex = ''; clearDragOver();
     });
   });
 
@@ -4107,7 +4535,7 @@ function renderResultOverlay() {
     const isHost2 = state.you === state.hostSeat;
     if (state.gameType==='bhabhi') {
       $('resultTitle').textContent = r.bhabhiSeat===state.you ? '😅 You are Bhabhi!' : '😅 '+seatName(r.bhabhiSeat)+' is Bhabhi!';
-      $('resultBody').innerHTML = `<p style="text-align:center;font-size:19px">${state.seats.map((s,i)=>esc(seatName(i))+': 😅×'+((r.bhabhiCount||[])[i]||0)).join('<br>')}</p>`;
+      $('resultBody').innerHTML = `<p style="text-align:center;font-size:19px">${state.seats.map((s,i)=>esc(seatName(i))+': 😅×'+((r.bhabhiCount||[])[i]||0)).join('<br>')}</p>` + rankResultHTML(state);
       $('nextHandBtn').textContent = 'Next round';
     } else {
       const weWon2 = r.winnerTeam===myTeam;
@@ -4118,7 +4546,7 @@ function renderResultOverlay() {
         `<p style="text-align:center;font-size:19px">Deal points: us ${r.tricksWon[myTeam]} · them ${r.tricksWon[1-myTeam]}<br>`+
         `Card points: ${r.cardPoints[myTeam]}–${r.cardPoints[1-myTeam]} · Seeps: ${r.sweeps[myTeam]}–${r.sweeps[1-myTeam]}</p>`+
         `<div class="scorebig">Baazi ${r.scoreAfter[myTeam]}–${r.scoreAfter[1-myTeam]}</div>`+
-        `<p style="text-align:center">First team 100 ahead wins. Under 9 card points loses the baazi.</p>`;
+        `<p style="text-align:center">First team 100 ahead wins. Under 9 card points loses the baazi.</p>` + rankResultHTML(state);
       $('nextHandBtn').textContent = state.status==='matchEnd' ? t('rematchSame') : 'Next deal';
     }
     $('nextHandBtn').style.display = isHost2 ? 'block' : 'none';
@@ -4140,7 +4568,7 @@ function renderResultOverlay() {
     `<p>${esc(t('trumpWas', { sym: SUIT_SYM[r.trumpSuit], suit: suitName(r.trumpSuit), name: seatName(r.trumpChooserSeat) }))}</p>` +
     `<p>${t('tricksResult', { a: r.tricksWon[myTeam], b: r.tricksWon[1 - myTeam] })}</p>` +
     `<div class="scorebig">${esc(t('matchScore', { a: r.scoreAfter[myTeam], b: r.scoreAfter[1 - myTeam] }))}</div>` +
-    `<p style="text-align:center">${esc(t('firstTo', { n: state.rules.matchTarget }))}</p>`;
+    `<p style="text-align:center">${esc(t('firstTo', { n: state.rules.matchTarget }))}</p>` + rankResultHTML(state);
   $('nextHandBtn').style.display = isHost ? 'block' : 'none';
   // At match end, non-hosts can ask the host for a rematch (posts in chat).
   const sug = $('suggestRematchBtn');
