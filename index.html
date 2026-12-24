@@ -1128,17 +1128,9 @@
   .ml-lv{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--gold)}
   .ml-lv i{display:block;width:74px;height:8px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden}
   .ml-lv i b{display:block;width:35%;height:100%;background:linear-gradient(90deg,#38bdf8,#4ade80)}
-  .ml-coins{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  .ml-coin,.ml-gem{background:rgba(0,0,0,.5);border:1px solid rgba(245,197,66,.6);border-radius:20px;
     padding:8px 13px;font-size:17px;font-weight:900;color:#fff;white-space:nowrap}
-  .ml-friends{position:absolute;z-index:3;right:10px;top:118px;width:82px;display:flex;flex-direction:column;gap:7px}
-  .ml-friends-title{font-size:13px;font-weight:900;color:var(--gold);text-align:center;text-shadow:0 1px 3px #000}
-  .ml-friend{display:flex;flex-direction:column;align-items:center;gap:1px;background:rgba(0,0,0,.45);
     border:1px solid rgba(255,255,255,.35);border-radius:13px;padding:7px 2px;color:#fff;width:100%;margin:0;cursor:pointer}
-  .ml-friend .fa{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     font-size:21px;background:linear-gradient(160deg,#334155,#0f172a);border:2px solid rgba(245,197,66,.8)}
-  .ml-friend .fn{font-size:12px;font-weight:800;line-height:1.15}
-  .ml-friend .fs{font-size:10.5px;color:#4ade80;font-weight:700}
   .ml-hero{position:relative;z-index:2;text-align:center;padding:20px 86px 4px 6px}
   .ml-cards{display:flex;justify-content:center;align-items:flex-end;height:158px}
   .ml-card{width:96px;height:138px;border-radius:14px;background:linear-gradient(165deg,#fffdf4,#f3e5c0);
@@ -1171,7 +1163,6 @@
     .ml-hero{padding-right:80px}
     .ml-card{width:82px;height:120px;font-size:44px}.ml-card span{font-size:38px}
     .ml-card.c2{width:92px;height:132px;font-size:52px}
-    .ml-title{font-size:33px}.ml-friends{width:74px;top:126px}
     .ml-stage .game-pick button{font-size:18px;min-height:78px}
   }
 
@@ -1381,14 +1372,7 @@
   .ml-ava{width:44px;height:44px;flex-basis:44px;border-radius:50%;font-size:26px}
   .ml-pname{font-size:17px;max-width:170px}
   .ml-lv{font-size:12.5px}.ml-lv i{width:64px}
-  .ml-coins{flex-wrap:nowrap;padding-right:24px}
-  .ml-coin,.ml-gem{padding:7px 14px;font-size:16px}
   /* friends column, right side under coins */
-  .ml-friends{right:12px;top:70px;width:66px;gap:6px}
-  .ml-friends-title{font-size:11.5px;line-height:1.25}
-  .ml-friend{padding:4px 2px;border-radius:12px;margin:0}
-  .ml-friend .fa{width:29px;height:29px;font-size:16px}
-  .ml-friend .fn{font-size:11.5px}.ml-friend .fs{font-size:9.5px}
   /* hero centre */
   .ml-hero{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
     align-items:center;justify-content:center;padding:0 84px 0 0}
@@ -1441,7 +1425,6 @@
   @media (max-height:430px){
     .ml-stage{padding:7px 12px 9px}
     .ml-ava{width:38px;height:38px;flex-basis:38px;font-size:22px}
-    .ml-friends{top:60px}.ml-friend .fa{width:27px;height:27px;font-size:15px}
     .ml-stage .game-pick button{min-height:58px;font-size:16.5px}
     .ml-play{min-height:60px;font-size:30px}
     .ml-public{min-height:44px;font-size:18px}
@@ -1529,6 +1512,84 @@
     .trick-card,#shuffleShow .dealer-wrap,.dealer-char .d-face,.deal-fly2{animation:none}
     #shuffleShow{transition:opacity .3s}
   }
+
+  /* ===== v18 lobby restructure: animated trick hero, MODE panel,
+     PLAY choices, no fake coins/friends. Fixed-px layout (no vh:
+     vh is wrong in rotated portrait) sized for 844x390 landscape and
+     926x428 rotated; nothing overlaps, safe margins everywhere. ===== */
+  .ml-stage{padding:10px 14px;gap:6px}
+  .ml-top{flex:0 0 48px;align-items:center;gap:10px}
+  .ml-player{flex:0 1 300px;min-width:0}
+  .ml-utils{margin-left:auto;display:flex;gap:7px;flex:0 0 auto}
+  .ml-utils button{width:46px;height:46px;min-height:46px;flex:0 0 46px;margin:0;
+    padding:0;font-size:21px;border-radius:13px}
+  .ml-hero{flex:1 1 auto;min-height:0;padding:0;justify-content:center;gap:0}
+  .hero-glow{position:absolute;left:50%;top:46%;width:430px;height:190px;
+    transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+    background:radial-gradient(ellipse at center,rgba(245,197,66,.38),rgba(168,85,247,.18) 55%,transparent 72%)}
+  .hero-ring{position:absolute;left:50%;top:46%;width:360px;height:150px;
+    transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+    border:2px solid rgba(245,197,66,.5);
+    box-shadow:0 0 34px rgba(245,197,66,.45),inset 0 0 34px rgba(245,197,66,.28)}
+  #heroTrick{position:relative;z-index:2;height:122px;display:flex;align-items:center;justify-content:center}
+  #heroTrick .trick-stage{transform:scale(.8)}
+  #heroTrickLabel{position:relative;z-index:2;font-size:15px;font-weight:900;color:#ffe98a;
+    text-shadow:0 1px 4px #000;line-height:1.2}
+  .ml-title{position:relative;z-index:2;font-size:38px;margin-top:1px}
+  .ml-bottom{flex:0 0 88px;display:grid;gap:12px;align-items:stretch;
+    grid-template-columns:250px minmax(0,1fr) 250px}
+  #modeBtn{margin:0;border-radius:16px;cursor:pointer;color:#fff;text-align:left;
+    padding:8px 16px;background:linear-gradient(180deg,rgba(49,46,129,.95),rgba(15,23,42,.97));
+    border:2px solid rgba(245,197,66,.75);box-shadow:0 8px 20px rgba(0,0,0,.5)}
+  #modeBtn .mode-k{font-size:13px;font-weight:900;letter-spacing:2.5px;color:var(--gold)}
+  #modeBtn .mode-v{font-size:24px;font-weight:900;line-height:1.15;white-space:nowrap}
+  #modeBtn .mode-s{font-size:12.5px;font-weight:700;opacity:.85;white-space:nowrap}
+  .ml-centre{justify-content:center}
+  .rank-card.rank-slim{padding:8px 16px 10px}
+  .ml-actions{justify-content:center}
+  .ml-play{flex:1;min-height:0;font-size:36px}
+  /* panels over the stage (inside rotated root, so they turn too) */
+  .lobby-panel{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;
+    padding:12px 16px;background:linear-gradient(180deg,rgba(16,8,44,.97),rgba(8,20,40,.97))}
+  .lobby-panel.hidden{display:none}
+  .panel-head{flex:0 0 46px;display:flex;align-items:center;gap:10px}
+  .panel-head h2{margin:0;font-size:26px;color:var(--gold);letter-spacing:1px}
+  .panel-close{margin-left:auto;width:46px;height:46px;flex:0 0 46px;border-radius:50%;
+    font-size:19px;font-weight:900;color:#231a00;background:var(--gold);border:none;cursor:pointer}
+  .mode-cards{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:8px}
+  .mode-card{display:flex;flex-direction:column;gap:7px;padding:12px;border-radius:18px;
+    background:linear-gradient(180deg,rgba(49,46,129,.92),rgba(15,23,42,.96));
+    border:2px solid rgba(245,197,66,.55);min-width:0}
+  .mode-card.sel{border-color:#ffe98a;box-shadow:0 0 22px rgba(245,197,66,.55)}
+  .mode-main{margin:0;padding:4px 2px;background:none;border:none;color:#fff;cursor:pointer;text-align:center}
+  .mode-main .mm-icon{font-size:34px;line-height:1.1}
+  .mode-main .mm-name{font-size:23px;font-weight:900;line-height:1.15}
+  .mode-main .mm-sub{font-size:12.5px;font-weight:700;opacity:.85}
+  .mode-card .ma{margin:0;min-height:42px;border-radius:12px;font-size:16.5px;font-weight:900;
+    cursor:pointer;border:1.5px solid rgba(245,197,66,.65);color:#fff;background:rgba(0,0,0,.42)}
+  .mode-card .ma.play{background:linear-gradient(180deg,#ffe98a,#f5c542);color:#231a00;border-color:#fff3c4}
+  .play-choices{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:10px}
+  .play-choice{margin:0;border-radius:18px;cursor:pointer;color:#fff;padding:14px 10px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    background:linear-gradient(180deg,rgba(49,46,129,.94),rgba(15,23,42,.97));
+    border:2px solid rgba(245,197,66,.7);box-shadow:0 10px 24px rgba(0,0,0,.5)}
+  .play-choice .pc-icon{font-size:46px;line-height:1}
+  .play-choice .pc-name{font-size:23px;font-weight:900;line-height:1.15;text-align:center}
+  .play-choice .pc-sub{font-size:13px;font-weight:700;opacity:.88;text-align:center;line-height:1.3}
+  .play-choice.friends{background:linear-gradient(180deg,#ffe98a,#f5c542 60%,#d99a16);color:#231a00;border-color:#fff3c4}
+  .rules-body{flex:1;min-height:0;overflow-y:auto;margin-top:8px;padding:6px 22px;
+    font-size:18px;line-height:1.45;color:var(--cream)}
+  .rules-body li{margin:7px 0}
+  #homeErrorTop{bottom:106px}
+  @media (orientation:landscape) and (min-height:420px){
+    #heroTrick{height:136px}.ml-title{font-size:42px}
+  }
+  body.on-home header{display:none} /* conn dot/settings would overlap utils */
+  .rank-slim .rk-name{font-size:17px}.rank-slim .rk-stars{letter-spacing:1px}
+  .ml-player{min-width:0}.ml-lv{white-space:nowrap}
+  @media (prefers-reduced-motion: reduce){
+    #heroTrick .trick-card{animation:none}
+  }
 </style>
 </head>
 <body>
@@ -1551,32 +1612,6 @@
           <div><div class="ml-pname" id="mlPname">Player</div>
           <div class="ml-lv"><span id="rankChipText">🥉 Bronze</span><i><b id="rankChipBar"></b></i></div></div>
         </div>
-        <div class="ml-coins" title="Free coins">
-          <span class="ml-coin">🪙 7,544</span><span class="ml-gem">💎 0</span>
-        </div>
-      </div>
-      <div class="ml-friends" aria-label="Friends">
-        <div class="ml-friends-title">Friends<br>ਦੋਸਤ · दोस्त</div>
-        <button type="button" class="ml-friend" data-friend-slot><span class="fa">👤</span><span class="fn">Invite</span><span class="fs">● waiting</span></button>
-        <button type="button" class="ml-friend" data-friend-slot><span class="fa">👤</span><span class="fn">Invite</span><span class="fs">● waiting</span></button>
-        <button type="button" class="ml-friend" data-friend-slot><span class="fa">👤</span><span class="fn">Invite</span><span class="fs">● waiting</span></button>
-      </div>
-      <div class="ml-hero">
-        <div class="ml-cards" aria-hidden="true">
-          <div class="ml-card c1">K<span>♥</span></div>
-          <div class="ml-card c2">A<span>♠</span></div>
-          <div class="ml-card c3">Q<span>♦</span></div>
-        </div>
-        <div class="ml-title" id="heroTitle">Court Piece</div>
-      </div>
-      <div class="ml-bottom">
-      <div class="game-pick" id="gamePick">
-        <button type="button" data-game="court" class="sel">♠ Court Piece<small>Rang · partners</small></button>
-        <button type="button" data-game="bhabhi">😅 Bhabhi<small>Thulla · last one loses</small></button>
-        <button type="button" data-game="seep">🏠 Seep<small>Houses · partners</small></button>
-      </div>
-      <div class="ml-centre">
-        <div class="rank-card rank-slim" id="rankCardHome"></div>
         <div class="ml-utils">
           <button type="button" data-open-sheet="nameBox" title="Name · ਨਾਮ · नाम" aria-label="Name">👤</button>
           <button type="button" data-open-sheet="joinCard" title="Join · ਜੁੜੋ · जुड़ें" aria-label="Join table">🔑</button>
@@ -1585,11 +1620,76 @@
           <button type="button" id="homeSettingsBtn" aria-label="Settings">⚙️</button>
         </div>
       </div>
+      <div class="ml-hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="hero-ring" aria-hidden="true"></div>
+        <div id="heroTrick" aria-hidden="true"></div>
+        <div id="heroTrickLabel"></div>
+        <div class="ml-title" id="heroTitle">Court Piece</div>
+      </div>
+      <div class="ml-bottom">
+      <button type="button" id="modeBtn" aria-label="Choose mode">
+        <div class="mode-k" data-v18="mode">MODE</div>
+        <div class="mode-v" id="modeBtnValue">♠ Court Piece</div>
+        <div class="mode-s" id="modeBtnSub">Rang · partners ▸</div>
+      </button>
+      <div class="ml-centre">
+        <div class="rank-card rank-slim" id="rankCardHome"></div>
+      </div>
       <div class="ml-actions">
-        <button class="ml-play" id="createBtn">▶ PLAY<small id="playSub">Create Court Piece table</small></button>
-        <button class="ml-public" id="findMatchBtn">🌍 FIND MATCH<small>Public · real players · ਸਭ ਨਾਲ ਖੇਡੋ</small></button>
+        <button class="ml-play" id="createBtn">▶ PLAY<small id="playSub">Court Piece</small></button>
       </div>
       </div><!-- /.ml-bottom -->
+      <!-- MODE panel: pick game, play / practice / rules / learn -->
+      <div id="modePanel" class="lobby-panel hidden" role="dialog" aria-label="Mode">
+        <div class="panel-head"><h2 data-v18="mode">MODE</h2>
+          <button type="button" class="panel-close" data-close-panel="modePanel" aria-label="Close">✕</button></div>
+        <div class="mode-cards" id="gamePick">
+          <div class="mode-card sel" data-mode-card="court">
+            <button type="button" class="mode-main" data-game="court"><div class="mm-icon">♠</div><div class="mm-name">Court Piece</div><div class="mm-sub">Rang · partners</div></button>
+            <button type="button" class="ma play" data-mode-play="court">▶ <span data-v18="play">Play</span></button>
+            <button type="button" class="ma" data-mode-practice="court">🤖 <span data-v18="practice">Practice vs AI</span></button>
+            <button type="button" class="ma" data-mode-rules="court">📖 <span data-v18="rules">Rules</span></button>
+            <button type="button" class="ma" data-mode-learn="court">🪄 <span data-v18="learn">Learn tricks</span></button>
+          </div>
+          <div class="mode-card" data-mode-card="bhabhi">
+            <button type="button" class="mode-main" data-game="bhabhi"><div class="mm-icon">😅</div><div class="mm-name">Bhabhi</div><div class="mm-sub">Thulla · last one loses</div></button>
+            <button type="button" class="ma play" data-mode-play="bhabhi">▶ <span data-v18="play">Play</span></button>
+            <button type="button" class="ma" data-mode-practice="bhabhi">🤖 <span data-v18="practice">Practice vs AI</span></button>
+            <button type="button" class="ma" data-mode-rules="bhabhi">📖 <span data-v18="rules">Rules</span></button>
+            <button type="button" class="ma" data-mode-learn="bhabhi">🪄 <span data-v18="learn">Learn tricks</span></button>
+          </div>
+          <div class="mode-card" data-mode-card="seep">
+            <button type="button" class="mode-main" data-game="seep"><div class="mm-icon">🏠</div><div class="mm-name">Seep</div><div class="mm-sub">Houses · partners</div></button>
+            <button type="button" class="ma play" data-mode-play="seep">▶ <span data-v18="play">Play</span></button>
+            <button type="button" class="ma" data-mode-practice="seep">🤖 <span data-v18="practice">Practice vs AI</span></button>
+            <button type="button" class="ma" data-mode-rules="seep">📖 <span data-v18="rules">Rules</span></button>
+            <button type="button" class="ma" data-mode-learn="seep">🪄 <span data-v18="learn">Learn tricks</span></button>
+          </div>
+        </div>
+      </div>
+      <!-- PLAY choices -->
+      <div id="playPanel" class="lobby-panel hidden" role="dialog" aria-label="Play">
+        <div class="panel-head"><h2 id="playPanelTitle">▶ PLAY</h2>
+          <button type="button" class="panel-close" data-close-panel="playPanel" aria-label="Close">✕</button></div>
+        <div class="play-choices">
+          <button type="button" class="play-choice" id="practiceBtn">
+            <div class="pc-icon">🤖</div><div class="pc-name" data-v18="practice">Practice vs AI</div>
+            <div class="pc-sub" data-v18="practiceSub">You + 3 bots · starts now</div></button>
+          <button type="button" class="play-choice friends" id="friendsBtn">
+            <div class="pc-icon">👥</div><div class="pc-name" data-v18="friends">Play with Friends</div>
+            <div class="pc-sub" data-v18="friendsSub">Create table · share code · waiting lobby</div></button>
+          <button type="button" class="play-choice" id="findMatchBtn">
+            <div class="pc-icon">🌍</div><div class="pc-name" data-v18="findMatch">Find Match</div>
+            <div class="pc-sub" data-v18="findMatchSub">Public · real players</div></button>
+        </div>
+      </div>
+      <!-- Rules per game -->
+      <div id="rulesPanel" class="lobby-panel hidden" role="dialog" aria-label="Rules">
+        <div class="panel-head"><h2 id="rulesTitle">📖 Rules</h2>
+          <button type="button" class="panel-close" data-close-panel="rulesPanel" aria-label="Close">✕</button></div>
+        <div class="rules-body" id="rulesBody"></div>
+      </div>
       <div class="error" id="homeErrorTop"></div>
     </div>
     <div id="homeSheet" class="hidden" role="dialog" aria-label="More">
@@ -1643,7 +1743,7 @@
       <div class="checkrow"><input type="checkbox" id="kotChk" checked><label for="kotChk" style="margin:0" data-i18n="kotRule">Kot (all 13 tricks) = 2 points</label></div>
       <div class="checkrow"><input type="checkbox" id="redealChk"><label for="redealChk" style="margin:0" data-i18n="redealRule">Redeal if a player gets no face cards</label></div>
       </div>
-      <div class="hint">Set the rules here, then tap the big ▶ PLAY button at the top.</div>
+      <div class="hint">Set the rules here, then tap ▶ PLAY → 👥 Play with Friends.</div>
     </div>
 
     <div class="card-box" id="joinCard">
@@ -1653,7 +1753,7 @@
       <button class="btn-gold" id="joinBtn" data-i18n="joinBtn">Join table</button>
       <button class="btn-ghost" id="watchBtn">👁 Watch this table · ਦੇਖੋ</button>
       <div class="error" id="homeError"></div>
-      <div class="hint" data-i18n="soloHint">Solo test? Create a table, then tap “Fill empty seats with bots” in the lobby. Bots are only for testing alone — never in a real friend table.</div>
+      <div class="hint" data-i18n="soloHint">Practice alone? Tap ▶ PLAY → 🤖 Practice vs AI. Bots are only for practice — never in a real friend table.</div>
     </div>
 
     <div class="card-box" id="publicCard">
@@ -2697,6 +2797,7 @@ function setLanguage(lang) {
     $('playerMenuName').textContent = displayName(state.seats[playerMenuSeat].name);
   }
   if (typeof renderLearn === 'function' && !$('learnSheet').classList.contains('hidden')) renderLearn(false);
+  if (typeof renderLobbyV18 === 'function') renderLobbyV18();
   if (state) render();
 }
 document.querySelectorAll('.lang-btn').forEach((b) =>
@@ -2729,14 +2830,22 @@ function syncPlayerChip() {
     else avaEl.textContent = av || '👤';
   }
 }
-document.querySelectorAll('#gamePick button').forEach(b=>b.addEventListener('click',()=>{
-  selectedGame=b.dataset.game;
-  document.querySelectorAll('#gamePick button').forEach(x=>x.classList.toggle('sel',x===b));
-  $('courtRules').style.display=selectedGame==='court'?'block':'none';
-  $('appTitle').textContent=GAME_NAMES[selectedGame];
-  if ($('heroTitle')) $('heroTitle').textContent = GAME_SHORT[selectedGame];
-  if ($('playSub')) $('playSub').textContent = 'Create ' + GAME_SHORT[selectedGame] + ' table';
-}));
+const GAME_SUB = { court:'Rang · partners', bhabhi:'Thulla · last one loses', seep:'Houses · partners' };
+const GAME_ICON = { court:'♠', bhabhi:'😅', seep:'🏠' };
+function selectGame(g) {
+  selectedGame = g;
+  document.querySelectorAll('[data-mode-card]').forEach((c) =>
+    c.classList.toggle('sel', c.dataset.modeCard === g));
+  $('courtRules').style.display = g === 'court' ? 'block' : 'none';
+  $('appTitle').textContent = GAME_NAMES[g];
+  if ($('heroTitle')) $('heroTitle').textContent = GAME_SHORT[g];
+  if ($('playSub')) $('playSub').textContent = GAME_SHORT[g];
+  if ($('modeBtnValue')) $('modeBtnValue').textContent = GAME_ICON[g] + ' ' + GAME_SHORT[g];
+  if ($('modeBtnSub')) $('modeBtnSub').textContent = GAME_SUB[g] + ' ▸';
+  if (typeof heroTrickForMode === 'function') heroTrickForMode(g);
+}
+document.querySelectorAll('#gamePick .mode-main').forEach((b) =>
+  b.addEventListener('click', () => selectGame(b.dataset.game)));
 // ---------- v14 RANK progression (replaces easy/hard picker) ----------
 // Win a match +25, lose -15. Tiers Bronze->Silver->Gold->Platinum->
 // Diamond->Master, 5 stars inside each tier. Stored on THIS device
@@ -2848,9 +2957,6 @@ function rankResultHTML(st) {
 }
 renderRank();
 if ($('nameInput')) $('nameInput').addEventListener('input', syncPlayerChip);
-document.querySelectorAll('[data-friend-slot]').forEach(b=>b.addEventListener('click',()=>{
-  openHomeSheet('joinCard');
-}));
 syncPlayerChip();
 $('sortBtn').addEventListener('click', () => {
   sortDir = sortDir === 'asc' ? 'desc' : 'asc';
@@ -3757,13 +3863,124 @@ function renderLearn(restart) {
   $('learnChips').querySelectorAll('[data-learn]').forEach((b) =>
     b.addEventListener('click', () => { learnIdx = parseInt(b.dataset.learn, 10); renderLearn(true); }));
 }
-$('learnBtn').addEventListener('click', () => {
+function openLearn() {
   closeHomeSheet(); $('learnSheet').classList.remove('hidden'); renderLearn(true);
-});
+}
+$('learnBtn').addEventListener('click', openLearn);
 $('learnClose').addEventListener('click', () => $('learnSheet').classList.add('hidden'));
 $('learnPrev').addEventListener('click', () => { learnIdx = (learnIdx + TRICKS.length - 1) % TRICKS.length; renderLearn(true); });
 $('learnNext').addEventListener('click', () => { learnIdx = (learnIdx + 1) % TRICKS.length; renderLearn(true); });
 $('learnReplay').addEventListener('click', () => renderLearn(true));
+// ===== v18 lobby: MODE panel, PLAY choices, rules, animated hero =====
+const V18 = {
+  mode: { en:'MODE', pa:'ਮੋਡ', hi:'मोड' },
+  play: { en:'Play', pa:'ਖੇਡੋ', hi:'खेलें' },
+  practice: { en:'Practice vs AI', pa:'AI ਨਾਲ ਅਭਿਆਸ', hi:'AI से अभ्यास' },
+  practiceSub: { en:'You + 3 bots · starts now', pa:'ਤੁਸੀਂ + 3 ਬੋਟ · ਹੁਣੇ ਸ਼ੁਰੂ', hi:'आप + 3 बॉट · अभी शुरू' },
+  friends: { en:'Play with Friends', pa:'ਦੋਸਤਾਂ ਨਾਲ ਖੇਡੋ', hi:'दोस्तों के साथ खेलें' },
+  friendsSub: { en:'Create table · share code · waiting lobby', pa:'ਮੇਜ਼ ਬਣਾਓ · ਕੋਡ ਸਾਂਝਾ ਕਰੋ · ਉਡੀਕ ਲੌਬੀ', hi:'मेज़ बनाएँ · कोड साझा करें · प्रतीक्षा लॉबी' },
+  findMatch: { en:'Find Match', pa:'ਮੈਚ ਲੱਭੋ', hi:'मैच खोजें' },
+  findMatchSub: { en:'Public · real players', pa:'ਪਬਲਿਕ · ਅਸਲੀ ਖਿਡਾਰੀ', hi:'पब्लिक · असली खिलाड़ी' },
+  rules: { en:'Rules', pa:'ਨਿਯਮ', hi:'नियम' },
+  learn: { en:'Learn tricks', pa:'ਟ੍ਰਿਕ ਸਿੱਖੋ', hi:'ट्रिक सीखें' },
+};
+const GAME_RULES = {
+  court: {
+    en: ['4 players, partners sit opposite. 13 cards each.',
+         'First 5 cards dealt — player next to dealer picks Rang (trump) from them, then 4 + 4 more.',
+         'Follow the led suit if you can. Highest card of the led suit wins the trick — unless a Rang card is played, then highest Rang wins.',
+         'Ace is highest. Win tricks to score: 7+ tricks = 1 point, all 13 (Kot) = 2 points.',
+         'First team to the match target (5 / 7 / 10 points) wins the match.'],
+    pa: ['4 ਖਿਡਾਰੀ, ਸਾਥੀ ਆਹਮਣੇ-ਸਾਹਮਣੇ। ਹਰੇਕ ਨੂੰ 13 ਪੱਤੇ।',
+         'ਪਹਿਲੇ 5 ਪੱਤੇ ਮਿਲਦੇ ਹਨ — ਡੀਲਰ ਦੇ ਨਾਲ ਵਾਲਾ ਖਿਡਾਰੀ ਉਨ੍ਹਾਂ ਵਿੱਚੋਂ ਰੰਗ ਚੁਣਦਾ ਹੈ, ਫਿਰ 4 + 4 ਹੋਰ।',
+         'ਜੇ ਹੋ ਸਕੇ ਤਾਂ ਚੱਲੀ ਸੂਟ ਹੀ ਪਾਓ। ਚੱਲੀ ਸੂਟ ਦਾ ਸਭ ਤੋਂ ਵੱਡਾ ਪੱਤਾ ਸਰ ਜਿੱਤਦਾ ਹੈ — ਜੇ ਰੰਗ ਪੈ ਜਾਵੇ ਤਾਂ ਸਭ ਤੋਂ ਵੱਡਾ ਰੰਗ।',
+         'ਇੱਕਾ ਸਭ ਤੋਂ ਵੱਡਾ। 7+ ਸਰ = 1 ਅੰਕ, ਸਾਰੇ 13 (ਕੋਟ) = 2 ਅੰਕ।',
+         'ਜਿਹੜੀ ਟੀਮ ਪਹਿਲਾਂ ਟੀਚੇ (5 / 7 / 10 ਅੰਕ) ਤੱਕ ਪਹੁੰਚੇ, ਉਹ ਮੈਚ ਜਿੱਤਦੀ ਹੈ।'],
+    hi: ['4 खिलाड़ी, साथी आमने-सामने। हर एक को 13 पत्ते।',
+         'पहले 5 पत्ते मिलते हैं — डीलर के साथ वाला खिलाड़ी उनमें से रंग चुनता है, फिर 4 + 4 और।',
+         'हो सके तो चली हुई सूट ही डालें। चली सूट का सबसे बड़ा पत्ता सर जीतता है — रंग पड़ जाए तो सबसे बड़ा रंग।',
+         'इक्का सबसे बड़ा। 7+ सर = 1 अंक, सभी 13 (कोट) = 2 अंक।',
+         'जो टीम पहले लक्ष्य (5 / 7 / 10 अंक) तक पहुँचे, वह मैच जीतती है।'],
+  },
+  bhabhi: {
+    en: ['4 players, 13 cards each. Holder of Ace of Spades leads it first.',
+         'Follow the led suit if you can. Highest card of the suit is on top.',
+         'Cannot follow suit? That is thulla — the player with the highest card picks up all cards played, and leads next.',
+         'Empty your hand to get out (saaf). Last player left holding cards is Bhabhi and loses.'],
+    pa: ['4 ਖਿਡਾਰੀ, ਹਰੇਕ ਨੂੰ 13 ਪੱਤੇ। ਹੁਕਮ ਦਾ ਇੱਕਾ ਵਾਲਾ ਪਹਿਲਾਂ ਉਹੀ ਚੱਲਦਾ ਹੈ।',
+         'ਜੇ ਹੋ ਸਕੇ ਤਾਂ ਚੱਲੀ ਸੂਟ ਹੀ ਪਾਓ। ਸੂਟ ਦਾ ਸਭ ਤੋਂ ਵੱਡਾ ਪੱਤਾ ਉੱਪਰ ਰਹਿੰਦਾ ਹੈ।',
+         'ਸੂਟ ਨਹੀਂ ਹੈ? ਇਹੀ ਠੁੱਲਾ ਹੈ — ਸਭ ਤੋਂ ਵੱਡੇ ਪੱਤੇ ਵਾਲਾ ਸਾਰੇ ਪੱਤੇ ਚੁੱਕਦਾ ਹੈ ਤੇ ਅਗਲੀ ਚਾਲ ਚੱਲਦਾ ਹੈ।',
+         'ਹੱਥ ਖਾਲੀ ਕਰੋ ਤਾਂ ਬਾਹਰ (ਸਾਫ਼)। ਅਖੀਰ ਵਿੱਚ ਪੱਤਿਆਂ ਵਾਲਾ ਭਾਬੀ ਬਣਦਾ ਹੈ ਤੇ ਹਾਰਦਾ ਹੈ।'],
+    hi: ['4 खिलाड़ी, हर एक को 13 पत्ते। हुकुम के इक्के वाला पहले वही चलता है।',
+         'हो सके तो चली हुई सूट ही डालें। सूट का सबसे बड़ा पत्ता ऊपर रहता है।',
+         'सूट नहीं है? यही ठुल्ला है — सबसे बड़े पत्ते वाला सारे पत्ते उठाता है और अगली चाल चलता है।',
+         'हाथ खाली करो तो बाहर (साफ़)। आख़िर में पत्तों वाला भाभी बनता है और हारता है।'],
+  },
+  seep: {
+    en: ['4 players, partners opposite. 4 cards on the floor, bidder gets 4 cards first.',
+         'Bidder calls 9–13 from a card in hand, then everyone gets 12 cards.',
+         'On your turn: throw a card, combine floor cards into a house of that value, or collect cards that add up to your card.',
+         'A house can be raised or cemented. You must keep a card to collect your house later.',
+         'Scoring: spades count their value, Ace = 1, 10♦ = 6. Total 100. Clear the whole floor = Seep, +50.',
+         'First team 100 points ahead wins the baazi.'],
+    pa: ['4 ਖਿਡਾਰੀ, ਸਾਥੀ ਆਹਮਣੇ-ਸਾਹਮਣੇ। ਫਰਸ਼ ਤੇ 4 ਪੱਤੇ, ਬੋਲੀ ਵਾਲੇ ਨੂੰ ਪਹਿਲਾਂ 4 ਪੱਤੇ।',
+         'ਬੋਲੀ ਵਾਲਾ ਹੱਥ ਦੇ ਪੱਤੇ ਤੋਂ 9–13 ਦੀ ਬੋਲੀ ਲਾਉਂਦਾ ਹੈ, ਫਿਰ ਸਭ ਨੂੰ 12-12 ਪੱਤੇ।',
+         'ਆਪਣੀ ਵਾਰੀ ਤੇ: ਪੱਤਾ ਸੁੱਟੋ, ਫਰਸ਼ ਦੇ ਪੱਤੇ ਜੋੜ ਕੇ ਘਰ ਬਣਾਓ, ਜਾਂ ਜੋੜ ਬਣਦੇ ਪੱਤੇ ਚੁੱਕੋ।',
+         'ਘਰ ਵਧਾਇਆ ਜਾਂ ਪੱਕਾ ਕੀਤਾ ਜਾ ਸਕਦਾ ਹੈ। ਆਪਣਾ ਘਰ ਚੁੱਕਣ ਲਈ ਪੱਤਾ ਰੱਖਣਾ ਜ਼ਰੂਰੀ ਹੈ।',
+         'ਅੰਕ: ਹੁਕਮ ਦੇ ਪੱਤੇ ਆਪਣੇ ਮੁੱਲ ਦੇ, ਇੱਕਾ = 1, 10♦ = 6। ਕੁੱਲ 100। ਸਾਰਾ ਫਰਸ਼ ਸਾਫ਼ = ਸੀਪ, +50।',
+         'ਜਿਹੜੀ ਟੀਮ 100 ਅੰਕ ਅੱਗੇ, ਉਹ ਬਾਜ਼ੀ ਜਿੱਤਦੀ ਹੈ।'],
+    hi: ['4 खिलाड़ी, साथी आमने-सामने। फ़र्श पर 4 पत्ते, बोली वाले को पहले 4 पत्ते।',
+         'बोली वाला हाथ के पत्ते से 9–13 की बोली लगाता है, फिर सबको 12-12 पत्ते।',
+         'अपनी बारी पर: पत्ता फेंकें, फ़र्श के पत्ते जोड़कर घर बनाएँ, या जोड़ बनते पत्ते उठाएँ।',
+         'घर बढ़ाया या पक्का किया जा सकता है। अपना घर उठाने के लिए पत्ता रखना ज़रूरी है।',
+         'अंक: हुकुम के पत्ते अपने मूल्य के, इक्का = 1, 10♦ = 6। कुल 100। पूरा फ़र्श साफ़ = सीप, +50।',
+         'जो टीम 100 अंक आगे, वह बाज़ी जीतती है।'],
+  },
+};
+function closeLobbyPanels() {
+  ['modePanel', 'playPanel', 'rulesPanel'].forEach((id) => { const el = $(id); if (el) el.classList.add('hidden'); });
+}
+function openPlayPanel() {
+  closeLobbyPanels();
+  $('playPanelTitle').textContent = '▶ ' + GAME_SHORT[selectedGame];
+  $('playPanel').classList.remove('hidden');
+}
+function openRules(g) {
+  closeLobbyPanels();
+  $('rulesTitle').textContent = '📖 ' + GAME_SHORT[g] + ' · ' + trickText(V18.rules);
+  const lines = (GAME_RULES[g] && (GAME_RULES[g][currentLang] || GAME_RULES[g].en)) || [];
+  $('rulesBody').innerHTML = '<ul>' + lines.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>';
+  $('rulesPanel').classList.remove('hidden');
+}
+function renderLobbyV18() {
+  document.querySelectorAll('[data-v18]').forEach((el) => {
+    const o = V18[el.dataset.v18]; if (o) el.textContent = trickText(o);
+  });
+  if (!$('rulesPanel').classList.contains('hidden')) openRules(selectedGame);
+}
+// Animated hero: shuffle tricks cycle in the centre (premium gold glow).
+let heroTrickIdx = 0, heroTimer = null;
+function showHeroTrick() {
+  const wrap = $('heroTrick'); if (!wrap) return;
+  const trick = TRICKS[heroTrickIdx % TRICKS.length];
+  wrap.innerHTML = buildTrickStage(trick, true);
+  const lab = $('heroTrickLabel');
+  if (lab) lab.textContent = trick.icon + ' ' + trickText(trick.name);
+}
+function heroTrickForMode(g) {
+  heroTrickIdx = { court: 0, bhabhi: 2, seep: 3 }[g] || 0; // riffle / fan / spring
+  showHeroTrick();
+}
+showHeroTrick();
+renderLobbyV18();
+heroTimer = setInterval(() => {
+  if (!document.body.classList.contains('on-home')) return; // only in lobby
+  if (!$('modePanel').classList.contains('hidden') ||
+      !$('playPanel').classList.contains('hidden') ||
+      !$('rulesPanel').classList.contains('hidden')) return;
+  heroTrickIdx++; showHeroTrick();
+}, 3000);
+
 
 // v16: secondary home stuff lives in a bottom sheet over the lobby.
 function openHomeSheet(targetId) {
@@ -3922,24 +4139,53 @@ socket.on('state', (s) => {
   if (pendingImpact) showImpact(pendingImpact);
 });
 
-$('createBtn').addEventListener('click', () => {
+function requireNameConnected() {
   const name = currentName();
-  if (!name) { setError(t('enterNameFirst')); openHomeSheet('nameBox'); setTimeout(()=>$('nameInput').focus(), 350); return; }
-  if (!socket.connected) return setError(t('notConnected'));
+  if (!name) { setError(t('enterNameFirst')); openHomeSheet('nameBox'); setTimeout(()=>$('nameInput').focus(), 350); return null; }
+  if (!socket.connected) { setError(t('notConnected')); return null; }
   setError('');
+  return name;
+}
+function createFriendsTable() {
+  const name = requireNameConnected(); if (!name) return;
+  closeLobbyPanels();
   socket.emit('createTable', {
     name,
     gameType: selectedGame,
     botLevel: botLevelForRank(), // bots auto-scale with host rank
     avatar: myAvatar || undefined,
-    rules: {
-      matchTarget: parseInt($('targetSel').value, 10),
-      kot: $('kotChk').checked,
-      redeal: $('redealChk').checked,
-      dealerRotation: $('dealerSel').value,
-    },
+    rules: rulesFromHome(),
   }, (res) => { if (res && res.error) setError(res.error); });
-});
+  // server broadcast moves us to the waiting lobby (invite code + seats)
+}
+function startPractice() {
+  const name = requireNameConnected(); if (!name) return;
+  closeLobbyPanels();
+  socket.emit('createTable', {
+    name, gameType: selectedGame, botLevel: botLevelForRank(),
+    avatar: myAvatar || undefined, rules: rulesFromHome(),
+  }, (res) => {
+    if (res && res.error) return setError(res.error);
+    socket.emit('fillBots', { botLevel: botLevelForRank() }, (r2) => {
+      if (r2 && r2.error) return setError(r2.error);
+      socket.emit('startGame', {}, (r3) => { if (r3 && r3.error) setError(r3.error); });
+    });
+  });
+}
+$('createBtn').addEventListener('click', openPlayPanel);
+$('friendsBtn').addEventListener('click', createFriendsTable);
+$('practiceBtn').addEventListener('click', startPractice);
+$('modeBtn').addEventListener('click', () => { closeLobbyPanels(); $('modePanel').classList.remove('hidden'); });
+document.querySelectorAll('[data-close-panel]').forEach((b) =>
+  b.addEventListener('click', () => $(b.dataset.closePanel).classList.add('hidden')));
+document.querySelectorAll('[data-mode-play]').forEach((b) =>
+  b.addEventListener('click', () => { selectGame(b.dataset.modePlay); openPlayPanel(); }));
+document.querySelectorAll('[data-mode-practice]').forEach((b) =>
+  b.addEventListener('click', () => { selectGame(b.dataset.modePractice); startPractice(); }));
+document.querySelectorAll('[data-mode-rules]').forEach((b) =>
+  b.addEventListener('click', () => { selectGame(b.dataset.modeRules); openRules(b.dataset.modeRules); }));
+document.querySelectorAll('[data-mode-learn]').forEach((b) =>
+  b.addEventListener('click', () => { selectGame(b.dataset.modeLearn); closeLobbyPanels(); openLearn(); }));
 
 $('joinBtn').addEventListener('click', () => {
   const name = currentName();
@@ -3964,6 +4210,7 @@ $('findMatchBtn').addEventListener('click', () => {
   if (!name) { setError(t('enterNameFirst')); openHomeSheet('nameBox'); setTimeout(()=>$('nameInput').focus(), 350); return; }
   if (!socket.connected) return setError(t('notConnected'));
   setError('');
+  closeLobbyPanels();
   $('findMatchBtn').disabled = true;
   socket.emit('findMatch', { name, gameType: selectedGame, botLevel: botLevelForRank(),
     avatar: myAvatar || undefined, rules: rulesFromHome() }, (res) => {
