@@ -3336,6 +3336,133 @@
     .da-foot{flex-basis:40px}.da-foot button{height:34px;padding:0 13px}
   }
 
+
+  /* ===== v40 Grand Mahogany & Emerald Card Club lobby =====
+     Same IDs/handlers/socket; elements only moved: pts+Daily/Season/
+     Video/Sound/Settings top-right, rejoin right above Mode/Find,
+     Shop onto bottom rail. Real rank pts pill, no fake coins.
+     Grid 76 | centre | 240, rows 42 / 1fr / 52 wood rail.
+     Bounds 750x360: centre 398, main 246. 667x320: centre 315,
+     main 206. Left medallions 3x~63+gaps < main; right stack
+     rejoin44+mode50+find54+gaps16=164 < main. Zero overlap. */
+  #mlStage{padding:8px 10px 0;gap:6px 8px;
+    grid-template-columns:76px minmax(0,1fr) 240px;
+    grid-template-rows:42px minmax(0,1fr) 52px;
+    background:
+      radial-gradient(ellipse 48% 42% at 50% 30%,rgba(255,214,120,.20),transparent 65%),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.016) 0 1px,transparent 1px 3px),
+      repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px),
+      radial-gradient(circle at 50% 42%,#174D3C 0%,#0D2E25 55%,#061411 100%);
+    box-shadow:inset 0 0 100px rgba(0,0,0,.78)}
+  #mlStage::before,#mlStage::after{content:none !important;display:none !important}
+  /* top-left player crest on smoked walnut plaque */
+  #mlStage .perim-player{width:min(280px,100%);max-width:280px;height:38px;
+    padding:2px 12px 2px 3px;border-radius:12px;
+    background:linear-gradient(180deg,rgba(74,44,26,.92),rgba(43,24,14,.94));
+    border:1.5px solid rgba(212,175,55,.65);
+    box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,225,160,.28)}
+  #mlStage .perim-player .ml-ava{width:32px;height:32px;flex:0 0 32px}
+  /* top-right: real pts pill + circular brass icons */
+  #mlStage .perim-icons{gap:4px}
+  #mlStage .pts-pill{height:30px;padding:0 8px;font-size:11.5px;gap:4px}
+  #mlStage .pts-pill .ic{width:13px;height:13px}
+  #mlStage .perim-icon,#mlStage .reward-btn{width:30px;height:30px;min-height:30px;
+    flex:0 0 30px;margin:0;padding:0;border-radius:50%;position:relative;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    color:#f3e5ab;background:radial-gradient(circle at 50% 32%,#5a3a20,#2b180e 78%);
+    border:1.5px solid rgba(212,175,55,.75);
+    box-shadow:0 5px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,225,160,.35)}
+  #mlStage .perim-icon .ic,#mlStage .reward-btn .ic{width:16px;height:16px;color:#f3e5ab}
+  #mlStage .reward-btn .rw-label{display:none}
+  #mlStage .reward-btn .rw-dot{top:-2px;right:-2px}
+  /* left circular brass medallions + tiny labels */
+  #mlStage .perim-left{justify-content:center;align-items:center;gap:9px}
+  #mlStage .perim-left > button{flex:0 0 auto;height:auto;width:76px}
+  #mlStage .rail-btn{flex-direction:column;justify-content:center;align-items:center;gap:3px;
+    padding:0;background:none;border:none;box-shadow:none;backdrop-filter:none;
+    -webkit-backdrop-filter:none;text-align:center}
+  #mlStage .rail-btn .ic{width:38px;height:38px;flex:0 0 38px;padding:9px;box-sizing:border-box;
+    border-radius:50%;color:#f3e5ab;
+    background:radial-gradient(circle at 50% 30%,#6b4423,#2b180e 78%);
+    border:2px solid rgba(212,175,55,.85);
+    box-shadow:0 7px 16px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,225,160,.4),
+      inset 0 0 0 2px rgba(43,24,14,.8)}
+  #mlStage .rail-btn .ha-name{font-size:10px;font-weight:900;letter-spacing:0;
+    text-transform:none;text-align:center;line-height:1.1;max-width:74px;
+    white-space:normal;overflow:visible;text-overflow:clip;color:#fff8e6;
+    text-shadow:0 2px 4px rgba(0,0,0,.8)}
+  /* centre brass emblem + fan A K 10 */
+  #mlStage .perim-centre{gap:2px;padding:0 2px}
+  #mlStage .perim-title{display:block !important;font-size:15px;letter-spacing:2.6px;
+    font-family:Georgia,'Times New Roman',serif;font-weight:900;white-space:nowrap;
+    background:linear-gradient(180deg,#fff6d8,#f5c542 55%,#b8860b);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+  #mlStage .perim-emblem{height:92px}
+  #mlStage .fan-card .fan-rank{font-size:32px}
+  #mlStage .perim-mode-name{font-size:24px}
+  /* right launch: rejoin / mode / find */
+  #mlStage .perim-right{justify-content:center;gap:8px}
+  #mlStage .perim-right .play-rejoin{width:100%;padding:0;border:none;background:none}
+  #mlStage .perim-right .play-rejoin > span{display:none !important}
+  #mlStage .perim-right #rejoinBtn{width:100%;height:44px;min-height:44px;margin:0;
+    border-radius:13px;font-size:14px;font-weight:1000;white-space:normal;text-align:center}
+  #mlStage .mode-switcher{flex-basis:50px;height:50px;
+    background:linear-gradient(180deg,rgba(74,44,26,.9),rgba(43,24,14,.92));
+    border:1.5px solid rgba(212,175,55,.65)}
+  #mlStage #findMatchBtn{flex-basis:54px;height:54px}
+  /* bottom curved mahogany rail, brass trim, icons anchored on wood */
+  #mlStage .perim-bottom{height:52px;margin:0 -10px;padding:5px 30px 3px;gap:4px;
+    align-items:stretch;border-top:2px solid rgba(212,175,55,.85);
+    border-top-left-radius:50% 15px;border-top-right-radius:50% 15px;
+    background:
+      repeating-linear-gradient(93deg,rgba(255,205,140,.05) 0 2px,transparent 2px 9px),
+      repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 5px),
+      linear-gradient(180deg,#6b3d20 0%,#4a2812 34%,#2e1708 100%);
+    box-shadow:0 -10px 26px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,225,160,.35),
+      inset 0 -12px 20px rgba(0,0,0,.5)}
+  #mlStage .perim-bottom > *{flex:1 1 0;min-width:0;margin:0}
+  #mlStage .bottom-tab,#mlStage #shopBtn,#mlStage #rankCardHome{height:44px;padding:2px 2px;
+    border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:1px;font-size:10.5px;font-weight:1000;letter-spacing:.6px;
+    text-transform:uppercase;color:#fff3d6;background:none;border:none;box-shadow:none;
+    backdrop-filter:none;-webkit-backdrop-filter:none;white-space:nowrap}
+  #mlStage .bottom-tab .ic,#mlStage #shopBtn .ic,
+  #mlStage #rankCardHome .lg-strip-top .ic{width:18px;height:18px;color:#f3e5ab;flex:0 0 auto}
+  #mlStage #shopBtn{flex:1 1 0}
+  #mlStage #shopBtn .shop-shimmer{display:none}
+  #mlStage #rankCardHome .lg-strip-top{flex-direction:column;gap:1px;font-size:10.5px}
+  #mlStage #rankCardHome .lg-k{flex-direction:column;gap:1px}
+  @media (max-height:365px), (orientation:portrait) and (max-width:365px){
+    #mlStage{padding:6px 8px 0;gap:5px 7px;
+      grid-template-columns:72px minmax(0,1fr) 224px;
+      grid-template-rows:40px minmax(0,1fr) 50px}
+    #mlStage .perim-player{height:36px}
+    #mlStage .perim-icon,#mlStage .reward-btn{width:27px;height:27px;min-height:27px;flex-basis:27px}
+    #mlStage .perim-icon .ic,#mlStage .reward-btn .ic{width:14px;height:14px}
+    #mlStage .pts-pill{height:27px;font-size:10.5px;padding:0 6px}
+    #mlStage .perim-left{gap:7px}
+    #mlStage .rail-btn .ic{width:33px;height:33px;flex-basis:33px;padding:7px}
+    #mlStage .rail-btn .ha-name{font-size:9.5px}
+    #mlStage .perim-title{font-size:12.5px;letter-spacing:1.8px}
+    #mlStage .perim-emblem{height:74px}
+    #mlStage .fan-card .fan-rank{font-size:25px}
+    #mlStage .fan-card .fan-suit{font-size:22px}
+    #mlStage .perim-mode-name{font-size:20px}
+    #mlStage .perim-tagline{font-size:11px}
+    #mlStage .perim-right #rejoinBtn{height:40px;min-height:40px}
+    #mlStage .mode-switcher{flex-basis:44px;height:44px}
+    #mlStage #findMatchBtn{flex-basis:48px;height:48px}
+    #mlStage .perim-bottom{height:50px;margin:0 -8px;padding:4px 20px 2px}
+    #mlStage .bottom-tab,#mlStage #shopBtn,#mlStage #rankCardHome{height:42px;font-size:9.5px}
+  }
+  @media (orientation:landscape) and (max-width:700px),
+         (orientation:portrait) and (max-height:700px){
+    #mlStage{grid-template-columns:72px minmax(0,1fr) 224px}
+    #mlStage .perim-icon,#mlStage .reward-btn{width:27px;height:27px;min-height:27px;flex-basis:27px}
+    #mlStage .perim-title{letter-spacing:1.8px}
+  }
+
 </style>
 </head>
 <body class="on-home">
@@ -3395,6 +3522,10 @@
         <span class="ml-edit" aria-hidden="true"><svg class="ic"><use href="#ic-edit"/></svg></span>
       </button>
       <div class="perim-icons">
+        <span class="pts-pill" id="rankPtsPill" title="Your real rank points — unlocks, never spent"><svg class="ic"><use href="#ic-trophy"/></svg><span id="rankPtsText">0 pts</span></span>
+        <button type="button" class="reward-btn" id="dailyLoginBtn" aria-label="Daily Login" title="Daily Login"><svg class="ic"><use href="#ic-gift"/></svg><span class="rw-label">Daily</span><span class="rw-dot" aria-hidden="true"></span></button>
+        <button type="button" class="reward-btn" id="seasonPassBtn" aria-label="Season Pass" title="Season Pass"><svg class="ic"><use href="#ic-medal"/></svg><span class="rw-label">Season</span><span class="rw-dot" aria-hidden="true"></span></button>
+        <button type="button" class="reward-btn" id="rewardedVideoBtn" aria-label="Rewarded Video — coming soon" title="Rewarded Video — coming soon"><svg class="ic"><use href="#ic-eye"/></svg><span class="rw-label">Video</span></button>
         <button type="button" class="perim-icon" id="homeSoundBtn" aria-label="Sound on/off" title="Sound on/off"><svg class="ic"><use href="#ic-speaker"/></svg></button>
         <button type="button" class="perim-icon" id="homeSettingsBtn" aria-label="Settings"><svg class="ic"><use href="#ic-gear"/></svg></button>
       </div>
@@ -3409,27 +3540,22 @@
           <span class="ha-name">Private Table</span>
           <span class="ha-sub">Create · enter code</span>
         </button>
-        <div class="play-rejoin" id="rejoinBox" style="display:none">
-          <span data-i18n="backToTable">Back to your table</span>
-          <button class="btn-gold" id="rejoinBtn" data-i18n="rejoinPlain">Rejoin table</button>
-        </div>
         <button type="button" class="rail-btn watch" id="publicChoiceBtn" aria-label="Public tables — watch live" title="Public tables · Watch live">
           <svg class="ic"><use href="#ic-eye"/></svg><span class="ha-name">Watch Live</span>
         </button>
       </nav>
       <div class="perim-centre">
-        <div class="rewards-row" aria-label="Rewards">
-          <span class="pts-pill" id="rankPtsPill" title="Your real rank points — unlocks, never spent"><svg class="ic"><use href="#ic-trophy"/></svg><span id="rankPtsText">0 pts</span></span>
-          <button type="button" class="reward-btn" id="seasonPassBtn" title="Season Pass"><svg class="ic"><use href="#ic-medal"/></svg><span>Season</span><span class="rw-dot" aria-hidden="true"></span></button>
-          <button type="button" class="reward-btn" id="dailyLoginBtn" title="Daily Login"><svg class="ic"><use href="#ic-gift"/></svg><span>Daily</span><span class="rw-dot" aria-hidden="true"></span></button>
-          <button type="button" class="reward-btn" id="rewardedVideoBtn" title="Rewarded Video — coming soon"><svg class="ic"><use href="#ic-eye"/></svg><span>Video</span></button>
-        </div>
+        <div class="perim-title">COURT PIECE • RANG</div>
         <div class="perim-emblem" id="heroTrick" aria-hidden="true"></div>
         <div class="perim-mode-name" id="heroTitle">Court Piece</div>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
       </div>
       <div class="perim-right">
+        <div class="play-rejoin" id="rejoinBox" style="display:none">
+          <span data-i18n="backToTable">Back to your table</span>
+          <button class="btn-gold" id="rejoinBtn" data-i18n="rejoinPlain">Rejoin table</button>
+        </div>
         <div class="mode-switcher" role="group" aria-label="Choose game mode">
           <button type="button" class="mode-arrow" id="modePrevBtn" aria-label="Previous mode">‹</button>
           <button type="button" class="mode-current" id="modeCurrentBtn" aria-label="Change game mode">
@@ -3443,12 +3569,12 @@
           <span class="ha-text"><span class="ha-name" data-v18="findMatch">Find Match</span>
           <span class="ha-sub">Public · live tables</span></span>
         </button>
-        <button type="button" id="shopBtn" aria-label="Royal Shop"><svg class="ic"><use href="#ic-bag"/></svg><span>ROYAL SHOP</span><span class="shop-shimmer" aria-hidden="true"></span></button>
       </div>
       <nav class="perim-bottom" aria-label="Lobby">
+        <button type="button" id="shopBtn" aria-label="Royal Shop"><svg class="ic"><use href="#ic-bag"/></svg><span>Shop</span><span class="shop-shimmer" aria-hidden="true"></span></button>
         <div class="rank-card rank-slim" id="rankCardHome" role="button" tabindex="0" aria-label="Leagues and leaderboards" title="Leagues"></div>
+        <button type="button" class="bottom-tab" id="homeStatsBtn" aria-label="Stats and achievements"><svg class="ic"><use href="#ic-medal"/></svg><span>Achievements</span></button>
         <button type="button" class="bottom-tab" id="homeRulesBtn" aria-label="Rules and tricks"><svg class="ic"><use href="#ic-book"/></svg><span>Rules</span></button>
-        <button type="button" class="bottom-tab" id="homeStatsBtn" aria-label="Stats and achievements"><svg class="ic"><use href="#ic-medal"/></svg><span>Stats</span></button>
         <button type="button" class="bottom-tab" id="homeDeckBtn" aria-label="Card decks shop"><svg class="ic"><use href="#ic-cards"/></svg><span>Deck</span></button>
       </nav>
       <!-- PRIVATE split modal: Create (left) | Enter code (right);
@@ -7245,11 +7371,11 @@ function showHeroTrick() {
   // zero battery). In-game shuffle/dealing animation is untouched.
   const wrap = $('heroTrick'); if (!wrap) return;
   wrap.classList.remove('resting'); heroResting = false;
-  // v39: 3-card royal fan A♠ K♥ Q♦, gold foil, spotlight behind.
+  // v40: 3-card royal fan A♠ K♥ 10♦, gold foil, spotlight behind.
   wrap.innerHTML = '<div class="royal-fan" aria-hidden="true">' +
     '<span class="fan-card left"><span class="fan-corner">A♠</span><span class="fan-rank">A</span><span class="fan-suit">♠</span></span>' +
     '<span class="fan-card mid red"><span class="fan-corner">K♥</span><span class="fan-rank">K</span><span class="fan-suit">♥</span></span>' +
-    '<span class="fan-card right red"><span class="fan-corner">Q♦</span><span class="fan-rank">Q</span><span class="fan-suit">♦</span></span></div>';
+    '<span class="fan-card right red"><span class="fan-corner">10♦</span><span class="fan-rank">10</span><span class="fan-suit">♦</span></span></div>';
   const lab = $('heroTrickLabel');
   if (lab) lab.textContent = GAME_SUB[selectedGame] || '';
 }
