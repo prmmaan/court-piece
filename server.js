@@ -32,6 +32,7 @@ const express = require('express');
 const http = require('http');
 const os = require('os');
 const path = require('path');
+const fs = require('fs');
 const { Server } = require('socket.io');
 
 const app = express();
@@ -132,6 +133,72 @@ function cleanLook(look) {
   }
   return out;
 }
+// v22 Regions: player picks one (or browser location, region-level
+// only — exact coords never reach this server). Badge shown at seat.
+const REGIONS = ['punjab','rajasthan','haryana','delhi','up','gujarat',
+  'maharashtra','bengal','kerala','punjab-pk','sindh','bangladesh','nepal',
+  'ontario','bc','alberta','uk','usa','uae','australia','other'];
+function cleanRegion(r) {
+  return (typeof r === 'string' && REGIONS.includes(r)) ? r : '';
+}
+
+// v22 Leaderboard: REAL submitted entries only, no fake players.
+// File-backed (leaderboard.json next to server.js) so boards survive a
+// restart where the disk persists; NOTE Render free disk is ephemeral —
+// a redeploy/restart there can wipe the file, entries then rebuild as
+// players re-submit (client auto-updates after matches / panel open).
+const LEADERBOARD_FILE = process.env.LEADERBOARD_FILE ||
+  path.join(__dirname, 'leaderboard.json');
+const LEAGUE_TIERS = [ // must match client RANK_TIERS
+  { name:'Bronze', at:0 }, { name:'Silver', at:100 }, { name:'Gold', at:250 },
+  { name:'Platinum', at:450 }, { name:'Diamond', at:700 }, { name:'Master', at:1000 },
+];
+function leagueOf(points) {
+  let i = 0;
+  LEAGUE_TIERS.forEach((t, j) => { if (points >= t.at) i = j; });
+  return { name: LEAGUE_TIERS[i].name, min: LEAGUE_TIERS[i].at,
+           max: LEAGUE_TIERS[i + 1] ? LEAGUE_TIERS[i + 1].at - 1 : Infinity };
+}
+let leaderboard = new Map(); // id -> {id,name,region,points,wins,losses,updatedAt}
+try {
+  const raw = JSON.parse(fs.readFileSync(LEADERBOARD_FILE, 'utf8'));
+  if (Array.isArray(raw)) raw.forEach((e) => {
+    if (e && typeof e.id === 'string' && e.id) leaderboard.set(e.id, e);
+  });
+} catch (e) { /* first run / unwritable: start empty, memory still works */ }
+function saveLeaderboard() {
+  try {
+    const rows = [...leaderboard.values()]
+      .sort((a, b) => b.points - a.points).slice(0, 2000);
+    leaderboard = new Map(rows.map((e) => [e.id, e]));
+    const tmp = LEADERBOARD_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(rows));
+    fs.renameSync(tmp, LEADERBOARD_FILE);
+    return true;
+  } catch (e) { return false; } // ephemeral/read-only disk: keep in memory
+}
+function cleanScoreNum(v) {
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) ? Math.min(100000, Math.max(0, n)) : 0;
+}
+function boardRows(filter, myId, limit) {
+  return [...leaderboard.values()].filter(filter)
+    .sort((a, b) => (b.points - a.points) || (b.wins - a.wins) ||
+      (a.updatedAt - b.updatedAt))
+    .slice(0, limit || 50)
+    .map((e) => ({ name: e.name, region: e.region, points: e.points,
+      wins: e.wins, league: leagueOf(e.points).name, you: e.id === myId }));
+}
+function regionTotals() {
+  const by = {};
+  leaderboard.forEach((e) => {
+    if (!e.region) return;
+    by[e.region] = by[e.region] || { region: e.region, total: 0, players: 0 };
+    by[e.region].total += e.points; by[e.region].players++;
+  });
+  return Object.values(by).sort((a, b) => b.total - a.total);
+}
+
 const BOT_LOOKS = [
   { deck:'emerald-raj', character:'farmer', thulla:'fire', seep:'garden', ace:'fire', rang:'gold' },
   { deck:'peacock', character:'teacher', thulla:'storm', seep:'rainbow', ace:'stars', rang:'royal' },
@@ -141,15 +208,15 @@ const BOT_LEVELS = ['beginner', 'advanced'];
 function cleanBotLevel(v, fallback) {
   return BOT_LEVELS.includes(v) ? v : (fallback || 'beginner');
 }
-function makeSeat(name, isBot, avatar, botLevel, look) {
+function makeSeat(name, isBot, avatar, botLevel, look, region) {
   return { name, isBot: !!isBot, botLevel: isBot ? cleanBotLevel(botLevel) : null,
-    avatar: avatar || null, look: cleanLook(look),
+    avatar: avatar || null, look: cleanLook(look), region: cleanRegion(region),
     socketId: null, connected: false, hand: [], revealed: 0 };
 }
 
 const tables = new Map();
 
-function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look) {
+function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look, region) {
   const code = makeCode();
   const table = {
     code,
@@ -203,7 +270,7 @@ function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look)
     seepSweeps: [0,0], seepDealPoints: [0,0], seepPlays: 0,
     impact: null, impactSeq: 0, // {kind,seat,cards,points,seq,ts} thulla/seep effect
   };
-  table.seats[0] = makeSeat(hostName, false, avatar, null, look);
+  table.seats[0] = makeSeat(hostName, false, avatar, null, look, region);
   tables.set(code, table);
   return table;
 }
@@ -231,6 +298,7 @@ function publicState(table, forSeat) {
       avatar: s.avatar || null,
       deckSkin: (s.look && s.look.deck) || 'royal-gold',
       character: (s.look && s.look.character) || '',
+      region: s.region || '',
       fx: { thulla: (s.look&&s.look.thulla)||'classic', seep: (s.look&&s.look.seep)||'classic',
             ace: (s.look&&s.look.ace)||'classic', rang: (s.look&&s.look.rang)||'classic' },
       connected: s.connected,
@@ -1207,7 +1275,7 @@ io.on('connection', (socket) => {
     const name = cleanName(data && data.name);
     if (!name) return ack && ack({ error: 'Enter your name.' });
     leaveCurrentSeat(socket); // never seated at two tables at once
-    const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar), data && data.gameType, data && data.botLevel, data && data.visibility, data && data.look);
+    const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar), data && data.gameType, data && data.botLevel, data && data.visibility, data && data.look, data && data.region);
     table.seats[0].socketId = socket.id;
     table.seats[0].connected = true;
     socket.data.code = table.code;
@@ -1256,6 +1324,7 @@ io.on('connection', (socket) => {
       const av = cleanAvatar(data && data.avatar);
       if (av) s.avatar = av;
       if (data && data.look) s.look = cleanLook(data.look);
+      if (data && data.region) s.region = cleanRegion(data.region);
       socket.data.code = code;
       socket.data.seat = existing;
       promoteHostIfNeeded(table); // e.g. host left the lobby while all were offline
@@ -1266,7 +1335,7 @@ io.on('connection', (socket) => {
 
     const empty = table.seats.findIndex((s) => !s);
     if (empty === -1) return ack && ack({ error: 'This table is full.' });
-    table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar), null, data && data.look);
+    table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar), null, data && data.look, data && data.region);
     table.seats[empty].socketId = socket.id;
     table.seats[empty].connected = true;
     socket.data.code = code;
@@ -1295,7 +1364,7 @@ io.on('connection', (socket) => {
     if (candidates.length) {
       const table = candidates[0];
       const empty = table.seats.findIndex((x) => !x);
-      table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar), null, data && data.look);
+      table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar), null, data && data.look, data && data.region);
       table.seats[empty].socketId = socket.id;
       table.seats[empty].connected = true;
       socket.data.code = table.code;
@@ -1306,13 +1375,46 @@ io.on('connection', (socket) => {
       return;
     }
     const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar),
-      gameType, data && data.botLevel, 'public', data && data.look);
+      gameType, data && data.botLevel, 'public', data && data.look, data && data.region);
     table.seats[0].socketId = socket.id;
     table.seats[0].connected = true;
     socket.data.code = table.code;
     socket.data.seat = 0;
     ack && ack({ ok: true, code: table.code, seat: 0, gameType, visibility: 'public', matched: false, waiting: true });
     broadcast(table);
+  });
+
+  // v22 Leagues leaderboard: submit/update YOUR entry (device id key,
+  // so re-submitting updates one row, never duplicates). Real only.
+  socket.on('submitScore', (data, ack) => {
+    const name = cleanName(data && data.name);
+    if (!name) return ack && ack({ error: 'Enter your name.' });
+    let id = String((data && data.id) || '').trim();
+    if (!/^[A-Za-z0-9-]{8,64}$/.test(id)) id = 'name:' + name.toLowerCase();
+    const entry = { id, name, region: cleanRegion(data && data.region),
+      points: cleanScoreNum(data && data.points),
+      wins: cleanScoreNum(data && data.wins),
+      losses: cleanScoreNum(data && data.losses), updatedAt: Date.now() };
+    leaderboard.set(id, entry);
+    const saved = saveLeaderboard();
+    const rankIn = (filter) => boardRows(filter, id, 100000)
+      .findIndex((r) => r.you) + 1;
+    ack && ack({ ok: true, saved, league: leagueOf(entry.points).name,
+      rankWorld: rankIn(() => true),
+      rankRegion: entry.region ? rankIn((e) => e.region === entry.region) : 0,
+      totalPlayers: leaderboard.size });
+  });
+
+  socket.on('getLeaderboard', (data, ack) => {
+    const myId = String((data && data.id) || '').trim();
+    const region = cleanRegion(data && data.region);
+    const lg = leagueOf(cleanScoreNum(data && data.points));
+    ack && ack({ ok: true, totalPlayers: leaderboard.size,
+      league: lg.name,
+      world: boardRows(() => true, myId),
+      region: region ? boardRows((e) => e.region === region, myId) : [],
+      leagueBoard: boardRows((e) => e.points >= lg.min && e.points <= lg.max, myId),
+      regions: regionTotals().slice(0, 8) });
   });
 
   socket.on('listPublicTables', (data, ack) => {
