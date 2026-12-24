@@ -2368,15 +2368,373 @@
     .vault-ribbon{flex-basis:17px;font-size:10px}
     .rank-pill .rp-bar{display:none}
   }
+
+  /* ===== v33 MASTER: lobby overhaul + table HUD =====
+     Theme: navy / emerald / brushed gold / ivory glass.
+     Landscape 844x390 budget: pad16 + HUD46 + hero~64 + carousel~132
+     + actions54 + leagues40 + gaps30 = 382. Small 667x320: hero hides,
+     carousel flexes. Everything visible, no scroll, no overlap.
+     All new animation finite (shimmer/press/spring once). */
+  :root{--navy:#0b1226;--navy2:#131f42;--emerald:#0d5c3f;--emerald2:#083d2a;
+    --ivory:#fff8e7;--glass:rgba(19,31,66,.72);--glass-line:rgba(245,197,66,.55)}
+  body{background:
+    radial-gradient(ellipse 90% 60% at 50% -10%,rgba(245,197,66,.20),transparent 55%),
+    radial-gradient(ellipse 80% 70% at 50% 115%,rgba(13,92,63,.55),transparent 60%),
+    linear-gradient(165deg,var(--navy2),var(--navy) 55%,#060b1c);color:var(--ivory)}
+  .ic{width:20px;height:20px;flex:0 0 auto;vertical-align:-4px}
+  .ic-gold{color:var(--gold)}
+  button{transition:transform .18s cubic-bezier(.2,1.6,.4,1),box-shadow .18s ease,background .18s ease}
+  button:active{transform:scale(.96)}
+  button:focus-visible{outline:3px solid #ffe98a;outline-offset:2px}
+  @keyframes shimmerOnce{from{transform:translateX(-130%) skewX(-18deg)}to{transform:translateX(240%) skewX(-18deg)}}
+  .home-action.primary,.btn-gold,#shopBtn{position:relative;overflow:hidden}
+  .home-action.primary::after,.btn-gold::after{content:"";position:absolute;top:0;bottom:0;width:42%;
+    left:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+    animation:shimmerOnce 1s ease-out .25s 1 both}
+  body.reduced-motion .home-action.primary::after,body.battery-saver .home-action.primary::after,
+  body.reduced-motion .btn-gold::after,body.battery-saver .btn-gold::after,
+  body.reduced-motion .shop-shimmer,body.battery-saver .shop-shimmer{animation:none}
+  @media (prefers-reduced-motion:reduce){
+    .home-action.primary::after,.btn-gold::after,.shop-shimmer{animation:none}
+    button{transition:none}button:active{transform:none}
+  }
+
+  /* --- Unified top HUD --- */
+  .ml-stage{padding:8px 12px;gap:6px;
+    background:radial-gradient(ellipse 75% 55% at 50% 34%,rgba(13,92,63,.5),transparent 65%),
+      radial-gradient(ellipse 90% 50% at 50% -8%,rgba(245,197,66,.22),transparent 55%),
+      linear-gradient(165deg,#16265c,#0a1430 70%)}
+  .ml-top.hud{flex:0 0 46px;display:grid;grid-template-columns:minmax(190px,300px) minmax(0,1fr) auto;
+    align-items:center;gap:10px;position:relative;z-index:5}
+  .hud .ml-player{max-width:none;width:100%;height:46px;padding:3px 12px 3px 3px;
+    background:var(--glass);border:1.5px solid var(--glass-line);border-radius:999px;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16)}
+  .hud .ml-ava{width:38px;height:38px;flex-basis:38px;font-size:22px;color:var(--gold);
+    background:radial-gradient(circle at 50% 32%,#1d3a2a,var(--emerald2));
+    border:2px solid rgba(245,197,66,.8)}
+  .hud .ml-ava .ic{width:22px;height:22px}
+  .hud-ptext{min-width:0;flex:1}
+  .hud .ml-pname{font-size:16px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud .ml-lv{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;color:#ffe98a;white-space:nowrap}
+  .hud .ml-lv i{display:block;flex:0 1 52px;min-width:20px;height:6px;border-radius:99px;
+    background:rgba(255,255,255,.18);overflow:hidden}
+  .hud .ml-lv i b{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#b8860b,#ffe98a)}
+  #regionChip{color:var(--ivory);opacity:.85;overflow:hidden;text-overflow:ellipsis}
+  .hud .ml-edit{color:var(--gold);opacity:.9}.hud .ml-edit .ic{width:15px;height:15px}
+  .hud-emblem{text-align:center;min-width:0;pointer-events:none}
+  .hud-emblem-main{display:flex;align-items:center;justify-content:center;gap:8px;
+    font-family:Georgia,'Times New Roman',serif;font-size:clamp(17px,3.4vw,27px);font-weight:900;
+    letter-spacing:2.5px;white-space:nowrap;
+    background:linear-gradient(180deg,#fff6d8,#f5c542 55%,#b8860b);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.65))}
+  .hud-emblem-main em{font-style:normal}
+  .hud-emblem-main .ic{width:20px;height:20px;color:var(--gold)}
+  .hud-emblem-sub{display:block;font-size:11px;font-weight:900;letter-spacing:3px;
+    color:rgba(255,248,231,.78);text-transform:uppercase;margin-top:1px}
+  .hud .ml-utils{display:flex;gap:8px;align-items:center;margin:0}
+  .hud #shopBtn{height:42px;width:auto;margin:0;padding:0 16px;border-radius:999px;
+    display:flex;align-items:center;gap:7px;font-size:16px;font-weight:1000;letter-spacing:1px;
+    color:#231a00;background:linear-gradient(180deg,#ffe98a,#f5c542 60%,#d99a16);
+    border:2px solid #fff3c4;box-shadow:0 6px 18px rgba(245,197,66,.35),inset 0 1px 0 #fff}
+  .hud #shopBtn .ic{width:19px;height:19px}
+  .shop-shimmer{position:absolute;top:0;bottom:0;left:0;width:40%;pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);
+    animation:shimmerOnce 1.1s ease-out .5s 1 both}
+  .hud #homeSettingsBtn{width:42px;height:42px;min-height:42px;flex:0 0 42px;margin:0;padding:0;
+    border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ivory);
+    background:var(--glass);border:1.5px solid var(--glass-line);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .hud #homeSettingsBtn .ic{width:21px;height:21px}
+
+  /* --- Hero deck strip (v27 single deck, slimmer) --- */
+  .ml-hero{flex:1 1 54px;min-height:44px;padding:0;justify-content:center}
+  .ml-hero #heroTrick{height:64px;width:min(440px,100%);flex:0 0 64px;overflow:hidden}
+  .ml-hero .deck27{transform:scale(.52);transform-origin:center}
+  .ml-hero #heroTrickLabel{display:none}
+  .hero-glow{width:520px;height:150px;top:50%}
+  .hero-ring{width:470px;height:118px;top:50%}
+
+  /* --- Mode carousel showcase cards --- */
+  .mode-carousel{flex:1.5 1 120px;min-height:104px;display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;position:relative;z-index:3}
+  .home-mode{position:relative;border-radius:18px;overflow:hidden;min-width:0;
+    border:2px solid rgba(245,197,66,.4);
+    box-shadow:0 10px 24px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.16);
+    transition:transform .2s cubic-bezier(.2,1.6,.4,1),border-color .2s,box-shadow .2s}
+  .home-mode[data-mode-card="court"]{background:linear-gradient(160deg,#24377e,#101c46 65%,#0a1430)}
+  .home-mode[data-mode-card="bhabhi"]{background:linear-gradient(160deg,#14684a,#0d5c3f 55%,#063626)}
+  .home-mode[data-mode-card="seep"]{background:linear-gradient(160deg,#155e63,#0c4048 60%,#07272e)}
+  .home-mode::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(255,233,138,.22),transparent 60%)}
+  .home-mode.sel{border-color:#ffe98a;transform:translateY(-3px);
+    box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 24px rgba(245,197,66,.5),inset 0 1px 0 rgba(255,255,255,.25)}
+  .home-mode-main{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:10px 34px 10px 12px;
+    background:none;border:none;color:var(--ivory);cursor:pointer;text-align:left;
+    display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+  .hm-suit{color:var(--gold);filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+  .hm-suit .ic{width:38px;height:38px}
+  .hm-name{font-family:Georgia,'Times New Roman',serif;font-size:clamp(19px,3.2vw,27px);
+    font-weight:900;line-height:1.08;white-space:nowrap}
+  .hm-tag{font-size:clamp(11px,1.7vw,13.5px);font-weight:800;letter-spacing:.4px;
+    color:rgba(255,248,231,.88);white-space:nowrap}
+  .hm-info{position:absolute;top:8px;right:8px;width:36px;height:36px;margin:0;padding:0;z-index:2;
+    border-radius:50%;display:flex;align-items:center;justify-content:center;color:#ffe98a;
+    background:rgba(6,11,28,.55);border:1.5px solid rgba(245,197,66,.65)}
+  .hm-info .ic{width:19px;height:19px}
+  .hm-check{position:absolute;right:10px;bottom:10px;width:26px;height:26px;border-radius:50%;
+    display:none;align-items:center;justify-content:center;color:#231a00;
+    background:linear-gradient(180deg,#ffe98a,#f5c542);box-shadow:0 4px 12px rgba(0,0,0,.5)}
+  .hm-check .ic{width:15px;height:15px}
+  .home-mode.sel .hm-check{display:flex}
+
+  /* --- Home actions: Find / Watch / Private / Practice --- */
+  .home-actions{flex:0 0 54px;display:grid;gap:9px;position:relative;z-index:3;
+    grid-template-columns:minmax(0,1.25fr) 64px minmax(0,1fr) minmax(0,1fr)}
+  .home-action{margin:0;min-height:0;height:54px;border-radius:16px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:9px;padding:6px 12px;min-width:0;
+    color:var(--ivory);background:var(--glass);border:2px solid var(--glass-line);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16)}
+  .home-action .ic{width:24px;height:24px;color:var(--gold)}
+  .home-action.primary{color:#231a00;border-color:#fff3c4;
+    background:linear-gradient(180deg,#ffe98a,#f5c542 60%,#d99a16);
+    box-shadow:0 10px 24px rgba(245,197,66,.4),inset 0 1px 0 #fff}
+  .home-action.primary .ic{color:#231a00;width:27px;height:27px}
+  .home-action.practice{background:transparent;border-style:dashed}
+  .home-action.watch{flex-direction:column;gap:1px;padding:4px 2px;font-size:11px;font-weight:900}
+  .home-action.watch .ic{width:21px;height:21px}
+  .ha-text{display:flex;flex-direction:column;align-items:flex-start;min-width:0;text-align:left}
+  .ha-name{font-size:clamp(15px,2.4vw,20px);font-weight:1000;letter-spacing:.6px;
+    text-transform:uppercase;white-space:nowrap;line-height:1.1}
+  .ha-sub{font-size:11px;font-weight:800;opacity:.85;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .ml-stage .play-rejoin{position:absolute;left:50%;bottom:108px;transform:translateX(-50%);
+    z-index:30;width:min(540px,92%);margin:0}
+  .ml-bottom{flex:0 0 40px;display:block}
+  .ml-bottom #rankCardHome{height:40px;padding:4px 16px;border-radius:14px;cursor:pointer;
+    background:var(--glass);border:1.5px solid var(--glass-line);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .ml-bottom .lg-strip-top{font-size:14px}
+  .ml-bottom .lg-strip-top .ic{width:16px;height:16px}
+  .ml-bottom .rk-bar{height:6px;margin:2px 0}
+  .ml-bottom .lg-strip-sub{font-size:11px}
+
+  /* --- Private split modal + public --- */
+  #playPanel{background:radial-gradient(ellipse 90% 55% at 50% 0%,rgba(13,92,63,.5),transparent 60%),
+    linear-gradient(180deg,#16265c,#0a1430 70%)}
+  #playPrivateView{grid-template-columns:1.15fr .85fr;gap:14px}
+  .private-side{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;
+    padding:12px 14px;border-radius:18px;background:var(--glass);
+    border:1.5px solid var(--glass-line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .private-side .hs-col{overflow:visible;padding:0;background:none;border:none}
+  .private-join{justify-content:center}
+  .private-join #codeInput{font-size:26px;font-weight:900;letter-spacing:6px;text-align:center;
+    text-transform:uppercase;padding:12px}
+  .rules-learn{margin:0 0 0 auto;width:auto;min-height:42px;padding:6px 16px;border-radius:999px;
+    display:flex;align-items:center;gap:7px;font-size:15px;font-weight:900;color:#ffe98a;cursor:pointer;
+    background:rgba(6,11,28,.55);border:1.5px solid rgba(245,197,66,.65)}
+  .rules-learn + .panel-close{margin-left:0}
+
+  /* --- Waiting room visual table --- */
+  body.on-lobby{overflow:hidden;height:100dvh}
+  body.on-lobby header{display:none}
+  body.on-lobby main{max-width:none;width:100%;height:100%;padding:0;margin:0}
+  #screen-lobby{height:100%}
+  .wait-stage{height:100%;display:grid;grid-template-columns:228px minmax(0,1fr) 238px;
+    gap:10px;padding:10px 12px;box-sizing:border-box;
+    background:radial-gradient(ellipse 75% 60% at 50% 40%,rgba(13,92,63,.5),transparent 65%),
+      linear-gradient(165deg,#16265c,#0a1430 70%)}
+  .wait-side{min-height:0;display:flex;flex-direction:column;gap:7px;padding:12px;
+    border-radius:18px;background:var(--glass);border:1.5px solid var(--glass-line);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow:hidden}
+  .wait-game{margin:0;font-family:Georgia,serif;font-size:21px;color:#ffe98a;text-align:center}
+  .wait-code-label{text-align:center;font-size:11px;font-weight:900;letter-spacing:2.5px;
+    text-transform:uppercase;opacity:.85}
+  .wait-left .bigcode{font-size:40px;margin:0;line-height:1.05}
+  .wait-left .hint{text-align:center;margin:0}
+  .wait-share{min-height:50px;margin:0;border-radius:14px;font-size:17px;font-weight:1000;
+    display:flex;align-items:center;justify-content:center;gap:8px}
+  .wait-left #rankCardLobby{margin:0;padding:7px 12px}
+  .wait-leave{margin:auto 0 0;min-height:42px;border-radius:12px}
+  .wait-centre{min-height:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+  .wait-table{position:relative;flex:1 1 auto;min-height:0;border-radius:76px;overflow:hidden;
+    border:8px solid #4a2f16;outline:2px solid rgba(245,197,66,.6);outline-offset:-2px;
+    background:radial-gradient(ellipse at center,#12734f 0%,var(--emerald) 55%,var(--emerald2) 100%);
+    box-shadow:inset 0 0 60px rgba(0,0,0,.55),0 12px 30px rgba(0,0,0,.5)}
+  .wait-felt{position:absolute;inset:14px;border-radius:64px;pointer-events:none;
+    border:2px solid rgba(245,197,66,.4)}
+  .wait-centre-emblem{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    text-align:center;color:rgba(245,197,66,.85);pointer-events:none}
+  .wait-centre-emblem .ic{width:52px;height:52px;opacity:.55}
+  .wait-centre-emblem span{display:block;font-size:20px;font-weight:1000;letter-spacing:2px;color:#ffe98a}
+  #seatList{display:block}
+  .lobby-seat{position:absolute;z-index:2;width:118px;padding:6px 4px;text-align:center;
+    border-radius:16px;background:rgba(6,11,28,.62);border:1.5px solid rgba(245,197,66,.5);
+    color:var(--ivory);font:inherit}
+  .lobby-seat.pos-bottom{bottom:8px;left:50%;transform:translateX(-50%)}
+  .lobby-seat.pos-top{top:8px;left:50%;transform:translateX(-50%)}
+  .lobby-seat.pos-left{left:8px;top:50%;transform:translateY(-50%)}
+  .lobby-seat.pos-right{right:8px;top:50%;transform:translateY(-50%)}
+  .lobby-seat .avatar{width:46px;height:46px;margin:0 auto;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:25px;color:var(--gold);
+    background:radial-gradient(circle at 50% 32%,#1d3a2a,var(--emerald2));
+    border:3px solid rgba(245,197,66,.85);overflow:hidden}
+  .lobby-seat .avatar img{width:100%;height:100%;object-fit:cover}
+  .lobby-seat .avatar .ic{width:26px;height:26px}
+  .lobby-seat .nm{display:block;font-weight:900;font-size:14px;margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lobby-seat .team{display:block;font-size:11px;font-weight:800;opacity:.85;margin-top:1px}
+  .lobby-seat.empty{opacity:1;border-style:dashed;cursor:pointer;color:#ffe98a}
+  .lobby-seat.empty .avatar{border-style:dashed;background:rgba(6,11,28,.4)}
+  #lobbyHostBtns{display:flex;gap:8px}
+  #lobbyHostBtns button{flex:1;width:auto;margin:0;min-height:44px;border-radius:13px;
+    font-size:14.5px;font-weight:900}
+  #lobbyHint{text-align:center;margin:0;min-height:18px;font-weight:800}
+  .wait-chat h2{margin:0;font-size:17px;color:#ffe98a}
+  .wait-chat .lobby-chat{flex:1;min-height:0;max-height:none}
+  .wait-chat .chat-input-row{display:flex;gap:7px}
+  .wait-chat .chat-input-row input{flex:1;min-width:0}
+  .wait-chat .chat-input-row button{width:auto;margin:0}
+
+  /* --- In-game HUD drawer + corners + dock --- */
+  #screen-game{position:relative}
+  body.on-lobby #appRoot{height:100%}
+  #drawerBtn{position:absolute;top:5px;left:7px;z-index:72;width:42px;height:42px;margin:0;padding:0;
+    border-radius:13px;display:flex;align-items:center;justify-content:center;color:#ffe98a;cursor:pointer;
+    background:var(--glass);border:1.5px solid var(--glass-line);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 6px 16px rgba(0,0,0,.45)}
+  #drawerBtn .ic{width:22px;height:22px}
+  #tableDrawer{position:absolute;top:52px;left:7px;z-index:90;width:238px;padding:10px;
+    border-radius:18px;background:rgba(11,18,38,.94);border:1.5px solid var(--glass-line);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 18px 40px rgba(0,0,0,.65)}
+  #tableDrawer.hidden{display:none}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;
+    font-weight:1000;color:#ffe98a;font-size:16px;margin-bottom:8px}
+  .drawer-item{width:100%;margin:0 0 7px;min-height:46px;padding:8px 13px;border-radius:13px;
+    display:flex;align-items:center;gap:10px;font-size:16px;font-weight:900;color:var(--ivory);
+    background:rgba(255,255,255,.07);border:1.5px solid rgba(245,197,66,.4);cursor:pointer;text-align:left}
+  .drawer-item .ic{color:var(--gold)}
+  .drawer-item.danger{color:#fca5a5;border-color:rgba(252,165,165,.45)}
+  .drawer-item.danger .ic{color:#fca5a5}
+  #topbar{left:56px}
+  #topbar .pill.score-pill{display:inline-flex;align-items:center;gap:5px;
+    background:var(--glass);border:1.5px solid var(--glass-line);color:var(--ivory);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-weight:1000}
+  #topbar .pill.score-pill .ic{width:15px;height:15px;color:var(--gold)}
+  #trumpCorner{position:absolute;top:44px;right:52px;z-index:70;display:flex;align-items:center;gap:8px;
+    padding:5px 13px 5px 9px;border-radius:14px;background:var(--glass);
+    border:1.5px solid var(--glass-line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 6px 16px rgba(0,0,0,.45);pointer-events:none}
+  #trumpCorner.hidden{display:none}
+  #trumpCorner .tc-suit{font-size:27px;line-height:1;color:#ffe98a;display:flex}
+  #trumpCorner .tc-suit.red{color:#fb7185}
+  #trumpCorner .tc-suit .ic{width:25px;height:25px}
+  #trumpCorner .tc-text{display:flex;flex-direction:column;line-height:1.08}
+  #trumpCorner .tc-text b{font-size:14px;letter-spacing:1.6px;color:#ffe98a}
+  #trumpCorner .tc-text small{font-size:11px;font-weight:800;opacity:.9}
+  #tableArea{border-color:#4a2f16;
+    background:radial-gradient(ellipse at center,#12734f 0%,var(--emerald) 55%,var(--emerald2) 100%)}
+  #socialBar{position:absolute;right:7px;bottom:7px;z-index:68;flex-direction:row;gap:7px;
+    padding:6px;border-radius:999px;background:var(--glass);border:1.5px solid var(--glass-line);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 8px 20px rgba(0,0,0,.45)}
+  .social-btn{width:42px;height:42px;color:#ffe98a;background:rgba(6,11,28,.5);
+    border:1.5px solid rgba(245,197,66,.55)}
+  .social-btn .ic{width:21px;height:21px}
+  #voiceBtn.on{background:#16a34a;color:#fff;border-color:#4ade80}
+  .panel-tabs button,.pf-tab{display:flex;align-items:center;justify-content:center;gap:7px}
+  .pf-tab{justify-content:flex-start}
+  .panel-tabs .ic,.pf-tab .ic{width:17px;height:17px;color:var(--gold)}
+  .pf-tab.sel .ic{color:#231a00}
+  #playerMenu .pm-actions button{display:flex;align-items:center;justify-content:center;gap:7px}
+  #playerMenu .pm-actions .ic{width:18px;height:18px;color:var(--gold)}
+  .sheet-head .ic{width:19px;height:19px}
+
+  /* --- Curved fan hand: lift + spring sort --- */
+  #myHand .pcard{transition:transform .22s cubic-bezier(.2,1.6,.4,1),box-shadow .2s ease}
+  #myHand .pcard.selected{transform:var(--fan,none) translateY(-34px) scale(1.07);z-index:12;
+    box-shadow:0 18px 28px rgba(0,0,0,.6),0 0 0 3px var(--gold)}
+  @media (hover:hover) and (pointer:fine){
+    #myHand .pcard.playable:hover{transform:var(--fan,none) translateY(-16px) scale(1.04);z-index:11}
+    #myHand .pcard.selected:hover{transform:var(--fan,none) translateY(-34px) scale(1.07)}
+  }
+  body.hand-straight #myHand .pcard.selected{transform:translateY(-34px) scale(1.07)}
+  #sortBtn{display:flex;align-items:center;gap:7px}
+  #sortBtn .ic{width:21px;height:21px}
+  .gift-fly{z-index:40;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55));animation:none}
+
+  /* --- Small landscape phones (667x320 / rotated ~750x360) --- */
+  @media (max-height:360px){
+    .ml-stage{padding:6px 10px;gap:5px}
+    .ml-top.hud{flex-basis:40px}
+    .hud .ml-player{height:40px}.hud .ml-ava{width:33px;height:33px;flex-basis:33px}
+    .hud #shopBtn,.hud #homeSettingsBtn{height:38px}
+    .hud #homeSettingsBtn{width:38px;flex-basis:38px}
+    .ml-hero{display:none}
+    .mode-carousel{min-height:92px;gap:8px}
+    .hm-suit .ic{width:29px;height:29px}
+    .home-actions{flex-basis:47px}.home-action{height:47px}
+    .ml-bottom{flex-basis:34px}.ml-bottom #rankCardHome{height:34px}
+    .wait-stage{grid-template-columns:198px minmax(0,1fr) 208px;padding:7px 9px;gap:8px}
+    .wait-left .bigcode{font-size:32px}
+    .lobby-seat{width:104px;padding:4px 3px}
+    .lobby-seat .avatar{width:38px;height:38px;font-size:21px}
+    #lobbyHostBtns button{min-height:38px;font-size:13px}
+  }
+  @media (max-width:720px){
+    .ml-top.hud{grid-template-columns:minmax(168px,240px) minmax(0,1fr) auto;gap:7px}
+    .hud-emblem-main{font-size:16px;letter-spacing:1.4px}
+    .hud-emblem-main .ic{display:none}
+    .hud #shopBtn{padding:0 11px;font-size:14px}
+    .ha-sub{display:none}
+    .home-actions{grid-template-columns:minmax(0,1.2fr) 54px minmax(0,1fr) minmax(0,1fr);gap:7px}
+  }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
+<symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
+<symbol id="ic-house" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z" fill="currentColor"/></symbol>
+<symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1.6" fill="currentColor"/></symbol>
+<symbol id="ic-edit" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="ic-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="ic-gear" viewBox="0 0 24 24"><path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="ic-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 12h19M12 2.5c2.8 2.6 4 5.8 4 9.5s-1.2 6.9-4 9.5c-2.8-2.6-4-5.8-4-9.5s1.2-6.9 4-9.5z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+<symbol id="ic-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="currentColor"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5z" fill="currentColor"/><circle cx="17.5" cy="9" r="2.8" fill="currentColor" opacity=".65"/><path d="M16.5 15.2c2.6.2 4.4 1.7 5 4.3h-4.2c-.3-1.7-.6-3.1-.8-4.3z" fill="currentColor" opacity=".65"/></symbol>
+<symbol id="ic-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8V4M8 4h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="13" r="1.5" fill="currentColor"/><circle cx="15" cy="13" r="1.5" fill="currentColor"/><path d="M9.5 16.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="ic-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></symbol>
+<symbol id="ic-chat" viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 12.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="ic-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="ic-gift" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 12v9h13v-9M12 8v13M12 8c-4 0-5-1.6-5-3.2C7 3.2 8.2 2.5 9.4 3c1.7.7 2.6 2.8 2.6 5zm0 0c4 0 5-1.6 5-3.2 0-1.6-1.2-2.3-2.4-1.8C13.3 3.7 12.4 5.8 12 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="ic-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="10" r="1.4" fill="currentColor"/><circle cx="15.5" cy="10" r="1.4" fill="currentColor"/><path d="M7.5 14.5c1.2 1.8 2.8 2.7 4.5 2.7s3.3-.9 4.5-2.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="ic-history" viewBox="0 0 24 24"><path d="M4.5 5.5A9 9 0 1 1 3.6 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3.5 3.8v5h5M12 7.5V12l3.5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-leave" viewBox="0 0 24 24"><path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h11M10.5 7.5L15 12l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="ic-sort" viewBox="0 0 24 24"><path d="M7 4v13M7 17l-3.5-3.5M7 17l3.5-3.5M17 20V7M17 7l-3.5 3.5M17 7l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-trophy" viewBox="0 0 24 24"><path d="M7 3.5h10V9a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H4a3.5 3.5 0 0 0 3.6 5.4M17 5h3a3.5 3.5 0 0 1-3.6 5.4M12 14v3.5M8.5 20.5h7M10 17.5h4l.7 3H9.3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="ic-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="17.5" cy="5.5" r="3" fill="currentColor"/><circle cx="17.5" cy="18.5" r="3" fill="currentColor"/><path d="M8.7 10.6l6-3.6M8.7 13.4l6 3.6" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="ic-book" viewBox="0 0 24 24"><path d="M5 3.5h13A1.5 1.5 0 0 1 19.5 5v15.5H6A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 5 3.5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 8h7M8.5 12h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="ic-wand" viewBox="0 0 24 24"><path d="M5 19L15.5 8.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M17 3l.9 2.6L20.5 6.5l-2.6.9L17 10l-.9-2.6-2.6-.9 2.6-.9zM20 12l.6 1.7 1.7.6-1.7.6L20 16.6l-.6-1.7-1.7-.6 1.7-.6z" fill="currentColor"/></symbol>
+<symbol id="ic-check" viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ic-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c1-4.2 4.2-6.3 8-6.3s7 2.1 8 6.3z" fill="currentColor"/></symbol>
+<symbol id="ic-crown" viewBox="0 0 24 24"><path d="M3 18l-1-10 6 4.5L12 5l4 7.5L22 8l-1 10z" fill="currentColor"/><rect x="3" y="19" width="18" height="2.4" rx="1" fill="currentColor"/></symbol>
+<symbol id="ic-cards" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="16" rx="2" transform="rotate(-10 9 14)" fill="none" stroke="currentColor" stroke-width="2"/><rect x="9" y="3" width="12" height="16" rx="2" transform="rotate(8 15 11)" fill="currentColor" opacity=".85"/></symbol>
+<symbol id="ic-medal" viewBox="0 0 24 24"><circle cx="12" cy="15" r="5.5" fill="currentColor"/><path d="M8.5 10.5L5.5 3h4.7L12 7l1.8-4h4.7l-3 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="ic-link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 1 0-6.4-6.4l-1.7 1.7M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 1 0 6.4 6.4l1.7-1.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="ic-key" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11.2 10.8L20 2M16.5 5.5l3 3M13.8 8.2l2.4 2.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</defs></svg>
 <div id="penaltyToast" class="hidden" role="alert"></div>
 <div id="appRoot">
 <header>
   <h1 id="appTitle">♠ Court Piece — Rang</h1>
   <span class="head-right">
-    <button type="button" class="head-btn" id="settingsBtn" title="Settings" aria-label="Settings" data-i18n-title="settingsBtn" data-i18n-aria="settingsBtn">⚙️</button>
+    <button type="button" class="head-btn" id="settingsBtn" title="Settings" aria-label="Settings" data-i18n-title="settingsBtn" data-i18n-aria="settingsBtn"><svg class="ic"><use href="#ic-gear"/></svg></button>
     <span id="connDot" title="connection" data-i18n-title="connection"></span>
   </span>
 </header>
@@ -2385,15 +2743,20 @@
   <section id="screen-home">
     <div class="ml-stage" id="mlStage">
       <div class="ml-ribbon r1"></div><div class="ml-ribbon r2"></div>
-      <div class="ml-top">
+      <div class="ml-top hud">
         <button type="button" class="ml-player" id="mlPlayer" aria-label="Profile" title="Profile · ਪ੍ਰੋਫ਼ਾਈਲ · प्रोफ़ाइल">
-          <span class="ml-ava" id="mlAva">👤</span>
-          <span><span class="ml-pname" id="mlPname">Player</span>
-          <span class="ml-lv"><span id="rankChipText">🥉 Bronze</span><i><b id="rankChipBar"></b></i><span id="regionChip"></span></span></span>
-          <span class="ml-edit" aria-hidden="true">✏️</span>
+          <span class="ml-ava" id="mlAva"><svg class="ic"><use href="#ic-person"/></svg></span>
+          <span class="hud-ptext"><span class="ml-pname" id="mlPname">Player</span>
+          <span class="ml-lv"><span id="rankChipText">Bronze · 0 pts</span><i><b id="rankChipBar"></b></i><span id="regionChip"></span></span></span>
+          <span class="ml-edit" aria-hidden="true"><svg class="ic"><use href="#ic-edit"/></svg></span>
         </button>
+        <div class="hud-emblem" aria-hidden="true">
+          <span class="hud-emblem-main"><svg class="ic ic-gold"><use href="#ic-spade"/></svg>COURT PIECE <em>•</em> RANG<svg class="ic ic-gold"><use href="#ic-crown"/></svg></span>
+          <span class="hud-emblem-sub" id="heroTitle">Court Piece</span>
+        </div>
         <div class="ml-utils">
-          <button type="button" id="homeSettingsBtn" aria-label="Settings">⚙️</button>
+          <button type="button" id="shopBtn" aria-label="Shop"><svg class="ic"><use href="#ic-bag"/></svg><span>SHOP</span><span class="shop-shimmer" aria-hidden="true"></span></button>
+          <button type="button" id="homeSettingsBtn" aria-label="Settings"><svg class="ic"><use href="#ic-gear"/></svg></button>
         </div>
       </div>
       <div class="ml-hero">
@@ -2401,81 +2764,71 @@
         <div class="hero-ring" aria-hidden="true"></div>
         <div id="heroTrick" aria-hidden="true"></div>
         <div id="heroTrickLabel"></div>
-        <div class="ml-title" id="heroTitle">Court Piece</div>
+      </div>
+      <div class="mode-carousel" id="homeModes" role="radiogroup" aria-label="Choose game">
+        <article class="home-mode sel" data-mode-card="court">
+          <button type="button" class="home-mode-main" data-home-game="court" aria-label="Court Piece">
+            <span class="hm-suit"><svg class="ic"><use href="#ic-spade"/></svg></span>
+            <span class="hm-name">Court Piece</span>
+            <span class="hm-tag">Rang • Partners</span>
+          </button>
+          <button type="button" class="hm-info" data-home-rules="court" aria-label="Court Piece rules and tricks"><svg class="ic"><use href="#ic-info"/></svg></button>
+          <span class="hm-check" aria-hidden="true"><svg class="ic"><use href="#ic-check"/></svg></span>
+        </article>
+        <article class="home-mode" data-mode-card="bhabhi">
+          <button type="button" class="home-mode-main" data-home-game="bhabhi" aria-label="Bhabhi">
+            <span class="hm-suit"><svg class="ic"><use href="#ic-diamond"/></svg></span>
+            <span class="hm-name">Bhabhi</span>
+            <span class="hm-tag">Thulla • Last One Loses</span>
+          </button>
+          <button type="button" class="hm-info" data-home-rules="bhabhi" aria-label="Bhabhi rules and tricks"><svg class="ic"><use href="#ic-info"/></svg></button>
+          <span class="hm-check" aria-hidden="true"><svg class="ic"><use href="#ic-check"/></svg></span>
+        </article>
+        <article class="home-mode" data-mode-card="seep">
+          <button type="button" class="home-mode-main" data-home-game="seep" aria-label="Seep">
+            <span class="hm-suit"><svg class="ic"><use href="#ic-house"/></svg></span>
+            <span class="hm-name">Seep</span>
+            <span class="hm-tag">Houses • Partners</span>
+          </button>
+          <button type="button" class="hm-info" data-home-rules="seep" aria-label="Seep rules and tricks"><svg class="ic"><use href="#ic-info"/></svg></button>
+          <span class="hm-check" aria-hidden="true"><svg class="ic"><use href="#ic-check"/></svg></span>
+        </article>
+      </div>
+      <div class="play-rejoin" id="rejoinBox" style="display:none">
+        <span data-i18n="backToTable">Back to your table</span>
+        <button class="btn-gold" id="rejoinBtn" data-i18n="rejoinPlain">Rejoin table</button>
+      </div>
+      <div class="home-actions">
+        <button type="button" class="home-action primary" id="findMatchBtn">
+          <svg class="ic"><use href="#ic-globe"/></svg>
+          <span class="ha-text"><span class="ha-name" data-v18="findMatch">Find Match</span>
+          <span class="ha-sub">Public · live tables</span></span>
+        </button>
+        <button type="button" class="home-action watch" id="publicChoiceBtn" aria-label="Public tables — watch live" title="Public tables · Watch live">
+          <svg class="ic"><use href="#ic-eye"/></svg><span>Watch</span>
+        </button>
+        <button type="button" class="home-action private" id="friendsBtn">
+          <svg class="ic"><use href="#ic-users"/></svg>
+          <span class="ha-text"><span class="ha-name">Private Table</span>
+          <span class="ha-sub">Create · enter code</span></span>
+        </button>
+        <button type="button" class="home-action practice" id="practiceBtn">
+          <svg class="ic"><use href="#ic-bot"/></svg>
+          <span class="ha-text"><span class="ha-name" data-v18="practice">Practice vs AI</span>
+          <span class="ha-sub" data-v18="practiceSub">You + 3 bots · starts now</span></span>
+        </button>
       </div>
       <div class="ml-bottom">
-      <button type="button" id="shopBtn" aria-label="Shop">🛍️ SHOP<small id="shopBtnSub">Decks·People·FX</small></button>
-      <div class="ml-centre">
-        <div class="rank-card rank-slim" id="rankCardHome" role="button" tabindex="0" aria-label="Leagues and leaderboards" title="🏆 Leagues"></div>
-      </div>
-      <button type="button" id="modeBtn" aria-label="Choose mode">
-        <div class="mode-k" data-v18="mode">MODE</div>
-        <div class="mode-v" id="modeBtnValue">♠ Court Piece</div>
-        <div class="mode-s" id="modeBtnSub">Rang · partners ▸</div>
-      </button>
-      <div class="ml-actions">
-        <button class="ml-play" id="createBtn">▶ PLAY<small id="playSub">Court Piece</small></button>
-      </div>
+        <div class="rank-card rank-slim" id="rankCardHome" role="button" tabindex="0" aria-label="Leagues and leaderboards" title="Leagues"></div>
       </div><!-- /.ml-bottom -->
-      <!-- MODE panel: pick game, play / practice / rules / learn -->
-      <div id="modePanel" class="lobby-panel hidden" role="dialog" aria-label="Mode">
-        <div class="panel-head"><h2 data-v18="mode">MODE</h2>
-          <button type="button" class="panel-close" data-close-panel="modePanel" aria-label="Close">✕</button></div>
-        <div class="mode-cards" id="gamePick">
-          <div class="mode-card sel" data-mode-card="court">
-            <button type="button" class="mode-main" data-game="court"><div class="mm-icon">♠</div><div class="mm-name">Court Piece</div><div class="mm-sub">Rang · partners</div></button>
-            <button type="button" class="ma play" data-mode-play="court">▶ <span data-v18="play">Play</span></button>
-            <button type="button" class="ma" data-mode-practice="court">🤖 <span data-v18="practice">Practice vs AI</span></button>
-            <button type="button" class="ma" data-mode-rules="court">📖 <span data-v18="rules">Rules</span></button>
-            <button type="button" class="ma" data-mode-learn="court">🪄 <span data-v18="learn">Learn tricks</span></button>
-          </div>
-          <div class="mode-card" data-mode-card="bhabhi">
-            <button type="button" class="mode-main" data-game="bhabhi"><div class="mm-icon">♠</div><div class="mm-name">Bhabhi</div><div class="mm-sub">Thulla · last one loses</div></button>
-            <button type="button" class="ma play" data-mode-play="bhabhi">▶ <span data-v18="play">Play</span></button>
-            <button type="button" class="ma" data-mode-practice="bhabhi">🤖 <span data-v18="practice">Practice vs AI</span></button>
-            <button type="button" class="ma" data-mode-rules="bhabhi">📖 <span data-v18="rules">Rules</span></button>
-            <button type="button" class="ma" data-mode-learn="bhabhi">🪄 <span data-v18="learn">Learn tricks</span></button>
-          </div>
-          <div class="mode-card" data-mode-card="seep">
-            <button type="button" class="mode-main" data-game="seep"><div class="mm-icon">🏠</div><div class="mm-name">Seep</div><div class="mm-sub">Houses · partners</div></button>
-            <button type="button" class="ma play" data-mode-play="seep">▶ <span data-v18="play">Play</span></button>
-            <button type="button" class="ma" data-mode-practice="seep">🤖 <span data-v18="practice">Practice vs AI</span></button>
-            <button type="button" class="ma" data-mode-rules="seep">📖 <span data-v18="rules">Rules</span></button>
-            <button type="button" class="ma" data-mode-learn="seep">🪄 <span data-v18="learn">Learn tricks</span></button>
-          </div>
-        </div>
-      </div>
-      <!-- PLAY choices: Practice / Create / Join / Public / Find -->
-      <div id="playPanel" class="lobby-panel hidden" role="dialog" aria-label="Play">
+      <!-- PRIVATE split modal: Create (left) | Enter code (right);
+           PUBLIC live tables view. Landscape, inside the stage. -->
+      <div id="playPanel" class="lobby-panel hidden" role="dialog" aria-label="Private table">
         <div class="panel-head"><button type="button" class="play-back hidden" id="playBackBtn" data-v18="back">‹ Back</button>
-          <h2 id="playPanelTitle">▶ PLAY</h2>
+          <h2 id="playPanelTitle">Private Table</h2>
           <button type="button" class="panel-close" data-close-panel="playPanel" aria-label="Close">✕</button></div>
-        <div class="play-rejoin" id="rejoinBox" style="display:none">
-          <span data-i18n="backToTable">Back to your table</span>
-          <button class="btn-gold" id="rejoinBtn" data-i18n="rejoinPlain">Rejoin table</button>
-        </div>
-        <div class="play-choices" id="playChoices">
-          <button type="button" class="play-choice" id="practiceBtn">
-            <div class="pc-icon">🤖</div><div class="pc-name" data-v18="practice">Practice vs AI</div>
-            <div class="pc-sub" data-v18="practiceSub">You + 3 bots · starts now</div></button>
-          <button type="button" class="play-choice friends" id="friendsBtn">
-            <div class="pc-icon">👥</div><div class="pc-name" data-v18="friends">Play with Friends</div>
-            <div class="pc-sub" data-v18="friendsSub">Create table · share code · waiting lobby</div></button>
-          <button type="button" class="play-choice" id="joinChoiceBtn">
-            <div class="pc-icon">🔑</div><div class="pc-name" data-v18="joinCode">Join with Code</div>
-            <div class="pc-sub" data-v18="joinCodeSub">Enter friend's table code</div></button>
-          <button type="button" class="play-choice" id="publicChoiceBtn">
-            <div class="pc-icon">👁</div><div class="pc-name" data-v18="publicWatch">Public Tables</div>
-            <div class="pc-sub" data-v18="publicWatchSub">Watch live · join waiting</div></button>
-          <button type="button" class="play-choice" id="findMatchBtn">
-            <div class="pc-icon">🌍</div><div class="pc-name" data-v18="findMatch">Find Match</div>
-            <div class="pc-sub" data-v18="findMatchSub">Public · real players</div></button>
-          <button type="button" class="play-choice" id="rulesChoiceBtn">
-            <div class="pc-icon">📖</div><div class="pc-name" data-v18="tableRules">Table Rules</div>
-            <div class="pc-sub" data-v18="tableRulesSub">How to play</div></button>
-        </div>
-        <!-- CREATE view (inside PLAY) -->
-        <div class="play-view hidden" id="playCreateView">
+        <div class="play-view" id="playPrivateView">
+          <div class="private-side private-create">
         <div class="hs-col">
           <h2 data-i18n="createTable">Create a table</h2>
           <div id="courtRules">
@@ -2500,38 +2853,34 @@
           <label class="hs-check"><input type="checkbox" id="kotChk" checked><span class="hs-box" aria-hidden="true"></span><span data-i18n="kotRule">Kot (all 13 tricks) = 2 points</span></label>
           <label class="hs-check"><input type="checkbox" id="redealChk"><span class="hs-box" aria-hidden="true"></span><span data-i18n="redealRule">Redeal if a player gets no face cards</span></label>
           </div>
-          <button class="btn-gold hs-big" id="createTableBtn">👥 <span data-i18n="createBtn">Create table</span></button>
+          <button class="btn-gold hs-big" id="createTableBtn"><svg class="ic"><use href="#ic-users"/></svg> <span data-i18n="createBtn">Create table</span></button>
           <div class="hint">Creates your table and opens the waiting lobby — share the code with friends.</div>
         </div>
-        </div>
-        <!-- JOIN view (inside PLAY) -->
-        <div class="play-view hidden" id="playJoinView">
+          </div>
+          <div class="private-side private-join">
         <div class="hs-col" id="joinCard">
           <h2 data-i18n="joinTable">Join a table</h2>
           <div class="hs-label" data-i18n="tableCode">Table code</div>
           <input type="text" id="codeInput" placeholder="e.g. K7QX2" data-i18n-ph="codePh" maxlength="5" autocomplete="off" style="text-transform:uppercase">
           <button class="btn-gold hs-big" id="joinBtn" data-i18n="joinBtn">Join table</button>
-          <button class="btn-ghost hs-big2" id="watchBtn">👁 Watch this table · ਦੇਖੋ</button>
+          <button class="btn-ghost hs-big2" id="watchBtn"><svg class="ic"><use href="#ic-eye"/></svg> Watch this table · ਦੇਖੋ</button>
           <div class="error" id="homeError"></div>
         </div>
-          <div class="hs-col">
-            <h2>🔑 <span data-v18="joinCode">Join with Code</span></h2>
-            <div class="hint" data-v18="joinHelp">Ask your friend for the 5-letter table code, type it, tap Join table. Or tap Watch to only watch.</div>
           </div>
         </div>
-        <!-- PUBLIC view (inside PLAY) -->
         <div class="play-view hidden" id="playPublicView" style="grid-template-columns:1fr">
         <div class="hs-col" id="publicCard">
-          <h2>🌍 Public tables · 👁 Watch live</h2>
+          <h2><svg class="ic ic-gold"><use href="#ic-globe"/></svg> Public tables · Watch live</h2>
           <div id="publicList"><div class="hint">Tap refresh — real tables waiting / playing now.</div></div>
-          <button class="btn-ghost hs-big2" id="refreshPublicBtn">↻ Refresh public tables</button>
-          <div class="hint" data-i18n="soloHint">Practice alone? Tap ▶ PLAY → 🤖 Practice vs AI. Bots are only for practice — never in a real friend table.</div>
+          <button class="btn-ghost hs-big2" id="refreshPublicBtn">Refresh public tables</button>
+          <div class="hint" data-i18n="soloHint">Practice alone? Tap Practice vs AI on the home screen. Bots are only for practice — never in a real friend table.</div>
         </div>
         </div>
       </div>
       <!-- Rules per game -->
       <div id="rulesPanel" class="lobby-panel hidden" role="dialog" aria-label="Rules">
-        <div class="panel-head"><h2 id="rulesTitle">📖 Rules</h2>
+        <div class="panel-head"><h2 id="rulesTitle">Rules</h2>
+          <button type="button" class="rules-learn" id="rulesLearnBtn"><svg class="ic"><use href="#ic-wand"/></svg><span data-v18="learn">Learn tricks</span></button>
           <button type="button" class="panel-close" data-close-panel="rulesPanel" aria-label="Close">✕</button></div>
         <div class="rules-body" id="rulesBody"></div>
       </div>
@@ -2549,17 +2898,17 @@
       </div>
       <!-- LEAGUES panel: tiers/divisions, region, real leaderboards -->
       <div id="leaguesPanel" class="lobby-panel hidden" role="dialog" aria-label="Leagues">
-        <div class="panel-head"><h2 id="leaguesTitle">🏆 LEAGUES</h2>
+        <div class="panel-head"><h2 id="leaguesTitle"><svg class="ic ic-gold"><use href="#ic-trophy"/></svg> LEAGUES</h2>
           <button type="button" class="panel-close" data-close-panel="leaguesPanel" aria-label="Close">✕</button></div>
         <div class="lg-body">
           <div class="lg-left">
             <div class="lg-card" id="lgYouCard"></div>
             <div class="lg-card">
-              <h3 id="lgRegionTitle">📍 Your region</h3>
+              <h3 id="lgRegionTitle">Your region</h3>
               <select id="regionSelect" aria-label="Your region"></select>
-              <button type="button" class="lg-locbtn" id="locBtn">📍 Use my location</button>
+              <button type="button" class="lg-locbtn" id="locBtn">Use my location</button>
               <div class="lg-note" id="lgLocNote"></div>
-              <button type="button" class="lg-submit" id="submitScoreBtn">📤 Put me on the board</button>
+              <button type="button" class="lg-submit" id="submitScoreBtn">Put me on the board</button>
               <div class="lg-msg" id="lgMsg"></div>
             </div>
             <div class="lg-card" id="lgRaceCard"></div>
@@ -2575,7 +2924,7 @@
     </div>
     <div id="homeSheet" class="hidden" role="dialog" aria-label="Profile">
       <div class="hs-head">
-        <h2 class="hs-title">👤 Profile</h2>
+        <h2 class="hs-title"><svg class="ic ic-gold"><use href="#ic-person"/></svg> Profile</h2>
         <button type="button" id="homeSheetClose" aria-label="Close">✕</button>
       </div>
       <div class="pf-body">
@@ -2586,58 +2935,78 @@
       <div class="hidden" aria-hidden="true">
         <div id="nameBox"><input type="text" id="nameInput" placeholder="e.g. Paramjit" maxlength="20" autocomplete="off"></div>
         <div class="avatar-row" id="avatarRow"></div>
-        <button type="button" id="avatarUploadBtn">📷 Upload photo</button>
+        <button type="button" id="avatarUploadBtn">Upload photo</button>
         <button type="button" id="avatarNoneBtn">No picture</button>
         <input type="file" id="avatarFile" accept="image/*" class="hidden">
       </div>
     </div><!-- /#homeSheet -->
   </section>
 
-  <!-- LOBBY -->
+  <!-- LOBBY / WAITING ROOM: visual 4-seat table, partners opposite -->
   <section id="screen-lobby" class="hidden">
-    <div class="card-box">
-      <h2 style="text-align:center" id="lobbyGame">Court Piece</h2><h2 style="text-align:center" data-i18n="tableCode">Table code</h2>
-      <div class="bigcode" id="lobbyCode">-----</div>
-      <div class="hint" style="text-align:center" data-i18n="shareCode">Share this code (or the invite link) with your 3 friends.</div>
-      <button class="btn-ghost" id="copyLinkBtn" data-i18n="copyInvite">Copy invite link</button>
-    </div>
-    <div class="card-box">
-      <h2 data-i18n="seatsPartners">Seats — partners sit opposite</h2>
-      <div id="seatList"></div>
-      <div class="rank-card small" id="rankCardLobby"></div>
-      <div id="lobbyHostBtns">
-        <button class="btn-ghost" id="fillBotsBtn" data-i18n="fillBots">Fill empty seats with bots (solo test)</button>
-        <button class="btn-ghost" id="removeBotsBtn" data-i18n="removeBots">Remove bots</button>
-        <button class="btn-gold" id="startBtn" data-i18n="startGame">Start game</button>
+    <div class="wait-stage">
+      <div class="wait-side wait-left">
+        <h2 class="wait-game" id="lobbyGame">Court Piece</h2>
+        <div class="wait-code-label" data-i18n="tableCode">Table code</div>
+        <div class="bigcode" id="lobbyCode">-----</div>
+        <div class="hint" data-i18n="shareCode">Share this code (or the invite link) with your 3 friends.</div>
+        <button class="btn-gold wait-share" id="copyLinkBtn"><svg class="ic"><use href="#ic-share"/></svg><span id="copyLinkLabel" data-i18n="copyInvite">Copy invite link</span></button>
+        <div class="hint" id="lobbyWatchers"></div>
+        <div class="rank-card small" id="rankCardLobby"></div>
+        <button class="btn-ghost wait-leave" id="leaveLobbyBtn" data-i18n="leaveTable">Leave table</button>
       </div>
-      <div class="hint" id="lobbyHint"></div>
-      <div id="waitBox" class="hidden">
-        <div id="waitText"></div>
-        <div class="wait-bar"><b id="waitBarFill"></b></div>
-        <div class="wait-btns" id="waitBtns">
-          <button type="button" class="btn-gold" id="waitFillBtn">🤖 Fill bots &amp; start now</button>
-          <button type="button" class="btn-ghost" id="waitExtendBtn">⏳ Wait +60s</button>
-          <button type="button" class="btn-ghost" id="waitCancelBtn">✕ Cancel auto-start</button>
+      <div class="wait-centre">
+        <div class="wait-table" id="waitTable">
+          <div class="wait-felt" aria-hidden="true"></div>
+          <div class="wait-centre-emblem" aria-hidden="true">
+            <svg class="ic"><use href="#ic-spade"/></svg>
+            <span id="waitFilled">1 / 4</span>
+          </div>
+          <div id="seatList"></div>
         </div>
-        <div class="wait-pen">⚠️ Leaving / no-show = <b>−40 rank pts</b> (win +25 · lose −15). Host who waits: no penalty.</div>
+        <div id="lobbyHostBtns">
+          <button class="btn-ghost" id="fillBotsBtn" data-i18n="fillBots">Fill empty seats with bots (solo test)</button>
+          <button class="btn-ghost" id="removeBotsBtn" data-i18n="removeBots">Remove bots</button>
+          <button class="btn-gold" id="startBtn" data-i18n="startGame">Start game</button>
+        </div>
+        <div class="hint" id="lobbyHint"></div>
+        <div id="waitBox" class="hidden">
+          <div id="waitText"></div>
+          <div class="wait-bar"><b id="waitBarFill"></b></div>
+          <div class="wait-btns" id="waitBtns">
+            <button type="button" class="btn-gold" id="waitFillBtn">Fill bots &amp; start now</button>
+            <button type="button" class="btn-ghost" id="waitExtendBtn">Wait +60s</button>
+            <button type="button" class="btn-ghost" id="waitCancelBtn">Cancel auto-start</button>
+          </div>
+          <div class="wait-pen">Leaving / no-show = <b>−40 rank pts</b> (win +25 · lose −15). Host who waits: no penalty.</div>
+        </div>
       </div>
-      <div class="hint" id="lobbyWatchers" style="text-align:center;font-size:16px"></div>
-      <button class="btn-ghost" id="leaveLobbyBtn" data-i18n="leaveTable">Leave table</button>
-    </div>
-    <div class="card-box">
-      <h2 data-i18n="tableChat">💬 Table chat</h2>
-      <div id="lobbyChatMessages" class="lobby-chat"></div>
-      <div class="chat-input-row">
-        <input type="text" id="lobbyChatInput" placeholder="Say hello to the table…" data-i18n-ph="sayHelloPh" maxlength="200" autocomplete="off">
-        <button class="btn-gold" id="lobbyChatSendBtn" data-i18n="send">Send</button>
+      <div class="wait-side wait-chat">
+        <h2 data-i18n="tableChat">Table chat</h2>
+        <div id="lobbyChatMessages" class="lobby-chat"></div>
+        <div class="chat-input-row">
+          <input type="text" id="lobbyChatInput" placeholder="Say hello to the table…" data-i18n-ph="sayHelloPh" maxlength="200" autocomplete="off">
+          <button class="btn-gold" id="lobbyChatSendBtn" data-i18n="send">Send</button>
+        </div>
+        <div class="hint" data-i18n="lobbyChatHint">Chat here while you wait — everyone at the table sees it.</div>
       </div>
-      <div class="hint" data-i18n="lobbyChatHint">Chat here while you wait — everyone at the table sees it.</div>
     </div>
   </section>
 
   <!-- GAME -->
   <section id="screen-game" class="hidden">
+    <button type="button" id="drawerBtn" aria-label="Table menu" title="Table menu"><svg class="ic"><use href="#ic-menu"/></svg></button>
+    <div id="tableDrawer" class="hidden" role="dialog" aria-label="Table menu">
+      <div class="drawer-head"><span><svg class="ic ic-gold"><use href="#ic-spade"/></svg> Table menu</span>
+        <button type="button" class="sheet-close" id="drawerCloseBtn" aria-label="Close menu">✕</button></div>
+      <button type="button" class="drawer-item" id="drawerSettingsBtn"><svg class="ic"><use href="#ic-gear"/></svg><span data-i18n="settings">Settings</span></button>
+      <button type="button" class="drawer-item" id="drawerRulesBtn"><svg class="ic"><use href="#ic-book"/></svg><span data-v18="tableRules">Table Rules</span></button>
+      <button type="button" class="drawer-item" id="drawerLearnBtn"><svg class="ic"><use href="#ic-wand"/></svg><span data-v18="learn">Learn tricks</span></button>
+      <button type="button" class="drawer-item" id="historyBtn"><svg class="ic"><use href="#ic-history"/></svg><span>Hand history</span></button>
+      <button type="button" class="drawer-item danger" id="leaveGameBtn"><svg class="ic"><use href="#ic-leave"/></svg><span>Leave table</span></button>
+    </div>
     <div id="topbar"></div>
+    <div id="trumpCorner" aria-live="polite"></div>
     <div id="turnBanner"></div>
     <div id="statusLine"></div>
     <div id="noticeLine"></div>
@@ -2658,7 +3027,7 @@
       <div id="handBar">
         <div id="myHandLabel" data-i18n="yourCards">Your cards</div>
         <button type="button" id="sortBtn" title="Sort cards low to high / high to low"
-          aria-label="Sort cards low to high / high to low">⇅ Sort ↑</button>
+          aria-label="Sort cards low to high / high to low"><svg class="ic"><use href="#ic-sort"/></svg><span>Sort ↑</span></button>
       </div>
       <div id="myHand"></div>
     </div>
@@ -2677,18 +3046,20 @@
 
     <!-- Two buttons only: ONE combined text/emoji/gift panel, mic separate.
          Settings is the small gear in the top corner only. -->
-    <div id="socialBar">
-      <button type="button" class="social-btn" id="chatBtn" title="Chat, emojis and gifts" aria-label="Chat, emojis and gifts" data-i18n-title="chatBtnLabel" data-i18n-aria="chatBtnLabel">💬<span id="chatUnread" class="hidden">0</span></button>
-      <button type="button" class="social-btn" id="voiceBtn" title="Voice controls" aria-label="Voice controls" data-i18n-title="voiceBtnLabel" data-i18n-aria="voiceBtnLabel">🎤</button>
+    <div id="socialBar" aria-label="Social">
+      <button type="button" class="social-btn" id="dockReactBtn" title="Reactions" aria-label="Reactions"><svg class="ic"><use href="#ic-smile"/></svg></button>
+      <button type="button" class="social-btn" id="dockGiftBtn" title="Send a gift" aria-label="Send a gift"><svg class="ic"><use href="#ic-gift"/></svg></button>
+      <button type="button" class="social-btn" id="chatBtn" title="Chat, emojis and gifts" aria-label="Chat, emojis and gifts" data-i18n-title="chatBtnLabel" data-i18n-aria="chatBtnLabel"><svg class="ic"><use href="#ic-chat"/></svg><span id="chatUnread" class="hidden">0</span></button>
+      <button type="button" class="social-btn" id="voiceBtn" title="Voice controls" aria-label="Voice controls" data-i18n-title="voiceBtnLabel" data-i18n-aria="voiceBtnLabel"><svg class="ic"><use href="#ic-mic"/></svg></button>
     </div>
 
     <!-- Combined panel: text chat + emojis + gifts in one place -->
     <div id="chatSheet" class="hidden">
-      <div class="sheet-head"><span data-i18n="chatTitle">💬 Chat</span><button type="button" class="sheet-close" id="chatCloseBtn" aria-label="Close chat panel" data-i18n-aria="closeChat">✕</button></div>
+      <div class="sheet-head"><span><svg class="ic ic-gold"><use href="#ic-chat"/></svg> <span data-i18n="chatTitle">Chat</span></span><button type="button" class="sheet-close" id="chatCloseBtn" aria-label="Close chat panel" data-i18n-aria="closeChat">✕</button></div>
       <div class="panel-tabs" role="tablist">
-        <button type="button" id="tabTextBtn" class="sel" data-i18n="tabText">💬 Text</button>
-        <button type="button" id="tabEmojiBtn" data-i18n="tabEmoji">😀 Emoji</button>
-        <button type="button" id="tabGiftBtn" data-i18n="tabGift">🎁 Gift</button>
+        <button type="button" id="tabTextBtn" class="sel"><svg class="ic"><use href="#ic-chat"/></svg><span data-i18n="tabText">Text</span></button>
+        <button type="button" id="tabEmojiBtn"><svg class="ic"><use href="#ic-smile"/></svg><span data-i18n="tabEmoji">Emoji</span></button>
+        <button type="button" id="tabGiftBtn"><svg class="ic"><use href="#ic-gift"/></svg><span data-i18n="tabGift">Gift</span></button>
       </div>
       <div class="panel-tab-body" id="tabText">
         <div id="chatMessages"></div>
@@ -2713,7 +3084,7 @@
     <!-- Voice controls: own mic on/off ONLY. Everyone hears everyone —
          no per-player muting, so partners can't talk privately (anti-cheat). -->
     <div id="voiceSheet" class="hidden">
-      <div class="sheet-head"><span data-i18n="voiceTitle">🎤 Voice</span><button type="button" class="sheet-close" id="voiceCloseBtn" aria-label="Close voice controls" data-i18n-aria="closeVoice">✕</button></div>
+      <div class="sheet-head"><span><svg class="ic ic-gold"><use href="#ic-mic"/></svg> <span data-i18n="voiceTitle">Voice</span></span><button type="button" class="sheet-close" id="voiceCloseBtn" aria-label="Close voice controls" data-i18n-aria="closeVoice">✕</button></div>
       <div id="voiceRows"></div>
       <div class="hint" data-i18n="voiceFairHint">Everyone at the table can hear everyone. No private talk — that's how it stays fair.</div>
     </div>
@@ -2723,23 +3094,19 @@
     <div id="playerMenu" class="hidden">
       <div class="sheet-head"><span id="playerMenuName" data-i18n="player">Player</span><button type="button" class="sheet-close" id="playerMenuCloseBtn" aria-label="Close player options" data-i18n-aria="closePlayer">✕</button></div>
       <div class="pm-actions">
-        <button type="button" data-pm="chat" data-i18n="tabText">💬 Chat</button>
-        <button type="button" data-pm="emoji" data-i18n="tabEmoji">😀 Emoji</button>
-        <button type="button" data-pm="gift" data-i18n="tabGift">🎁 Gift</button>
+        <button type="button" data-pm="chat"><svg class="ic"><use href="#ic-chat"/></svg><span data-i18n="tabText">Chat</span></button>
+        <button type="button" data-pm="emoji"><svg class="ic"><use href="#ic-smile"/></svg><span data-i18n="tabEmoji">Emoji</span></button>
+        <button type="button" data-pm="gift"><svg class="ic"><use href="#ic-gift"/></svg><span data-i18n="tabGift">Gift</span></button>
       </div>
       <div class="hint" data-i18n="pmHint">Chat and emoji are seen by everyone at the table.</div>
     </div>
 
-    <div class="btnrow">
-      <button class="btn-ghost" id="historyBtn" title="Hand history" aria-label="Hand history">🕘</button>
-      <button class="btn-ghost" id="leaveGameBtn" title="Leave" aria-label="Leave">🚪</button>
-    </div>
   </section>
 </main>
 
 <!-- Learn card tricks: same dealer demos each trick -->
 <div id="learnSheet" class="hidden" role="dialog" aria-label="Learn card tricks">
-  <div class="learn-head"><h2 id="learnHead">🪄 Learn tricks</h2>
+  <div class="learn-head"><h2 id="learnHead"><svg class="ic ic-gold"><use href="#ic-wand"/></svg> Learn tricks</h2>
     <button type="button" id="learnClose" aria-label="Close">✕</button></div>
   <div id="learnStageWrap"></div>
   <div id="learnTitle"></div>
@@ -2754,7 +3121,7 @@
 
 <!-- Settings sheet (per-player look — saved on this device only) -->
 <div id="settingsSheet" class="hidden">
-  <div class="sheet-head"><span data-i18n="settings">⚙️ Settings</span><button type="button" class="sheet-close" id="settingsCloseBtn" aria-label="Close settings" data-i18n-aria="closeSettings">✕</button></div>
+  <div class="sheet-head"><span><svg class="ic ic-gold"><use href="#ic-gear"/></svg> <span data-i18n="settings">Settings</span></span><button type="button" class="sheet-close" id="settingsCloseBtn" aria-label="Close settings" data-i18n-aria="closeSettings">✕</button></div>
   <div class="hint" style="margin-top:0" data-i18n="settingsHint">Your look only — other players keep their own. Saved on this device for next time.</div>
   <div id="settingsPreview"></div>
   <div id="settingsBody"></div>
@@ -2767,7 +3134,7 @@
     <div id="resultBody"></div>
     <button class="btn-ghost" id="resultHistoryBtn" data-i18n="seeEveryCard">See every card played</button>
     <button class="btn-gold" id="nextHandBtn" data-i18n="nextHand">Next hand</button>
-    <button class="btn-ghost" id="suggestRematchBtn" data-i18n="wantRematch">🔁 Want a rematch?</button>
+    <button class="btn-ghost" id="suggestRematchBtn" data-i18n="wantRematch">Want a rematch?</button>
     <div class="hint" id="resultHint"></div>
   </div>
 </div>
@@ -2882,7 +3249,7 @@ const I18N = {
   "tableCode": "Table code",
   "codePh": "e.g. K7QX2",
   "joinBtn": "Join table",
-  "soloHint": "Solo test? Create a table, then tap “Fill empty seats with bots” in the lobby. Bots are only for testing alone — never in a real friend table.",
+  "soloHint": "Practice alone? Tap Practice vs AI on the home screen. Bots are only for practice — never in a real friend table.",
   "shareCode": "Share this code (or the invite link) with your 3 friends.",
   "copyInvite": "Copy invite link",
   "linkCopied": "Link copied!",
@@ -2897,27 +3264,27 @@ const I18N = {
   "removeBots": "Remove bots",
   "startGame": "Start game",
   "leaveTable": "Leave table",
-  "tableChat": "💬 Table chat",
+  "tableChat": "Table chat",
   "sayHelloPh": "Say hello to the table…",
   "send": "Send",
   "lobbyChatHint": "Chat here while you wait — everyone at the table sees it.",
   "yourCards": "Your cards",
   "trumpPickHint": "Your first 5 cards — tap a card to choose its colour, or tap a suit below:",
-  "chatTitle": "💬 Chat",
-  "tabText": "💬 Text",
-  "tabEmoji": "😀 Emoji",
-  "tabGift": "🎁 Gift",
+  "chatTitle": "Chat",
+  "tabText": "Text",
+  "tabEmoji": "Emoji",
+  "tabGift": "Gift",
   "typeMessagePh": "Type a message…",
   "reactHintAll": "Everyone at the table sees it float over the table — and in chat.",
   "sendGiftTo": "Send a gift to:",
   "pickGift": "Pick a gift:",
-  "voiceTitle": "🎤 Voice",
+  "voiceTitle": "Voice",
   "voiceFairHint": "Everyone at the table can hear everyone. No private talk — that's how it stays fair.",
   "player": "Player",
   "pmHint": "Chat and emoji are seen by everyone at the table.",
   "handHistory": "Hand history",
   "leave": "Leave",
-  "settings": "⚙️ Settings",
+  "settings": "Settings",
   "settingsHint": "Your look only — other players keep their own. Saved on this device for next time.",
   "handOver": "Hand over",
   "seeEveryCard": "See every card played",
@@ -3150,27 +3517,27 @@ const I18N = {
   "removeBots": "ਬੋਟ ਹਟਾਓ",
   "startGame": "ਖੇਡ ਸ਼ੁਰੂ ਕਰੋ",
   "leaveTable": "ਮੇਜ਼ ਛੱਡੋ",
-  "tableChat": "💬 ਮੇਜ਼ ਦੀ ਗੱਲਬਾਤ",
+  "tableChat": "ਮੇਜ਼ ਦੀ ਗੱਲਬਾਤ",
   "sayHelloPh": "ਮੇਜ਼ ਨੂੰ ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਕਹੋ…",
   "send": "ਭੇਜੋ",
   "lobbyChatHint": "ਉਡੀਕ ਕਰਦੇ ਹੋਏ ਇੱਥੇ ਗੱਲ ਕਰੋ — ਮੇਜ਼ 'ਤੇ ਸਾਰੇ ਦੇਖਦੇ ਹਨ।",
   "yourCards": "ਤੁਹਾਡੇ ਪੱਤੇ",
   "trumpPickHint": "ਤੁਹਾਡੇ ਪਹਿਲੇ 5 ਪੱਤੇ — ਰੰਗ ਚੁਣਨ ਲਈ ਪੱਤੇ 'ਤੇ ਦਬਾਓ, ਜਾਂ ਹੇਠਾਂ ਰੰਗ ਦਬਾਓ:",
-  "chatTitle": "💬 ਗੱਲਬਾਤ",
-  "tabText": "💬 ਲਿਖਤ",
-  "tabEmoji": "😀 ਇਮੋਜੀ",
-  "tabGift": "🎁 ਤੋਹਫ਼ਾ",
+  "chatTitle": "ਗੱਲਬਾਤ",
+  "tabText": "ਲਿਖਤ",
+  "tabEmoji": "ਇਮੋਜੀ",
+  "tabGift": "ਤੋਹਫ਼ਾ",
   "typeMessagePh": "ਸੁਨੇਹਾ ਲਿਖੋ…",
   "reactHintAll": "ਮੇਜ਼ 'ਤੇ ਸਾਰੇ ਇਸਨੂੰ ਮੇਜ਼ ਉੱਪਰ ਉੱਡਦਾ ਦੇਖਦੇ ਹਨ — ਅਤੇ ਗੱਲਬਾਤ ਵਿੱਚ ਵੀ।",
   "sendGiftTo": "ਤੋਹਫ਼ਾ ਭੇਜੋ:",
   "pickGift": "ਤੋਹਫ਼ਾ ਚੁਣੋ:",
-  "voiceTitle": "🎤 ਆਵਾਜ਼",
+  "voiceTitle": "ਆਵਾਜ਼",
   "voiceFairHint": "ਮੇਜ਼ 'ਤੇ ਸਾਰੇ ਇੱਕ-ਦੂਜੇ ਨੂੰ ਸੁਣ ਸਕਦੇ ਹਨ। ਕੋਈ ਨਿੱਜੀ ਗੱਲ ਨਹੀਂ — ਇਸੇ ਨਾਲ ਖੇਡ ਸਾਫ਼ ਰਹਿੰਦੀ ਹੈ।",
   "player": "ਖਿਡਾਰੀ",
   "pmHint": "ਗੱਲਬਾਤ ਅਤੇ ਇਮੋਜੀ ਮੇਜ਼ 'ਤੇ ਸਾਰੇ ਦੇਖਦੇ ਹਨ।",
   "handHistory": "ਬਾਜ਼ੀ ਦਾ ਇਤਿਹਾਸ",
   "leave": "ਛੱਡੋ",
-  "settings": "⚙️ ਸੈਟਿੰਗਾਂ",
+  "settings": "ਸੈਟਿੰਗਾਂ",
   "settingsHint": "ਸਿਰਫ਼ ਤੁਹਾਡੀ ਦਿੱਖ — ਬਾਕੀ ਖਿਡਾਰੀ ਆਪਣੀ ਰੱਖਦੇ ਹਨ। ਅਗਲੀ ਵਾਰ ਲਈ ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਸੇਵ ਹੈ।",
   "handOver": "ਬਾਜ਼ੀ ਖ਼ਤਮ",
   "seeEveryCard": "ਖੇਡਿਆ ਹਰ ਪੱਤਾ ਦੇਖੋ",
@@ -3403,27 +3770,27 @@ const I18N = {
   "removeBots": "बॉट हटाएँ",
   "startGame": "खेल शुरू करें",
   "leaveTable": "मेज़ छोड़ें",
-  "tableChat": "💬 मेज़ की बातचीत",
+  "tableChat": "मेज़ की बातचीत",
   "sayHelloPh": "मेज़ को नमस्ते कहें…",
   "send": "भेजें",
   "lobbyChatHint": "इंतज़ार करते हुए यहाँ बात करें — मेज़ पर सभी देखते हैं।",
   "yourCards": "आपके पत्ते",
   "trumpPickHint": "आपके पहले 5 पत्ते — रंग चुनने के लिए पत्ते पर दबाएँ, या नीचे रंग दबाएँ:",
-  "chatTitle": "💬 बातचीत",
-  "tabText": "💬 लिखत",
-  "tabEmoji": "😀 इमोजी",
-  "tabGift": "🎁 तोहफ़ा",
+  "chatTitle": "बातचीत",
+  "tabText": "लिखत",
+  "tabEmoji": "इमोजी",
+  "tabGift": "तोहफ़ा",
   "typeMessagePh": "संदेश लिखें…",
   "reactHintAll": "मेज़ पर सभी इसे मेज़ के ऊपर उड़ता देखते हैं — और बातचीत में भी।",
   "sendGiftTo": "तोहफ़ा भेजें:",
   "pickGift": "तोहफ़ा चुनें:",
-  "voiceTitle": "🎤 आवाज़",
+  "voiceTitle": "आवाज़",
   "voiceFairHint": "मेज़ पर सभी एक-दूसरे को सुन सकते हैं। कोई निजी बात नहीं — इसी से खेल साफ़ रहता है।",
   "player": "खिलाड़ी",
   "pmHint": "बातचीत और इमोजी मेज़ पर सभी देखते हैं।",
   "handHistory": "बाज़ी का इतिहास",
   "leave": "छोड़ें",
-  "settings": "⚙️ सेटिंग",
+  "settings": "सेटिंग",
   "settingsHint": "सिर्फ़ आपकी दिखावट — बाकी खिलाड़ी अपनी रखते हैं। अगली बार के लिए इस डिवाइस पर सेव है।",
   "handOver": "बाज़ी ख़त्म",
   "seeEveryCard": "खेला गया हर पत्ता देखें",
@@ -3734,7 +4101,8 @@ function syncPlayerChip() {
     try { ch = myLook.character ? characterHTML(myLook.character) : null; } catch (e) {}
     if (ch) avaEl.innerHTML = ch;
     else if (av.startsWith('data:image/')) avaEl.innerHTML = '<img src="' + av + '" alt="">';
-    else avaEl.textContent = av || '👤';
+    else if (av) avaEl.textContent = av;
+    else avaEl.innerHTML = '<svg class="ic"><use href="#ic-person"/></svg>';
   }
 }
 const GAME_SUB = { court:'Rang · partners', bhabhi:'Thulla · last one loses', seep:'Houses · partners' };
@@ -3753,14 +4121,9 @@ function selectGame(g) {
     : GAME_SHORT[g] + ': own rules — tap Create table, share the code.';
   $('appTitle').textContent = GAME_NAMES[g];
   if ($('heroTitle')) $('heroTitle').textContent = GAME_SHORT[g];
-  if ($('playSub')) $('playSub').textContent = GAME_SHORT[g];
-  if ($('modeBtnValue')) $('modeBtnValue').textContent = GAME_ICON[g] + ' ' + GAME_SHORT[g];
-  if ($('modeBtnSub')) $('modeBtnSub').textContent = GAME_SUB[g] + ' ▸';
   if (typeof heroTrickForMode === 'function') heroTrickForMode(g);
   if (typeof applyLookForMode === 'function') applyLookForMode(g);
 }
-document.querySelectorAll('#gamePick .mode-main').forEach((b) =>
-  b.addEventListener('click', () => selectGame(b.dataset.game)));
 // ---------- v14 RANK progression (replaces easy/hard picker) ----------
 // Win a match +25, lose -15. Tiers Bronze->Silver->Gold->Platinum->
 // Diamond->Master, 5 stars inside each tier. Stored on THIS device
@@ -3900,17 +4263,17 @@ function renderRank() {
   if (home) { // v22: Bronze strip is now the LEAGUES button
     const r0 = rankInfo(myRank.points);
     home.innerHTML =
-      `<div class="lg-strip-top"><span class="lg-k">🏆 LEAGUES</span>` +
-      `<span>${r0.tier.icon} ${r0.leagueName}</span></div>` +
+      `<div class="lg-strip-top"><span class="lg-k"><svg class="ic"><use href="#ic-trophy"/></svg> LEAGUES</span>` +
+      `<span>${r0.leagueName}</span></div>` +
       `<div class="rk-bar"><b style="width:${Math.round(r0.prog * 100)}%"></b></div>` +
       `<div class="lg-strip-sub"><span>${myRank.points} pts</span><span>▸</span></div>`;
   }
   const rc = $('regionChip');
-  if (rc) rc.textContent = myRegion ? '📍 ' + regionName(myRegion) : '';
+  if (rc) rc.textContent = myRegion ? regionName(myRegion) : '';
   const lob = $('rankCardLobby'); if (lob) lob.innerHTML = rankCardHTML(true);
   const r = rankInfo(myRank.points);
   const chip = $('rankChipText');
-  if (chip) chip.textContent = `${r.tier.icon} ${r.leagueName} ${r.starText}`;
+  if (chip) chip.textContent = `${r.leagueName} · ${myRank.points} pts`;
   const bar = $('rankChipBar'); if (bar) bar.style.width = Math.round(r.prog * 100) + '%';
 }
 // Matches we actually played in this session (joining at matchEnd or
@@ -4147,7 +4510,7 @@ function shopUnlocked(item, cat, mode) {
 }
 function shopOwnedText(cat, item) {
   if (!item.req) return 'Free · All Modes';
-  if (shopRewardOwned(cat, item.id)) return '🎁 Reward · All Modes';
+  if (shopRewardOwned(cat, item.id)) return 'Reward · All Modes';
   const o = shopOwnedScope(cat, item.id);
   if (o === 'all') return '✅ Owned · All Modes';
   if (Array.isArray(o) && o.length)
@@ -4320,9 +4683,11 @@ function openShop() { closeLobbyPanels(); shopSelId = null; shopScope = null; sh
 // Language lives ONLY in Settings. No fake login/rewards: daily and
 // season claims grant real local unlocks (shopUnlocked honours them).
 const PF_TABS = [
-  ['profile','👤 Profile'],['collection','🂠 Collection'],
-  ['achievements','🏅 Achievements'],['history','📜 Match History'],
-  ['account','🔗 Account']];
+  ['profile','<svg class="ic"><use href="#ic-person"/></svg> Profile'],
+  ['collection','<svg class="ic"><use href="#ic-cards"/></svg> Collection'],
+  ['achievements','<svg class="ic"><use href="#ic-medal"/></svg> Achievements'],
+  ['history','<svg class="ic"><use href="#ic-history"/></svg> Match History'],
+  ['account','<svg class="ic"><use href="#ic-link"/></svg> Account']];
 let pfTab = 'profile';
 const PF_DAILY = [ // 7-day cycle, real unlocks / season points
   { icon:'⭐', label:'+10 Season pts', pts:10 },
@@ -4427,9 +4792,9 @@ function pfDailyHTML() {
     const done = claimedToday ? i === ((myProfile.daily.claimed - 1) % 7) : false;
     return `<div class="pf-day${done ? ' done' : ''}">Day ${i + 1}<span class="ic">${d.icon}</span>${esc(d.label)}${done ? '<br>✅ Claimed' : i === nextIdx && !claimedToday ? '<br>▶ Today' : ''}</div>`;
   }).join('');
-  return `<h3>🎁 Daily login reward</h3><div class="pf-days">${cells}</div>` +
+  return `<h3>Daily login reward</h3><div class="pf-days">${cells}</div>` +
     `<button type="button" class="btn-gold pf-claim" id="pfDailyClaim" ${claimedToday ? 'disabled' : ''}>` +
-    `${claimedToday ? '✅ Claimed today — come back tomorrow' : '🎁 Claim Day ' + (nextIdx + 1) + ': ' + esc(PF_DAILY[nextIdx].label)}</button>` +
+    `${claimedToday ? '✅ Claimed today — come back tomorrow' : 'Claim Day ' + (nextIdx + 1) + ': ' + esc(PF_DAILY[nextIdx].label)}</button>` +
     `<div class="pf-note">Streak: ${myProfile.daily.streak || 0} day(s) · claimed ${myProfile.daily.claimed || 0} total. Once per day, saved on this device.</div>`;
 }
 function pfSeasonHTML() {
@@ -4466,7 +4831,7 @@ function renderProfile() {
       `<div class="pf-stat"><b>${matches}</b><span>Matches</span></div>` +
       `<div class="pf-stat"><b>${myRank.wins}</b><span>Wins</span></div>` +
       `<div class="pf-stat"><b>${myProfile.counters.likes}</b><span>👍 Likes</span></div>` +
-      `<div class="pf-stat"><b>${myProfile.counters.gifts}</b><span>🎁 Gifts</span></div></div></div></div>` +
+      `<div class="pf-stat"><b>${myProfile.counters.gifts}</b><span>Gifts</span></div></div></div></div>` +
       `<h3>🏆 Ranks</h3><div class="pf-ranks">` +
       pfRankCard('Current rank', myRank.points) +
       pfRankCard('Previous season', myProfile.season.prevRankPts) +
@@ -4477,7 +4842,7 @@ function renderProfile() {
       `<h3>📷 Profile photo</h3><div class="avatar-row" id="pfAvatarRow"></div>` +
       `<div class="btnrow hs-picbtns"><button type="button" class="btn-ghost" id="pfUploadBtn">📷 Upload photo</button>` +
       `<button type="button" class="btn-ghost" id="pfNoneBtn">No picture</button></div>` +
-      `<div class="pf-note">Shown on your seat at the table. Saved on this device. Language is in ⚙️ Settings only.</div>`;
+      `<div class="pf-note">Shown on your seat at the table. Saved on this device. Language is in Settings only.</div>`;
     const row = $('pfAvatarRow');
     row.innerHTML = AVATAR_EMOJIS.map((e) =>
       `<button type="button" class="avatar-btn${av === e ? ' sel' : ''}" data-pf-avatar="${e}">${e}</button>`).join('');
@@ -4525,7 +4890,7 @@ function renderProfile() {
       `<button type="button" data-pf-connect="Facebook">📘 Facebook</button>` +
       `<button type="button" data-pf-connect="Gmail">✉️ Gmail</button></div>` +
       `<div class="pf-note" id="pfConnectMsg">Coming with accounts — not live yet, no fake login.</div>` +
-      `<h3>🎁 Why connect?</h3><div class="pf-note">When accounts launch: connecting earns a real reward, saves your rank, collection, achievements and season progress, and lets you rejoin where you left off on any phone. Until then, progress is saved on this device only.</div>`;
+      `<h3>Why connect?</h3><div class="pf-note">When accounts launch: connecting earns a real reward, saves your rank, collection, achievements and season progress, and lets you rejoin where you left off on any phone. Until then, progress is saved on this device only.</div>`;
     box.querySelectorAll('[data-pf-connect]').forEach((b) =>
       b.addEventListener('click', () => {
         $('pfConnectMsg').textContent = b.dataset.pfConnect + ' connect is coming with accounts — no login or reward yet. Your progress stays saved on this device.';
@@ -4557,18 +4922,18 @@ function renderProfile() {
 // 📍 location, REAL leaderboards (World / My Region / League),
 // crown #1 + podium, region-vs-region total-points race. =====
 const LG_TXT = {
-  leagues:{en:'🏆 LEAGUES',pa:'🏆 ਲੀਗਾਂ',hi:'🏆 लीग'},
-  yourRegion:{en:'📍 Your region',pa:'📍 ਤੁਹਾਡਾ ਇਲਾਕਾ',hi:'📍 आपका क्षेत्र'},
+  leagues:{en:'LEAGUES',pa:'ਲੀਗਾਂ',hi:'लीग'},
+  yourRegion:{en:'Your region',pa:'ਤੁਹਾਡਾ ਇਲਾਕਾ',hi:'आपका क्षेत्र'},
   pickRegion:{en:'— Pick your region —',pa:'— ਆਪਣਾ ਇਲਾਕਾ ਚੁਣੋ —',hi:'— अपना क्षेत्र चुनें —'},
-  useLoc:{en:'📍 Use my location',pa:'📍 ਮੇਰੀ ਲੋਕੇਸ਼ਨ ਵਰਤੋ',hi:'📍 मेरी लोकेशन इस्तेमाल करें'},
+  useLoc:{en:'Use my location',pa:'ਮੇਰੀ ਲੋਕੇਸ਼ਨ ਵਰਤੋ',hi:'मेरी लोकेशन इस्तेमाल करें'},
   locNote:{en:'Location is used once on your phone to pick the region. Exact location is never shown or stored — only the region name.',
     pa:'ਲੋਕੇਸ਼ਨ ਸਿਰਫ਼ ਇੱਕ ਵਾਰ ਤੁਹਾਡੇ ਫ਼ੋਨ ਤੇ ਇਲਾਕਾ ਚੁਣਨ ਲਈ ਵਰਤੀ ਜਾਂਦੀ ਹੈ। ਸਹੀ ਲੋਕੇਸ਼ਨ ਕਦੇ ਨਹੀਂ ਦਿਖਾਈ ਜਾਂ ਸਾਂਭੀ ਜਾਂਦੀ — ਸਿਰਫ਼ ਇਲਾਕੇ ਦਾ ਨਾਮ।',
     hi:'लोकेशन सिर्फ़ एक बार आपके फ़ोन पर क्षेत्र चुनने के लिए इस्तेमाल होती है। सही लोकेशन कभी नहीं दिखाई या रखी जाती — सिर्फ़ क्षेत्र का नाम।'},
-  submit:{en:'📤 Put me on the board',pa:'📤 ਮੈਨੂੰ ਬੋਰਡ ਤੇ ਪਾਓ',hi:'📤 मुझे बोर्ड पर डालें'},
-  world:{en:'🌍 World',pa:'🌍 ਦੁਨੀਆ',hi:'🌍 दुनिया'},
-  myRegion:{en:'🏆 My Region',pa:'🏆 ਮੇਰਾ ਇਲਾਕਾ',hi:'🏆 मेरा क्षेत्र'},
-  league:{en:'👑 League',pa:'👑 ਲੀਗ',hi:'👑 लीग'},
-  race:{en:'⚔️ Region vs Region',pa:'⚔️ ਇਲਾਕਾ ਬਨਾਮ ਇਲਾਕਾ',hi:'⚔️ क्षेत्र बनाम क्षेत्र'},
+  submit:{en:'Put me on the board',pa:'ਮੈਨੂੰ ਬੋਰਡ ਤੇ ਪਾਓ',hi:'मुझे बोर्ड पर डालें'},
+  world:{en:'World',pa:'ਦੁਨੀਆ',hi:'दुनिया'},
+  myRegion:{en:'My Region',pa:'ਮੇਰਾ ਇਲਾਕਾ',hi:'मेरा क्षेत्र'},
+  league:{en:'League',pa:'ਲੀਗ',hi:'लीग'},
+  race:{en:'Region vs Region',pa:'ਇਲਾਕਾ ਬਨਾਮ ਇਲਾਕਾ',hi:'क्षेत्र बनाम क्षेत्र'},
   raceSub:{en:'Total points of all players in the region',pa:'ਇਲਾਕੇ ਦੇ ਸਾਰੇ ਖਿਡਾਰੀਆਂ ਦੇ ਕੁੱਲ ਅੰਕ',hi:'क्षेत्र के सभी खिलाड़ियों के कुल अंक'},
   realOnly:{en:'Real players only — no fake players, ever.',pa:'ਸਿਰਫ਼ ਅਸਲੀ ਖਿਡਾਰੀ — ਕੋਈ ਨਕਲੀ ਖਿਡਾਰੀ ਨਹੀਂ।',hi:'सिर्फ़ असली खिलाड़ी — कोई नकली खिलाड़ी नहीं।'},
   wins:{en:'wins',pa:'ਜਿੱਤਾਂ',hi:'जीत'},
@@ -4576,21 +4941,21 @@ const LG_TXT = {
   you:{en:'YOU',pa:'ਤੁਸੀਂ',hi:'आप'},
   ptsToDiv:{en:'pts to next division',pa:'ਅੰਕ ਅਗਲੀ ਡਿਵੀਜ਼ਨ ਤੱਕ',hi:'अंक अगली डिवीज़न तक'},
   ptsToLeague:{en:'pts to',pa:'ਅੰਕ',hi:'अंक'},
-  topLeague:{en:'👑 Top league — defend your crown!',pa:'👑 ਸਭ ਤੋਂ ਉੱਪਰਲੀ ਲੀਗ — ਤਾਜ ਬਚਾਓ!',hi:'👑 सबसे ऊपर की लीग — ताज बचाएँ!'},
+  topLeague:{en:'Top league — defend your crown!',pa:'ਸਭ ਤੋਂ ਉੱਪਰਲੀ ਲੀਗ — ਤਾਜ ਬਚਾਓ!',hi:'सबसे ऊपर की लीग — ताज बचाएँ!'},
   needName:{en:'✏️ Set your name first (👤 top right), then put yourself on the board.',
     pa:'✏️ ਪਹਿਲਾਂ ਆਪਣਾ ਨਾਮ ਲਿਖੋ (👤 ਉੱਪਰ ਸੱਜੇ), ਫਿਰ ਬੋਰਡ ਤੇ ਆਓ।',
     hi:'✏️ पहले अपना नाम लिखें (👤 ऊपर दाएँ), फिर बोर्ड पर आएँ।'},
-  needRegion:{en:'📍 Pick your region first — then race for #1 there!',
-    pa:'📍 ਪਹਿਲਾਂ ਆਪਣਾ ਇਲਾਕਾ ਚੁਣੋ — ਫਿਰ ਉੱਥੇ #1 ਦੀ ਦੌੜ!',
-    hi:'📍 पहले अपना क्षेत्र चुनें — फिर वहाँ #1 की दौड़!'},
+  needRegion:{en:'Pick your region first — then race for #1 there!',
+    pa:'ਪਹਿਲਾਂ ਆਪਣਾ ਇਲਾਕਾ ਚੁਣੋ — ਫਿਰ ਉੱਥੇ #1 ਦੀ ਦੌੜ!',
+    hi:'पहले अपना क्षेत्र चुनें — फिर वहाँ #1 की दौड़!'},
   offline:{en:'📴 Not connected — board will load when connection is back.',
     pa:'📴 ਕਨੈਕਸ਼ਨ ਨਹੀਂ — ਕਨੈਕਸ਼ਨ ਆਉਣ ਤੇ ਬੋਰਡ ਖੁੱਲ੍ਹੇਗਾ।',
     hi:'📴 कनेक्शन नहीं — कनेक्शन आने पर बोर्ड खुलेगा।'},
-  locating:{en:'📍 Finding your region…',pa:'📍 ਇਲਾਕਾ ਲੱਭ ਰਹੇ ਹਾਂ…',hi:'📍 क्षेत्र ढूँढ रहे हैं…'},
-  locDenied:{en:'📍 Location off — pick your region from the list.',
-    pa:'📍 ਲੋਕੇਸ਼ਨ ਬੰਦ ਹੈ — ਲਿਸਟ ਵਿੱਚੋਂ ਇਲਾਕਾ ਚੁਣੋ।',
-    hi:'📍 लोकेशन बंद है — सूची से क्षेत्र चुनें।'},
-  locFound:{en:'📍 Region found:',pa:'📍 ਇਲਾਕਾ ਮਿਲਿਆ:',hi:'📍 क्षेत्र मिला:'},
+  locating:{en:'Finding your region…',pa:'ਇਲਾਕਾ ਲੱਭ ਰਹੇ ਹਾਂ…',hi:'क्षेत्र ढूँढ रहे हैं…'},
+  locDenied:{en:'Location off — pick your region from the list.',
+    pa:'ਲੋਕੇਸ਼ਨ ਬੰਦ ਹੈ — ਲਿਸਟ ਵਿੱਚੋਂ ਇਲਾਕਾ ਚੁਣੋ।',
+    hi:'लोकेशन बंद है — सूची से क्षेत्र चुनें।'},
+  locFound:{en:'Region found:',pa:'ਇਲਾਕਾ ਮਿਲਿਆ:',hi:'क्षेत्र मिला:'},
   checkRegion:{en:'Wrong? Change it in the list.',pa:'ਗਲਤ ਹੈ? ਲਿਸਟ ਵਿੱਚੋਂ ਬਦਲੋ।',hi:'गलत है? सूची से बदलें।'},
 };
 let boardTab = 'world';
@@ -4640,7 +5005,7 @@ function boardRowsForTab() {
 function renderLeagues() {
   const panel = $('leaguesPanel'); if (!panel) return;
   const r = rankInfo(myRank.points);
-  $('leaguesTitle').textContent = trickText(LG_TXT.leagues);
+  $('leaguesTitle').innerHTML = '<svg class="ic ic-gold"><use href="#ic-trophy"/></svg> ' + esc(trickText(LG_TXT.leagues));
   $('lgRegionTitle').textContent = trickText(LG_TXT.yourRegion);
   $('locBtn').textContent = trickText(LG_TXT.useLoc);
   $('lgLocNote').textContent = trickText(LG_TXT.locNote);
@@ -5805,6 +6170,7 @@ const V18 = {
   tableRules: { en:'Table Rules', pa:'ਮੇਜ਼ ਦੇ ਨਿਯਮ', hi:'मेज़ के नियम' },
   tableRulesSub: { en:'How to play', pa:'ਕਿਵੇਂ ਖੇਡਣਾ', hi:'कैसे खेलें' },
   back: { en:'‹ Back', pa:'‹ ਵਾਪਸ', hi:'‹ वापस' },
+  privateTable: { en:'Private Table', pa:'ਪ੍ਰਾਈਵੇਟ ਮੇਜ਼', hi:'प्राइवेट मेज़' },
   findMatch: { en:'Find Match', pa:'ਮੈਚ ਲੱਭੋ', hi:'मैच खोजें' },
   findMatchSub: { en:'Public · real players', pa:'ਪਬਲਿਕ · ਅਸਲੀ ਖਿਡਾਰੀ', hi:'पब्लिक · असली खिलाड़ी' },
   rules: { en:'Rules', pa:'ਨਿਯਮ', hi:'नियम' },
@@ -5864,32 +6230,28 @@ const GAME_RULES = {
   },
 };
 function closeLobbyPanels() {
-  ['modePanel', 'playPanel', 'rulesPanel', 'shopPanel', 'leaguesPanel'].forEach((id) => { const el = $(id); if (el) el.classList.add('hidden'); });
+  ['playPanel', 'rulesPanel', 'shopPanel', 'leaguesPanel'].forEach((id) => { const el = $(id); if (el) el.classList.add('hidden'); });
 }
 function showPlayView(view) {
-  const views = { choices:'playChoices', create:'playCreateView',
-    join:'playJoinView', public:'playPublicView' };
-  Object.entries(views).forEach(([k, id]) => {
-    const el = $(id); if (el) el.classList.toggle('hidden', k !== view);
-  });
-  $('playBackBtn').classList.toggle('hidden', view === 'choices');
-  $('playBackBtn').textContent = trickText(V18.back);
-  $('playPanelTitle').textContent = view === 'create'
-    ? '👥 ' + trickText(V18.createFriends)
-    : view === 'join' ? '🔑 ' + trickText(V18.joinCode)
-    : view === 'public' ? '👁 ' + trickText(V18.publicWatch)
-    : '▶ ' + GAME_SHORT[selectedGame];
-  if (view === 'public') refreshPublicTables();
+  const priv = view === 'private' || view === 'create' || view === 'join' || view === 'choices' || !view;
+  $('playPrivateView').classList.toggle('hidden', !priv);
+  $('playPublicView').classList.toggle('hidden', priv);
+  $('playBackBtn').classList.add('hidden');
+  $('playPanelTitle').textContent = priv
+    ? trickText(V18.privateTable) + ' · ' + GAME_SHORT[selectedGame]
+    : trickText(V18.publicWatch) + ' · ' + GAME_SHORT[selectedGame];
+  if (!priv) refreshPublicTables();
+  if (view === 'join') setTimeout(() => { const c = $('codeInput'); if (c) c.focus(); }, 60);
   refreshAnimState();
 }
 function openPlayPanel(view) {
   closeLobbyPanels(); closeHomeSheet();
   $('playPanel').classList.remove('hidden');
-  showPlayView(view || 'choices');
+  showPlayView(view || 'private');
 }
 function openRules(g) {
   closeLobbyPanels();
-  $('rulesTitle').textContent = '📖 ' + GAME_SHORT[g] + ' · ' + trickText(V18.rules);
+  $('rulesTitle').textContent = GAME_SHORT[g] + ' · ' + trickText(V18.rules);
   const lines = (GAME_RULES[g] && (GAME_RULES[g][currentLang] || GAME_RULES[g].en)) || [];
   $('rulesBody').innerHTML = '<ul>' + lines.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>';
   $('rulesPanel').classList.remove('hidden');
@@ -6140,21 +6502,18 @@ function startPractice() {
     });
   });
 }
-$('createBtn').addEventListener('click', () => openPlayPanel());
-$('friendsBtn').addEventListener('click', () => showPlayView('create'));
+$('friendsBtn').addEventListener('click', () => openPlayPanel('private'));
 $('practiceBtn').addEventListener('click', startPractice);
-$('modeBtn').addEventListener('click', () => { closeLobbyPanels(); $('modePanel').classList.remove('hidden'); });
 $('shopBtn').addEventListener('click', openShop);
 document.querySelectorAll('[data-close-panel]').forEach((b) =>
   b.addEventListener('click', () => $(b.dataset.closePanel).classList.add('hidden')));
-document.querySelectorAll('[data-mode-play]').forEach((b) =>
-  b.addEventListener('click', () => { selectGame(b.dataset.modePlay); openPlayPanel(); }));
-document.querySelectorAll('[data-mode-practice]').forEach((b) =>
-  b.addEventListener('click', () => { selectGame(b.dataset.modePractice); startPractice(); }));
-document.querySelectorAll('[data-mode-rules]').forEach((b) =>
-  b.addEventListener('click', () => { selectGame(b.dataset.modeRules); openRules(b.dataset.modeRules); }));
-document.querySelectorAll('[data-mode-learn]').forEach((b) =>
-  b.addEventListener('click', () => { selectGame(b.dataset.modeLearn); closeLobbyPanels(); openLearn(); }));
+
+document.querySelectorAll('[data-home-game]').forEach((b) =>
+  b.addEventListener('click', () => selectGame(b.dataset.homeGame)));
+document.querySelectorAll('[data-home-rules]').forEach((b) =>
+  b.addEventListener('click', () => { selectGame(b.dataset.homeRules); openRules(b.dataset.homeRules); }));
+const _rulesLearn = $('rulesLearnBtn');
+if (_rulesLearn) _rulesLearn.addEventListener('click', () => { closeLobbyPanels(); openLearn(); });
 
 $('joinBtn').addEventListener('click', () => {
   const name = currentName();
@@ -6239,8 +6598,8 @@ $('copyLinkBtn').addEventListener('click', async () => {
   const link = `${location.origin}/?code=${state.code}`;
   try {
     await navigator.clipboard.writeText(link);
-    $('copyLinkBtn').textContent = t('linkCopied');
-    setTimeout(() => { $('copyLinkBtn').textContent = t('copyInvite'); }, 1800);
+    $('copyLinkLabel').textContent = t('linkCopied');
+    setTimeout(() => { $('copyLinkLabel').textContent = t('copyInvite'); }, 1800);
   } catch (e) {
     prompt(t('copyInvitePrompt'), link);
   }
@@ -6427,34 +6786,45 @@ function renderLobby() {
   const isHost = state.you === state.hostSeat;
   $('lobbyHostBtns').style.display = isHost ? 'block' : 'none';
   $('lobbyWatchers').textContent =
-    (state.visibility === 'public' ? '🌍 Public table' : '🔒 Private table') +
-    (state.spectatorCount ? ' · 👁 ' + state.spectatorCount + ' watching' : '') +
-    (state.youSpectator ? ' · 👁 You are watching' : '');
+    (state.visibility === 'public' ? 'Public table' : 'Private table') +
+    (state.spectatorCount ? ' · ' + state.spectatorCount + ' watching' : '') +
+    (state.youSpectator ? ' · You are watching' : '');
   renderRank();
   const filled = state.seats.filter(Boolean).length;
   $('startBtn').disabled = filled < 4;
   renderWaitBox();
   $('lobbyHint').textContent = state.youSpectator
-    ? '👁 Watching — game starts when host starts.'
+    ? 'Watching — game starts when host starts.'
     : isHost
     ? (filled < 4 ? (state.visibility === 'public'
-        ? '🌍 Waiting for real players… ' + filled + '/4 (share code too)'
+        ? 'Waiting for real players… ' + filled + '/4 (share code too)'
         : t('waitingMore', { n: 4 - filled })) : t('allFilled'))
     : t('waitingHostStart');
-  // Four seat cards in a 2x2 room grid — avatar + name per seat, empty seats
-  // say "Waiting…" so the lobby feels like a room friends sit in.
+  // Visual 4-seat table: you bottom, partner opposite (top), rivals
+  // left/right. Empty seats are invite slots — tap copies the link.
+  const youSeat = state.you == null ? 0 : state.you;
+  const posNames = ['pos-bottom', 'pos-left', 'pos-top', 'pos-right'];
+  const wf = $('waitFilled'); if (wf) wf.textContent = filled + ' / 4';
   $('seatList').innerHTML = state.seats.map((s, i) => {
-    const team = state.gameType==='bhabhi' ? 'Solo' : (i % 2 === 0 ? t('teamA') : t('teamB'));
-    if (!s) return `<div class="lobby-seat empty"><div class="avatar">👤</div><div class="nm">${esc(t('waiting'))}</div><div class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</div></div>`;
+    const rel = (i - youSeat + 4) % 4;
+    const team = state.gameType==='bhabhi' ? 'Solo'
+      : rel === 0 ? 'You' : rel === 2 ? 'Partner' : 'Rival';
+    if (!s) return `<button type="button" class="lobby-seat empty ${posNames[rel]}" data-invite-seat="${i}" aria-label="Invite a friend to this seat">` +
+      `<span class="avatar"><svg class="ic"><use href="#ic-person"/></svg></span>` +
+      `<span class="nm">Invite</span><span class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</span></button>`;
     let badges = '';
     if (i === state.hostSeat) badges += `<span class="badge">${esc(t('hostBadge'))}</span>`;
-    if (s.isBot) badges += `<span class="badge bot" title="Bot">🤖</span>`;
-    if (!s.connected && !s.isBot) badges += `<span class="badge off" title="Offline">📴</span>`;
+    if (s.isBot) badges += `<span class="badge bot">${esc(t('botBadge'))}</span>`;
+    if (!s.connected && !s.isBot) badges += `<span class="badge off">${esc(t('offlineBadge'))}</span>`;
     if (i === state.you) badges += `<span class="badge">${esc(t('youBadge'))}</span>` +
-      `<span class="badge rank">${rankInfo(myRank.points).tier.icon} ${myRank.points}</span>`;
+      `<span class="badge rank">${myRank.points} pts</span>`;
     if (s.region) badges += regionBadge(s.region);
-    return `<div class="lobby-seat"><div class="avatar">${avatarHTML(s)}</div><div class="nm">${esc(displayName(s.name))}</div><div>${badges}</div><div class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</div></div>`;
+    return `<div class="lobby-seat ${posNames[rel]}"><div class="avatar">${avatarHTML(s)}</div>` +
+      `<div class="nm">${esc(displayName(s.name))}</div><div>${badges}</div>` +
+      `<div class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</div></div>`;
   }).join('');
+  $('seatList').querySelectorAll('[data-invite-seat]').forEach((b) =>
+    b.addEventListener('click', () => $('copyLinkBtn').click()));
 }
 
 function seatName(i) {
@@ -6702,9 +7072,25 @@ function renderGame() {
       `<span class="sc meta"><b>${state.bidValue?('📣 '+state.bidValue):'📣 …'}</b><small>9–13</small></span></div>`;
   } else {
   $('topbar').innerHTML =
-    `<span class="pill">🏆 ${state.tricksWon[myTeam]}–${state.tricksWon[1 - myTeam]}</span>` +
-    `<span class="pill">⭐ ${state.score[myTeam]}–${state.score[1 - myTeam]}/${state.rules.matchTarget}</span>` +
-    `<span class="pill">#${state.handNumber}</span>`;
+    `<span class="pill score-pill"><svg class="ic"><use href="#ic-trophy"/></svg> ${state.tricksWon[myTeam]}–${state.tricksWon[1 - myTeam]}</span>` +
+    `<span class="pill score-pill">${state.score[myTeam]}–${state.score[1 - myTeam]}/${state.rules.matchTarget}</span>` +
+    `<span class="pill score-pill">#${state.handNumber}</span>`;
+  }
+  // Trump / mode corner (top-right, under the turn banner)
+  const tc = $('trumpCorner');
+  if (tc) {
+    if (state.gameType === 'court' && state.trumpSuit) {
+      tc.innerHTML = `<span class="tc-suit${isRed(state.trumpSuit) ? ' red' : ''}">${SUIT_SYM[state.trumpSuit]}</span>` +
+        `<span class="tc-text"><b>RANG</b><small>${esc(suitName(state.trumpSuit))}</small></span>`;
+      tc.classList.remove('hidden');
+    } else if (state.gameType === 'bhabhi') {
+      tc.innerHTML = `<span class="tc-suit">♠</span><span class="tc-text"><b>THULLA</b><small>last one loses</small></span>`;
+      tc.classList.remove('hidden');
+    } else if (state.gameType === 'seep') {
+      tc.innerHTML = `<span class="tc-suit"><svg class="ic"><use href="#ic-house"/></svg></span>` +
+        `<span class="tc-text"><b>SEEP</b><small>${state.bidValue ? 'bid ' + state.bidValue : 'bid 9–13'}</small></span>`;
+      tc.classList.remove('hidden');
+    } else tc.classList.add('hidden');
   }
 
   // Status line — the turn banner covers whose turn it is, so this only
@@ -7039,10 +7425,10 @@ function renderGame() {
   if (!myTurn) selectedCard = null;
   if (selectedCard && !isLegal(selectedCard)) selectedCard = null;
   const handCards = displayHand(state.yourHand || []);
-  $('myHandLabel').textContent = spectator ? '👁 Watching — hands hidden' : '🃏 ' + handCards.length + (myTurn || iChoose ? ' 👇' : '');
+  $('myHandLabel').textContent = spectator ? 'Watching — hands hidden' : handCards.length + ' cards';
   const sortBtn = $('sortBtn');
   if (sortBtn) {
-    sortBtn.textContent = '⇅ ' + t('sortCards') + (sortDir === 'asc' ? ' ↑' : ' ↓');
+    sortBtn.innerHTML = '<svg class="ic"><use href="#ic-sort"/></svg><span>' + esc(t('sortCards')) + (sortDir === 'asc' ? ' ↑' : ' ↓') + '</span>';
     sortBtn.title = t('sortCardsTitle');
     sortBtn.setAttribute('aria-label', t('sortCardsTitle'));
     sortBtn.setAttribute('aria-pressed', sortDir === 'desc' ? 'true' : 'false');
@@ -7054,7 +7440,7 @@ function renderGame() {
     ? Math.max(0, roundTarget - handCards.length) : 0;
   const total = handCards.length + backs;
   const mid = (total - 1) / 2;
-  const fanStyle = (i) => `--fan: rotate(${((i - mid) * 2.4).toFixed(1)}deg) translateY(${(Math.abs(i - mid) * 1.8).toFixed(1)}px)`;
+  const fanStyle = (i) => `--fan: rotate(${((i - mid) * 3.1).toFixed(1)}deg) translateY(${(Math.pow(Math.abs(i - mid), 1.35) * 2.1).toFixed(1)}px)`;
   // Cards that just arrived this deal step animate in one by one.
   const handKey = `${state.matchNumber || 0}:${state.handNumber}`;
   if (handKey !== prevHandKey) { prevHandKey = handKey; prevHandKeys = new Set(); manualOrder = null; }
@@ -7378,6 +7764,21 @@ $('tabTextBtn').addEventListener('click', () => setPanelTab('tabText'));
 $('tabEmojiBtn').addEventListener('click', () => { reactToSeat = null; setPanelTab('tabEmoji'); });
 $('tabGiftBtn').addEventListener('click', () => setPanelTab('tabGift'));
 $('chatBtn').addEventListener('click', () => { reactToSeat = null; closePlayerMenu(); setChatOpen(!chatOpen); });
+const _dockGift = $('dockGiftBtn');
+if (_dockGift) _dockGift.addEventListener('click', () => { closePlayerMenu(); setChatOpen(true); setPanelTab('tabGift'); });
+const _dockReact = $('dockReactBtn');
+if (_dockReact) _dockReact.addEventListener('click', () => { reactToSeat = null; closePlayerMenu(); setChatOpen(true); setPanelTab('tabEmoji'); });
+function closeTableDrawer() { const d = $('tableDrawer'); if (d) d.classList.add('hidden'); }
+const _drawerBtn = $('drawerBtn');
+if (_drawerBtn) _drawerBtn.addEventListener('click', () => $('tableDrawer').classList.toggle('hidden'));
+const _drawerClose = $('drawerCloseBtn');
+if (_drawerClose) _drawerClose.addEventListener('click', closeTableDrawer);
+const _drawerSettings = $('drawerSettingsBtn');
+if (_drawerSettings) _drawerSettings.addEventListener('click', () => { closeTableDrawer(); openSettings(); });
+const _drawerRules = $('drawerRulesBtn');
+if (_drawerRules) _drawerRules.addEventListener('click', () => { closeTableDrawer(); openRules(state && state.gameType ? state.gameType : selectedGame); });
+const _drawerLearn = $('drawerLearnBtn');
+if (_drawerLearn) _drawerLearn.addEventListener('click', () => { closeTableDrawer(); openLearn(); });
 $('chatCloseBtn').addEventListener('click', () => setChatOpen(false));
 
 // ---------- Virtual gifts (free) ----------
@@ -7401,21 +7802,58 @@ function renderGiftPicker() {
   }));
 }
 
+function seatCentreInLayer(seat) {
+  const layer = $('giftLayer'); if (!layer) return null;
+  const lr = layer.getBoundingClientRect();
+  const el = document.querySelector(`#tableArea .seatbox[data-seat="${seat}"] .avatar`) ||
+             document.querySelector(`#seatList .lobby-seat:nth-child(${seat + 1}) .avatar`);
+  if (!el || !lr.width) return null;
+  const r = el.getBoundingClientRect();
+  // Rotated portrait: layer local axes are swapped vs screen rects.
+  const rotated = window.matchMedia &&
+    window.matchMedia('(orientation:portrait) and (max-width:900px)').matches &&
+    document.body.classList.contains('in-game');
+  if (rotated) return { x: (r.top + r.height / 2 - lr.top) * (lr.width / lr.height || 1),
+                         y: lr.height - (r.left + r.width / 2 - lr.left) * (lr.height / lr.width || 1) };
+  return { x: r.left + r.width / 2 - lr.left, y: r.top + r.height / 2 - lr.top };
+}
+function flyGift(fromSeat, toSeat, emoji) {
+  const layer = $('giftLayer'); if (!layer) return;
+  const el = document.createElement('div');
+  el.className = 'gift-fly';
+  el.textContent = emoji;
+  layer.appendChild(el);
+  const W = layer.clientWidth || 600, H = layer.clientHeight || 300;
+  const relPos = (seat) => {
+    const rel = (seat - (state && state.you != null ? state.you : 0) + 4) % 4;
+    return [{ x: W / 2, y: H - 52 }, { x: 58, y: H / 2 },
+            { x: W / 2, y: 52 }, { x: W - 58, y: H / 2 }][rel];
+  };
+  const from = (fromSeat != null && seatCentreInLayer(fromSeat)) ||
+    (fromSeat != null ? relPos(fromSeat) : { x: W / 2, y: H - 40 });
+  const to = (toSeat != null && seatCentreInLayer(toSeat)) ||
+    (toSeat != null ? relPos(toSeat) : { x: W / 2, y: H / 2 });
+  el.style.left = '0'; el.style.top = '0';
+  const midX = (from.x + to.x) / 2, midY = Math.min(from.y, to.y) - 64;
+  const still = reducedMotion() || document.body.classList.contains('battery-saver');
+  if (el.animate && !still) {
+    el.animate([
+      { transform: `translate(${from.x - 18}px, ${from.y - 18}px) scale(.7) rotate(-8deg)`, opacity: 0 },
+      { transform: `translate(${from.x - 18}px, ${from.y - 18}px) scale(1.05) rotate(0deg)`, opacity: 1, offset: .14 },
+      { transform: `translate(${midX - 18}px, ${midY - 18}px) scale(1.35) rotate(10deg)`, opacity: 1, offset: .55 },
+      { transform: `translate(${to.x - 18}px, ${to.y - 18}px) scale(1.15) rotate(0deg)`, opacity: 1, offset: .82 },
+      { transform: `translate(${to.x - 18}px, ${to.y - 34}px) scale(1.5)`, opacity: 0 },
+    ], { duration: 1500, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'forwards' });
+    setTimeout(() => el.remove(), 1600);
+  } else {
+    el.style.transform = `translate(${to.x - 18}px, ${to.y - 18}px)`;
+    setTimeout(() => el.remove(), 1200);
+  }
+}
 socket.on('gift', (g) => {
   if (!state || (g.code && g.code !== state.code)) return;
   if (g.toSeat === state.you && typeof recordProfileSocial === 'function') recordProfileSocial('gifts');
-  const rel = (g.toSeat - (state.you == null ? 0 : state.you) + 4) % 4;
-  const el = document.createElement('div');
-  el.className = 'gift-fly';
-  el.textContent = g.emoji;
-  el.style.cssText = [
-    'bottom:46px;left:50%;margin-left:-18px;',
-    'left:46px;top:50%;margin-top:-18px;',
-    'top:46px;left:50%;margin-left:-18px;',
-    'right:46px;top:50%;margin-top:-18px;',
-  ][rel];
-  $('giftLayer').appendChild(el);
-  setTimeout(() => el.remove(), 2600);
+  flyGift(g.fromSeat, g.toSeat, g.emoji);
 });
 
 // ---------- Quick reactions (emoji wheel) ----------
@@ -7440,21 +7878,8 @@ function renderReactPicker() {
 }
 socket.on('react', (r) => {
   if (state && r.toSeat === state.you && ['👍','👏','🔥','🎉'].includes(r.emoji) && typeof recordProfileSocial === 'function') recordProfileSocial('likes');
-  // Floats over the table by the reacting player's seat (game screen only —
-  // in the lobby the chat line carries it).
   if (!state || (r.code && r.code !== state.code) || $('screen-game').classList.contains('hidden')) return;
-  const rel = (((r.toSeat != null ? r.toSeat : (r.seat == null ? 0 : r.seat))) - (state.you == null ? 0 : state.you) + 4) % 4;
-  const el = document.createElement('div');
-  el.className = 'gift-fly';
-  el.textContent = r.emoji;
-  el.style.cssText = [
-    'bottom:46px;left:50%;margin-left:-18px;',
-    'left:46px;top:50%;margin-top:-18px;',
-    'top:46px;left:50%;margin-left:-18px;',
-    'right:46px;top:50%;margin-top:-18px;',
-  ][rel];
-  $('giftLayer').appendChild(el);
-  setTimeout(() => el.remove(), 2600);
+  flyGift(r.seat, r.toSeat != null ? r.toSeat : r.seat, r.emoji);
 });
 
 // ---------- Tap-a-player pop-up ----------
@@ -7581,10 +8006,8 @@ document.querySelectorAll('#dealerSeg button').forEach((b) =>
       x.classList.toggle('sel', x === b));
   }));
 $('createTableBtn').addEventListener('click', createFriendsTable);
-$('joinChoiceBtn').addEventListener('click', () => showPlayView('join'));
-$('publicChoiceBtn').addEventListener('click', () => showPlayView('public'));
-$('playBackBtn').addEventListener('click', () => showPlayView('choices'));
-$('rulesChoiceBtn').addEventListener('click', () => openRules(selectedGame));
+$('publicChoiceBtn').addEventListener('click', () => openPlayPanel('public'));
+$('playBackBtn').addEventListener('click', () => $('playPanel').classList.add('hidden'));
 $('settingsCloseBtn').addEventListener('click', () => $('settingsSheet').classList.add('hidden'));
 
 // ---------- Voice chat (WebRTC mesh; signaling via Socket.IO) ----------
@@ -7600,7 +8023,6 @@ const analysers = new Map(); // seat -> {an, data} for the speaking highlight
 
 function updateVoiceBtn() {
   const b = $('voiceBtn');
-  b.textContent = '🎤';
   b.classList.toggle('on', voiceOn);
   const label = voiceOn ? t('voiceBtnOn') : t('voiceBtnOff');
   b.title = label;
