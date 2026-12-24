@@ -255,6 +255,7 @@ function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look,
     chat: [], // last CHAT_MAX chat messages (incl. gift system lines)
     voiceMembers: new Set(), // seats currently in voice chat
     botTimer: null,
+    waitDeadline: null, waitTimer: null, waitCancelled: false, joinedAt: [0,0,0,0],
     trickTimer: null,
     turnTimer: null,
     trumpTimer: null,
@@ -312,6 +313,8 @@ function publicState(table, forSeat) {
     trumpSuitName: table.trumpSuit ? SUIT_NAMES[table.trumpSuit] : null,
     turnSeat: table.turnSeat,
     turnDeadline: table.turnDeadline || null,
+    waitDeadline: table.waitDeadline || null,
+    waitCancelled: !!table.waitCancelled,
     trumpDeadline: table.trumpDeadline || null,
     autoTrumpNotice: table.autoTrumpNotice || null,
     autoPlayNotice: table.autoPlayNotice || null,
@@ -347,7 +350,91 @@ function publicState(table, forSeat) {
   };
 }
 
+
+// ===== v28 waiting-lobby timeout + abandon penalty =====
+// Lobby incomplete 60s -> auto-fill bots + start (host may fill now,
+// extend +60s, or cancel auto-start). Public find-match same.
+// No-show/abandon = -40 rank (win +25, lose -15), floor 0 client-side.
+// Host who waits is never punished; leaver/no-show is.
+const WAIT_MS = Math.max(1000, Math.min(600000,
+  parseInt(process.env.LOBBY_WAIT_MS || '60000', 10) || 60000));
+const ABANDON_PENALTY = -40;
+const pendingPenalties = new Map(); // nameLower -> [{id,delta,reason,ts}]
+let penaltySeq = 0;
+function queuePenalty(name, reason, socketId) {
+  const pen = { id: 'pen' + (++penaltySeq) + '-' + Date.now(),
+    delta: ABANDON_PENALTY, reason, ts: Date.now() };
+  if (socketId) io.to(socketId).emit('rankPenalty', pen);
+  const key = String(name || '').toLowerCase();
+  if (key) {
+    if (!pendingPenalties.has(key)) pendingPenalties.set(key, []);
+    pendingPenalties.get(key).push(pen);
+  }
+  return pen;
+}
+function deliverPenalties(socket, name) {
+  const key = String(name || '').toLowerCase();
+  const list = pendingPenalties.get(key) || [];
+  list.forEach((pen) => socket.emit('rankPenalty', pen));
+  if (list.length) pendingPenalties.delete(key);
+}
+function fillBotsInto(table) {
+  let n = table.seats.filter((x) => x && x.isBot).length;
+  table.seats.forEach((seat, i) => {
+    if (!seat) {
+      n++;
+      table.seats[i] = makeSeat('Bot ' + n, true, null, table.botLevel,
+        BOT_LOOKS[(i + n) % BOT_LOOKS.length]);
+      table.seats[i].connected = true;
+    } else if (seat.isBot) seat.botLevel = table.botLevel;
+  });
+}
+function startTable(table) {
+  clearWait(table);
+  table.score = [0, 0]; table.bhabhiCount = [0,0,0,0];
+  table.handNumber = 0; table.matchHistory = []; table.matchNumber = 1;
+  table.dealerSeat = table.hostSeat;
+  if (table.gameType === 'bhabhi') startBhabhi(table);
+  else if (table.gameType === 'seep') startSeep(table);
+  else startHand(table);
+}
+function clearWait(table) {
+  if (table.waitTimer) clearTimeout(table.waitTimer);
+  table.waitTimer = null; table.waitDeadline = null;
+}
+function waitEligible(table) {
+  return table.status === 'lobby' && !table.waitCancelled &&
+    table.seats.some((x) => !x) &&
+    table.seats.some((x) => x && !x.isBot);
+}
+function armWait(table, ms) {
+  clearWait(table);
+  table.waitDeadline = Date.now() + (ms || WAIT_MS);
+  table.waitTimer = setTimeout(() => waitTimeout(table), ms || WAIT_MS);
+  if (table.waitTimer.unref) table.waitTimer.unref();
+}
+function refreshWait(table) {
+  if (!waitEligible(table)) { if (table.waitDeadline) clearWait(table); return; }
+  if (!table.waitDeadline) armWait(table);
+}
+function waitTimeout(table) {
+  table.waitTimer = null; table.waitDeadline = null;
+  if (table.status !== 'lobby') return;
+  if (!table.seats.some((x) => !x)) return; // filled meanwhile
+  if (!table.seats.some((x) => x && !x.isBot && x.connected)) return; // nobody waiting
+  // No-shows: joined then vanished -> bot takes seat, -40 pending.
+  table.seats.forEach((seat, i) => {
+    if (seat && !seat.isBot && !seat.connected) {
+      queuePenalty(seat.name, 'no-show');
+      table.seats[i] = null;
+    }
+  });
+  fillBotsInto(table);
+  table.notice = '⏰ Wait over — bots filled the empty seats. Game starting!';
+  startTable(table);
+}
 function broadcast(table) {
+  refreshWait(table);
   table.lastActivity = Date.now();
   table.seats.forEach((s, i) => {
     if (s && s.socketId && !s.isBot) {
@@ -1278,6 +1365,8 @@ io.on('connection', (socket) => {
     const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar), data && data.gameType, data && data.botLevel, data && data.visibility, data && data.look, data && data.region);
     table.seats[0].socketId = socket.id;
     table.seats[0].connected = true;
+    table.joinedAt[0] = Date.now();
+    deliverPenalties(socket, name);
     socket.data.code = table.code;
     socket.data.seat = 0;
     ack && ack({ ok: true, code: table.code, seat: 0, gameType: table.gameType, visibility: table.visibility });
@@ -1290,6 +1379,7 @@ io.on('connection', (socket) => {
     const table = tables.get(code);
     if (!table) return ack && ack({ error: 'Table not found. Check the code.' });
     if (!name) return ack && ack({ error: 'Enter your name.' });
+    deliverPenalties(socket, name); // no-show/abandon -40 lands on return
 
     // Rejoin: same name reclaims the seat (reconnect-and-resume).
     const findExisting = () => table.seats.findIndex(
@@ -1327,6 +1417,7 @@ io.on('connection', (socket) => {
       if (data && data.region) s.region = cleanRegion(data.region);
       socket.data.code = code;
       socket.data.seat = existing;
+      deliverPenalties(socket, name);
       promoteHostIfNeeded(table); // e.g. host left the lobby while all were offline
       ack && ack({ ok: true, code, seat: existing, rejoined: true });
       broadcast(table);
@@ -1338,6 +1429,8 @@ io.on('connection', (socket) => {
     table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar), null, data && data.look, data && data.region);
     table.seats[empty].socketId = socket.id;
     table.seats[empty].connected = true;
+    table.joinedAt[empty] = Date.now();
+    deliverPenalties(socket, name);
     socket.data.code = code;
     socket.data.seat = empty;
     promoteHostIfNeeded(table);
@@ -1378,6 +1471,8 @@ io.on('connection', (socket) => {
       gameType, data && data.botLevel, 'public', data && data.look, data && data.region);
     table.seats[0].socketId = socket.id;
     table.seats[0].connected = true;
+    table.joinedAt[0] = Date.now();
+    deliverPenalties(socket, name);
     socket.data.code = table.code;
     socket.data.seat = 0;
     ack && ack({ ok: true, code: table.code, seat: 0, gameType, visibility: 'public', matched: false, waiting: true });
@@ -1446,14 +1541,7 @@ io.on('connection', (socket) => {
     if (seat !== table.hostSeat) return ack && ack({ error: 'Only the host can add bots.' });
     if (table.status !== 'lobby') return ack && ack({ error: 'Bots can only be added in the lobby.' });
     if (data && BOT_LEVELS.includes(data.botLevel)) table.botLevel = data.botLevel;
-    let n = 0;
-    table.seats.forEach((s, i) => {
-      if (!s) {
-        n++;
-        table.seats[i] = makeSeat(`Bot ${n}`, true, null, table.botLevel, BOT_LOOKS[(i + n) % BOT_LOOKS.length]);
-        table.seats[i].connected = true;
-      } else if (s.isBot) s.botLevel = table.botLevel;
-    });
+    fillBotsInto(table);
     ack && ack({ ok: true, botLevel: table.botLevel });
     broadcast(table);
   });
@@ -1478,6 +1566,7 @@ io.on('connection', (socket) => {
     if (seat !== table.hostSeat) return ack && ack({ error: 'Only the host can remove bots.' });
     if (table.status !== 'lobby') return ack && ack({ error: 'Bots can only be removed in the lobby.' });
     table.seats.forEach((s, i) => { if (s && s.isBot) table.seats[i] = null; });
+    table.waitCancelled = false; clearWait(table);
     ack && ack({ ok: true });
     broadcast(table);
   });
@@ -1488,16 +1577,8 @@ io.on('connection', (socket) => {
     if (seat !== table.hostSeat) return ack && ack({ error: 'Only the host can start the game.' });
     if (table.status !== 'lobby') return ack && ack({ error: 'Game already started.' });
     if (table.seats.some((s) => !s)) return ack && ack({ error: 'Need 4 players (or fill empty seats with bots for a solo test).' });
-    table.score = [0, 0];
-    table.bhabhiCount = [0,0,0,0];
-    table.handNumber = 0;
-    table.matchHistory = [];
-    table.matchNumber = 1;
-    table.dealerSeat = table.hostSeat;
     ack && ack({ ok: true });
-    if (table.gameType === 'bhabhi') startBhabhi(table);
-    else if (table.gameType === 'seep') startSeep(table);
-    else startHand(table);
+    startTable(table);
   });
 
   socket.on('chooseTrump', (data, ack) => {
@@ -1672,7 +1753,45 @@ io.on('connection', (socket) => {
     }
   });
 
+  socket.on('waitControl', (data, ack) => {
+    const { table, seat } = seatOf(socket);
+    if (!table) return ack && ack({ error: 'Not at a table.' });
+    if (seat !== table.hostSeat) return ack && ack({ error: 'Only the host controls the wait.' });
+    if (table.status !== 'lobby') return ack && ack({ error: 'Game already started.' });
+    const action = data && data.action;
+    if (action === 'fill') {
+      if (data && BOT_LEVELS.includes(data.botLevel)) table.botLevel = data.botLevel;
+      fillBotsInto(table); clearWait(table);
+      ack && ack({ ok: true }); startTable(table); return;
+    }
+    if (action === 'extend') {
+      table.waitCancelled = false;
+      const left = table.waitDeadline ? Math.max(0, table.waitDeadline - Date.now()) : 0;
+      armWait(table, left + WAIT_MS);
+      ack && ack({ ok: true, waitDeadline: table.waitDeadline }); broadcast(table); return;
+    }
+    if (action === 'cancel') {
+      table.waitCancelled = true; clearWait(table);
+      ack && ack({ ok: true }); broadcast(table); return;
+    }
+    if (action === 'resume') {
+      table.waitCancelled = false; armWait(table);
+      ack && ack({ ok: true, waitDeadline: table.waitDeadline }); broadcast(table); return;
+    }
+    ack && ack({ error: 'Unknown wait action.' });
+  });
+
   socket.on('leaveTable', () => {
+    const { table, seat } = seatOf(socket);
+    if (table && seat != null) {
+      const s = table.seats[seat];
+      const waited = Date.now() - (table.joinedAt[seat] || 0);
+      // Abandon: leaving a started match, or a waiting lobby after
+      // 10s grace, = -40. Host who waits out the timer: no penalty.
+      if (s && !s.isBot && (table.status !== 'lobby' || waited > 10000)) {
+        queuePenalty(s.name, table.status === 'lobby' ? 'left waiting lobby' : 'left match', socket.id);
+      }
+    }
     leaveCurrentSeat(socket);
   });
 
@@ -1687,6 +1806,16 @@ io.on('connection', (socket) => {
       if (table.voiceMembers.delete(seat)) broadcastVoiceState(table);
       promoteHostIfNeeded(table); // match never waits on a disconnected host
       broadcast(table); // others see "disconnected — waiting"; seat is kept for rejoin
+      if (table.status !== 'lobby') {
+        const nm = s.name, code = table.code;
+        setTimeout(() => {
+          const tb = tables.get(code);
+          const cur = tb && tb.seats[seat];
+          if (cur && !cur.isBot && !cur.connected && cur.name === nm) {
+            queuePenalty(nm, 'abandoned match');
+          }
+        }, WAIT_MS).unref?.();
+      }
     }
   });
 });
@@ -1701,6 +1830,7 @@ setInterval(() => {
       clearTimeout(table.trickTimer);
       clearTimeout(table.turnTimer);
       clearTimeout(table.trumpTimer);
+      clearTimeout(table.waitTimer);
       if (table.dealTimers) table.dealTimers.forEach(clearTimeout);
       tables.delete(code);
     }
