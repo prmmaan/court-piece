@@ -1699,6 +1699,144 @@
   @media (prefers-reduced-motion: reduce){
     .shop-prev .pcard,.shop-char,.shop-fx{animation:none}
   }
+  /* ===== v22 Leagues: tiers+divisions, region, real leaderboards ===== */
+  #rankCardHome{cursor:pointer}
+  #rankCardHome:active{transform:scale(.98)}
+  .lg-strip-top{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:15px;font-weight:1000;letter-spacing:.6px;white-space:nowrap}
+  .lg-strip-top .lg-k{color:var(--gold)}
+  .lg-strip-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:12.5px;font-weight:800;opacity:.95;white-space:nowrap;margin-top:3px}
+  .badge.region{background:linear-gradient(180deg,#bae6fd,#38bdf8);color:#082f49}
+  .lg-body{flex:1;min-height:0;display:grid;grid-template-columns:308px minmax(0,1fr);
+    gap:12px;margin-top:8px}
+  .lg-left{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:2px}
+  .lg-card{border-radius:16px;padding:12px 14px;color:#fff;
+    background:linear-gradient(180deg,rgba(49,46,129,.94),rgba(15,23,42,.97));
+    border:2px solid rgba(245,197,66,.65);box-shadow:0 8px 20px rgba(0,0,0,.45)}
+  .lg-you{display:flex;align-items:center;gap:12px}
+  .lg-you .lg-icon{font-size:52px;line-height:1}
+  .lg-you .lg-name{font-size:27px;font-weight:1000;line-height:1.1}
+  .lg-you .lg-pts{font-size:16px;font-weight:900;color:var(--gold)}
+  .lg-next{font-size:14.5px;font-weight:800;margin-top:7px}
+  .lg-bar{height:12px;border-radius:8px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:7px}
+  .lg-bar b{display:block;height:100%;border-radius:8px;
+    background:linear-gradient(90deg,#38bdf8,#4ade80,#f5c542);transition:width .5s}
+  .lg-tiers{display:flex;gap:5px;margin-top:10px}
+  .lg-tier{flex:1;text-align:center;font-size:11px;font-weight:900;padding:6px 1px;
+    border-radius:10px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.22);opacity:.75}
+  .lg-tier .t-icon{display:block;font-size:19px;line-height:1.15}
+  .lg-tier.cur{opacity:1;border-color:#ffe98a;background:rgba(245,197,66,.2);
+    box-shadow:0 0 14px rgba(245,197,66,.5)}
+  .lg-card h3{margin:0 0 8px;font-size:18px;color:var(--gold)}
+  .lg-card select{width:100%;min-height:50px;font-size:18px;font-weight:900;border-radius:12px;
+    padding:6px 10px;color:#fff;background:rgba(0,0,0,.5);border:2px solid rgba(245,197,66,.65)}
+  .lg-locbtn,.lg-submit{width:100%;margin:8px 0 0;min-height:50px;border-radius:12px;cursor:pointer;
+    font-size:17px;font-weight:1000;border:2px solid rgba(245,197,66,.75);
+    background:rgba(0,0,0,.45);color:#fff}
+  .lg-submit{background:linear-gradient(180deg,#ffe98a,#f5c542 60%,#d99a16);color:#231a00;border-color:#fff3c4}
+  .lg-note{font-size:12.5px;font-weight:700;opacity:.9;line-height:1.35;margin-top:7px}
+  .lg-msg{font-size:14.5px;font-weight:900;color:#bbf7d0;min-height:20px;margin-top:7px}
+  .race-row{display:grid;grid-template-columns:104px 1fr 62px;align-items:center;gap:8px;
+    font-size:13.5px;font-weight:900;margin:6px 0}
+  .race-row .race-track{height:14px;border-radius:8px;background:rgba(255,255,255,.16);overflow:hidden}
+  .race-row .race-fill{display:block;height:100%;border-radius:8px;
+    background:linear-gradient(90deg,#38bdf8,#a855f7);transition:width .6s}
+  .race-row.mine{color:#ffe98a}
+  .race-row.mine .race-fill{background:linear-gradient(90deg,#f59e0b,#f5c542)}
+  .lg-board{display:flex;flex-direction:column;min-height:0;min-width:0}
+  .lg-tabs{flex:0 0 48px;display:flex;gap:8px}
+  .lg-tab{flex:1;margin:0;border-radius:13px;cursor:pointer;font-size:17px;font-weight:1000;color:#fff;
+    background:rgba(0,0,0,.45);border:2px solid rgba(245,197,66,.55);white-space:nowrap;overflow:hidden}
+  .lg-tab.sel{background:linear-gradient(180deg,#ffe98a,#f5c542);color:#231a00;border-color:#fff3c4}
+  .podium{display:grid;grid-template-columns:1fr 1.18fr 1fr;align-items:end;gap:9px;margin-top:9px}
+  .pod{text-align:center;border-radius:15px;padding:9px 5px;color:#fff;min-width:0;
+    background:linear-gradient(180deg,rgba(71,85,105,.95),rgba(15,23,42,.97));
+    border:2px solid rgba(203,213,225,.6)}
+  .pod.p1{padding:15px 5px 12px;border-color:#ffe98a;
+    background:linear-gradient(180deg,rgba(146,64,14,.95),rgba(69,26,3,.97));
+    box-shadow:0 0 26px rgba(245,197,66,.65)}
+  .pod.p3{background:linear-gradient(180deg,rgba(120,53,15,.92),rgba(41,20,8,.97));border-color:rgba(251,146,60,.65)}
+  .pod .pod-medal{font-size:30px;line-height:1.1}
+  .pod.p1 .pod-medal{font-size:40px;animation:podCrown 1.5s ease-in-out infinite}
+  @keyframes podCrown{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+  .pod .pod-name{font-size:18px;font-weight:1000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pod .pod-sub{font-size:12.5px;font-weight:800;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pod .pod-pts{font-size:19px;font-weight:1000;color:var(--gold)}
+  .pod.you{outline:3px solid #4ade80}
+  .lg-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;
+    margin-top:9px;padding-bottom:3px}
+  .lg-row{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:10px;
+    padding:8px 13px;border-radius:13px;color:#fff;
+    background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.2)}
+  .lg-row .lg-pos{font-size:20px;font-weight:1000;color:var(--gold)}
+  .lg-row .lg-who{font-size:17.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lg-row .lg-who small{display:block;font-size:12px;font-weight:800;opacity:.85}
+  .lg-row .lg-score{font-size:18px;font-weight:1000;text-align:right}
+  .lg-row .lg-score small{display:block;font-size:11.5px;font-weight:800;opacity:.85}
+  .lg-row.you{border-color:#4ade80;background:rgba(34,197,94,.18);box-shadow:0 0 14px rgba(74,222,128,.45)}
+  .lg-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;gap:6px;font-size:24px;font-weight:1000;color:#ffe98a;padding:16px}
+  .lg-empty small{font-size:15px;font-weight:800;color:#fff;opacity:.9}
+  @media (prefers-reduced-motion: reduce){.pod.p1 .pod-medal{animation:none}}
+  /* ===== v23 premium centre emblem: ornate gold ring + crown +
+     gradient suit, subtle glow. No giant emoji anywhere on table. */
+  .rang-emblem{width:178px;height:178px}
+  .emblem-ring{position:relative;width:100%;height:100%;border-radius:50%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 38%,rgba(245,197,66,.16),rgba(0,0,0,.28) 62%,rgba(0,0,0,.12) 78%,transparent 80%);
+    border:3px solid rgba(245,197,66,.75);
+    box-shadow:0 0 34px rgba(245,197,66,.34),inset 0 0 0 3px rgba(0,0,0,.35),
+      inset 0 0 0 5px rgba(245,197,66,.5),inset 0 0 34px rgba(245,197,66,.22)}
+  .emblem-ring::before{content:"";position:absolute;inset:9px;border-radius:50%;
+    border:2px dashed rgba(245,197,66,.45);animation:emblemSpin 46s linear infinite}
+  .emblem-ring::after{content:"◆";position:absolute;left:50%;bottom:5px;
+    transform:translateX(-50%);font-size:11px;color:rgba(245,197,66,.9);
+    text-shadow:0 0 8px rgba(245,197,66,.9)}
+  @keyframes emblemSpin{to{transform:rotate(360deg)}}
+  .emblem-crown{font-size:27px;line-height:1;color:#ffe98a;margin-bottom:-7px;
+    text-shadow:0 0 14px rgba(245,197,66,.95),0 2px 3px rgba(0,0,0,.7)}
+  .rang-emblem .emblem-suit{font-size:96px;line-height:.98;font-weight:900;
+    background:linear-gradient(180deg,#fff7d6 0%,#ffe98a 34%,#f5c542 58%,#b8860b 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(245,197,66,.45))}
+  .rang-emblem.red .emblem-suit{
+    background:linear-gradient(180deg,#ffe4e6 0%,#fda4af 34%,#f43f5e 60%,#881337 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(244,63,94,.45))}
+  .rang-emblem .emblem-label{display:inline-block;margin-top:-4px;padding:2px 13px;
+    font-size:12.5px;letter-spacing:3px}
+  .rang-emblem.none{opacity:.55}
+  .rang-emblem.none .emblem-suit{
+    background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.28));
+    -webkit-background-clip:text;background-clip:text;color:transparent;filter:none}
+  .rang-emblem.bhabhi .emblem-ring{border-color:rgba(216,180,254,.8);
+    box-shadow:0 0 34px rgba(168,85,247,.4),inset 0 0 0 3px rgba(0,0,0,.35),
+      inset 0 0 0 5px rgba(216,180,254,.5),inset 0 0 34px rgba(168,85,247,.25)}
+  @media (orientation:landscape) and (max-height:700px), (orientation:portrait) and (max-width:900px){
+    .rang-emblem{width:152px;height:152px}
+    .rang-emblem .emblem-suit{font-size:80px}
+    .emblem-crown{font-size:22px}
+  }
+  /* impact banner: gold glyph, not giant emoji */
+  #impactBanner .ib-glyph{color:#ffe98a;
+    text-shadow:0 0 22px rgba(245,197,66,.95),0 3px 0 rgba(0,0,0,.45)}
+  #impactBanner .ib-title{font-family:Georgia,'Times New Roman',serif;letter-spacing:3px}
+  /* dealer pop-up / Learn: gold medallion, no emoji face/body */
+  .dealer-char .d-medal{width:92px;height:92px;margin:0 auto;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;position:relative;
+    font-size:52px;font-weight:900;color:#ffe98a;
+    background:radial-gradient(circle at 50% 36%,rgba(245,197,66,.3),rgba(20,16,48,.92) 68%);
+    border:3px solid rgba(245,197,66,.85);
+    box-shadow:0 0 28px rgba(245,197,66,.5),inset 0 0 0 3px rgba(0,0,0,.4),
+      inset 0 0 0 5px rgba(245,197,66,.45);
+    text-shadow:0 0 16px rgba(245,197,66,.9);animation:dealerBob .5s ease-in-out infinite alternate}
+  .dealer-char .d-medal .d-flag{position:absolute;right:-4px;bottom:-2px;font-size:24px;
+    background:rgba(0,0,0,.65);border:1.5px solid rgba(245,197,66,.8);
+    border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+  #learnStageWrap .dealer-char .d-medal{width:76px;height:76px;font-size:42px}
+  @media (prefers-reduced-motion: reduce){
+    .emblem-ring::before,.dealer-char .d-medal{animation:none}}
 </style>
 </head>
 <body>
@@ -1719,7 +1857,7 @@
         <div class="ml-player">
           <div class="ml-ava" id="mlAva">👤</div>
           <div><div class="ml-pname" id="mlPname">Player</div>
-          <div class="ml-lv"><span id="rankChipText">🥉 Bronze</span><i><b id="rankChipBar"></b></i></div></div>
+          <div class="ml-lv"><span id="rankChipText">🥉 Bronze</span><i><b id="rankChipBar"></b></i><span id="regionChip"></span></div></div>
         </div>
         <div class="ml-utils">
           <button type="button" data-open-sheet="nameBox" title="Name · ਨਾਮ · नाम" aria-label="Name">👤</button>
@@ -1744,7 +1882,7 @@
       </button>
       <button type="button" id="shopBtn" aria-label="Shop">🛍️ SHOP<small id="shopBtnSub">Decks · People · Effects</small></button>
       <div class="ml-centre">
-        <div class="rank-card rank-slim" id="rankCardHome"></div>
+        <div class="rank-card rank-slim" id="rankCardHome" role="button" tabindex="0" aria-label="Leagues and leaderboards" title="🏆 Leagues"></div>
       </div>
       <div class="ml-actions">
         <button class="ml-play" id="createBtn">▶ PLAY<small id="playSub">Court Piece</small></button>
@@ -1763,7 +1901,7 @@
             <button type="button" class="ma" data-mode-learn="court">🪄 <span data-v18="learn">Learn tricks</span></button>
           </div>
           <div class="mode-card" data-mode-card="bhabhi">
-            <button type="button" class="mode-main" data-game="bhabhi"><div class="mm-icon">😅</div><div class="mm-name">Bhabhi</div><div class="mm-sub">Thulla · last one loses</div></button>
+            <button type="button" class="mode-main" data-game="bhabhi"><div class="mm-icon">♠</div><div class="mm-name">Bhabhi</div><div class="mm-sub">Thulla · last one loses</div></button>
             <button type="button" class="ma play" data-mode-play="bhabhi">▶ <span data-v18="play">Play</span></button>
             <button type="button" class="ma" data-mode-practice="bhabhi">🤖 <span data-v18="practice">Practice vs AI</span></button>
             <button type="button" class="ma" data-mode-rules="bhabhi">📖 <span data-v18="rules">Rules</span></button>
@@ -1808,6 +1946,30 @@
         <div class="shop-tabs" id="shopTabs"></div>
         <div class="shop-grid" id="shopGrid"></div>
         <div class="shop-note" id="shopNote"></div>
+      </div>
+      <!-- LEAGUES panel: tiers/divisions, region, real leaderboards -->
+      <div id="leaguesPanel" class="lobby-panel hidden" role="dialog" aria-label="Leagues">
+        <div class="panel-head"><h2 id="leaguesTitle">🏆 LEAGUES</h2>
+          <button type="button" class="panel-close" data-close-panel="leaguesPanel" aria-label="Close">✕</button></div>
+        <div class="lg-body">
+          <div class="lg-left">
+            <div class="lg-card" id="lgYouCard"></div>
+            <div class="lg-card">
+              <h3 id="lgRegionTitle">📍 Your region</h3>
+              <select id="regionSelect" aria-label="Your region"></select>
+              <button type="button" class="lg-locbtn" id="locBtn">📍 Use my location</button>
+              <div class="lg-note" id="lgLocNote"></div>
+              <button type="button" class="lg-submit" id="submitScoreBtn">📤 Put me on the board</button>
+              <div class="lg-msg" id="lgMsg"></div>
+            </div>
+            <div class="lg-card" id="lgRaceCard"></div>
+          </div>
+          <div class="lg-board">
+            <div class="lg-tabs" id="lgTabs"></div>
+            <div id="lgPodium"></div>
+            <div class="lg-list" id="lgList"></div>
+          </div>
+        </div>
       </div>
       <div class="error" id="homeErrorTop"></div>
     </div>
@@ -2931,7 +3093,7 @@ let state = null;
 let selectedGame = 'court';
 let seepSelFloor = new Set();
 let seepSelHouse = null;
-const GAME_NAMES = { court:'♠ Court Piece — Rang', bhabhi:'😅 Bhabhi — Thulla', seep:'🏠 Seep — Sweep' };
+const GAME_NAMES = { court:'♠ Court Piece — Rang', bhabhi:'♠ Bhabhi — Thulla', seep:'🏠 Seep — Sweep' };
 const GAME_HINTS = {
   court:'Court Piece: partners, Rang trump, first to the match target.',
   bhabhi:'Bhabhi: Ace of Spades starts. Follow suit. Cannot follow = thulla, highest card picks up. Last player with cards is Bhabhi.',
@@ -2953,7 +3115,7 @@ function syncPlayerChip() {
   }
 }
 const GAME_SUB = { court:'Rang · partners', bhabhi:'Thulla · last one loses', seep:'Houses · partners' };
-const GAME_ICON = { court:'♠', bhabhi:'😅', seep:'🏠' };
+const GAME_ICON = { court:'♠', bhabhi:'♠', seep:'🏠' };
 function selectGame(g) {
   selectedGame = g;
   document.querySelectorAll('[data-mode-card]').forEach((c) =>
@@ -2982,6 +3144,82 @@ const RANK_TIERS = [
   { name: 'Master',   icon: '👑', at: 1000 },
 ];
 const RANK_WIN = 25, RANK_LOSE = -15;
+// v22 Regions (pick yours, or 📍 location -> region only, on-device).
+const REGIONS = [
+  { id:'punjab', icon:'🌾', name:{en:'Punjab',pa:'ਪੰਜਾਬ',hi:'पंजाब'} },
+  { id:'rajasthan', icon:'🏜️', name:{en:'Rajasthan',pa:'ਰਾਜਸਥਾਨ',hi:'राजस्थान'} },
+  { id:'haryana', icon:'🌻', name:{en:'Haryana',pa:'ਹਰਿਆਣਾ',hi:'हरियाणा'} },
+  { id:'delhi', icon:'🏛️', name:{en:'Delhi',pa:'ਦਿੱਲੀ',hi:'दिल्ली'} },
+  { id:'up', icon:'🕌', name:{en:'UP',pa:'ਯੂਪੀ',hi:'यूपी'} },
+  { id:'gujarat', icon:'🦁', name:{en:'Gujarat',pa:'ਗੁਜਰਾਤ',hi:'गुजरात'} },
+  { id:'maharashtra', icon:'🌆', name:{en:'Maharashtra',pa:'ਮਹਾਰਾਸ਼ਟਰ',hi:'महाराष्ट्र'} },
+  { id:'bengal', icon:'🐅', name:{en:'Bengal',pa:'ਬੰਗਾਲ',hi:'बंगाल'} },
+  { id:'kerala', icon:'🌴', name:{en:'Kerala',pa:'ਕੇਰਲਾ',hi:'केरल'} },
+  { id:'punjab-pk', icon:'🌾', name:{en:'Pakistan Punjab',pa:'ਪਾਕਿਸਤਾਨ ਪੰਜਾਬ',hi:'पाकिस्तान पंजाब'} },
+  { id:'sindh', icon:'🏺', name:{en:'Sindh',pa:'ਸਿੰਧ',hi:'सिंध'} },
+  { id:'bangladesh', icon:'🇧🇩', name:{en:'Bangladesh',pa:'ਬੰਗਲਾਦੇਸ਼',hi:'बांग्लादेश'} },
+  { id:'nepal', icon:'🇳🇵', name:{en:'Nepal',pa:'ਨੇਪਾਲ',hi:'नेपाल'} },
+  { id:'ontario', icon:'🇨🇦', name:{en:'Canada · Ontario',pa:'ਕੈਨੇਡਾ · ਓਨਟਾਰੀਓ',hi:'कनाडा · ओंटारियो'} },
+  { id:'bc', icon:'🇨🇦', name:{en:'Canada · BC',pa:'ਕੈਨੇਡਾ · ਬੀਸੀ',hi:'कनाडा · बीसी'} },
+  { id:'alberta', icon:'🇨🇦', name:{en:'Canada · Alberta',pa:'ਕੈਨੇਡਾ · ਅਲਬਰਟਾ',hi:'कनाडਾ · अल्बर्टा'} },
+  { id:'uk', icon:'🇬🇧', name:{en:'UK',pa:'ਯੂਕੇ',hi:'यूके'} },
+  { id:'usa', icon:'🇺🇸', name:{en:'USA',pa:'ਅਮਰੀਕਾ',hi:'अमेरिका'} },
+  { id:'uae', icon:'🇦🇪', name:{en:'UAE',pa:'ਯੂਏਈ',hi:'यूएई'} },
+  { id:'australia', icon:'🇦🇺', name:{en:'Australia',pa:'ਆਸਟ੍ਰੇਲੀਆ',hi:'ऑस्ट्रेलिया'} },
+  { id:'other', icon:'🌍', name:{en:'Other',pa:'ਹੋਰ',hi:'अन्य'} },
+];
+let myRegion = (() => {
+  const r = localStorage.getItem('cp_region') || '';
+  return REGIONS.some((x) => x.id === r) ? r : '';
+})();
+function regionOf(id) { return REGIONS.find((x) => x.id === id) || null; }
+function regionName(id) { const r = regionOf(id); return r ? trickText(r.name) : ''; }
+function regionBadge(id) {
+  const r = regionOf(id); if (!r) return '';
+  return `<span class="badge region" title="${esc(regionName(id))}">${r.icon} ${esc(regionName(id))}</span>`;
+}
+function setRegion(id) {
+  myRegion = REGIONS.some((x) => x.id === id) ? id : '';
+  try { localStorage.setItem('cp_region', myRegion); } catch (e) {}
+  renderRank();
+}
+// Stable per-device id so your board row updates instead of duplicating.
+function myPlayerId() {
+  let id = localStorage.getItem('cp_player_id') || '';
+  if (!/^[A-Za-z0-9-]{8,64}$/.test(id)) {
+    id = 'p-' + Date.now().toString(36) + '-' +
+      Math.random().toString(36).slice(2, 12);
+    try { localStorage.setItem('cp_player_id', id); } catch (e) {}
+  }
+  return id;
+}
+// 📍 Location -> region with on-device boxes only. Exact coordinates
+// never leave the phone, are never shown and never stored — only the
+// region name is kept. Boxes are approximate; player can change it.
+function regionFromCoords(lat, lng) {
+  const inBox = (la1, la2, ln1, ln2) => lat >= la1 && lat <= la2 && lng >= ln1 && lng <= ln2;
+  if (inBox(28.35, 28.95, 76.8, 77.45)) return 'delhi';
+  if (inBox(23.6, 28.5, 66.4, 71.1)) return 'sindh';
+  if (inBox(27.7, 34.1, 69.3, 73.85)) return 'punjab-pk';
+  if (inBox(29.4, 32.6, 73.85, 76.95)) return 'punjab';
+  if (inBox(27.6, 30.95, 74.4, 77.65)) return 'haryana';
+  if (inBox(20.0, 24.75, 68.0, 74.55)) return 'gujarat';
+  if (inBox(8.15, 12.85, 74.8, 77.45)) return 'kerala';
+  if (inBox(15.6, 22.15, 72.6, 80.95)) return 'maharashtra';
+  if (inBox(23.8, 30.45, 77.0, 84.65)) return 'up';
+  if (inBox(26.3, 30.5, 80.0, 88.25)) return 'nepal';
+  if (inBox(20.6, 26.65, 88.0, 92.75)) return 'bangladesh';
+  if (inBox(21.5, 27.25, 85.8, 89.9)) return 'bengal';
+  if (inBox(23.0, 30.25, 69.5, 78.3)) return 'rajasthan';
+  if (inBox(22.6, 26.15, 51.5, 56.45)) return 'uae';
+  if (inBox(41.7, 56.9, -95.2, -74.3)) return 'ontario';
+  if (inBox(49.0, 60.0, -120.0, -110.0)) return 'alberta';
+  if (inBox(48.3, 60.0, -139.1, -114.0)) return 'bc';
+  if (inBox(49.9, 58.75, -8.65, 1.8)) return 'uk';
+  if (inBox(-39.25, -10.35, 112.9, 153.65)) return 'australia';
+  if (inBox(18.9, 49.45, -125.0, -66.9) || inBox(51.0, 72.0, -170.0, -129.0)) return 'usa';
+  return 'other';
+}
 function loadRank() {
   try {
     const r = JSON.parse(localStorage.getItem('cp_rank_v1') || 'null');
@@ -3005,7 +3243,13 @@ function rankInfo(points) {
   const span = next ? next.at - tier.at : 1;
   const prog = next ? Math.min(1, (points - tier.at) / span) : 1;
   const stars = next ? Math.min(5, Math.floor(prog * 5)) : 5;
-  return { tier, next, prog, stars,
+  // v22 divisions inside each league: III (start) -> II -> I (top).
+  const divIdx = next ? Math.min(2, Math.floor(prog * 3)) : 2;
+  const division = next ? ['III', 'II', 'I'][divIdx] : '';
+  const divBoundary = next ? Math.ceil(tier.at + span * (divIdx + 1) / 3) : points;
+  return { tier, next, prog, stars, division,
+           leagueName: tier.name + (division ? ' ' + division : ''),
+           toNextDiv: next ? Math.max(0, divBoundary - points) : 0,
            starText: '★'.repeat(stars) + '☆'.repeat(5 - stars),
            toNext: next ? next.at - points : 0 };
 }
@@ -3013,19 +3257,30 @@ function botLevelForRank() { return myRank.points >= 250 ? 'advanced' : 'beginne
 function rankCardHTML(small) {
   const r = rankInfo(myRank.points);
   return `<div class="rk-top"><span class="rk-icon">${r.tier.icon}</span>` +
-    `<span><span class="rk-name">${r.tier.name}</span> <span class="rk-stars">${r.starText}</span></span>` +
+    `<span><span class="rk-name">${r.leagueName}</span> <span class="rk-stars">${r.starText}</span></span>` +
     `<span class="rk-pts">${myRank.points} pts<small>🏆 ${myRank.wins} · 💔 ${myRank.losses}</small></span></div>` +
     `<div class="rk-bar"><b style="width:${Math.round(r.prog * 100)}%"></b></div>` +
     `<div class="rk-sub">${r.next
-      ? `${r.toNext} pts to ${r.next.icon} ${r.next.name} · Win +${RANK_WIN} · Lose ${RANK_LOSE} · 🤖 bots match your rank`
+      ? `${r.toNextDiv} pts to next division · ${r.toNext} to ${r.next.icon} ${r.next.name} · Win +${RANK_WIN} · Lose ${RANK_LOSE}`
       : `👑 Top rank! · Win +${RANK_WIN} · Lose ${RANK_LOSE} · 🤖 bots match your rank`}</div>`;
 }
 function renderRank() {
-  const home = $('rankCardHome'); if (home) home.innerHTML = rankCardHTML(false);
+  const home = $('rankCardHome');
+  if (home) { // v22: Bronze strip is now the LEAGUES button
+    const r0 = rankInfo(myRank.points);
+    home.innerHTML =
+      `<div class="lg-strip-top"><span class="lg-k">🏆 LEAGUES</span>` +
+      `<span>${r0.tier.icon} ${r0.leagueName}</span></div>` +
+      `<div class="rk-bar"><b style="width:${Math.round(r0.prog * 100)}%"></b></div>` +
+      `<div class="lg-strip-sub"><span>${myRank.points} pts · 🏆 ${myRank.wins}</span>` +
+      `<span>${myRegion ? '📍 ' + esc(regionName(myRegion)) : '📍 Pick region'} · #1 ▸</span></div>`;
+  }
+  const rc = $('regionChip');
+  if (rc) rc.textContent = myRegion ? '📍 ' + regionName(myRegion) : '';
   const lob = $('rankCardLobby'); if (lob) lob.innerHTML = rankCardHTML(true);
   const r = rankInfo(myRank.points);
   const chip = $('rankChipText');
-  if (chip) chip.textContent = `${r.tier.icon} ${r.tier.name} ${r.starText}`;
+  if (chip) chip.textContent = `${r.tier.icon} ${r.leagueName} ${r.starText}`;
   const bar = $('rankChipBar'); if (bar) bar.style.width = Math.round(r.prog * 100) + '%';
 }
 // Matches we actually played in this session (joining at matchEnd or
@@ -3065,6 +3320,7 @@ function applyRankResult(st) {
   const rec = { delta: myRank.points - before, points: myRank.points, won };
   myRank.applied[key] = rec;
   saveRank(); renderRank();
+  if (typeof maybeAutoSubmitScore === 'function') maybeAutoSubmitScore();
   return rec;
 }
 function rankResultHTML(st) {
@@ -3074,7 +3330,7 @@ function rankResultHTML(st) {
   const sign = rec.delta > 0 ? '+' : '';
   return `<div class="rank-delta ${rec.delta >= 0 ? 'up' : 'down'}">` +
     `${rec.won ? '🏆' : '💔'} ${sign}${rec.delta} rank pts` +
-    `<small>${r.tier.icon} ${r.tier.name} ${r.starText} · ${rec.points} pts` +
+    `<small>${r.tier.icon} ${r.leagueName} ${r.starText} · ${rec.points} pts` +
     `${r.next ? ` · ${r.toNext} to ${r.next.icon} ${r.next.name}` : ' · 👑 top rank'}</small></div>`;
 }
 renderRank();
@@ -3151,10 +3407,10 @@ function deckSkinClass(skinId) {
 const SHOP_CATS = [
   { id:'deck', icon:'🂠', name:{en:'Decks',pa:'ਪੱਤੇ',hi:'पत्ते'} },
   { id:'character', icon:'🧑🏽', name:{en:'People',pa:'ਲੋਕ',hi:'लोग'} },
-  { id:'thulla', icon:'💥', name:{en:'Thulla',pa:'ਠੁੱਲਾ',hi:'ठुल्ला'} },
+  { id:'thulla', icon:'◆', name:{en:'Thulla',pa:'ਠੁੱਲਾ',hi:'ठुल्ला'} },
   { id:'seep', icon:'🏠', name:{en:'Seep',pa:'ਸੀਪ',hi:'सीप'} },
-  { id:'ace', icon:'🅰️', name:{en:'Ace',pa:'ਇੱਕਾ',hi:'इक्का'} },
-  { id:'rang', icon:'👑', name:{en:'Rang Win',pa:'ਰੰਗ ਜਿੱਤ',hi:'रंग जीत'} },
+  { id:'ace', icon:'♠', name:{en:'Ace',pa:'ਇੱਕਾ',hi:'इक्का'} },
+  { id:'rang', icon:'♛', name:{en:'Rang Win',pa:'ਰੰਗ ਜਿੱਤ',hi:'रंग जीत'} },
 ];
 // Everyone belongs: simple, middle and royal people side by side,
 // all shown with the same respect. Unlocks are rank, never money.
@@ -3186,28 +3442,28 @@ const SHOP_ITEMS = {
     { id:'royal', name:'Royal Prince', req:700 }, { id:'queen', name:'Royal Queen', req:1000 },
   ],
   thulla: [
-    { id:'classic', name:'Classic Thulla', req:0, icon:'💥 THULLA!' },
-    { id:'fire', name:'Fire Thulla', req:100, icon:'🔥 THULLA!' },
+    { id:'classic', name:'Classic Thulla', req:0, icon:'◆ THULLA!' },
+    { id:'fire', name:'Fire Thulla', req:100, icon:'✦ THULLA!' },
     { id:'storm', name:'Storm Thulla', req:450, icon:'⚡ THULLA!' },
-    { id:'royal', name:'Royal Thulla', req:1000, icon:'👑 THULLA!' },
+    { id:'royal', name:'Royal Thulla', req:1000, icon:'♛ THULLA!' },
   ],
   seep: [
-    { id:'classic', name:'Classic Seep', req:0, icon:'🏠 SEEP!' },
-    { id:'garden', name:'Garden Seep', req:100, icon:'🌿 SEEP!' },
-    { id:'gold', name:'Golden Seep', req:450, icon:'✨ SEEP!' },
-    { id:'rainbow', name:'Rainbow Seep', req:1000, icon:'🌈 SEEP!' },
+    { id:'classic', name:'Classic Seep', req:0, icon:'♠ SEEP!' },
+    { id:'garden', name:'Garden Seep', req:100, icon:'❦ SEEP!' },
+    { id:'gold', name:'Golden Seep', req:450, icon:'✦ SEEP!' },
+    { id:'rainbow', name:'Rainbow Seep', req:1000, icon:'◆ SEEP!' },
   ],
   ace: [
     { id:'classic', name:'Classic Ace', req:0, icon:'♠ A' },
-    { id:'fire', name:'Fire Ace', req:100, icon:'🔥 A' },
-    { id:'stars', name:'Star Ace', req:450, icon:'⭐ A' },
-    { id:'diamond', name:'Diamond Ace', req:1000, icon:'💎 A' },
+    { id:'fire', name:'Fire Ace', req:100, icon:'✦ A' },
+    { id:'stars', name:'Star Ace', req:450, icon:'★ A' },
+    { id:'diamond', name:'Diamond Ace', req:1000, icon:'◆ A' },
   ],
   rang: [
-    { id:'classic', name:'Classic Rang Win', req:0, icon:'👑 Rang' },
-    { id:'gold', name:'Golden Rang Win', req:100, icon:'✨ Rang' },
-    { id:'royal', name:'Royal Rang Win', req:450, icon:'🟣 Rang' },
-    { id:'diamond', name:'Diamond Rang Win', req:1000, icon:'💎 Rang' },
+    { id:'classic', name:'Classic Rang Win', req:0, icon:'♛ Rang' },
+    { id:'gold', name:'Golden Rang Win', req:100, icon:'✦ Rang' },
+    { id:'royal', name:'Royal Rang Win', req:450, icon:'◆ Rang' },
+    { id:'diamond', name:'Diamond Rang Win', req:1000, icon:'◆ Rang' },
   ],
 };
 const SHOP_DEFAULT = { deck:'royal-gold', character:'', thulla:'classic',
@@ -3278,6 +3534,193 @@ function equipShopItem(cat, id) {
       !$('settingsSheet').classList.contains('hidden')) renderSettings();
 }
 function openShop() { closeLobbyPanels(); renderShop(); $('shopPanel').classList.remove('hidden'); }
+
+// ===== v22 Leagues panel: your league/division, region picker +
+// 📍 location, REAL leaderboards (World / My Region / League),
+// crown #1 + podium, region-vs-region total-points race. =====
+const LG_TXT = {
+  leagues:{en:'🏆 LEAGUES',pa:'🏆 ਲੀਗਾਂ',hi:'🏆 लीग'},
+  yourRegion:{en:'📍 Your region',pa:'📍 ਤੁਹਾਡਾ ਇਲਾਕਾ',hi:'📍 आपका क्षेत्र'},
+  pickRegion:{en:'— Pick your region —',pa:'— ਆਪਣਾ ਇਲਾਕਾ ਚੁਣੋ —',hi:'— अपना क्षेत्र चुनें —'},
+  useLoc:{en:'📍 Use my location',pa:'📍 ਮੇਰੀ ਲੋਕੇਸ਼ਨ ਵਰਤੋ',hi:'📍 मेरी लोकेशन इस्तेमाल करें'},
+  locNote:{en:'Location is used once on your phone to pick the region. Exact location is never shown or stored — only the region name.',
+    pa:'ਲੋਕੇਸ਼ਨ ਸਿਰਫ਼ ਇੱਕ ਵਾਰ ਤੁਹਾਡੇ ਫ਼ੋਨ ਤੇ ਇਲਾਕਾ ਚੁਣਨ ਲਈ ਵਰਤੀ ਜਾਂਦੀ ਹੈ। ਸਹੀ ਲੋਕੇਸ਼ਨ ਕਦੇ ਨਹੀਂ ਦਿਖਾਈ ਜਾਂ ਸਾਂਭੀ ਜਾਂਦੀ — ਸਿਰਫ਼ ਇਲਾਕੇ ਦਾ ਨਾਮ।',
+    hi:'लोकेशन सिर्फ़ एक बार आपके फ़ोन पर क्षेत्र चुनने के लिए इस्तेमाल होती है। सही लोकेशन कभी नहीं दिखाई या रखी जाती — सिर्फ़ क्षेत्र का नाम।'},
+  submit:{en:'📤 Put me on the board',pa:'📤 ਮੈਨੂੰ ਬੋਰਡ ਤੇ ਪਾਓ',hi:'📤 मुझे बोर्ड पर डालें'},
+  world:{en:'🌍 World',pa:'🌍 ਦੁਨੀਆ',hi:'🌍 दुनिया'},
+  myRegion:{en:'🏆 My Region',pa:'🏆 ਮੇਰਾ ਇਲਾਕਾ',hi:'🏆 मेरा क्षेत्र'},
+  league:{en:'👑 League',pa:'👑 ਲੀਗ',hi:'👑 लीग'},
+  race:{en:'⚔️ Region vs Region',pa:'⚔️ ਇਲਾਕਾ ਬਨਾਮ ਇਲਾਕਾ',hi:'⚔️ क्षेत्र बनाम क्षेत्र'},
+  raceSub:{en:'Total points of all players in the region',pa:'ਇਲਾਕੇ ਦੇ ਸਾਰੇ ਖਿਡਾਰੀਆਂ ਦੇ ਕੁੱਲ ਅੰਕ',hi:'क्षेत्र के सभी खिलाड़ियों के कुल अंक'},
+  realOnly:{en:'Real players only — no fake players, ever.',pa:'ਸਿਰਫ਼ ਅਸਲੀ ਖਿਡਾਰੀ — ਕੋਈ ਨਕਲੀ ਖਿਡਾਰੀ ਨਹੀਂ।',hi:'सिर्फ़ असली खिलाड़ी — कोई नकली खिलाड़ी नहीं।'},
+  wins:{en:'wins',pa:'ਜਿੱਤਾਂ',hi:'जीत'},
+  players:{en:'players',pa:'ਖਿਡਾਰੀ',hi:'खिलाड़ी'},
+  you:{en:'YOU',pa:'ਤੁਸੀਂ',hi:'आप'},
+  ptsToDiv:{en:'pts to next division',pa:'ਅੰਕ ਅਗਲੀ ਡਿਵੀਜ਼ਨ ਤੱਕ',hi:'अंक अगली डिवीज़न तक'},
+  ptsToLeague:{en:'pts to',pa:'ਅੰਕ',hi:'अंक'},
+  topLeague:{en:'👑 Top league — defend your crown!',pa:'👑 ਸਭ ਤੋਂ ਉੱਪਰਲੀ ਲੀਗ — ਤਾਜ ਬਚਾਓ!',hi:'👑 सबसे ऊपर की लीग — ताज बचाएँ!'},
+  needName:{en:'✏️ Set your name first (👤 top right), then put yourself on the board.',
+    pa:'✏️ ਪਹਿਲਾਂ ਆਪਣਾ ਨਾਮ ਲਿਖੋ (👤 ਉੱਪਰ ਸੱਜੇ), ਫਿਰ ਬੋਰਡ ਤੇ ਆਓ।',
+    hi:'✏️ पहले अपना नाम लिखें (👤 ऊपर दाएँ), फिर बोर्ड पर आएँ।'},
+  needRegion:{en:'📍 Pick your region first — then race for #1 there!',
+    pa:'📍 ਪਹਿਲਾਂ ਆਪਣਾ ਇਲਾਕਾ ਚੁਣੋ — ਫਿਰ ਉੱਥੇ #1 ਦੀ ਦੌੜ!',
+    hi:'📍 पहले अपना क्षेत्र चुनें — फिर वहाँ #1 की दौड़!'},
+  offline:{en:'📴 Not connected — board will load when connection is back.',
+    pa:'📴 ਕਨੈਕਸ਼ਨ ਨਹੀਂ — ਕਨੈਕਸ਼ਨ ਆਉਣ ਤੇ ਬੋਰਡ ਖੁੱਲ੍ਹੇਗਾ।',
+    hi:'📴 कनेक्शन नहीं — कनेक्शन आने पर बोर्ड खुलेगा।'},
+  locating:{en:'📍 Finding your region…',pa:'📍 ਇਲਾਕਾ ਲੱਭ ਰਹੇ ਹਾਂ…',hi:'📍 क्षेत्र ढूँढ रहे हैं…'},
+  locDenied:{en:'📍 Location off — pick your region from the list.',
+    pa:'📍 ਲੋਕੇਸ਼ਨ ਬੰਦ ਹੈ — ਲਿਸਟ ਵਿੱਚੋਂ ਇਲਾਕਾ ਚੁਣੋ।',
+    hi:'📍 लोकेशन बंद है — सूची से क्षेत्र चुनें।'},
+  locFound:{en:'📍 Region found:',pa:'📍 ਇਲਾਕਾ ਮਿਲਿਆ:',hi:'📍 क्षेत्र मिला:'},
+  checkRegion:{en:'Wrong? Change it in the list.',pa:'ਗਲਤ ਹੈ? ਲਿਸਟ ਵਿੱਚੋਂ ਬਦਲੋ।',hi:'गलत है? सूची से बदलें।'},
+};
+let boardTab = 'world';
+let boardData = null;
+let boardMsg = '';
+function boardName() {
+  const el = $('nameInput');
+  return ((el && el.value.trim()) || localStorage.getItem('cp_name') || '').trim();
+}
+function submitScore(done) {
+  const name = boardName();
+  if (!name) { boardMsg = trickText(LG_TXT.needName); renderLeagues(); return; }
+  if (!myRegion) { boardMsg = trickText(LG_TXT.needRegion); renderLeagues(); return; }
+  if (!socket.connected) { boardMsg = trickText(LG_TXT.offline); renderLeagues(); return; }
+  socket.emit('submitScore', { id: myPlayerId(), name, region: myRegion,
+    points: myRank.points, wins: myRank.wins, losses: myRank.losses }, (res) => {
+    if (res && res.ok) {
+      try { localStorage.setItem('cp_board_submitted', '1'); } catch (e) {}
+      boardMsg = `✅ #${res.rankRegion} ${regionName(myRegion)} · #${res.rankWorld} 🌍`;
+    } else boardMsg = (res && res.error) || '';
+    fetchBoard(done);
+  });
+}
+// After a match, keep your board row fresh (only if you joined before).
+function maybeAutoSubmitScore() {
+  if (localStorage.getItem('cp_board_submitted') !== '1') return;
+  if (!boardName() || !myRegion || !socket.connected) return;
+  socket.emit('submitScore', { id: myPlayerId(), name: boardName(),
+    region: myRegion, points: myRank.points, wins: myRank.wins,
+    losses: myRank.losses }, () => {});
+}
+function fetchBoard(done) {
+  if (!socket.connected) { boardData = null; renderLeagues(); if (done) done(); return; }
+  socket.emit('getLeaderboard', { id: myPlayerId(), region: myRegion,
+    points: myRank.points }, (res) => {
+    if (res && res.ok) boardData = res;
+    renderLeagues();
+    if (done) done();
+  });
+}
+function boardRowsForTab() {
+  if (!boardData) return [];
+  return boardTab === 'region' ? (boardData.region || [])
+    : boardTab === 'league' ? (boardData.leagueBoard || [])
+    : (boardData.world || []);
+}
+function renderLeagues() {
+  const panel = $('leaguesPanel'); if (!panel) return;
+  const r = rankInfo(myRank.points);
+  $('leaguesTitle').textContent = trickText(LG_TXT.leagues);
+  $('lgRegionTitle').textContent = trickText(LG_TXT.yourRegion);
+  $('locBtn').textContent = trickText(LG_TXT.useLoc);
+  $('lgLocNote').textContent = trickText(LG_TXT.locNote);
+  $('submitScoreBtn').textContent = trickText(LG_TXT.submit);
+  $('lgMsg').textContent = boardMsg;
+  const sel = $('regionSelect');
+  sel.innerHTML = `<option value="">${esc(trickText(LG_TXT.pickRegion))}</option>` +
+    REGIONS.map((x) => `<option value="${x.id}"${x.id === myRegion ? ' selected' : ''}>${x.icon} ${esc(regionName(x.id))}</option>`).join('');
+  $('lgYouCard').innerHTML =
+    `<div class="lg-you"><div class="lg-icon">${r.tier.icon}</div><div>` +
+    `<div class="lg-name">${r.leagueName}</div>` +
+    `<div class="lg-pts">${myRank.points} pts · 🏆 ${myRank.wins} ${esc(trickText(LG_TXT.wins))}` +
+    `${myRegion ? ' · 📍 ' + esc(regionName(myRegion)) : ''}</div></div></div>` +
+    `<div class="lg-bar"><b style="width:${Math.round(r.prog * 100)}%"></b></div>` +
+    `<div class="lg-next">${r.next
+      ? `⬆️ ${r.toNextDiv} ${esc(trickText(LG_TXT.ptsToDiv))} · ${r.toNext} ${esc(trickText(LG_TXT.ptsToLeague))} ${r.next.icon} ${r.next.name} · Win +${RANK_WIN} · Lose ${RANK_LOSE}`
+      : esc(trickText(LG_TXT.topLeague))}</div>` +
+    `<div class="lg-tiers">${RANK_TIERS.map((t) =>
+      `<div class="lg-tier${t.name === r.tier.name ? ' cur' : ''}"><span class="t-icon">${t.icon}</span>${t.name}<br>${t.at}+</div>`).join('')}</div>`;
+  // Region vs region race (real totals only)
+  const race = (boardData && boardData.regions) || [];
+  const maxTotal = Math.max(1, ...race.map((x) => x.total));
+  $('lgRaceCard').innerHTML = `<h3>${esc(trickText(LG_TXT.race))}</h3>` +
+    (race.length ? race.map((x) =>
+      `<div class="race-row${x.region === myRegion ? ' mine' : ''}">` +
+      `<span>${(regionOf(x.region) || {}).icon || '🌍'} ${esc(regionName(x.region))}</span>` +
+      `<span class="race-track"><b class="race-fill" style="width:${Math.round(x.total / maxTotal * 100)}%"></b></span>` +
+      `<span>${x.total} pts</span></div>`).join('')
+      : `<div class="lg-note">${esc(trickText(LG_TXT.realOnly))}</div>`) +
+    `<div class="lg-note">${esc(trickText(LG_TXT.raceSub))} · ${esc(trickText(LG_TXT.realOnly))}</div>`;
+  const tabs = [
+    { id:'world', label: trickText(LG_TXT.world) },
+    { id:'region', label: trickText(LG_TXT.myRegion) + (myRegion ? ' · ' + regionName(myRegion) : '') },
+    { id:'league', label: trickText(LG_TXT.league) + ' · ' + r.tier.name },
+  ];
+  $('lgTabs').innerHTML = tabs.map((t) =>
+    `<button type="button" class="lg-tab${boardTab === t.id ? ' sel' : ''}" data-lg-tab="${t.id}">${esc(t.label)}</button>`).join('');
+  $('lgTabs').querySelectorAll('[data-lg-tab]').forEach((b) =>
+    b.addEventListener('click', () => { boardTab = b.dataset.lgTab; renderLeagues(); }));
+  const rows = boardRowsForTab();
+  const pod = $('lgPodium'), list = $('lgList');
+  if (!rows.length) {
+    pod.innerHTML = '';
+    const where = boardTab === 'region'
+      ? (myRegion ? regionName(myRegion) : trickText(LG_TXT.myRegion))
+      : boardTab === 'league' ? r.tier.name + ' ' + trickText(LG_TXT.league).replace('👑 ', '')
+      : trickText(LG_TXT.world).replace('🌍 ', '');
+    list.innerHTML = `<div class="lg-empty">👑 Be first #1 in ${esc(where)}!` +
+      `<small>${esc(trickText(LG_TXT.realOnly))} ${myRegion ? '' : esc(trickText(LG_TXT.needRegion))}</small></div>`;
+    return;
+  }
+  const medals = ['👑', '🥈', '🥉'];
+  const order = [1, 0, 2].filter((i) => rows[i]); // silver, GOLD centre, bronze
+  pod.innerHTML = `<div class="podium">${order.map((i) => {
+    const e = rows[i];
+    return `<div class="pod p${i + 1}${e.you ? ' you' : ''}">` +
+      `<div class="pod-medal">${medals[i]}</div>` +
+      `<div class="pod-name">#${i + 1} ${esc(e.name)}${e.you ? ' · ' + esc(trickText(LG_TXT.you)) : ''}</div>` +
+      `<div class="pod-sub">${e.region ? '📍 ' + esc(regionName(e.region)) + ' · ' : ''}${esc(e.league)}</div>` +
+      `<div class="pod-pts">${e.points} pts</div></div>`;
+  }).join('')}</div>`;
+  list.innerHTML = rows.slice(3).map((e, j) =>
+    `<div class="lg-row${e.you ? ' you' : ''}"><span class="lg-pos">#${j + 4}</span>` +
+    `<span class="lg-who">${esc(e.name)}${e.you ? ' · ' + esc(trickText(LG_TXT.you)) : ''}` +
+    `<small>${e.region ? '📍 ' + esc(regionName(e.region)) + ' · ' : ''}${esc(e.league)}</small></span>` +
+    `<span class="lg-score">${e.points} pts<small>🏆 ${e.wins} ${esc(trickText(LG_TXT.wins))}</small></span></div>`).join('') ||
+    `<div class="lg-note" style="text-align:center">${boardData.totalPlayers} ${esc(trickText(LG_TXT.players))} · ${esc(trickText(LG_TXT.realOnly))}</div>`;
+}
+function openLeagues() {
+  closeLobbyPanels();
+  boardMsg = '';
+  $('leaguesPanel').classList.remove('hidden');
+  renderLeagues();
+  // Keep your row fresh on open (real entry, your name + region).
+  if (boardName() && myRegion && socket.connected) submitScore();
+  else fetchBoard();
+}
+$('rankCardHome').addEventListener('click', openLeagues);
+$('rankCardHome').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLeagues(); }
+});
+$('regionSelect').addEventListener('change', (e) => {
+  setRegion(e.target.value);
+  boardMsg = myRegion ? '📍 ' + regionName(myRegion) : '';
+  if (boardName() && myRegion) submitScore(); else fetchBoard();
+});
+$('submitScoreBtn').addEventListener('click', () => submitScore());
+$('locBtn').addEventListener('click', () => {
+  if (!navigator.geolocation) { boardMsg = trickText(LG_TXT.locDenied); renderLeagues(); return; }
+  boardMsg = trickText(LG_TXT.locating); renderLeagues();
+  navigator.geolocation.getCurrentPosition((pos) => {
+    // Region only — coordinates stay on this phone, never sent/stored.
+    setRegion(regionFromCoords(pos.coords.latitude, pos.coords.longitude));
+    boardMsg = `${trickText(LG_TXT.locFound)} ${regionName(myRegion)} · ${trickText(LG_TXT.checkRegion)}`;
+    if (boardName() && myRegion) submitScore(); else fetchBoard();
+  }, () => { boardMsg = trickText(LG_TXT.locDenied); renderLeagues(); },
+  { timeout: 10000, maximumAge: 600000 });
+});
 
 // Per-player look preferences (this device only — other players unaffected)
 const PREF_DEFS = [
@@ -3825,8 +4268,8 @@ function showImpact(impact) {
     const bFx = state.seats[picker] && state.seats[picker].fx && state.seats[picker].fx[kind];
     banner.className = (kind === 'seep' ? 'seep' : '') + (bFx && bFx !== 'classic' ? ' fx-' + bFx : '');
     banner.innerHTML = kind === 'seep'
-      ? `<div class="ib-title">${bFx === 'garden' ? '🌿' : bFx === 'gold' ? '✨' : bFx === 'rainbow' ? '🌈' : '🏠'} SEEP!</div><div class="ib-sub">${esc(name)} cleared the floor · +${impact.points || 50}</div>`
-      : `<div class="ib-title">${bFx === 'fire' ? '🔥' : bFx === 'storm' ? '⚡' : bFx === 'royal' ? '👑' : '💥'} THULLA!</div><div class="ib-sub">${esc(name)} picks up ${cards.length} cards</div>`;
+      ? `<div class="ib-title"><span class="ib-glyph">${bFx === 'garden' ? '❦' : bFx === 'gold' ? '✦' : bFx === 'rainbow' ? '◆' : '♠'}</span> SEEP!</div><div class="ib-sub">${esc(name)} cleared the floor · +${impact.points || 50}</div>`
+      : `<div class="ib-title"><span class="ib-glyph">${bFx === 'fire' ? '✦' : bFx === 'storm' ? '⚡' : bFx === 'royal' ? '♛' : '◆'}</span> THULLA!</div><div class="ib-sub">${esc(name)} picks up ${cards.length} cards</div>`;
     void banner.offsetWidth; // restart slam animation
     banner.classList.add('slam');
   }
@@ -4052,8 +4495,9 @@ const TRICK_UI = {
 };
 function trickText(obj) { return obj[currentLang] || obj.en; }
 function dealerHTML(d) {
-  return `<div class="dealer-char"><div class="d-face">${d.face}</div>` +
-    `<div class="d-body">${d.body}</div><br><span class="d-name">${d.flag || '🎴'} ${esc(trickText(d.name))}</span></div>`;
+  return `<div class="dealer-char"><div class="d-medal">♠` +
+    `<span class="d-flag">${d.flag || '🌍'}</span></div>` +
+    `<span class="d-name">${esc(trickText(d.name))}</span></div>`;
 }
 // v20 lobby hero: premium shuffle, cards only (no dealer in lobby;
 // country dealers stay in the in-game pop-up + Learn demos).
@@ -4294,7 +4738,7 @@ const GAME_RULES = {
   },
 };
 function closeLobbyPanels() {
-  ['modePanel', 'playPanel', 'rulesPanel', 'shopPanel'].forEach((id) => { const el = $(id); if (el) el.classList.add('hidden'); });
+  ['modePanel', 'playPanel', 'rulesPanel', 'shopPanel', 'leaguesPanel'].forEach((id) => { const el = $(id); if (el) el.classList.add('hidden'); });
 }
 function openPlayPanel() {
   closeLobbyPanels();
@@ -4313,6 +4757,8 @@ function renderLobbyV18() {
     const o = V18[el.dataset.v18]; if (o) el.textContent = trickText(o);
   });
   if (!$('rulesPanel').classList.contains('hidden')) openRules(selectedGame);
+  if (typeof renderLeagues === 'function' &&
+      !$('leaguesPanel').classList.contains('hidden')) renderLeagues();
   if (typeof heroTrickIdx !== 'undefined') showHeroTrick();
 }
 // Animated hero: shuffle tricks cycle in the centre (premium gold glow).
@@ -4335,7 +4781,8 @@ heroTimer = setInterval(() => {
   if (!$('modePanel').classList.contains('hidden') ||
       !$('playPanel').classList.contains('hidden') ||
       !$('rulesPanel').classList.contains('hidden') ||
-      !$('shopPanel').classList.contains('hidden')) return;
+      !$('shopPanel').classList.contains('hidden') ||
+      !$('leaguesPanel').classList.contains('hidden')) return;
   heroTrickIdx++; showHeroTrick();
 }, 3000);
 
@@ -4412,7 +4859,7 @@ socket.on('connect', () => {
   if (isReconnect && state && state.code && myName) {
     flashNoticeKey('reconnectedReclaim');
     const reconnectEvent = state.youSpectator ? 'spectateTable' : 'joinTable';
-    socket.emit(reconnectEvent, { code: state.code, name: myName, avatar: myAvatar || undefined, look: myLook }, (res) => {
+    socket.emit(reconnectEvent, { code: state.code, name: myName, avatar: myAvatar || undefined, look: myLook, region: myRegion }, (res) => {
       if (res && res.error) {
         // Seat could not be reclaimed (e.g. server restarted, table gone).
         // Say so plainly and go home instead of showing a frozen game.
@@ -4511,7 +4958,7 @@ function createFriendsTable() {
     name,
     gameType: selectedGame,
     botLevel: botLevelForRank(), // bots auto-scale with host rank
-    avatar: myAvatar || undefined, look: myLook,
+    avatar: myAvatar || undefined, look: myLook, region: myRegion,
     rules: rulesFromHome(),
   }, (res) => { if (res && res.error) setError(res.error); });
   // server broadcast moves us to the waiting lobby (invite code + seats)
@@ -4521,7 +4968,7 @@ function startPractice() {
   closeLobbyPanels();
   socket.emit('createTable', {
     name, gameType: selectedGame, botLevel: botLevelForRank(),
-    avatar: myAvatar || undefined, look: myLook, rules: rulesFromHome(),
+    avatar: myAvatar || undefined, look: myLook, region: myRegion, rules: rulesFromHome(),
   }, (res) => {
     if (res && res.error) return setError(res.error);
     socket.emit('fillBots', { botLevel: botLevelForRank() }, (r2) => {
@@ -4553,7 +5000,7 @@ $('joinBtn').addEventListener('click', () => {
   if (!code) return setError(t('enterCode'));
   if (!socket.connected) return setError(t('notConnected'));
   setError('');
-  socket.emit('joinTable', { code, name, avatar: myAvatar || undefined, look: myLook }, (res) => { if (res && res.error) setError(res.error); });
+  socket.emit('joinTable', { code, name, avatar: myAvatar || undefined, look: myLook, region: myRegion }, (res) => { if (res && res.error) setError(res.error); });
 });
 
 function rulesFromHome() {
@@ -4572,7 +5019,7 @@ $('findMatchBtn').addEventListener('click', () => {
   closeLobbyPanels();
   $('findMatchBtn').disabled = true;
   socket.emit('findMatch', { name, gameType: selectedGame, botLevel: botLevelForRank(),
-    avatar: myAvatar || undefined, look: myLook, rules: rulesFromHome() }, (res) => {
+    avatar: myAvatar || undefined, look: myLook, region: myRegion, rules: rulesFromHome() }, (res) => {
     $('findMatchBtn').disabled = false;
     if (res && res.error) setError(res.error);
   });
@@ -4583,7 +5030,7 @@ $('watchBtn').addEventListener('click', () => {
   if (!code) return setError(t('enterCode'));
   if (!socket.connected) return setError(t('notConnected'));
   setError('');
-  socket.emit('spectateTable', { code, name, avatar: myAvatar || undefined, look: myLook }, (res) => {
+  socket.emit('spectateTable', { code, name, avatar: myAvatar || undefined, look: myLook, region: myRegion }, (res) => {
     if (res && res.error) setError(res.error);
   });
 });
@@ -4606,11 +5053,11 @@ function refreshPublicTables() {
     $('publicList').querySelectorAll('[data-pub-join]').forEach((b) => b.addEventListener('click', () => {
       const name = currentName();
       if (!name) return setError(t('enterNameFirst'));
-      socket.emit('joinTable', { code: b.dataset.pubJoin, name, avatar: myAvatar || undefined, look: myLook },
+      socket.emit('joinTable', { code: b.dataset.pubJoin, name, avatar: myAvatar || undefined, look: myLook, region: myRegion },
         (r) => { if (r && r.error) { setError(r.error); refreshPublicTables(); } });
     }));
     $('publicList').querySelectorAll('[data-pub-watch]').forEach((b) => b.addEventListener('click', () => {
-      socket.emit('spectateTable', { code: b.dataset.pubWatch, name: currentName() || 'Watcher', avatar: myAvatar || undefined, look: myLook },
+      socket.emit('spectateTable', { code: b.dataset.pubWatch, name: currentName() || 'Watcher', avatar: myAvatar || undefined, look: myLook, region: myRegion },
         (r) => { if (r && r.error) setError(r.error); });
     }));
   });
@@ -4621,7 +5068,7 @@ socket.on('connect', () => setTimeout(refreshPublicTables, 300));
 $('rejoinBtn').addEventListener('click', () => {
   const name = currentName();
   if (!name) return setError(t('enterNameSame'));
-  socket.emit('joinTable', { code: lastCode, name, avatar: myAvatar || undefined, look: myLook }, (res) => { if (res && res.error) setError(res.error); });
+  socket.emit('joinTable', { code: lastCode, name, avatar: myAvatar || undefined, look: myLook, region: myRegion }, (res) => { if (res && res.error) setError(res.error); });
 });
 
 $('copyLinkBtn').addEventListener('click', async () => {
@@ -4786,6 +5233,7 @@ function renderLobby() {
     if (!s.connected && !s.isBot) badges += `<span class="badge off" title="Offline">📴</span>`;
     if (i === state.you) badges += `<span class="badge">${esc(t('youBadge'))}</span>` +
       `<span class="badge rank">${rankInfo(myRank.points).tier.icon} ${myRank.points}</span>`;
+    if (s.region) badges += regionBadge(s.region);
     return `<div class="lobby-seat"><div class="avatar">${avatarHTML(s)}</div><div class="nm">${esc(displayName(s.name))}</div><div>${badges}</div><div class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</div></div>`;
   }).join('');
 }
@@ -5022,7 +5470,7 @@ function renderGame() {
   $('appTitle').textContent = GAME_NAMES[state.gameType||'court'];
   if (state.gameType === 'bhabhi') {
     $('topbar').innerHTML =
-      `<span class="pill">😅 ×${(state.bhabhiCount||[])[you]||0}</span>` +
+      `<span class="pill">♠ ×${(state.bhabhiCount||[])[you]||0}</span>` +
       `<span class="pill">✅ ${(state.safeSeats||[]).length}/3</span>` +
       `<span class="pill">#${state.handNumber}</span>`;
   } else if (state.gameType === 'seep') {
@@ -5088,16 +5536,20 @@ function renderGame() {
   const posClass = ['pos-bottom', 'pos-left', 'pos-top', 'pos-right'];
   const tcClass = ['tc-bottom', 'tc-left', 'tc-top', 'tc-right'];
   // Big Rang suit emblem in the centre of the table, behind played cards.
+  const emblemHTML = (suitSym, label, cls) =>
+    `<div class="rang-emblem ${cls}"><div class="emblem-ring">` +
+    `<div class="emblem-crown">♛</div><div class="emblem-suit">${suitSym}</div>` +
+    `<div class="emblem-label">${esc(label)}</div></div></div>`;
   let html = state.gameType==='bhabhi'
-    ? `<div class="rang-emblem"><div class="emblem-suit">😅</div></div>`
+    ? emblemHTML('♠', 'THULLA', 'bhabhi')
     : state.gameType==='seep'
     ? '' /* floor cards fill the centre — no emblem */
     : state.trumpSuit
-    ? `<div class="rang-emblem${isRed(state.trumpSuit) ? ' red' : ''}"><div class="emblem-suit">${SUIT_SYM[state.trumpSuit]}</div>` +
-`</div>` +
+    ? emblemHTML(SUIT_SYM[state.trumpSuit],
+        'RANG · ' + suitName(state.trumpSuit), isRed(state.trumpSuit) ? 'red' : '') +
       ['tl','tr','bl','br'].map((c) =>
         `<div class="rang-corner ${c}${isRed(state.trumpSuit) ? ' red' : ''}"><span class="rc-suit">${SUIT_SYM[state.trumpSuit]}</span>${esc(suitName(state.trumpSuit))}</div>`).join('')
-    : `<div class="rang-emblem none"><div class="emblem-suit">♠</div></div>`;
+    : emblemHTML('♠', 'RANG', 'none');
   for (let seat = 0; seat < 4; seat++) {
     const s = state.seats[seat];
     if (!s) continue;
@@ -5109,9 +5561,10 @@ function renderGame() {
     if (!s.connected && !s.isBot) badges += `<span class="badge off">${esc(t('offlineBadge'))}</span>`;
     if (voiceSeats.includes(seat)) badges += '<span class="badge">🎤</span>';
     if (!spectator && seat === you) badges += `<span class="badge rank">${rankInfo(myRank.points).tier.icon} ${myRank.points}</span>`;
+    if (s.region) badges += regionBadge(s.region);
     const tricks = state.tricksWonBySeat ? state.tricksWonBySeat[seat] : 0;
     const countLabel = state.gameType==='bhabhi'
-      ? ((state.safeSeats||[]).includes(seat) ? '✅' : '😅×'+((state.bhabhiCount||[])[seat]||0))
+      ? ((state.safeSeats||[]).includes(seat) ? '✅' : '♠×'+((state.bhabhiCount||[])[seat]||0))
       : state.gameType==='seep'
       ? ('🏠'+(state.capturedCounts?state.capturedCounts[seat%2]:0))
       : ('🏆 '+tricks);
@@ -5567,8 +6020,8 @@ function renderResultOverlay() {
   if (state.gameType==='bhabhi' || state.gameType==='seep') {
     const isHost2 = state.you === state.hostSeat;
     if (state.gameType==='bhabhi') {
-      $('resultTitle').textContent = r.bhabhiSeat===state.you ? '😅 You are Bhabhi!' : '😅 '+seatName(r.bhabhiSeat)+' is Bhabhi!';
-      $('resultBody').innerHTML = `<p style="text-align:center;font-size:19px">${state.seats.map((s,i)=>esc(seatName(i))+': 😅×'+((r.bhabhiCount||[])[i]||0)).join('<br>')}</p>` + rankResultHTML(state);
+      $('resultTitle').textContent = r.bhabhiSeat===state.you ? '♠ You are Bhabhi!' : '♠ '+seatName(r.bhabhiSeat)+' is Bhabhi!';
+      $('resultBody').innerHTML = `<p style="text-align:center;font-size:19px">${state.seats.map((s,i)=>esc(seatName(i))+': ♠×'+((r.bhabhiCount||[])[i]||0)).join('<br>')}</p>` + rankResultHTML(state);
       $('nextHandBtn').textContent = 'Next round';
     } else {
       const weWon2 = r.winnerTeam===myTeam;
