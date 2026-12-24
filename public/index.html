@@ -1194,24 +1194,13 @@
   #seepHint{font-size:18px;min-height:24px}
   .seep-btn small{font-size:13px}
   .btnrow button{padding:6px 10px;font-size:14px}
-  /* Rotate prompt — game is LANDSCAPE ONLY (Dec 23 v11 feedback):
-     portrait in-game shows this with NO dismiss / no upright play.
-     Home + lobby stay usable upright; only the table forces sideways. */
-  #rotatePrompt{display:none}
-  @media (orientation:portrait) and (max-width:900px){
-    body.in-game #rotatePrompt{
-      display:flex;position:fixed;inset:0;z-index:200;flex-direction:column;
-      align-items:center;justify-content:center;gap:14px;text-align:center;
-      background:rgba(2,10,20,.97);color:#fff;padding:24px}
-    #rotatePrompt .rp-icon{font-size:96px;animation:rpTurn 1.6s ease-in-out infinite}
-    #rotatePrompt .rp-big{font-size:36px;font-weight:900;line-height:1.15}
-    #rotatePrompt .rp-sub{font-size:22px;color:#fde68a;font-weight:800}
-  }
-  @keyframes rpTurn{0%,25%{transform:rotate(0)}65%,100%{transform:rotate(90deg)}}
+  /* v13: NO rotate prompt. Portrait in-game the game itself turns
+     sideways (see rotated-portrait block after the landscape block),
+     so rotation lock / in-app browsers can't dead-end the player. */
   /* Landscape v11: table DOMINATES. Score + turn float over the felt
      corners instead of stacking above it; buttons + hand are one
      compact strip below, so the felt gets nearly the whole screen. */
-  @media (orientation:landscape) and (max-height:700px){
+  @media (orientation:landscape) and (max-height:700px), (orientation:portrait) and (max-width:900px){
     body.in-game main{max-width:none;width:100%;padding:0}
     body.in-game header{position:absolute;right:4px;top:2px;z-index:80;padding:0}
     #screen-game{position:relative;height:100dvh;min-height:100dvh;overflow:hidden}
@@ -1289,9 +1278,30 @@
     #screen-game .btnrow button{width:auto;padding:5px 10px;font-size:13px;
       background:rgba(0,0,0,.45)}
   }
+  /* v13 rotated portrait: the whole app turns 90deg in-game, so the
+     table runs sideways even with rotation lock on. Player turns the
+     phone physically and sees the landscape table. Lobby stays upright.
+     Local width = viewport height, local height = viewport width;
+     dvh-based heights from the landscape block are re-based to dvw. */
+  @media (orientation:portrait) and (max-width:900px){
+    body.in-game{overflow:hidden;height:100dvh}
+    body.in-game #appRoot{
+      position:fixed;left:50%;top:50%;
+      width:100dvh;height:100dvw;
+      transform:translate(-50%,-50%) rotate(90deg);
+      transform-origin:center;overflow:hidden}
+    body.in-game main{height:100%}
+    body.in-game #screen-game{height:100%;min-height:0}
+    body.in-game #chatSheet{height:62dvw;max-height:none}
+    body.in-game #voiceSheet{max-height:78dvw}
+    body.in-game #settingsSheet{max-height:92dvw}
+    body.in-game .overlay .panel{max-height:92dvw}
+    body.in-game #playerMenu{bottom:126px}
+  }
 </style>
 </head>
 <body>
+<div id="appRoot">
 <header>
   <h1 id="appTitle">♠ Court Piece — Rang</h1>
   <span class="head-right">
@@ -1300,12 +1310,6 @@
   </span>
 </header>
 <main>
-<div id="rotatePrompt" role="dialog" aria-label="Turn phone sideways">
-  <div class="rp-icon">📱</div>
-  <div class="rp-big">Turn phone sideways</div>
-  <div class="rp-sub">ਫ਼ੋਨ ਪਾਸੇ ਕਰੋ · फ़ोन घुमाओ</div>
-</div>
-
   <!-- HOME -->
   <section id="screen-home">
     <div class="ml-stage" id="mlStage">
@@ -1582,6 +1586,7 @@
     <button class="btn-gold" id="closeHistoryBtn" data-i18n="close">Close</button>
   </div>
 </div>
+</div><!-- /#appRoot -->
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
@@ -3072,7 +3077,7 @@ function showImpact(impact) {
     if (old) old.remove();
     const flash = document.createElement('div');
     flash.id = 'impactFlash'; flash.className = kind;
-    document.body.appendChild(flash);
+    ($('appRoot') || document.body).appendChild(flash);
     requestAnimationFrame(() => flash.classList.add('go'));
     setTimeout(() => flash.remove(), 800);
   }
@@ -3119,23 +3124,31 @@ function showImpact(impact) {
     // Cards fly centre -> picker seat (after render, so seat exists).
     const seatEl = document.querySelector(`.seatbox[data-seat="${picker}"] .avatar`);
     const wrapRect = wrap ? wrap.getBoundingClientRect() : null;
+    // v13: in rotated portrait, screen axes are swapped vs local axes.
+    const rotated = !!(window.matchMedia &&
+      window.matchMedia('(orientation:portrait) and (max-width:900px)').matches);
+    const localW = wrapRect ? (rotated ? wrapRect.height : wrapRect.width) : 0;
+    const localH = wrapRect ? (rotated ? wrapRect.width : wrapRect.height) : 0;
+    const toLocal = (px, py) => rotated
+      ? [py - wrapRect.top, localH - (px - wrapRect.left)]
+      : [px - wrapRect.left, py - wrapRect.top];
     if (seatEl && wrapRect) {
       // Rings burst from the picker seat as the cards land.
       const sr = seatEl.getBoundingClientRect();
+      const [ringX, ringY] = toLocal(sr.left + sr.width / 2, sr.top + sr.height / 2);
       [420, 600].forEach((delay) => {
         const sring = document.createElement('div');
         sring.className = 'impact-ring at-seat' + (kind === 'seep' ? ' seep' : '');
-        sring.style.left = (sr.left + sr.width / 2 - wrapRect.left) + 'px';
-        sring.style.top = (sr.top + sr.height / 2 - wrapRect.top) + 'px';
+        sring.style.left = ringX + 'px';
+        sring.style.top = ringY + 'px';
         sring.style.animationDelay = delay + 'ms';
         layer.appendChild(sring); setTimeout(() => sring.remove(), 1050 + delay);
       });
     }
     if (seatEl && wrapRect && cards.length) {
       const r = seatEl.getBoundingClientRect();
-      const tx = r.left + r.width / 2 - wrapRect.left;
-      const ty = r.top + r.height / 2 - wrapRect.top;
-      const cx = wrapRect.width / 2, cy = wrapRect.height / 2;
+      const [tx, ty] = toLocal(r.left + r.width / 2, r.top + r.height / 2);
+      const cx = localW / 2, cy = localH / 2;
       cards.slice(0, 8).forEach((card, i) => {
         const el = document.createElement('div');
         el.className = 'impact-fly-card';
@@ -4007,6 +4020,13 @@ function renderGame() {
       if (e.pointerId !== activePointerId) return;
       dx = e.clientX - startX;
       dy = e.clientY - startY;
+      // v13 rotated portrait: game-right is screen-down, game-down is
+      // screen-left, so swap/flip the drag deltas into local axes.
+      if (window.matchMedia &&
+          window.matchMedia('(orientation:portrait) and (max-width:900px)').matches &&
+          document.body.classList.contains('in-game')) {
+        const sx = dx; dx = dy; dy = -sx;
+      }
       // Keep a sideways drag inside the fan: the card can travel at most
       // to the first/last slot, never stranded past the edge of the hand.
       if (mode === 'reorder' || (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy))) {
