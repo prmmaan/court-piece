@@ -1460,6 +1460,75 @@
     body.on-lobby main{overflow-y:auto;max-width:640px;margin:0 auto}
     body.on-lobby header h1{display:none}
   }
+
+  /* ===== v17: dealer character + shuffle tricks + Learn ===== */
+  #shuffleShow{position:absolute;inset:0;z-index:36;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;
+    background:radial-gradient(ellipse at center,rgba(0,0,0,.18),rgba(0,0,0,.52) 78%)}
+  #shuffleShow.hidden{display:none}
+  #shuffleShow .dealer-wrap{display:flex;align-items:flex-end;gap:6px;animation:dealerPop .55s cubic-bezier(.2,1.6,.4,1) both}
+  #shuffleShow.leaving .dealer-wrap{animation:dealerOut .4s ease-in both}
+  @keyframes dealerPop{0%{transform:translateY(90px) scale(.4);opacity:0}
+    60%{transform:translateY(-14px) scale(1.08);opacity:1}100%{transform:none;opacity:1}}
+  @keyframes dealerOut{to{transform:translateY(80px) scale(.5);opacity:0}}
+  .dealer-char{text-align:center;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
+  .dealer-char .d-face{font-size:74px;line-height:1;animation:dealerBob .5s ease-in-out infinite alternate}
+  .dealer-char .d-body{font-size:40px;line-height:.9;margin-top:-16px}
+  .dealer-char .d-name{display:inline-block;margin-top:2px;background:rgba(0,0,0,.72);
+    border:1.5px solid rgba(245,197,66,.85);color:#fff8dc;border-radius:999px;
+    padding:2px 12px;font-size:14px;font-weight:900;white-space:nowrap}
+  @keyframes dealerBob{from{transform:rotate(-4deg) translateY(0)}to{transform:rotate(4deg) translateY(-5px)}}
+  /* dealer stands at a different side each hand */
+  #shuffleShow.side-0{justify-content:flex-end;padding-bottom:6%}
+  #shuffleShow.side-2{justify-content:flex-start;padding-top:4%}
+  #shuffleShow.side-1{align-items:flex-start;padding-left:4%}
+  #shuffleShow.side-3{align-items:flex-end;padding-right:4%}
+  .trick-stage{position:relative;width:300px;height:150px;flex:0 0 auto}
+  .trick-card{position:absolute;left:50%;top:50%;width:52px;height:76px;margin:-38px 0 0 -26px;
+    border-radius:7px;border:2px solid #e8dcc3;box-shadow:0 4px 10px rgba(0,0,0,.5);
+    background:repeating-linear-gradient(45deg,#7a1f2b 0 5px,#5d1620 5px 10px);
+    animation:trickMove 1.9s ease-in-out var(--d,0ms) both;will-change:transform}
+  .trick-card::after{content:"♠";position:absolute;inset:0;display:flex;align-items:center;
+    justify-content:center;color:rgba(245,197,66,.9);font-size:26px}
+  .trick-stage.loop .trick-card{animation-iteration-count:infinite;animation-direction:alternate}
+  @keyframes trickMove{
+    0%{transform:translate(var(--sx),var(--sy)) rotate(var(--sr))}
+    55%{transform:translate(var(--mx),var(--my)) rotate(var(--mr)) scale(1.06)}
+    100%{transform:translate(var(--tx),var(--ty)) rotate(var(--tr))}}
+  .trick-label{margin-top:2px;background:rgba(0,0,0,.72);border:1.5px solid rgba(245,197,66,.85);
+    color:#fff8dc;border-radius:999px;padding:4px 18px;font-size:19px;font-weight:900;text-align:center}
+  .trick-skip{margin-top:5px;color:#fff;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000}
+  .deal-fly2{position:absolute;left:50%;top:50%;z-index:37;width:36px;height:50px;margin:-25px 0 0 -18px;
+    border-radius:5px;border:2px solid #e8dcc3;pointer-events:none;
+    background:repeating-linear-gradient(45deg,#7a1f2b 0 5px,#5d1620 5px 10px);
+    box-shadow:0 4px 10px rgba(0,0,0,.5);animation:dealFly2 .65s ease-out both}
+  @keyframes dealFly2{0%{transform:translate(0,0) rotate(0);opacity:1}
+    100%{transform:translate(var(--fx),var(--fy)) rotate(var(--fr));opacity:.15}}
+  /* Learn sheet */
+  #learnSheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:88;
+    width:min(640px,98%);max-height:96%;overflow-y:auto;background:var(--sheet);
+    border:2px solid rgba(245,197,66,.65);border-bottom:none;border-radius:20px 20px 0 0;
+    padding:12px 14px 16px;box-shadow:0 -14px 44px rgba(0,0,0,.65);text-align:center}
+  #learnSheet.hidden{display:none}
+  #learnSheet .learn-head{display:flex;align-items:center;justify-content:space-between}
+  #learnSheet h2{margin:0;color:var(--gold);font-size:23px}
+  #learnClose{width:46px;height:46px;margin:0;border-radius:50%;font-size:19px;font-weight:900;
+    color:#231a00;background:var(--gold)}
+  #learnStageWrap{display:flex;align-items:flex-end;justify-content:center;gap:4px;margin-top:2px}
+  #learnStageWrap .dealer-char .d-face{font-size:58px}
+  #learnTitle{font-size:24px;font-weight:900;color:#fff8dc;margin-top:2px}
+  #learnHow{font-size:16.5px;color:var(--cream);min-height:44px;padding:2px 8px}
+  .learn-nav{display:flex;gap:8px;align-items:center}
+  .learn-nav button{flex:1;width:auto;margin:0;min-height:54px;font-size:19px;font-weight:900;border-radius:14px}
+  .learn-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:9px}
+  .learn-chips button{width:auto;margin:0;min-height:44px;padding:6px 13px;font-size:15px;font-weight:800;
+    border-radius:999px;background:rgba(255,255,255,.08);color:var(--cream);
+    border:1.5px solid rgba(255,255,255,.3)}
+  .learn-chips button.sel{background:var(--gold);color:#231a00;border-color:var(--gold)}
+  @media (prefers-reduced-motion: reduce){
+    .trick-card,#shuffleShow .dealer-wrap,.dealer-char .d-face,.deal-fly2{animation:none}
+    #shuffleShow{transition:opacity .3s}
+  }
 </style>
 </head>
 <body>
@@ -1512,6 +1581,7 @@
           <button type="button" data-open-sheet="nameBox" title="Name · ਨਾਮ · नाम" aria-label="Name">👤</button>
           <button type="button" data-open-sheet="joinCard" title="Join · ਜੁੜੋ · जुड़ें" aria-label="Join table">🔑</button>
           <button type="button" data-open-sheet="publicCard" title="Public tables" aria-label="Public tables">🌍</button>
+          <button type="button" id="learnBtn" title="Learn tricks · ਸਿੱਖੋ · सीखें" aria-label="Learn card tricks">🪄</button>
           <button type="button" id="homeSettingsBtn" aria-label="Settings">⚙️</button>
         </div>
       </div>
@@ -1637,6 +1707,7 @@
       <div id="giftLayer"></div>
       <div id="trickWinBanner" class="hidden" aria-live="polite"></div>
       <div id="impactBanner" class="hidden" aria-live="assertive"></div>
+      <div id="shuffleShow" class="hidden" role="button" aria-label="Skip shuffle"></div>
     </div>
 
     <div id="commentaryLine" aria-live="polite"></div>
@@ -1726,6 +1797,21 @@
     </div>
   </section>
 </main>
+
+<!-- Learn card tricks: same dealer demos each trick -->
+<div id="learnSheet" class="hidden" role="dialog" aria-label="Learn card tricks">
+  <div class="learn-head"><h2 id="learnHead">🪄 Learn tricks</h2>
+    <button type="button" id="learnClose" aria-label="Close">✕</button></div>
+  <div id="learnStageWrap"></div>
+  <div id="learnTitle"></div>
+  <div id="learnHow"></div>
+  <div class="learn-nav">
+    <button type="button" class="btn-ghost" id="learnPrev">⬅</button>
+    <button type="button" class="btn-gold" id="learnReplay">↻</button>
+    <button type="button" class="btn-ghost" id="learnNext">➡</button>
+  </div>
+  <div class="learn-chips" id="learnChips"></div>
+</div>
 
 <!-- Settings sheet (per-player look — saved on this device only) -->
 <div id="settingsSheet" class="hidden">
@@ -2610,6 +2696,7 @@ function setLanguage(lang) {
   if (playerMenuSeat != null && state && state.seats[playerMenuSeat]) {
     $('playerMenuName').textContent = displayName(state.seats[playerMenuSeat].name);
   }
+  if (typeof renderLearn === 'function' && !$('learnSheet').classList.contains('hidden')) renderLearn(false);
   if (state) render();
 }
 document.querySelectorAll('.lang-btn').forEach((b) =>
@@ -3509,6 +3596,175 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+
+// ===== v17: dealer character + shuffle tricks + Learn =====
+// A dealer guy (not a player) pops in at a rotating side of the table
+// each hand, does a shuffle trick, deals cards flying to the 4 seats,
+// pops out. Pure client overlay: server state/timers untouched, tap skips.
+const DEALERS = [
+  { face: '🧔🏽', body: '🤵🏽', name: { en: 'Dealer Raju', pa: 'ਡੀਲਰ ਰਾਜੂ', hi: 'डीलर राजू' } },
+  { face: '👳🏽', body: '🧥', name: { en: 'Dealer Baldev', pa: 'ਡੀਲਰ ਬਲਦੇਵ', hi: 'डीलर बलदेव' } },
+  { face: '🧑🏽', body: '🎩', name: { en: 'Dealer Sunny', pa: 'ਡੀਲਰ ਸੰਨੀ', hi: 'डीलर सनी' } },
+  { face: '👨🏽', body: '🕶️', name: { en: 'Dealer Vikram', pa: 'ਡੀਲਰ ਵਿਕਰਮ', hi: 'डीलर विक्रम' } },
+];
+const TRICKS = [
+  { id: 'riffle', icon: '🎴',
+    name: { en: 'Riffle Shuffle', pa: 'ਰਿਫ਼ਲ ਸ਼ਫ਼ਲ', hi: 'रिफ़ल शफ़ल' },
+    how: { en: 'Split the deck in two. Thumbs let cards fall together, mixing.',
+           pa: 'ਗੱਡੀ ਦੋ ਹਿੱਸਿਆਂ ਵਿੱਚ ਵੰਡੋ। ਅੰਗੂਠਿਆਂ ਨਾਲ ਪੱਤੇ ਇਕੱਠੇ ਡਿੱਗਣ ਦਿਓ।',
+           hi: 'गड्डी दो हिस्सों में बाँटें। अंगूठों से पत्ते साथ गिरने दें।' } },
+  { id: 'bridge', icon: '🌈',
+    name: { en: 'Bridge', pa: 'ਬ੍ਰਿਜ', hi: 'ब्रिज' },
+    how: { en: 'After riffle, bend the cards up and let them cascade flat.',
+           pa: 'ਰਿਫ਼ਲ ਤੋਂ ਬਾਅਦ ਪੱਤੇ ਮੋੜੋ, ਫਿਰ ਝਰਨੇ ਵਾਂਗ ਸਿੱਧੇ ਡਿੱਗਣ ਦਿਓ।',
+           hi: 'रिफ़ल के बाद पत्ते मोड़ें, फिर झरने जैसे सीधे गिरने दें।' } },
+  { id: 'fan', icon: '🪭',
+    name: { en: 'Fan Spread', pa: 'ਪੱਖਾ ਫੈਲਾਅ', hi: 'पंखा फैलाव' },
+    how: { en: 'Hold one end, sweep your thumb — cards open like a fan.',
+           pa: 'ਇੱਕ ਸਿਰਾ ਫੜੋ, ਅੰਗੂਠਾ ਘੁਮਾਓ — ਪੱਤੇ ਪੱਖੇ ਵਾਂਗ ਖੁੱਲ੍ਹਦੇ ਹਨ।',
+           hi: 'एक सिरा पकड़ें, अंगूठा घुमाएँ — पत्ते पंखे जैसे खुलते हैं।' } },
+  { id: 'spring', icon: '🌀',
+    name: { en: 'Card Spring', pa: 'ਕਾਰਡ ਸਪ੍ਰਿੰਗ', hi: 'कार्ड स्प्रिंग' },
+    how: { en: 'Bend the deck and ease pressure — cards fly hand to hand.',
+           pa: 'ਗੱਡੀ ਮੋੜੋ, ਦਬਾਅ ਢਿੱਲਾ ਕਰੋ — ਪੱਤੇ ਹੱਥੋਂ ਹੱਥ ਉੱਡਦੇ ਹਨ।',
+           hi: 'गड्डी मोड़ें, दबाव ढीला करें — पत्ते हाथ से हाथ उड़ते हैं।' } },
+  { id: 'cut', icon: '✂️',
+    name: { en: 'Cut', pa: 'ਕੱਟ', hi: 'कट' },
+    how: { en: 'Lift the top half, set it down, stack the rest on top.',
+           pa: 'ਉੱਪਰਲਾ ਅੱਧ ਚੁੱਕੋ, ਰੱਖੋ, ਬਾਕੀ ਉਸ ਉੱਤੇ ਰੱਖ ਦਿਓ।',
+           hi: 'ऊपर का आधा उठाएँ, रखें, बाकी उस पर रख दें।' } },
+  { id: 'overhand', icon: '🙌',
+    name: { en: 'Overhand Jiggle', pa: 'ਹੱਥੋਂ-ਹੱਥ ਜਿਗਲ', hi: 'हाथों-हाथ जिगल' },
+    how: { en: 'Pull small packets from one hand into the other, again and again.',
+           pa: 'ਇੱਕ ਹੱਥੋਂ ਛੋਟੇ-ਛੋਟੇ ਪੈਕਟ ਦੂਜੇ ਹੱਥ ਵਿੱਚ ਪਾਓ, ਵਾਰ-ਵਾਰ।',
+           hi: 'एक हाथ से छोटे पैकेट दूसरे हाथ में डालें, बार-बार।' } },
+];
+const TRICK_UI = {
+  learn: { en: '🪄 Learn tricks', pa: '🪄 ਟ੍ਰਿਕ ਸਿੱਖੋ', hi: '🪄 ट्रिक सीखें' },
+  replay: { en: '↻ Again', pa: '↻ ਫਿਰ', hi: '↻ फिर' },
+  skip: { en: 'Tap to skip', pa: 'ਛੱਡਣ ਲਈ ਟੈਪ ਕਰੋ', hi: 'छोड़ने के लिए टैप करें' },
+  dealing: { en: 'Dealing…', pa: 'ਵੰਡ ਰਿਹਾ ਹੈ…', hi: 'बाँट रहा है…' },
+};
+function trickText(obj) { return obj[currentLang] || obj.en; }
+function dealerHTML(d) {
+  return `<div class="dealer-char"><div class="d-face">${d.face}</div>` +
+    `<div class="d-body">${d.body}</div><br><span class="d-name">🎴 ${esc(trickText(d.name))}</span></div>`;
+}
+// Card positions per trick: start -> mid -> end (px from stage centre).
+function trickCardVars(id, i, n) {
+  const c = i - (n - 1) / 2;
+  switch (id) {
+    case 'riffle': { const side = i % 2 ? 1 : -1;
+      return { sx: side * 78, sy: 14, sr: side * 10, mx: c * 5, my: (i % 2 ? -14 : 8), mr: side * 4,
+               tx: c * 1.6, ty: 0, tr: c * .8, d: i * 55 }; }
+    case 'bridge':
+      return { sx: c * 7, sy: -34 + Math.abs(c) * 5, sr: c * 5, mx: c * 4, my: 26, mr: c * 2,
+               tx: c * 1.6, ty: 6, tr: c * .6, d: i * 45 };
+    case 'fan':
+      return { sx: 0, sy: 22, sr: 0, mx: c * 13, my: -6 - (8 - Math.abs(c)) * 2, mr: c * 8,
+               tx: c * 14, ty: -2 - (8 - Math.abs(c)) * 2, tr: c * 8.5, d: i * 40 };
+    case 'spring':
+      return { sx: -96, sy: 26, sr: -16, mx: c * 4, my: -58, mr: c * 3,
+               tx: 96, ty: 26, tr: 16, d: i * 65 };
+    case 'cut': { const top = i >= n / 2;
+      return { sx: 0, sy: 8, sr: 0, mx: top ? 86 : -52, my: top ? -26 : 16, mr: top ? 8 : -5,
+               tx: 0, ty: top ? 12 : 2, tr: c * .5, d: top ? 250 : 60 }; }
+    default: { const pkt = Math.floor(i / 4); // overhand packets
+      return { sx: 82, sy: -22 + pkt * 4, sr: 12, mx: 6, my: -44, mr: -8,
+               tx: -72 + (i % 4) * 3, ty: 24 - pkt * 3, tr: -6, d: pkt * 340 + (i % 4) * 35 }; }
+  }
+}
+function buildTrickStage(trick, loop) {
+  const n = 16; let cards = '';
+  for (let i = 0; i < n; i++) {
+    const v = trickCardVars(trick.id, i, n);
+    cards += `<div class="trick-card" style="z-index:${i};--d:${v.d}ms;` +
+      `--sx:${v.sx}px;--sy:${v.sy}px;--sr:${v.sr}deg;--mx:${v.mx}px;--my:${v.my}px;--mr:${v.mr}deg;` +
+      `--tx:${v.tx}px;--ty:${v.ty}px;--tr:${v.tr}deg"></div>`;
+  }
+  return `<div class="trick-stage${loop ? ' loop' : ''}" aria-hidden="true">${cards}</div>`;
+}
+let shuffleTimer = null, shuffleDealTimers = [];
+function hideShuffleShow() {
+  clearTimeout(shuffleTimer); shuffleTimer = null;
+  shuffleDealTimers.forEach(clearTimeout); shuffleDealTimers = [];
+  const el = $('shuffleShow');
+  if (el) { el.classList.add('hidden'); el.classList.remove('leaving'); el.innerHTML = ''; }
+}
+function showShuffleShow(handNumber) {
+  const el = $('shuffleShow'); if (!el) return;
+  const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // Rotate trick + dealer look each hand; dealer side rotates around table.
+  let idx = parseInt(localStorage.getItem('cp_trickIdx') || '0', 10) || 0;
+  const trick = TRICKS[idx % TRICKS.length];
+  const dealer = DEALERS[idx % DEALERS.length];
+  localStorage.setItem('cp_trickIdx', String(idx + 1));
+  const side = ((handNumber || 1) - 1) % 4; // 0 bottom 1 left 2 top 3 right
+  el.className = 'side-' + side;
+  el.innerHTML = `<div class="dealer-wrap">${dealerHTML(dealer)}${buildTrickStage(trick, false)}</div>` +
+    `<div class="trick-label">${trick.icon} ${esc(trickText(trick.name))}</div>` +
+    `<div class="trick-skip">👆 ${esc(trickText(TRICK_UI.skip))}</div>`;
+  if (!reduced && typeof playCardSound === 'function') {
+    [0, 550, 1100].forEach((ms) => shuffleDealTimers.push(setTimeout(() => playCardSound(false), ms)));
+  }
+  // Then dealer deals: cards fly to the 4 seats, dealer pops out.
+  const dealAt = reduced ? 450 : 1750;
+  shuffleDealTimers.push(setTimeout(() => {
+    const label = el.querySelector('.trick-label');
+    if (label) label.textContent = '🎴 ' + trickText(TRICK_UI.dealing);
+    const wrap = $('tableWrap');
+    if (wrap && !reduced) {
+      const spots = [[0, 150, 6], [-190, 0, -12], [0, -170, -6], [190, 0, 12]];
+      for (let k = 0; k < 8; k++) {
+        shuffleDealTimers.push(setTimeout(() => {
+          const f = document.createElement('div'); f.className = 'deal-fly2';
+          const sp = spots[k % 4];
+          f.style.setProperty('--fx', sp[0] + 'px'); f.style.setProperty('--fy', sp[1] + 'px');
+          f.style.setProperty('--fr', sp[2] + 'deg');
+          wrap.appendChild(f); setTimeout(() => f.remove(), 700);
+          if (typeof playCardSound === 'function') playCardSound(false);
+        }, k * 85));
+      }
+    }
+  }, dealAt));
+  shuffleTimer = setTimeout(() => {
+    el.classList.add('leaving');
+    shuffleTimer = setTimeout(hideShuffleShow, reduced ? 60 : 400);
+  }, reduced ? 800 : 2550);
+}
+$('shuffleShow').addEventListener('click', hideShuffleShow);
+// Fire once per new hand (all 3 games), never on join/rejoin mid-hand.
+function maybeShuffleShow(prev, cur) {
+  if (!prev || !cur || prev.code !== cur.code || cur.status === 'lobby') return;
+  if (!['dealing', 'trump', 'bid', 'playing'].includes(cur.status)) return;
+  const newHand = (cur.handNumber || 0) > (prev.handNumber || 0) ||
+    (cur.matchNumber || 1) > (prev.matchNumber || 1);
+  if (newHand) showShuffleShow(cur.handNumber || 1);
+}
+// Learn panel: same dealer demos each trick, tap chip / prev / next / replay.
+let learnIdx = 0;
+function renderLearn(restart) {
+  const trick = TRICKS[learnIdx % TRICKS.length];
+  const dealer = DEALERS[learnIdx % DEALERS.length];
+  $('learnHead').textContent = trickText(TRICK_UI.learn);
+  $('learnReplay').textContent = trickText(TRICK_UI.replay);
+  $('learnStageWrap').innerHTML = dealerHTML(dealer) + buildTrickStage(trick, true);
+  $('learnTitle').textContent = trick.icon + ' ' + trickText(trick.name) +
+    '  ' + (learnIdx + 1) + '/' + TRICKS.length;
+  $('learnHow').textContent = trickText(trick.how);
+  $('learnChips').innerHTML = TRICKS.map((tr, i) =>
+    `<button type="button" data-learn="${i}" class="${i === learnIdx ? 'sel' : ''}">${tr.icon} ${esc(trickText(tr.name))}</button>`).join('');
+  $('learnChips').querySelectorAll('[data-learn]').forEach((b) =>
+    b.addEventListener('click', () => { learnIdx = parseInt(b.dataset.learn, 10); renderLearn(true); }));
+}
+$('learnBtn').addEventListener('click', () => {
+  closeHomeSheet(); $('learnSheet').classList.remove('hidden'); renderLearn(true);
+});
+$('learnClose').addEventListener('click', () => $('learnSheet').classList.add('hidden'));
+$('learnPrev').addEventListener('click', () => { learnIdx = (learnIdx + TRICKS.length - 1) % TRICKS.length; renderLearn(true); });
+$('learnNext').addEventListener('click', () => { learnIdx = (learnIdx + 1) % TRICKS.length; renderLearn(true); });
+$('learnReplay').addEventListener('click', () => renderLearn(true));
+
 // v16: secondary home stuff lives in a bottom sheet over the lobby.
 function openHomeSheet(targetId) {
   const sheet = $('homeSheet'); if (!sheet) return;
@@ -3662,6 +3918,7 @@ socket.on('state', (s) => {
     lastImpactSeq = s.impact.seq;
   }
   render();
+  maybeShuffleShow(prevState, s);
   if (pendingImpact) showImpact(pendingImpact);
 });
 
@@ -3792,6 +4049,7 @@ function leaveTable() {
   lastCode = '';
   $('rejoinBox').style.display = 'none';
   $('resultOverlay').classList.add('hidden');
+  hideShuffleShow();
   show('screen-home');
 }
 $('leaveLobbyBtn').addEventListener('click', leaveTable);
