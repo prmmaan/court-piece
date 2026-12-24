@@ -2511,8 +2511,7 @@
     text-transform:uppercase;white-space:nowrap;line-height:1.1}
   .ha-sub{font-size:11px;font-weight:800;opacity:.85;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis;max-width:100%}
-  .ml-stage .play-rejoin{position:absolute;left:50%;bottom:108px;transform:translateX(-50%);
-    z-index:30;width:min(540px,92%);margin:0}
+  /* v35: .play-rejoin in-flow, see v35 block at end of style */
   .ml-bottom{flex:0 0 40px;display:block}
   .ml-bottom #rankCardHome{height:40px;padding:4px 16px;border-radius:14px;cursor:pointer;
     background:var(--glass);border:1.5px solid var(--glass-line);
@@ -2733,6 +2732,48 @@
   body.reduced-motion #juiceBanner.show,body.battery-saver #juiceBanner.show{animation:juiceStill 1.2s linear forwards}
   @keyframes juiceStill{0%,82%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}
 
+
+  /* ===== v35 lobby no-overlap: rejoin is an in-flow row =====
+     Was absolute bottom:108px over Practice/Private/Find, and stale
+     PLAY-panel grid-area rules (#practiceBtn etc.) leaked into the
+     home actions grid, stacking them. Now: rejoin reserves its own
+     row in the stage flex column; hero/carousel/actions/leagues
+     shrink to fit. Bounds (visual landscape, incl. rotated portrait
+     where max-height media queries do NOT fire):
+       844x390 rejoin: pad16+gaps36+HUD46+hero30+rejoin42+actions48
+         +leagues40 = 258, carousel = 132
+       750x360 rejoin: same fixed 258, carousel = 102
+       667x320 rejoin: small-height rules below, carousel >= 100
+     No rejoin: unchanged v34 sizes. */
+  #mlStage .home-actions > button{grid-area:auto}
+  .ml-stage .play-rejoin{position:relative;left:auto;bottom:auto;transform:none;
+    flex:0 0 42px;width:100%;margin:0;z-index:3;box-sizing:border-box;
+    padding:4px 4px 4px 16px}
+  .ml-stage .play-rejoin button{min-height:34px;height:34px}
+  .ml-stage.has-rejoin .ml-hero{flex:0 0 30px;min-height:28px}
+  .ml-stage.has-rejoin .ml-hero #heroTrick{height:40px;flex-basis:40px}
+  .ml-stage.has-rejoin .ml-hero .deck27{transform:scale(.34)}
+  .ml-stage.has-rejoin .mode-carousel{flex:1 1 auto;min-height:88px}
+  .ml-stage.has-rejoin .hm-suit .ic{width:28px;height:28px}
+  .ml-stage.has-rejoin .home-mode-main{padding:6px 34px 6px 12px}
+  .ml-stage.has-rejoin .hm-name{font-size:clamp(18px,3vw,24px)}
+  .ml-stage.has-rejoin .home-actions{flex-basis:48px}
+  .ml-stage.has-rejoin .home-action{height:48px}
+  .ml-stage.has-rejoin .ml-bottom{flex-basis:40px}
+  .ml-stage.has-rejoin .ml-bottom #rankCardHome{height:40px}
+  /* error line also in-flow (was absolute over actions); empty = no row */
+  #mlStage #homeErrorTop{position:relative;left:auto;bottom:auto;transform:none;
+    flex:0 0 auto;margin:0;z-index:3}
+  @media (max-height:360px){
+    .ml-stage.has-rejoin .ml-hero{display:none}
+    .ml-stage.has-rejoin .mode-carousel{min-height:80px}
+    .ml-stage .play-rejoin{flex-basis:38px}
+    .ml-stage .play-rejoin button{min-height:30px;height:30px}
+    .ml-stage.has-rejoin .home-actions{flex-basis:44px}
+    .ml-stage.has-rejoin .home-action{height:44px}
+    .ml-stage.has-rejoin .ml-bottom{flex-basis:34px}
+    .ml-stage.has-rejoin .ml-bottom #rankCardHome{height:34px}
+  }
 </style>
 </head>
 <body>
@@ -6552,6 +6593,12 @@ function currentName() {
   return myName;
 }
 
+// v35: rejoin row reserves lobby space (stage shrinks hero/carousel)
+function setRejoinVisible(show) {
+  $('rejoinBox').style.display = show ? 'flex' : 'none';
+  $('mlStage').classList.toggle('has-rejoin', !!show);
+}
+
 // Prefill from URL (?code=XXXXX) and saved values
 (function initHome() {
   $('nameInput').value = myName;
@@ -6560,7 +6607,7 @@ function currentName() {
   const code = (params.get('code') || '').toUpperCase();
   if (code) { $('codeInput').value = code; openPlayPanel('join'); }
   if (lastCode) {
-    $('rejoinBox').style.display = 'flex';
+    setRejoinVisible(true);
     $('rejoinBtn').textContent = t('rejoinTable', { code: lastCode });
   }
 })();
@@ -6606,7 +6653,7 @@ socket.on('connect', () => {
         chatLog = []; lastChatKey = ''; renderChat();
         localStorage.removeItem('cp_code');
         lastCode = '';
-        $('rejoinBox').style.display = 'none';
+        setRejoinVisible(false);
         show('screen-home');
         setError(t('couldNotRejoin', { error: translateServerText(res.error) }));
       } else {
@@ -6865,7 +6912,7 @@ function leaveTable() {
   state = null;
   localStorage.removeItem('cp_code');
   lastCode = '';
-  $('rejoinBox').style.display = 'none';
+  setRejoinVisible(false);
   $('resultOverlay').classList.add('hidden');
   hideShuffleShow();
   show('screen-home');
