@@ -204,12 +204,47 @@ const BOT_LOOKS = [
   { deck:'peacock', character:'teacher', thulla:'storm', seep:'rainbow', ace:'stars', rang:'royal' },
   { deck:'ruby-darbar', character:'business', thulla:'royal', seep:'gold', ace:'diamond', rang:'diamond' },
 ];
+// v31 fun bot characters. Girl bots use the Shop women people
+// (Teacher / Businesswoman / Royal Queen). Names ALWAYS carry
+// "🤖 Bot" so nobody mistakes them for a real person. Playful
+// gift asks are free in-game gifts only: no romance, no scam,
+// no real money, no private messages (table chat for all).
+const BOT_CHARACTERS = [
+  { id:'simran', name:'Simran', girl:true,
+    look:{ deck:'peacock', character:'teacher', thulla:'storm', seep:'rainbow', ace:'stars', rang:'royal' } },
+  { id:'baldev', name:'Baldev', girl:false,
+    look:{ deck:'emerald-raj', character:'farmer', thulla:'fire', seep:'garden', ace:'fire', rang:'gold' } },
+  { id:'priya', name:'Priya', girl:true,
+    look:{ deck:'ruby-darbar', character:'business', thulla:'royal', seep:'gold', ace:'diamond', rang:'diamond' } },
+  { id:'aisha', name:'Aisha', girl:true,
+    look:{ deck:'master-black', character:'queen', thulla:'royal', seep:'rainbow', ace:'diamond', rang:'royal' } },
+  { id:'sunny', name:'Sunny', girl:false,
+    look:{ deck:'midnight', character:'trucker', thulla:'fire', seep:'gold', ace:'fire', rang:'gold' } },
+  { id:'harleen', name:'Harleen', girl:true,
+    look:{ deck:'emerald-raj', character:'teacher', thulla:'fire', seep:'garden', ace:'stars', rang:'gold' } },
+  { id:'meera', name:'Meera', girl:true,
+    look:{ deck:'peacock', character:'business', thulla:'storm', seep:'gold', ace:'fire', rang:'royal' } },
+  { id:'zara', name:'Zara', girl:true,
+    look:{ deck:'diamond-ice', character:'queen', thulla:'storm', seep:'rainbow', ace:'stars', rang:'diamond' } },
+];
+const BOT_GIFT_ASKS = [
+  'Hi table! 🤖 Bot {name} here 😊 Free 💐 bouquet for good luck? Just fun, no money!',
+  'Hello friends! 🤖 Bot {name} — who sends me a free ☕ coffee gift? No money, I gift back 🎁',
+  'Good game everyone! 🤖 Bot {name} asking nicely: free 🏆 trophy gift please? No money, just fun 😄',
+  '🤖 Bot {name} here! Free 🎂 cake gift for the table mood? No money — thank-you gift back from me!',
+];
+const BOT_THANKS = [
+  'Thank you so much! 😊🎉 That made my bot day!',
+  'Aww thank you! 🙏✨ Gift back for you!',
+  'Yay, thank you friend! 🎉 You are a star!',
+];
 const BOT_LEVELS = ['beginner', 'advanced'];
 function cleanBotLevel(v, fallback) {
   return BOT_LEVELS.includes(v) ? v : (fallback || 'beginner');
 }
-function makeSeat(name, isBot, avatar, botLevel, look, region) {
+function makeSeat(name, isBot, avatar, botLevel, look, region, botChar) {
   return { name, isBot: !!isBot, botLevel: isBot ? cleanBotLevel(botLevel) : null,
+    botChar: isBot && botChar ? botChar : null,
     avatar: avatar || null, look: cleanLook(look), region: cleanRegion(region),
     socketId: null, connected: false, hand: [], revealed: 0 };
 }
@@ -270,6 +305,7 @@ function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look,
     bidderSeat: null, seepFirstPlay: false, lastCaptureSeat: null,
     seepSweeps: [0,0], seepDealPoints: [0,0], seepPlays: 0,
     impact: null, impactSeq: 0, // {kind,seat,cards,points,seq,ts} thulla/seep effect
+    botSocial: { askedMatch: 0, thanked: {}, askTimer: null },
   };
   table.seats[0] = makeSeat(hostName, false, avatar, null, look, region);
   tables.set(code, table);
@@ -296,6 +332,7 @@ function publicState(table, forSeat) {
       name: s.name,
       isBot: s.isBot,
       botLevel: s.isBot ? cleanBotLevel(s.botLevel || table.botLevel) : null,
+      botChar: s.isBot ? (s.botChar || null) : null,
       avatar: s.avatar || null,
       deckSkin: (s.look && s.look.deck) || 'royal-gold',
       character: (s.look && s.look.character) || '',
@@ -379,15 +416,28 @@ function deliverPenalties(socket, name) {
   if (list.length) pendingPenalties.delete(key);
 }
 function fillBotsInto(table) {
-  let n = table.seats.filter((x) => x && x.isBot).length;
+  // Rotate roster by table code so tables feel different; any 3
+  // consecutive characters include girl bots with Shop women looks.
+  const used = new Set(table.seats.filter((x) => x && x.botChar).map((x) => x.botChar));
+  let offset = [...String(table.code || '')].reduce((a, c) => a + c.charCodeAt(0), 0);
   table.seats.forEach((seat, i) => {
     if (!seat) {
-      n++;
-      table.seats[i] = makeSeat('Bot ' + n, true, null, table.botLevel,
-        BOT_LOOKS[(i + n) % BOT_LOOKS.length]);
+      let ch = null;
+      for (let k = 0; k < BOT_CHARACTERS.length; k++) {
+        const cand = BOT_CHARACTERS[(offset + i + k) % BOT_CHARACTERS.length];
+        if (!used.has(cand.id)) { ch = cand; break; }
+      }
+      if (!ch) ch = BOT_CHARACTERS[(offset + i) % BOT_CHARACTERS.length];
+      used.add(ch.id);
+      table.seats[i] = makeSeat(ch.name + ' 🤖 Bot', true, null, table.botLevel,
+        ch.look, null, ch.id);
       table.seats[i].connected = true;
     } else if (seat.isBot) seat.botLevel = table.botLevel;
   });
+}
+function botCharacterOf(seat) {
+  return seat && seat.botChar
+    ? BOT_CHARACTERS.find((c) => c.id === seat.botChar) || null : null;
 }
 function startTable(table) {
   clearWait(table);
@@ -397,6 +447,7 @@ function startTable(table) {
   if (table.gameType === 'bhabhi') startBhabhi(table);
   else if (table.gameType === 'seep') startSeep(table);
   else startHand(table);
+  scheduleBotGiftAsk(table);
 }
 function clearWait(table) {
   if (table.waitTimer) clearTimeout(table.waitTimer);
@@ -484,6 +535,82 @@ function publicTableList(gameType) {
 function pushChat(table, msg) {
   table.chat.push(msg);
   if (table.chat.length > CHAT_MAX) table.chat.splice(0, table.chat.length - CHAT_MAX);
+}
+
+// ----- v31 bot social: playful gift asks + thanks / gift back -----
+// Respectful, clearly bots, table chat only (never private), free
+// gifts only. One ask per match, gift-back like capped once per
+// bot+sender per match so Likes achievement cannot be farmed.
+function botSay(table, seat, text) {
+  const s = table.seats[seat]; if (!s || !s.isBot) return;
+  const msg = { code: table.code, seat, spectator: false,
+    name: s.name, text, ts: Date.now() };
+  pushChat(table, msg); emitToTable(table, 'chat', msg);
+}
+function botReact(table, seat, emoji, toSeat) {
+  const s = table.seats[seat]; if (!s || !s.isBot) return;
+  const payload = { code: table.code, seat, spectator: false, name: s.name,
+    emoji, toSeat, toName: toSeat != null && table.seats[toSeat] ? table.seats[toSeat].name : null,
+    ts: Date.now() };
+  emitToTable(table, 'react', payload);
+  const line = { code: table.code, seat: null, name: null, system: true,
+    text: toSeat != null ? `${s.name} reacted ${emoji} to ${payload.toName}`
+      : `${s.name} reacted ${emoji}`, ts: payload.ts };
+  pushChat(table, line); emitToTable(table, 'chat', line);
+}
+function botGiftBack(table, seat, toSeat) {
+  const s = table.seats[seat];
+  if (!s || !s.isBot || toSeat == null || !table.seats[toSeat]) return;
+  const gift = GIFT_CATALOG.find((g) => g.id ===
+    ((seat + table.matchNumber) % 2 ? 'trophy' : 'coffee'));
+  const payload = { code: table.code, fromSeat: seat, fromName: s.name,
+    toSeat, toName: table.seats[toSeat].name, giftId: gift.id,
+    emoji: gift.emoji, label: gift.label, ts: Date.now() };
+  emitToTable(table, 'gift', payload);
+  const line = { code: table.code, seat: null, name: null, system: true,
+    text: `${s.name} sent ${payload.toName} a ${gift.emoji} ${gift.label}`,
+    ts: payload.ts };
+  pushChat(table, line); emitToTable(table, 'chat', line);
+}
+function scheduleBotGiftAsk(table) {
+  if (!table.botSocial) table.botSocial = { askedMatch: 0, thanked: {}, askTimer: null };
+  if (table.botSocial.askedMatch === table.matchNumber) return;
+  const girls = table.seats.map((s, i) => ({ s, i }))
+    .filter((x) => x.s && x.s.isBot && botCharacterOf(x.s) && botCharacterOf(x.s).girl);
+  if (!girls.length) return;
+  if (table.botSocial.askTimer) clearTimeout(table.botSocial.askTimer);
+  const delay = Math.max(0, parseInt(process.env.BOT_SOCIAL_MS || '9000', 10) || 0);
+  table.botSocial.askTimer = setTimeout(() => {
+    table.botSocial.askTimer = null;
+    if (!tables.has(table.code) || table.status === 'lobby' ||
+        table.status === 'matchEnd') return;
+    if (!table.seats.some((x) => x && !x.isBot && x.connected)) return;
+    if (table.botSocial.askedMatch === table.matchNumber) return;
+    table.botSocial.askedMatch = table.matchNumber;
+    const pick = girls[table.matchNumber % girls.length];
+    const ch = botCharacterOf(pick.s);
+    const line = BOT_GIFT_ASKS[(table.matchNumber + pick.i) % BOT_GIFT_ASKS.length]
+      .replace('{name}', ch.name);
+    botSay(table, pick.i, line);
+    botReact(table, pick.i, '🎉', null);
+  }, delay);
+  if (table.botSocial.askTimer.unref) table.botSocial.askTimer.unref();
+}
+function botThankForGift(table, botSeat, fromSeat) {
+  const ch = botCharacterOf(table.seats[botSeat]);
+  if (!ch || !ch.girl) return;
+  setTimeout(() => {
+    if (!tables.has(table.code) || !table.seats[botSeat] ||
+        !table.seats[botSeat].isBot) return;
+    botSay(table, botSeat,
+      BOT_THANKS[(botSeat + table.matchNumber) % BOT_THANKS.length]);
+    if (fromSeat == null || !table.seats[fromSeat]) return; // spectator: thanks only
+    const key = table.matchNumber + ':' + botSeat + ':' + fromSeat;
+    if (table.botSocial.thanked[key]) return; // like/gift-back once per match
+    table.botSocial.thanked[key] = true;
+    botReact(table, botSeat, '👍', fromSeat); // counts Likes achievement
+    botGiftBack(table, botSeat, fromSeat);
+  }, 900).unref();
 }
 
 function broadcastVoiceState(table) {
@@ -1655,6 +1782,7 @@ io.on('connection', (socket) => {
     pushChat(table, line);
     emitToTable(table, 'chat', line);
     ack && ack({ ok: true });
+    if (table.seats[toSeat].isBot) botThankForGift(table, toSeat, seat);
   });
 
   socket.on('react', (data, ack) => {
@@ -1694,6 +1822,21 @@ io.on('connection', (socket) => {
     pushChat(table, line);
     emitToTable(table, 'chat', line);
     ack && ack({ ok: true });
+    if (toSeat != null && seat != null && table.seats[toSeat].isBot &&
+        ['👍','👏','🔥','🎉'].includes(emoji)) {
+      const ch = botCharacterOf(table.seats[toSeat]);
+      const key = 'react:' + table.matchNumber + ':' + toSeat + ':' + seat;
+      if (ch && ch.girl && !table.botSocial.thanked[key]) {
+        table.botSocial.thanked[key] = true;
+        setTimeout(() => {
+          if (tables.has(table.code) && table.seats[toSeat] &&
+              table.seats[toSeat].isBot) {
+            botSay(table, toSeat, 'Thank you! 😊🎉');
+            botReact(table, toSeat, '👏', seat);
+          }
+        }, 800).unref();
+      }
+    }
   });
 
   socket.on('voiceJoin', (_data, ack) => {
@@ -1748,6 +1891,7 @@ io.on('connection', (socket) => {
       if (table.gameType === 'bhabhi') startBhabhi(table);
       else if (table.gameType === 'seep') startSeep(table);
       else startHand(table);
+      scheduleBotGiftAsk(table);
     } else {
       ack && ack({ error: 'Hand is still in progress.' });
     }
