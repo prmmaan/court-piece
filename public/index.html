@@ -620,44 +620,130 @@
     background: linear-gradient(180deg, rgba(21,101,52,.95), rgba(5,46,22,.95));
     border-color: #86efac; box-shadow: 0 0 54px rgba(34,197,94,.95), 0 16px 40px rgba(0,0,0,.7);
   }
-  #impactBanner .ib-title { font-size: clamp(38px, 11vw, 58px); font-weight: 1000; letter-spacing: 2px; color: #fff; line-height: 1.05; text-shadow: 0 3px 0 rgba(0,0,0,.45); }
+  #impactBanner .ib-title { font-size: clamp(44px, 13vw, 68px); font-weight: 1000; letter-spacing: 2px; color: #fff; line-height: 1.05; text-shadow: 0 3px 0 rgba(0,0,0,.45); }
   #impactBanner .ib-sub { font-size: 17px; font-weight: 900; color: #fde68a; margin-top: 3px; }
   #impactBanner.slam { animation: impactSlam 1.7s cubic-bezier(.16,1.4,.3,1) forwards; }
   @keyframes impactSlam {
-    0% { opacity: 0; transform: translate(-50%,-50%) scale(2.6) rotate(-5deg); }
+    0% { opacity: 0; transform: translate(-50%,-50%) scale(3.2) rotate(-6deg); }
     14% { opacity: 1; transform: translate(-50%,-50%) scale(.92) rotate(1.5deg); }
     22% { transform: translate(-50%,-50%) scale(1.08) rotate(-1deg); }
     30% { transform: translate(-50%,-50%) scale(1) rotate(0); }
     82% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
     100% { opacity: 0; transform: translate(-50%,-64%) scale(1.04); }
   }
-  #tableWrap.impact-shake { animation: impactShake .55s ease-in-out; }
+  #tableWrap.impact-shake { animation: impactShake .65s ease-in-out; }
   @keyframes impactShake {
     0%,100% { transform: translate(0,0) rotate(0); }
-    15% { transform: translate(-7px,3px) rotate(-.6deg); }
-    30% { transform: translate(7px,-3px) rotate(.6deg); }
-    45% { transform: translate(-6px,-2px) rotate(-.4deg); }
-    60% { transform: translate(5px,2px) rotate(.4deg); }
-    78% { transform: translate(-3px,1px); }
+    12% { transform: translate(-11px,4px) rotate(-.9deg); }
+    26% { transform: translate(11px,-4px) rotate(.9deg); }
+    40% { transform: translate(-9px,-3px) rotate(-.6deg); }
+    55% { transform: translate(8px,3px) rotate(.6deg); }
+    70% { transform: translate(-5px,2px) rotate(-.3deg); }
+    85% { transform: translate(3px,-1px); }
   }
   .impact-ring {
     position: absolute; left: 50%; top: 50%; z-index: 38; pointer-events: none;
-    width: 90px; height: 90px; border-radius: 50%;
-    border: 6px solid rgba(245,197,66,.95);
+    width: 90px; height: 90px; border-radius: 50%; opacity: 0;
+    border: 7px solid rgba(245,197,66,.95);
+    box-shadow: 0 0 34px rgba(245,197,66,.8), inset 0 0 24px rgba(245,197,66,.55);
     transform: translate(-50%,-50%);
-    animation: impactRing .8s ease-out forwards;
+    animation: impactRing .95s ease-out forwards;
   }
   .impact-ring.seep { border-color: rgba(74,222,128,.95); }
   @keyframes impactRing {
     0% { opacity: 1; transform: translate(-50%,-50%) scale(.5); }
-    100% { opacity: 0; transform: translate(-50%,-50%) scale(3.4); }
+    100% { opacity: 0; transform: translate(-50%,-50%) scale(4.2); }
   }
   .impact-fly-card { position: absolute; z-index: 39; pointer-events: none; will-change: transform, opacity; }
   .impact-fly-card .pcard.small { width: 58px; height: 80px; box-shadow: 0 10px 24px rgba(0,0,0,.65); }
-  .seatbox.impact-picker .avatar { animation: trickWinnerFlash .32s ease-in-out 5; }
+  /* --- v12 impact (Dec 23): iPhone Safari has NO vibrate API, so the
+     sweep/thulla hit is visual — screenshot-style full-screen flash,
+     rays behind the banner, picker seat shakes + pops + glows, rings
+     burst from the centre AND from the picker seat, sparks fly out.
+     Android still gets navigator.vibrate on top. --- */
+  #impactFlash {
+    position: fixed; inset: 0; z-index: 120; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at 50% 45%, #fff 0%, rgba(255,255,255,.92) 45%, rgba(254,215,170,.75) 100%);
+  }
+  #impactFlash.seep { box-shadow: inset 0 0 130px 42px rgba(34,197,94,.85); }
+  #impactFlash.thulla { box-shadow: inset 0 0 130px 42px rgba(239,68,68,.85); }
+  #impactFlash.go { animation: impactFlash .72s ease-out forwards; }
+  @keyframes impactFlash {
+    0% { opacity: 0; } 7% { opacity: .94; } 26% { opacity: .16; }
+    42% { opacity: .52; } 100% { opacity: 0; }
+  }
+  #impactBanner::before { /* sunburst rays behind the slam banner */
+    content: ""; position: absolute; inset: -96px -128px; z-index: -1;
+    border-radius: 50%; pointer-events: none;
+    background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.22) 0deg 9deg, transparent 9deg 23deg);
+    -webkit-mask: radial-gradient(circle, #000 0%, transparent 68%);
+            mask: radial-gradient(circle, #000 0%, transparent 68%);
+    animation: impactRays 1.25s ease-out forwards;
+  }
+  #impactBanner.seep::before {
+    background: repeating-conic-gradient(from 0deg, rgba(134,239,172,.30) 0deg 9deg, transparent 9deg 23deg);
+  }
+  @keyframes impactRays {
+    0% { opacity: 0; transform: scale(.45) rotate(0deg); }
+    18% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.3) rotate(38deg); }
+  }
+  .impact-ring.at-seat { width: 72px; height: 72px; border-width: 6px; z-index: 41; }
+  .impact-spark {
+    position: absolute; left: 50%; top: 50%; z-index: 42; pointer-events: none;
+    width: 9px; height: 9px; margin: -4px 0 0 -4px; border-radius: 50%;
+    background: #fde68a; box-shadow: 0 0 14px 3px rgba(245,197,66,.95);
+    will-change: transform, opacity;
+  }
+  .impact-spark.seep { background: #bbf7d0; box-shadow: 0 0 14px 3px rgba(34,197,94,.95); }
+  .impact-spark.thulla { background: #fecaca; box-shadow: 0 0 14px 3px rgba(239,68,68,.95); }
+  /* Picker/winner seat: whole seat shakes (position-aware so the
+     translateX/Y(-50%) centring is kept), avatar pops + glows. */
+  .seatbox.impact-picker { z-index: 30; }
+  .seatbox.impact-picker.pos-top, .seatbox.impact-picker.pos-bottom {
+    animation: seatImpactShakeX .72s ease-in-out;
+  }
+  .seatbox.impact-picker.pos-left, .seatbox.impact-picker.pos-right {
+    animation: seatImpactShakeY .72s ease-in-out;
+  }
+  @keyframes seatImpactShakeX {
+    0%, 100% { transform: translateX(-50%) scale(1); }
+    12% { transform: translateX(calc(-50% - 10px)) rotate(-3.5deg) scale(1.10); }
+    28% { transform: translateX(calc(-50% + 10px)) rotate(3.5deg) scale(1.12); }
+    44% { transform: translateX(calc(-50% - 8px)) rotate(-2.5deg) scale(1.09); }
+    60% { transform: translateX(calc(-50% + 7px)) rotate(2deg) scale(1.07); }
+    78% { transform: translateX(calc(-50% - 4px)) rotate(-1deg) scale(1.04); }
+  }
+  @keyframes seatImpactShakeY {
+    0%, 100% { transform: translateY(-50%) scale(1); }
+    12% { transform: translateY(calc(-50% - 10px)) rotate(-3.5deg) scale(1.10); }
+    28% { transform: translateY(calc(-50% + 10px)) rotate(3.5deg) scale(1.12); }
+    44% { transform: translateY(calc(-50% - 8px)) rotate(-2.5deg) scale(1.09); }
+    60% { transform: translateY(calc(-50% + 7px)) rotate(2deg) scale(1.07); }
+    78% { transform: translateY(calc(-50% - 4px)) rotate(-1deg) scale(1.04); }
+  }
+  .seatbox.impact-picker .avatar { border-color: #fff; animation: impactAvatarPop .38s ease-in-out 4; }
+  .seatbox.impact-picker.impact-seep .avatar { animation-name: impactAvatarPopSeep; }
+  .seatbox.impact-picker.impact-thulla .avatar { animation-name: impactAvatarPopThulla; }
+  @keyframes impactAvatarPop {
+    0%, 100% { box-shadow: 0 0 0 3px var(--gold), 0 0 22px rgba(245,197,66,.95); transform: scale(1); }
+    50% { box-shadow: 0 0 0 7px #fff2c4, 0 0 52px rgba(245,197,66,1); transform: scale(1.24); }
+  }
+  @keyframes impactAvatarPopSeep {
+    0%, 100% { box-shadow: 0 0 0 3px #4ade80, 0 0 24px rgba(34,197,94,.95); transform: scale(1); }
+    50% { box-shadow: 0 0 0 7px #dcfce7, 0 0 56px rgba(34,197,94,1); transform: scale(1.24); }
+  }
+  @keyframes impactAvatarPopThulla {
+    0%, 100% { box-shadow: 0 0 0 3px #f87171, 0 0 24px rgba(239,68,68,.95); transform: scale(1); }
+    50% { box-shadow: 0 0 0 7px #fee2e2, 0 0 56px rgba(239,68,68,1); transform: scale(1.24); }
+  }
+  .seatbox.impact-picker .nm { color: #fff; background: rgba(0,0,0,.85); }
   @media (prefers-reduced-motion: reduce) {
-    .suit-particle, .suit-glow, .suit-emblem-pulse, .trick-win-card, .impact-ring, .impact-fly-card { display: none; }
-    #impactBanner.slam, #tableWrap.impact-shake, .seatbox.impact-picker .avatar { animation: none; }
+    .suit-particle, .suit-glow, .suit-emblem-pulse, .trick-win-card, .impact-ring, .impact-fly-card, .impact-spark { display: none; }
+    #impactFlash, #impactBanner::before { display: none; }
+    #impactBanner.slam, #tableWrap.impact-shake,
+    .seatbox.impact-picker, .seatbox.impact-picker .avatar { animation: none; }
+    .seatbox.impact-picker .avatar { box-shadow: 0 0 0 4px var(--gold), 0 0 20px rgba(245,197,66,.9); }
     #trickWinBanner.pop { animation: none; }
     .seatbox.trick-winner .avatar { animation: none; box-shadow: 0 0 0 4px var(--gold); }
   }
@@ -2436,6 +2522,7 @@ let trickWinFlash = { seat: -1, until: 0 }; // winner seat glow window
 let trickWinTimer = null;
 let lastDecisiveBurstKey = ''; // dedupes landing burst vs trick-win burst
 let lastImpactSeq = null; // thulla/seep impact dedupe; null = not seen yet (no fire on join/rejoin)
+let impactSeatFlash = { seat: -1, kind: '', until: 0 }; // picker seat shake/glow window
 let impactTimer = null;
 
 // Deck skins. Local selection only for now (no payments, no gifting decks
@@ -2943,9 +3030,10 @@ function suitBurst(card, trumpSuit) {
 // the winning card was that 4th-card Ace/Rang drop, burst once here.
 // ~1.25s, never blocks play.
 
-// Thulla / Seep impact: slam banner + table shake + ring, cards fly
-// from the centre to the picker, thump sound, phone vibration.
-// iOS Safari has no navigator.vibrate — guarded, it just skips there.
+// Thulla / Seep impact v12: screenshot flash + rays + slam banner +
+// table shake + rings (centre and picker seat) + sparks, cards fly to
+// the picker, seat shakes/pops/glows, thump sound. iOS Safari has no
+// navigator.vibrate, so the hit is visual there; Android vibrates too.
 function playImpactSound(kind) {
   if (prefs.soundFx !== 'on' || !audioReady()) return;
   try {
@@ -2968,7 +3056,7 @@ function playImpactSound(kind) {
 }
 function vibrateImpact(kind) {
   try {
-    if (navigator.vibrate) navigator.vibrate(kind === 'seep' ? [70, 45, 70, 45, 160] : [90, 45, 140]);
+    if (navigator.vibrate) navigator.vibrate(kind === 'seep' ? [80, 40, 80, 40, 200] : [120, 50, 180]);
   } catch (e) { /* unsupported (iOS) */ }
 }
 function showImpact(impact) {
@@ -2977,6 +3065,17 @@ function showImpact(impact) {
   const picker = impact.seat;
   const name = state && state.seats[picker] ? displayName(state.seats[picker].name) : t('seatN', { n: picker + 1 });
   const cards = Array.isArray(impact.cards) ? impact.cards : [];
+  const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  impactSeatFlash = { seat: picker, kind, until: Date.now() + 1750 };
+  if (!reduced) { // screenshot-style full-screen flash (the iPhone "vibration")
+    const old = document.getElementById('impactFlash');
+    if (old) old.remove();
+    const flash = document.createElement('div');
+    flash.id = 'impactFlash'; flash.className = kind;
+    document.body.appendChild(flash);
+    requestAnimationFrame(() => flash.classList.add('go'));
+    setTimeout(() => flash.remove(), 800);
+  }
   const banner = $('impactBanner');
   if (banner) {
     banner.className = kind === 'seep' ? 'seep' : '';
@@ -2993,13 +3092,45 @@ function showImpact(impact) {
     setTimeout(() => wrap.classList.remove('impact-shake'), 600);
   }
   const layer = $('giftLayer');
-  if (layer) {
-    const ring = document.createElement('div');
-    ring.className = 'impact-ring' + (kind === 'seep' ? ' seep' : '');
-    layer.appendChild(ring); setTimeout(() => ring.remove(), 850);
+  if (layer && !reduced) {
+    // Three shockwave rings burst from the centre, staggered.
+    [0, 140, 280].forEach((delay) => {
+      const ring = document.createElement('div');
+      ring.className = 'impact-ring' + (kind === 'seep' ? ' seep' : '');
+      ring.style.animationDelay = delay + 'ms';
+      layer.appendChild(ring); setTimeout(() => ring.remove(), 1000 + delay);
+    });
+    // Sparks fly outward from the centre.
+    for (let i = 0; i < 20; i++) {
+      const spark = document.createElement('div');
+      spark.className = 'impact-spark ' + kind;
+      layer.appendChild(spark);
+      const ang = (i / 20) * Math.PI * 2 + Math.random() * 0.35;
+      const dist = 130 + Math.random() * 170;
+      const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist * 0.62;
+      if (spark.animate) {
+        spark.animate([
+          { transform: 'translate(0,0) scale(1.3)', opacity: 1 },
+          { transform: `translate(${dx}px, ${dy}px) scale(.25)`, opacity: 0 },
+        ], { duration: 620 + Math.random() * 260, delay: 30, easing: 'cubic-bezier(.15,.8,.3,1)', fill: 'forwards' });
+      }
+      setTimeout(() => spark.remove(), 1000);
+    }
     // Cards fly centre -> picker seat (after render, so seat exists).
     const seatEl = document.querySelector(`.seatbox[data-seat="${picker}"] .avatar`);
     const wrapRect = wrap ? wrap.getBoundingClientRect() : null;
+    if (seatEl && wrapRect) {
+      // Rings burst from the picker seat as the cards land.
+      const sr = seatEl.getBoundingClientRect();
+      [420, 600].forEach((delay) => {
+        const sring = document.createElement('div');
+        sring.className = 'impact-ring at-seat' + (kind === 'seep' ? ' seep' : '');
+        sring.style.left = (sr.left + sr.width / 2 - wrapRect.left) + 'px';
+        sring.style.top = (sr.top + sr.height / 2 - wrapRect.top) + 'px';
+        sring.style.animationDelay = delay + 'ms';
+        layer.appendChild(sring); setTimeout(() => sring.remove(), 1050 + delay);
+      });
+    }
     if (seatEl && wrapRect && cards.length) {
       const r = seatEl.getBoundingClientRect();
       const tx = r.left + r.width / 2 - wrapRect.left;
@@ -3026,8 +3157,10 @@ function showImpact(impact) {
   }
   const seatBox = document.querySelector(`.seatbox[data-seat="${picker}"]`);
   if (seatBox) {
-    seatBox.classList.add('impact-picker');
-    setTimeout(() => seatBox.classList.remove('impact-picker'), 1700);
+    seatBox.classList.remove('impact-picker', 'impact-seep', 'impact-thulla');
+    void seatBox.offsetWidth; // restart seat shake
+    seatBox.classList.add('impact-picker', 'impact-' + kind);
+    setTimeout(() => seatBox.classList.remove('impact-picker', 'impact-seep', 'impact-thulla'), 1750);
   }
   playImpactSound(kind);
   vibrateImpact(kind);
@@ -3655,7 +3788,8 @@ function renderGame() {
     const teamCls = spectator ? '' : (s.team === myTeam ? 'team-us' : 'team-them');
     const isDealing = state.status === 'dealing' && state.dealingSeat === seat;
     const isTrickWinner = trickWinFlash.seat === seat && Date.now() < trickWinFlash.until;
-    html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''}${isDealing ? ' dealing' : ''}${isTrickWinner ? ' trick-winner' : ''} ${teamCls}${(spectator || seat !== you) ? ' tappable' : ''}" data-seat="${seat}"${(spectator || seat !== you) ? ` title="${esc(t('tapPlayerTitle'))}"` : ''}>` +
+    const isImpactPicker = impactSeatFlash.seat === seat && Date.now() < impactSeatFlash.until;
+    html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''}${isDealing ? ' dealing' : ''}${isTrickWinner ? ' trick-winner' : ''}${isImpactPicker ? ' impact-picker impact-' + impactSeatFlash.kind : ''} ${teamCls}${(spectator || seat !== you) ? ' tappable' : ''}" data-seat="${seat}"${(spectator || seat !== you) ? ` title="${esc(t('tapPlayerTitle'))}"` : ''}>` +
       `<div class="avatar">${avatarHTML(s)}${isTurn ? `<span class="seat-count"></span>` : ''}</div>` +
       `<div class="nm">${esc(displayName(s.name))}${(!spectator && seat === you) ? esc(t('youSuffix')) : ''}</div>` +
       `<div class="counts">🂠${s.cardCount} ${countLabel}${badges}</div></div>`;
