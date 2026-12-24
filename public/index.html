@@ -1108,60 +1108,100 @@
   #seepHint{font-size:18px;min-height:24px}
   .seep-btn small{font-size:13px}
   .btnrow button{padding:6px 10px;font-size:14px}
-  /* Rotate prompt — game only, portrait phones, dismissible */
+  /* Rotate prompt — game is LANDSCAPE ONLY (Dec 23 v11 feedback):
+     portrait in-game shows this with NO dismiss / no upright play.
+     Home + lobby stay usable upright; only the table forces sideways. */
   #rotatePrompt{display:none}
   @media (orientation:portrait) and (max-width:900px){
-    body.in-game:not(.rotate-dismissed) #rotatePrompt{
+    body.in-game #rotatePrompt{
       display:flex;position:fixed;inset:0;z-index:200;flex-direction:column;
       align-items:center;justify-content:center;gap:14px;text-align:center;
-      background:rgba(2,10,20,.93);color:#fff;padding:24px}
-    #rotatePrompt .rp-icon{font-size:84px;animation:rpTurn 1.6s ease-in-out infinite}
-    #rotatePrompt .rp-big{font-size:32px;font-weight:900;line-height:1.15}
-    #rotatePrompt .rp-sub{font-size:20px;color:#fde68a;font-weight:800}
-    #rotatePrompt button{width:auto;font-size:19px;font-weight:900;padding:14px 26px;
-      border-radius:999px;background:var(--gold);color:#231a00}
+      background:rgba(2,10,20,.97);color:#fff;padding:24px}
+    #rotatePrompt .rp-icon{font-size:96px;animation:rpTurn 1.6s ease-in-out infinite}
+    #rotatePrompt .rp-big{font-size:36px;font-weight:900;line-height:1.15}
+    #rotatePrompt .rp-sub{font-size:22px;color:#fde68a;font-weight:800}
   }
   @keyframes rpTurn{0%,25%{transform:rotate(0)}65%,100%{transform:rotate(90deg)}}
-  /* Landscape: table owns the screen, hand + buttons compact below */
-  @media (orientation:landscape) and (max-height:620px){
-    body.in-game main{max-width:none;padding:0 10px 4px}
-    body.in-game header{position:absolute;right:4px;top:0;z-index:60}
-    #screen-game{position:relative;min-height:100dvh;height:100dvh}
-    #topbar{margin:2px 54px 0 0;flex-wrap:nowrap}
-    #turnBanner{font-size:15px;padding:3px 16px;margin:2px auto}
-    #statusLine,#noticeLine{font-size:10px;line-height:1.1}
-    #tableWrap{min-height:0;padding:14px 26px 4px}
-    #tableArea{min-height:0;margin-bottom:0}
-    .seatbox{width:84px}
-    .seatbox .avatar{width:48px;height:48px;font-size:26px}
-    .seatbox::before{width:58px;height:58px}
-    .seatbox::after{top:34px;width:66px;height:28px}
-    .seatbox .nm{font-size:12px;margin-top:13px}
-    .pos-top{top:-16px}.pos-bottom{bottom:-6px}
-    .pos-left{left:-20px}.pos-right{right:-20px}
-    .trickcard .pcard.small{width:62px;height:86px}
-    .tc-top{top:max(70px,calc(50% - 96px))}
-    .tc-bottom{bottom:max(70px,calc(50% - 96px))}
-    .tc-left{left:max(96px,calc(50% - 96px))}
-    .tc-right{right:max(96px,calc(50% - 96px))}
-    .seep-centre{width:min(54%,430px);max-height:78%}
-    .floor-card .pcard.small{width:54px;height:76px}
-    #seepActions{margin:2px auto 0;width:min(680px,92%)}
-    #seepHint{font-size:15px;min-height:19px}
-    .seep-btn{min-height:48px;font-size:19px;padding:3px 2px}
+  /* Landscape v11: table DOMINATES. Score + turn float over the felt
+     corners instead of stacking above it; buttons + hand are one
+     compact strip below, so the felt gets nearly the whole screen. */
+  @media (orientation:landscape) and (max-height:700px){
+    body.in-game main{max-width:none;width:100%;padding:0}
+    body.in-game header{position:absolute;right:4px;top:2px;z-index:80;padding:0}
+    #screen-game{position:relative;height:100dvh;min-height:100dvh;overflow:hidden}
+    /* score / turn / status: floating pills, zero layout height */
+    #topbar{position:absolute;top:4px;left:6px;right:52px;z-index:70;
+      margin:0;flex-wrap:nowrap;justify-content:flex-start;pointer-events:none}
+    .seep-score{justify-content:flex-start;width:auto}
+    .seep-score .sc{min-width:52px;padding:2px 8px;border-radius:10px}
+    .seep-score .sc b{font-size:19px}
+    .seep-score .sc small{font-size:9.5px}
+    .seep-score .sc.meta b{font-size:14px}
+    #turnBanner{position:absolute;top:4px;left:50%;transform:translateX(-50%);
+      z-index:71;font-size:15px;padding:3px 16px;margin:0;white-space:nowrap;
+      box-shadow:0 4px 14px rgba(0,0,0,.5)}
+    #turnBanner.mine{animation:none} /* pulse transform would un-centre it */
+    #statusLine,#noticeLine{position:absolute;left:50%;transform:translateX(-50%);
+      z-index:71;font-size:11px;line-height:1.15;white-space:nowrap;
+      background:rgba(0,0,0,.55);border-radius:999px;padding:1px 10px}
+    #statusLine{top:38px}#noticeLine{top:56px}
+    #statusLine:empty,#noticeLine:empty{display:none}
+    /* the felt: full width, all leftover height */
+    #tableWrap{flex:1 1 auto;min-height:0;padding:6px 8px 0}
+    #tableArea{flex:1 1 auto;min-height:0;margin:0;border-width:10px}
+    /* bigger seats sitting at the felt edge */
+    .seatbox{width:96px}
+    .seatbox .avatar{width:56px;height:56px;font-size:30px}
+    .seatbox::before{width:68px;height:68px;top:-8px}
+    .seatbox::after{top:42px;width:78px;height:32px}
+    .seatbox .nm{font-size:12.5px;margin-top:16px;max-width:96px}
+    .seatbox .counts{font-size:12px}
+    .pos-top{top:2px}.pos-bottom{bottom:0}
+    .pos-left{left:2px}.pos-right{right:2px}
+    /* bigger played / floor / house cards */
+    .trickcard .pcard.small{width:74px;height:104px}
+    .trickcard .pcard.small .idx b{font-size:21px}
+    .trickcard .pcard.small .pip{font-size:40px}
+    .tc-top{top:max(78px,calc(50% - 112px))}
+    .tc-bottom{bottom:max(78px,calc(50% - 112px))}
+    .tc-left{left:max(108px,calc(50% - 104px))}
+    .tc-right{right:max(108px,calc(50% - 104px))}
+    .seep-centre{width:min(60%,580px);max-height:94%;gap:10px}
+    .seep-centre.many{width:min(66%,620px)}
+    .floor-card{padding:4px}
+    .floor-card .pcard.small{width:68px;height:96px}
+    .floor-card .pcard.small .idx b{font-size:21px}
+    .floor-card .pcard.small .idx i{font-size:18px}
+    .floor-card .pcard.small .pip{font-size:40px}
+    .seep-centre.many .floor-card .pcard.small{width:56px;height:80px}
+    .seep-centre.many .floor-card .pcard.small .idx b{font-size:18px}
+    .seep-centre.many .floor-card .pcard.small .pip{font-size:30px}
+    .house-box{padding:6px 9px 8px;border-radius:16px}
+    .house-box .hv{font-size:19px;padding:1px 13px}
+    .house-box small{font-size:11.5px}
+    .house-cards .pcard.small{width:48px;height:68px;margin-left:-24px}
+    .house-cards .pcard.small:first-child{margin-left:0}
+    .house-cards .pcard.small .idx b{font-size:15px}
+    .house-cards .pcard.small .pip{font-size:24px}
+    .seep-floor-label{font-size:16px;padding:3px 12px}
+    /* compact action strip */
+    #seepActions{margin:3px auto 0;width:min(620px,86%)}
+    #seepHint{font-size:14px;min-height:17px;line-height:1.15}
+    .seep-btns{gap:8px;margin-top:2px}
+    .seep-btn{min-height:44px;font-size:19px;padding:2px;border-radius:13px}
     .seep-btn small{display:inline;margin-left:7px;font-size:13px}
-    #myHandWrap{margin-top:0}
+    /* compact hand strip, still big tappable cards */
+    #myHandWrap{margin:0}
     #myHandLabel{display:none}
-    #myHand{padding:14px 2px 0}
-    #myHand .pcard{width:58px;height:82px;margin-left:-31px}
+    #myHand{padding:16px 2px 2px}
+    #myHand .pcard{width:64px;height:90px;margin-left:-34px}
     #myHand .pcard:first-child{margin-left:0}
-    #socialBar{bottom:104px;right:6px}
-    .social-btn{width:40px;height:40px}
-    #screen-game .btnrow{position:absolute;left:8px;bottom:6px;width:auto;z-index:50}
+    #myHand .pcard .idx b{font-size:19px}
+    #socialBar{bottom:118px;right:6px}
+    .social-btn{width:42px;height:42px}
+    #screen-game .btnrow{position:absolute;left:8px;bottom:6px;width:auto;z-index:60;margin:0}
     #screen-game .btnrow button{width:auto;padding:5px 10px;font-size:13px;
       background:rgba(0,0,0,.45)}
-    .seep-score .sc b{font-size:20px}
-    .seep-score .sc{min-width:56px;padding:2px 8px}
   }
 </style>
 </head>
@@ -1178,7 +1218,6 @@
   <div class="rp-icon">📱</div>
   <div class="rp-big">Turn phone sideways</div>
   <div class="rp-sub">ਫ਼ੋਨ ਪਾਸੇ ਕਰੋ · फ़ोन घुमाओ</div>
-  <button type="button" id="rotateDismiss">Play upright</button>
 </div>
 
   <!-- HOME -->
@@ -3050,9 +3089,6 @@ function show(screen) {
   }
   document.body.classList.toggle('in-game', screen === 'screen-game');
 }
-$('rotateDismiss').addEventListener('click', () => {
-  document.body.classList.add('rotate-dismissed');
-});
 
 function setError(msg) { const m = translateServerText(msg); $('homeError').textContent = m; const top = $('homeErrorTop'); if (top) top.textContent = m; }
 
