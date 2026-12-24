@@ -114,18 +114,42 @@ function cleanAvatar(a) {
   return (t && [...t].length <= 8) ? t : null; // emoji avatar
 }
 
+// v21 Shop look: each player's own deck / character / effect styles,
+// broadcast in room state so everyone sees that player's style.
+const LOOK_IDS = {
+  deck: ['royal-gold','midnight','classic','emerald-raj','ruby-darbar','peacock','diamond-ice','master-black'],
+  character: ['','villager','farmer','trucker','shopkeeper','teacher','business','royal','queen'],
+  thulla: ['classic','fire','storm','royal'],
+  seep: ['classic','garden','gold','rainbow'],
+  ace: ['classic','fire','stars','diamond'],
+  rang: ['classic','gold','royal','diamond'],
+};
+function cleanLook(look) {
+  const out = {};
+  for (const k of Object.keys(LOOK_IDS)) {
+    const v = look && typeof look[k] === 'string' ? look[k] : '';
+    out[k] = LOOK_IDS[k].includes(v) ? v : LOOK_IDS[k][0];
+  }
+  return out;
+}
+const BOT_LOOKS = [
+  { deck:'emerald-raj', character:'farmer', thulla:'fire', seep:'garden', ace:'fire', rang:'gold' },
+  { deck:'peacock', character:'teacher', thulla:'storm', seep:'rainbow', ace:'stars', rang:'royal' },
+  { deck:'ruby-darbar', character:'business', thulla:'royal', seep:'gold', ace:'diamond', rang:'diamond' },
+];
 const BOT_LEVELS = ['beginner', 'advanced'];
 function cleanBotLevel(v, fallback) {
   return BOT_LEVELS.includes(v) ? v : (fallback || 'beginner');
 }
-function makeSeat(name, isBot, avatar, botLevel) {
+function makeSeat(name, isBot, avatar, botLevel, look) {
   return { name, isBot: !!isBot, botLevel: isBot ? cleanBotLevel(botLevel) : null,
-    avatar: avatar || null, socketId: null, connected: false, hand: [], revealed: 0 };
+    avatar: avatar || null, look: cleanLook(look),
+    socketId: null, connected: false, hand: [], revealed: 0 };
 }
 
 const tables = new Map();
 
-function newTable(hostName, rules, avatar, gameType, botLevel, visibility) {
+function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look) {
   const code = makeCode();
   const table = {
     code,
@@ -179,7 +203,7 @@ function newTable(hostName, rules, avatar, gameType, botLevel, visibility) {
     seepSweeps: [0,0], seepDealPoints: [0,0], seepPlays: 0,
     impact: null, impactSeq: 0, // {kind,seat,cards,points,seq,ts} thulla/seep effect
   };
-  table.seats[0] = makeSeat(hostName, false, avatar);
+  table.seats[0] = makeSeat(hostName, false, avatar, null, look);
   tables.set(code, table);
   return table;
 }
@@ -205,6 +229,10 @@ function publicState(table, forSeat) {
       isBot: s.isBot,
       botLevel: s.isBot ? cleanBotLevel(s.botLevel || table.botLevel) : null,
       avatar: s.avatar || null,
+      deckSkin: (s.look && s.look.deck) || 'royal-gold',
+      character: (s.look && s.look.character) || '',
+      fx: { thulla: (s.look&&s.look.thulla)||'classic', seep: (s.look&&s.look.seep)||'classic',
+            ace: (s.look&&s.look.ace)||'classic', rang: (s.look&&s.look.rang)||'classic' },
       connected: s.connected,
       cardCount: Math.min(s.revealed || 0, s.hand.length),
       team: teamOf(i),
@@ -1179,7 +1207,7 @@ io.on('connection', (socket) => {
     const name = cleanName(data && data.name);
     if (!name) return ack && ack({ error: 'Enter your name.' });
     leaveCurrentSeat(socket); // never seated at two tables at once
-    const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar), data && data.gameType, data && data.botLevel, data && data.visibility);
+    const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar), data && data.gameType, data && data.botLevel, data && data.visibility, data && data.look);
     table.seats[0].socketId = socket.id;
     table.seats[0].connected = true;
     socket.data.code = table.code;
@@ -1227,6 +1255,7 @@ io.on('connection', (socket) => {
       s.connected = true;
       const av = cleanAvatar(data && data.avatar);
       if (av) s.avatar = av;
+      if (data && data.look) s.look = cleanLook(data.look);
       socket.data.code = code;
       socket.data.seat = existing;
       promoteHostIfNeeded(table); // e.g. host left the lobby while all were offline
@@ -1237,7 +1266,7 @@ io.on('connection', (socket) => {
 
     const empty = table.seats.findIndex((s) => !s);
     if (empty === -1) return ack && ack({ error: 'This table is full.' });
-    table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar));
+    table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar), null, data && data.look);
     table.seats[empty].socketId = socket.id;
     table.seats[empty].connected = true;
     socket.data.code = code;
@@ -1266,7 +1295,7 @@ io.on('connection', (socket) => {
     if (candidates.length) {
       const table = candidates[0];
       const empty = table.seats.findIndex((x) => !x);
-      table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar));
+      table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar), null, data && data.look);
       table.seats[empty].socketId = socket.id;
       table.seats[empty].connected = true;
       socket.data.code = table.code;
@@ -1277,7 +1306,7 @@ io.on('connection', (socket) => {
       return;
     }
     const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar),
-      gameType, data && data.botLevel, 'public');
+      gameType, data && data.botLevel, 'public', data && data.look);
     table.seats[0].socketId = socket.id;
     table.seats[0].connected = true;
     socket.data.code = table.code;
@@ -1319,7 +1348,7 @@ io.on('connection', (socket) => {
     table.seats.forEach((s, i) => {
       if (!s) {
         n++;
-        table.seats[i] = makeSeat(`Bot ${n}`, true, null, table.botLevel);
+        table.seats[i] = makeSeat(`Bot ${n}`, true, null, table.botLevel, BOT_LOOKS[(i + n) % BOT_LOOKS.length]);
         table.seats[i].connected = true;
       } else if (s.isBot) s.botLevel = table.botLevel;
     });
