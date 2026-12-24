@@ -2097,65 +2097,61 @@
   .play-rejoin button{flex:1;width:auto;margin:0;min-height:42px;font-size:17px;
     font-weight:900;border-radius:11px}
 
-  /* ===== v29b PLAY menu redesign: upright portrait on iPhone =====
-     Portrait: root is rotated 90deg, so PLAY panel counter-rotates
-     -90deg with swapped viewport dims => menu stands upright
-     portrait (393x~750), net rotation 0, text readable. Landscape
-     unchanged 5-across. Royal purple, gold borders, soft shadows. */
-  #playPanel{background:
+  /* ===== v31 PLAY menu: LANDSCAPE, same as lobby =====
+     No upright/portrait flip: panel stays inside rotated stage
+     (inset:0), so pressing PLAY never changes orientation.
+     Bounds: stage 844x390 / rotated ~750x360 / small 667x320.
+     Pad12 + head46 + choices rest; rejoin row ~52 when shown.
+     Grid 6 cols: 3 premium cards span2 top row, Join/Public/
+     Rules span2 shorter bottom row. At 320 tall + rejoin:
+     choices ~190 => rows ~112/68, text sized to fit inside.
+     Shared panel => Court/Bhabhi/Seep all same. */
+  #playPanel{inset:0;transform:none;overflow:hidden;padding:12px 16px;
+    background:
     radial-gradient(ellipse 90% 55% at 50% 0%,rgba(168,85,247,.5),transparent 60%),
     linear-gradient(180deg,#2a1458 0%,#1b1040 45%,#120a33 100%)}
-  #playPanel .play-choice{border:1.5px solid rgba(245,197,66,.75);
+  #playPanelTitle{font-size:26px;letter-spacing:.5px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .play-rejoin{margin-top:6px;padding:5px 6px 5px 16px}
+  .play-rejoin button{min-height:40px}
+  #playPanel .play-choices{grid-template-columns:repeat(6,minmax(0,1fr));
+    grid-template-rows:minmax(0,1.55fr) minmax(0,1fr);gap:10px;margin-top:10px}
+  #practiceBtn{grid-area:1/1/2/3}
+  #friendsBtn{grid-area:1/3/2/5}
+  #findMatchBtn{grid-area:1/5/2/7}
+  #joinChoiceBtn{grid-area:2/1/3/3}
+  #publicChoiceBtn{grid-area:2/3/3/5}
+  #rulesChoiceBtn{grid-area:2/5/3/7;display:flex}
+  #playPanel .play-choice{min-width:0;min-height:0;overflow:hidden;
+    border:1.5px solid rgba(245,197,66,.75);border-radius:18px;
     box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);
     background:linear-gradient(160deg,rgba(88,60,180,.92),rgba(35,22,84,.97))}
   #playPanel .play-choice.friends{
     background:linear-gradient(160deg,#ffe98a,#f5c542 60%,#d99a16)}
-  #rulesChoiceBtn{display:none}
-  @media (orientation:portrait) and (max-width:900px){
-    #playPanel{inset:auto;left:50%;top:50%;width:100dvw;height:100dvh;
-      transform:translate(-50%,-50%) rotate(-90deg);
-      padding:18px 18px 22px;overflow:hidden}
-    #playPanel .panel-head{flex-basis:52px}
-    #playPanelTitle{font-size:27px;letter-spacing:.5px}
-    .play-rejoin{flex-wrap:wrap;padding:10px 12px}
-    .play-rejoin button{flex:1 1 100%}
-    .play-choices{grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr auto;
-      gap:13px;margin-top:14px}
-    #practiceBtn{grid-area:1/1/2/4}
-    #friendsBtn{grid-area:2/1/3/4}
-    #findMatchBtn{grid-area:3/1/4/4}
-    #joinChoiceBtn{grid-area:4/1/5/2}
-    #publicChoiceBtn{grid-area:4/2/5/3}
-    #rulesChoiceBtn{grid-area:4/3/5/4;display:flex}
-    /* premium big cards: icon left, text left, consistent type */
-    #practiceBtn,#friendsBtn,#findMatchBtn{display:grid;
-      grid-template-columns:58px minmax(0,1fr);grid-template-rows:auto auto;
-      align-content:center;justify-items:start;text-align:left;
-      padding:18px 20px;border-radius:20px;column-gap:16px;row-gap:3px}
-    #practiceBtn .pc-icon,#friendsBtn .pc-icon,#findMatchBtn .pc-icon{
-      grid-row:1/3;font-size:42px;align-self:center;justify-self:center}
-    #practiceBtn .pc-name,#friendsBtn .pc-name,#findMatchBtn .pc-name{
-      font-size:24px;line-height:1.15;text-align:left}
-    #practiceBtn .pc-sub,#friendsBtn .pc-sub,#findMatchBtn .pc-sub{
-      font-size:14px;line-height:1.35;text-align:left;opacity:.9}
-    /* smaller cleaner Join / Public / Rules */
-    #joinChoiceBtn,#publicChoiceBtn,#rulesChoiceBtn{padding:13px 6px;
-      border-radius:16px;gap:4px;min-height:92px}
-    #joinChoiceBtn .pc-icon,#publicChoiceBtn .pc-icon,#rulesChoiceBtn .pc-icon{font-size:24px}
-    #joinChoiceBtn .pc-name,#publicChoiceBtn .pc-name,#rulesChoiceBtn .pc-name{font-size:15px;line-height:1.2}
-    #joinChoiceBtn .pc-sub,#publicChoiceBtn .pc-sub,#rulesChoiceBtn .pc-sub{font-size:11px;line-height:1.25}
-    /* sub-views upright single column, scroll inside panel */
-    .play-view{grid-template-columns:1fr;overflow-y:auto;align-content:start;
-      padding-bottom:6px}
-    .play-view .hs-col{overflow:visible}
-    #playPublicView{grid-template-columns:1fr !important}
-  }
+  /* premium main cards */
+  #practiceBtn,#friendsBtn,#findMatchBtn{padding:10px 12px;gap:4px}
+  #practiceBtn .pc-icon,#friendsBtn .pc-icon,#findMatchBtn .pc-icon{font-size:36px}
+  #practiceBtn .pc-name,#friendsBtn .pc-name,#findMatchBtn .pc-name{
+    font-size:21px;line-height:1.12;overflow-wrap:break-word}
+  #practiceBtn .pc-sub,#friendsBtn .pc-sub,#findMatchBtn .pc-sub{
+    font-size:12.5px;line-height:1.3}
+  /* smaller cleaner Join / Public / Rules */
+  #joinChoiceBtn,#publicChoiceBtn,#rulesChoiceBtn{padding:7px 8px;gap:2px;border-radius:15px}
+  #joinChoiceBtn .pc-icon,#publicChoiceBtn .pc-icon,#rulesChoiceBtn .pc-icon{font-size:22px}
+  #joinChoiceBtn .pc-name,#publicChoiceBtn .pc-name,#rulesChoiceBtn .pc-name{
+    font-size:16px;line-height:1.15;white-space:nowrap}
+  #joinChoiceBtn .pc-sub,#publicChoiceBtn .pc-sub,#rulesChoiceBtn .pc-sub{
+    font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  /* sub-views stay landscape 2-column inside same panel */
+  #playPanel .play-view{grid-template-columns:1fr 1fr;overflow:hidden}
+  #playPanel .play-view .hs-col{overflow-y:auto}
+  #playPublicView{grid-template-columns:1fr !important}
 
 
   /* ===== v30 profile system (ML-style tabs, no overlap) =====
      Landscape stage 844x390: sheet inset10=824x370, head48,
      body ~300: tabs150 + content rest; content scrolls inside only.
-     Portrait: sheet counter-rotates upright like PLAY menu. */
+     Portrait: sheet counter-rotates upright. */
   #homeSheet{background:radial-gradient(ellipse 90% 55% at 50% 0%,rgba(168,85,247,.45),transparent 60%),linear-gradient(180deg,#241254,#120a33)}
   .pf-body{flex:1;min-height:0;display:grid;grid-template-columns:152px minmax(0,1fr);gap:12px;margin-top:8px}
   .pf-tabs{display:flex;flex-direction:column;gap:7px;min-height:0}
@@ -4032,7 +4028,7 @@ const PF_ACH = [
   ['courtWins','♠','Court Wins','Win Court Piece matches'],
   ['rangAces','♛','Rang / Ace Tricks','Win a trick with Ace or Rang'],
   ['wins','🏆','Match Wins','Win any match'],
-  ['likes','👍','Likes Received','👍👏🔥🎉 reactions aimed at you']];
+  ['likes','👍','Likes Received','👍👏🔥🎉 reactions aimed at you · girl bots gift back 👍']];
 function pfSeasonId(d) { const x = d || new Date();
   return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); }
 function pfToday() { const x = new Date();
