@@ -2200,6 +2200,174 @@
     .pf-days{grid-template-columns:repeat(4,minmax(0,1fr))}
     .pf-connect{grid-template-columns:1fr}
   }
+
+  /* ===== v32 Shop previews + single/all-mode unlocks =====
+     Landscape bounds: 844x390 pad24+head42+tabs42+gaps14 => body268.
+     Items 2 cols x4 rows x60+3*6=258 fits. Preview stage132+title22+
+     scope36+action42+note18+gaps24+pad16=290 -> stage118 at 390 tall.
+     667x320: body198, items scroll inside, preview stage82 compact.
+     Nothing overlaps: grid/preview minmax(0), text ellipsis/wrap. */
+  #shopPanel{padding:10px 14px;overflow:hidden}
+  #shopPanel .panel-head{flex:0 0 42px;min-width:0}
+  #shopPanel .panel-head h2{font-size:24px;white-space:nowrap}
+  #shopRank{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #shopPanel .panel-close{width:42px;height:42px;flex-basis:42px}
+  .shop-tabs{flex:0 0 42px;margin-top:6px;gap:7px;min-width:0}
+  .shop-tab{min-width:0;padding:4px 2px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .shop-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.85fr);gap:10px;margin-top:8px}
+  .shop-grid{margin:0;padding:0 2px 2px 0;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start;overflow-y:auto;overflow-x:hidden}
+  .shop-item{display:flex;align-items:center;gap:8px;padding:6px 8px;min-height:60px;text-align:left;color:#fff;cursor:pointer;font:inherit}
+  .shop-item.sel{border-color:#ffe98a;box-shadow:0 0 0 2px rgba(255,233,138,.55),0 6px 16px rgba(0,0,0,.45)}
+  .shop-item .shop-prev{flex:0 0 58px;width:58px;height:48px}
+  .shop-item .shop-prev .pcard{width:34px;height:47px;animation:none}
+  .shop-item .shop-prev .pcard:nth-child(2),.shop-item .shop-prev .pcard:nth-child(3){margin-left:-14px}
+  .shop-item .shop-char{font-size:40px;animation:none}
+  .shop-item .shop-fx{font-size:15px;line-height:1.1;text-align:center;animation:none;overflow-wrap:anywhere}
+  .shop-item-main{flex:1;min-width:0}
+  .shop-name{font-size:15px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .shop-req{font-size:11.5px;margin:2px 0 0;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .shop-badge{flex:0 0 auto;font-size:11px;font-weight:1000;padding:4px 6px;border-radius:99px;background:rgba(0,0,0,.5);border:1px solid rgba(245,197,66,.65);white-space:nowrap}
+  .shop-badge.own{color:#86efac}.shop-badge.eq{color:#231a00;background:linear-gradient(180deg,#ffe98a,#f5c542)}
+  .shop-preview{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:16px;background:linear-gradient(180deg,rgba(49,46,129,.92),rgba(15,23,42,.96));border:2px solid rgba(245,197,66,.65)}
+  .shop-stage{position:relative;flex:0 0 118px;overflow:hidden;border-radius:13px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 85% 70% at 50% 45%,rgba(168,85,247,.55),transparent 65%),linear-gradient(160deg,#2a1458,#120a33);border:1.5px solid rgba(245,197,66,.5)}
+  .shop-stage .stage-cards{display:flex;align-items:center;justify-content:center}
+  .shop-stage .stage-cards .pcard{width:62px;height:86px;animation:shopFan 1.8s ease-in-out 2}
+  .shop-stage .stage-cards .pcard:nth-child(2){margin-left:-22px;animation-delay:.18s}
+  .shop-stage .stage-cards .pcard:nth-child(3){margin-left:-22px;animation-delay:.36s}
+  .shop-stage .stage-cards .pcard:nth-child(4){margin-left:-22px;animation-delay:.54s}
+  .shop-stage .shop-char{font-size:76px;animation:shopBob 1.5s ease-in-out 2}
+  .stage-seat{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:900;padding:3px 10px;border-radius:99px;background:rgba(0,0,0,.55);border:1px solid rgba(245,197,66,.7);white-space:nowrap}
+  .stage-fx{position:relative;text-align:center;animation:shopSlam 1.35s cubic-bezier(.16,1.4,.3,1) 2}
+  .stage-fx .fx-glyph{font-size:42px;line-height:1;color:#ffe98a;text-shadow:0 0 24px rgba(245,197,66,.95)}
+  .stage-fx .fx-title{font-family:Georgia,serif;font-size:30px;font-weight:1000;letter-spacing:2px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.5),0 0 22px rgba(245,197,66,.8);white-space:nowrap}
+  .stage-fx.fx-fire .fx-title{color:#fdba74;text-shadow:0 0 26px #f97316,0 3px 0 rgba(0,0,0,.45)}
+  .stage-fx.fx-storm .fx-title{color:#bae6fd;text-shadow:0 0 26px #38bdf8,0 3px 0 rgba(0,0,0,.45)}
+  .stage-fx.fx-garden .fx-title{color:#bbf7d0;text-shadow:0 0 26px #22c55e,0 3px 0 rgba(0,0,0,.45)}
+  .stage-fx.fx-rainbow .fx-title{background:linear-gradient(90deg,#f87171,#fbbf24,#4ade80,#38bdf8,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stage-fx.fx-diamond .fx-title,.stage-fx.fx-stars .fx-title{color:#bae6fd;text-shadow:0 0 26px #38bdf8,0 3px 0 rgba(0,0,0,.45)}
+  .stage-particle{position:absolute;font-size:19px;color:#ffe98a;opacity:0;animation:stagePart 1.35s ease-out 2}
+  @keyframes stagePart{0%{transform:translate(0,8px) scale(.6);opacity:0}30%{opacity:1}100%{transform:translate(var(--px),-46px) scale(1.15) rotate(24deg);opacity:0}}
+  .stage-replay{position:absolute;right:7px;top:7px;width:auto;margin:0;min-height:34px;padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:1000;color:#fff;background:rgba(0,0,0,.55);border:1.5px solid rgba(245,197,66,.75);cursor:pointer;z-index:2}
+  .shop-pv-title{display:flex;align-items:baseline;gap:8px;min-width:0}
+  .shop-pv-title b{font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .shop-pv-title span{font-size:12px;font-weight:800;opacity:.92;white-space:nowrap}
+  .shop-scopes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .shop-scope{margin:0;min-height:38px;padding:4px 2px;border-radius:11px;font-size:13px;font-weight:1000;color:#fff;background:rgba(0,0,0,.45);border:1.5px solid rgba(245,197,66,.55);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .shop-scope.sel{background:linear-gradient(180deg,#ffe98a,#f5c542);color:#231a00;border-color:#fff3c4}
+  .shop-action{margin:0;width:100%;min-height:44px;border-radius:12px;font-size:15.5px;font-weight:1000;cursor:pointer;border:1.5px solid rgba(245,197,66,.75);background:rgba(0,0,0,.45);color:#fff;white-space:normal;line-height:1.2}
+  .shop-action.ready{background:linear-gradient(180deg,#ffe98a,#f5c542);color:#231a00}
+  .shop-action:disabled{opacity:.62;cursor:default}
+  .shop-note{padding:0;font-size:11.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.reduced-motion .stage-fx,body.reduced-motion .stage-particle,body.reduced-motion .shop-stage .pcard,body.reduced-motion .shop-stage .shop-char,
+  body.battery-saver .stage-fx,body.battery-saver .stage-particle,body.battery-saver .shop-stage .pcard,body.battery-saver .shop-stage .shop-char{animation:none}
+  @media (max-height:360px){
+    .shop-stage{flex-basis:82px}.shop-stage .stage-cards .pcard{width:46px;height:64px}
+    .shop-stage .shop-char{font-size:54px}.stage-fx .fx-glyph{font-size:28px}.stage-fx .fx-title{font-size:22px}
+    .shop-scope{min-height:34px}.shop-action{min-height:38px;font-size:14px}.shop-note{display:none}
+  }
+
+  /* ===== v32 Royal Vault redesign (finite animations, battery) =====
+     Landscape 844x390: pad20+bar44+tabs38+ribbon20+gaps18 => body250.
+     Items 4 rows x58+3x6=250 exact. Preview stage100+title22+scopes36
+     +action42+note14+gaps24+pad14=252 ~ fits (stage flex shrinks).
+     667x320: body180, grid scrolls inside, stage64, note hidden.
+     Zero panel overflow: every row minmax(0)/ellipsis, felt contained. */
+  #shopPanel{padding:8px 12px;gap:6px;color:#fff;font-variant-numeric:tabular-nums;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% -10%,rgba(56,89,199,.55),transparent 60%),
+      radial-gradient(rgba(255,255,255,.045) 1px,transparent 1.4px),
+      linear-gradient(165deg,#0a1430 0%,#0d1b3e 42%,#071026 100%);
+    background-size:auto,7px 7px,auto}
+  #shopPanel .vault-bar{flex:0 0 44px;display:flex;align-items:center;gap:10px;padding:4px 6px 4px 12px;
+    border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
+    border:1.5px solid rgba(245,197,66,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 22px rgba(0,0,0,.5);
+    backdrop-filter:blur(8px)}
+  .vault-crest{flex:0 0 auto;display:flex;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+  #shopPanel .vault-bar h2{margin:0;line-height:1;min-width:0}
+  .vault-name{display:block;font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:1000;letter-spacing:3px;white-space:nowrap;
+    background:linear-gradient(180deg,#fff7d6,#ffe98a 45%,#f5c542 70%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #shopPanel .vault-bar h2 small{display:block;margin-top:3px;font-size:10px;font-weight:800;letter-spacing:1.6px;color:#bcd0ff;white-space:nowrap}
+  .rank-pill{margin-left:auto;flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;
+    background:linear-gradient(180deg,rgba(10,20,48,.85),rgba(6,12,32,.9));border:1.5px solid rgba(245,197,66,.7);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 14px rgba(0,0,0,.5);font-size:13.5px;font-weight:900;white-space:nowrap;overflow:hidden}
+  .rank-pill .rp-pts{color:#ffe98a;font-variant-numeric:tabular-nums}
+  .rank-pill .rp-bar{flex:0 0 64px;height:8px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;position:relative}
+  .rank-pill .rp-bar b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b8860b,#ffe98a);animation:rpFill .9s ease-out 1}
+  @keyframes rpFill{from{width:0}}
+  .rank-pill .rp-shine{position:relative;overflow:hidden}
+  .vault-close{width:40px;height:40px;flex:0 0 40px;border-radius:50%;font-size:17px;font-weight:1000;color:#1c2438;cursor:pointer;
+    background:radial-gradient(circle at 32% 28%,#fff,#c7d2e8 45%,#7d8cab 78%,#4b5875);border:1.5px solid #e8eefc;
+    box-shadow:inset 0 2px 3px rgba(255,255,255,.9),inset 0 -3px 6px rgba(0,0,0,.35),0 5px 14px rgba(0,0,0,.55)}
+  .vault-close:active{transform:scale(.94)}
+  .shop-tabs{flex:0 0 38px;margin:0;gap:7px}
+  .shop-tab{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:99px;font-size:14.5px;
+    background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1.5px solid rgba(160,180,230,.4);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+  .shop-tab svg{flex:0 0 auto}
+  .shop-tab.sel{background:linear-gradient(180deg,#fff3c4,#f5c542 60%,#d99a16);color:#231a00;border-color:#fff3c4;
+    box-shadow:0 0 18px rgba(245,197,66,.65),inset 0 1px 0 #fff}
+  .shop-body{margin:0;gap:9px}
+  .shop-grid{gap:6px;padding:2px}
+  .shop-item{position:relative;min-height:58px;padding:5px 8px;border-radius:15px;overflow:hidden;
+    background:linear-gradient(160deg,rgba(38,54,110,.92),rgba(10,18,44,.97));
+    border:2px solid rgba(160,180,230,.4);box-shadow:0 6px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.16);
+    transition:transform .16s ease,box-shadow .16s ease}
+  .shop-item::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background:radial-gradient(ellipse 70% 90% at 18% 0%,rgba(255,255,255,.2),transparent 55%)}
+  .shop-item:active{transform:translateY(1px) scale(.99)}
+  .shop-item.sel{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.6),0 0 20px rgba(245,197,66,.5),inset 0 1px 0 rgba(255,255,255,.3)}
+  .shop-item.rare-bronze{border-color:rgba(205,127,50,.85)}
+  .shop-item.rare-gold{border-color:rgba(245,197,66,.95)}
+  .shop-item.rare-iridescent{border-color:rgba(192,132,252,.95);box-shadow:0 6px 16px rgba(0,0,0,.5),0 0 14px rgba(168,85,247,.45)}
+  .shop-item.rare-cyan{border-color:rgba(34,211,238,.95);box-shadow:0 6px 16px rgba(0,0,0,.5),0 0 14px rgba(34,211,238,.5)}
+  .shop-item.locked .shop-prev{filter:saturate(.55) brightness(.82)}
+  .shop-name{font-family:Georgia,'Times New Roman',serif;letter-spacing:.4px}
+  .shop-req{font-variant-numeric:tabular-nums}
+  .shop-mini{height:6px;margin-top:4px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+  .shop-mini b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#ffe98a)}
+  .shop-badge{display:inline-flex;align-items:center;gap:4px}
+  .shop-badge.eq{color:#052e1b;background:linear-gradient(180deg,#6ee7b7,#10b981);border-color:#a7f3d0;box-shadow:0 0 14px rgba(16,185,129,.65)}
+  .shop-badge.own{color:#231a00;background:linear-gradient(180deg,#ffe98a,#f5c542);border-color:#fff3c4}
+  .shop-badge.lock{color:#e8eefc;background:rgba(200,220,255,.18);border-color:rgba(200,220,255,.55);backdrop-filter:blur(4px)}
+  .shop-preview{padding:7px;gap:5px;border-radius:17px;
+    background:linear-gradient(165deg,rgba(38,54,110,.95),rgba(8,14,38,.98));
+    border:2px solid rgba(245,197,66,.7);box-shadow:0 14px 34px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.22)}
+  .shop-preview.rare-bronze{border-color:rgba(205,127,50,.9)}
+  .shop-preview.rare-iridescent{border-color:rgba(192,132,252,.95);box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 24px rgba(168,85,247,.5)}
+  .shop-preview.rare-cyan{border-color:rgba(34,211,238,.95);box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 24px rgba(34,211,238,.55)}
+  .shop-stage{flex:1 1 auto;min-height:64px;
+    background:
+      radial-gradient(ellipse 80% 65% at 50% 42%,rgba(245,197,66,.28),transparent 62%),
+      radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.4px),
+      linear-gradient(160deg,#16265c,#0a1430 70%);
+    background-size:auto,7px 7px,auto;border-color:rgba(245,197,66,.55);
+    box-shadow:inset 0 0 44px rgba(0,0,0,.65)}
+  .shop-stage::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 48%,transparent 62%);
+    transform:translateX(-120%);animation:foilShine 1.6s ease-out 2}
+  @keyframes foilShine{to{transform:translateX(120%)}}
+  .shop-stage .stage-cards{perspective:600px}
+  .shop-stage .stage-cards .pcard{box-shadow:0 14px 26px rgba(0,0,0,.65)}
+  .shop-stage .stage-cards .pcard:nth-child(1){transform:rotate(-9deg) translateY(4px)}
+  .shop-stage .stage-cards .pcard:nth-child(2){transform:rotate(-3deg)}
+  .shop-stage .stage-cards .pcard:nth-child(3){transform:rotate(3deg)}
+  .shop-stage .stage-cards .pcard:nth-child(4){transform:rotate(9deg) translateY(4px)}
+  .shop-pv-title b{font-family:Georgia,'Times New Roman',serif;letter-spacing:.5px}
+  .shop-scope{border-radius:99px}
+  .shop-action{border-radius:14px;font-variant-numeric:tabular-nums}
+  .shop-action.ready{box-shadow:0 8px 22px rgba(245,197,66,.5),inset 0 1px 0 #fff}
+  .vault-ribbon{flex:0 0 20px;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;
+    font-size:11px;font-weight:900;letter-spacing:1.2px;color:#231a00;border-radius:8px;
+    background:linear-gradient(90deg,#b8860b,#ffe98a 18%,#f5c542 50%,#ffe98a 82%,#b8860b);
+    box-shadow:inset 0 1px 0 #fff8,0 5px 14px rgba(0,0,0,.5)}
+  body.reduced-motion .shop-stage::after,body.battery-saver .shop-stage::after,
+  body.reduced-motion .rank-pill .rp-bar b,body.battery-saver .rank-pill .rp-bar b{animation:none}
+  @media (max-height:360px){
+    #shopPanel .vault-bar{flex-basis:40px}.vault-name{font-size:18px}
+    .shop-tabs{flex-basis:34px}.shop-tab{font-size:13px}
+    .vault-ribbon{flex-basis:17px;font-size:10px}
+    .rank-pill .rp-bar{display:none}
+  }
 </style>
 </head>
 <body>
@@ -2368,13 +2536,16 @@
         <div class="rules-body" id="rulesBody"></div>
       </div>
       <!-- SHOP panel: rank-unlocked decks / people / effects -->
-      <div id="shopPanel" class="lobby-panel hidden" role="dialog" aria-label="Shop">
-        <div class="panel-head"><h2 id="shopTitle">🛍️ SHOP</h2>
-          <span id="shopRank" style="font-weight:900"></span>
-          <button type="button" class="panel-close" data-close-panel="shopPanel" aria-label="Close">✕</button></div>
+      <div id="shopPanel" class="lobby-panel hidden" role="dialog" aria-label="Royal Vault Shop">
+        <div class="panel-head vault-bar">
+          <span class="vault-crest" aria-hidden="true"><svg viewBox="0 0 48 36" width="40" height="30"><path d="M4 28 L8 10 L17 20 L24 6 L31 20 L40 10 L44 28 Z" fill="url(#vgold)" stroke="#ffe98a" stroke-width="1.6"/><rect x="4" y="28" width="40" height="5" rx="2" fill="url(#vgold)"/><path d="M24 15 L28 21 L24 27 L20 21 Z" fill="#22d3ee" stroke="#e0fbff"/><circle cx="10" cy="24" r="2.4" fill="#f43f5e"/><circle cx="38" cy="24" r="2.4" fill="#34d399"/><defs><linearGradient id="vgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#f5c542"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs></svg></span>
+          <h2 id="shopTitle"><span class="vault-name">ROYAL VAULT</span><small>SHOP · decks · people · effects</small></h2>
+          <span id="shopRank" class="rank-pill"></span>
+          <button type="button" class="panel-close vault-close" data-close-panel="shopPanel" aria-label="Close">✕</button></div>
         <div class="shop-tabs" id="shopTabs"></div>
-        <div class="shop-grid" id="shopGrid"></div>
-        <div class="shop-note" id="shopNote"></div>
+        <div class="shop-body"><div class="shop-grid" id="shopGrid"></div>
+        <div class="shop-preview" id="shopPreview"></div></div>
+        <div class="vault-ribbon" aria-hidden="true">◆&nbsp; Rank pts unlock — never spent &nbsp;·&nbsp; All Modes bundle saves &nbsp;·&nbsp; Tap any treasure for live preview &nbsp;·&nbsp; Real money later &nbsp;◆</div>
       </div>
       <!-- LEAGUES panel: tiers/divisions, region, real leaderboards -->
       <div id="leaguesPanel" class="lobby-panel hidden" role="dialog" aria-label="Leagues">
@@ -3586,6 +3757,7 @@ function selectGame(g) {
   if ($('modeBtnValue')) $('modeBtnValue').textContent = GAME_ICON[g] + ' ' + GAME_SHORT[g];
   if ($('modeBtnSub')) $('modeBtnSub').textContent = GAME_SUB[g] + ' ▸';
   if (typeof heroTrickForMode === 'function') heroTrickForMode(g);
+  if (typeof applyLookForMode === 'function') applyLookForMode(g);
 }
 document.querySelectorAll('#gamePick .mode-main').forEach((b) =>
   b.addEventListener('click', () => selectGame(b.dataset.game)));
@@ -3927,78 +4099,221 @@ const SHOP_ITEMS = {
 };
 const SHOP_DEFAULT = { deck:'royal-gold', character:'', thulla:'classic',
   seep:'classic', ace:'classic', rang:'classic' };
-let myLook = (() => {
-  try {
-    const s = JSON.parse(localStorage.getItem('cp_shop_v1') || 'null');
-    if (s && typeof s === 'object') {
-      const out = { ...SHOP_DEFAULT };
-      for (const cat of Object.keys(SHOP_ITEMS)) {
-        if (SHOP_ITEMS[cat].some((i) => i.id === s[cat])) out[cat] = s[cat];
-      }
-      return out;
-    }
-  } catch (e) {}
-  // first time: keep the deck already picked in Settings
-  const old = localStorage.getItem('cp_deckSkin');
-  return { ...SHOP_DEFAULT, deck: SHOP_ITEMS.deck.some((i) => i.id === old) ? old : 'royal-gold' };
-})();
-function shopUnlocked(item, cat) {
-  if (myRank.points >= item.req) return true;
+const SHOP_MODES = ['court','bhabhi','seep'];
+const SHOP_MODE_NAME = { court:'Court', bhabhi:'Bhabhi', seep:'Seep', all:'All Modes' };
+// Effect happens mainly in one mode; deck/people follow selected mode.
+const SHOP_HOME_MODE = { thulla:'bhabhi', seep:'seep', ace:'court', rang:'court' };
+// v32 pricing in RANK PTS (threshold, points are NOT spent, rank stays):
+// single mode = item.req, All Modes bundle = 1.8x (vs 3x buying singles).
+function shopPrice(item, scope) {
+  if (!item.req) return 0;
+  return scope === 'all' ? Math.ceil(item.req * 1.8 / 10) * 10 : item.req;
+}
+function shopRewardOwned(cat, id) {
   try { const p = JSON.parse(localStorage.getItem('cp_profile_v30') || 'null');
-    return !!(p && Array.isArray(p.rewardOwned) && cat && p.rewardOwned.includes(cat + ':' + item.id));
+    return !!(p && Array.isArray(p.rewardOwned) && p.rewardOwned.includes(cat + ':' + id));
   } catch (e) { return false; }
 }
+// shopState.owned['deck:peacock'] = 'all' | ['court',...]
+// shopState.equipped = { all:{...}, court:{...}, bhabhi:{...}, seep:{...} }
+let shopState = (() => {
+  try {
+    const v = JSON.parse(localStorage.getItem('cp_shop_v32') || 'null');
+    if (v && v.owned && v.equipped) return v;
+  } catch (e) {}
+  // Migration: pre-v32 unlock was all-modes. Keep everything already
+  // earned (rank reached or reward) as All Modes, equipped everywhere.
+  const owned = {};
+  for (const cat of Object.keys(SHOP_ITEMS)) for (const item of SHOP_ITEMS[cat]) {
+    if (!item.req || myRank.points >= item.req || shopRewardOwned(cat, item.id))
+      owned[cat + ':' + item.id] = 'all';
+  }
+  let old = { ...SHOP_DEFAULT };
+  try {
+    const o = JSON.parse(localStorage.getItem('cp_shop_v1') || 'null');
+    if (o) for (const cat of Object.keys(SHOP_ITEMS))
+      if (SHOP_ITEMS[cat].some((i) => i.id === o[cat])) old[cat] = o[cat];
+    else { const d = localStorage.getItem('cp_deckSkin');
+      if (SHOP_ITEMS.deck.some((i) => i.id === d)) old.deck = d; }
+  } catch (e) {}
+  return { owned, equipped: { all: old, court: {}, bhabhi: {}, seep: {} } };
+})();
+function shopOwnedScope(cat, id) { return shopState.owned[cat + ':' + id] || null; }
+function shopUnlocked(item, cat, mode) {
+  if (!item.req || shopRewardOwned(cat, item.id)) return true;
+  const o = shopOwnedScope(cat, item.id);
+  if (o === 'all') return true;
+  return Array.isArray(o) && o.includes(mode || selectedGame);
+}
+function shopOwnedText(cat, item) {
+  if (!item.req) return 'Free · All Modes';
+  if (shopRewardOwned(cat, item.id)) return '🎁 Reward · All Modes';
+  const o = shopOwnedScope(cat, item.id);
+  if (o === 'all') return '✅ Owned · All Modes';
+  if (Array.isArray(o) && o.length)
+    return '✅ Owned · ' + o.map((m) => SHOP_MODE_NAME[m]).join(', ');
+  return '🔒 ' + item.req + ' pts single · ' + shopPrice(item, 'all') + ' all';
+}
+function lookForMode(mode) {
+  const m = SHOP_MODES.includes(mode) ? mode : selectedGame;
+  const out = { ...SHOP_DEFAULT, ...(shopState.equipped.all || {}),
+    ...(shopState.equipped[m] || {}) };
+  for (const cat of Object.keys(SHOP_ITEMS)) {
+    const item = SHOP_ITEMS[cat].find((i) => i.id === out[cat]);
+    if (!item || !shopUnlocked(item, cat, m)) out[cat] = SHOP_DEFAULT[cat];
+  }
+  return out;
+}
+let myLook = lookForMode(selectedGame);
+function applyLookForMode(mode) {
+  myLook = lookForMode(mode || selectedGame);
+  if (typeof prefs !== 'undefined') prefs.deckSkin = myLook.deck;
+  if (typeof syncPlayerChip === 'function') syncPlayerChip();
+}
 function saveLook() {
+  try { localStorage.setItem('cp_shop_v32', JSON.stringify(shopState)); } catch (e) {}
   try { localStorage.setItem('cp_shop_v1', JSON.stringify(myLook)); } catch (e) {}
   try { localStorage.setItem('cp_deckSkin', myLook.deck); } catch (e) {}
 }
 let shopCat = 'deck';
-function shopReqText(item, cat) {
-  if (!item.req) return '✅ Free for everyone';
-  if (shopUnlocked(item, cat)) return '🎁 Reward unlocked';
-  const tier = [...RANK_TIERS].reverse().find((t) => item.req >= t.at);
-  return `🔒 ${tier.icon} ${tier.name} · ${item.req} pts (you: ${myRank.points})`;
+let shopSelId = null;   // tapped item shown in live preview
+let shopScope = null;   // 'court'|'bhabhi'|'seep'|'all'
+let shopReplay = 0;
+const SHOP_CAT_SVG = {
+  deck:'<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="3" y="6" width="12" height="16" rx="2" transform="rotate(-10 9 14)" fill="none" stroke="currentColor" stroke-width="2"/><rect x="9" y="3" width="12" height="16" rx="2" transform="rotate(8 15 11)" fill="currentColor" opacity=".85"/></svg>',
+  character:'<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6Z" fill="currentColor"/></svg>',
+  thulla:'<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 2 L21 12 L12 22 L3 12Z" fill="currentColor"/></svg>',
+  seep:'<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M3 11 L12 3 L21 11 V21 H15 V14 H9 V21 H3Z" fill="currentColor"/></svg>',
+  ace:'<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4C10.6 19 10 20.5 9 22h6c-1-1.5-1.6-3-2-4.6A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12Z" fill="currentColor"/></svg>',
+  rang:'<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M3 18 L5 7 L10 12 L12 5 L14 12 L19 7 L21 18Z" fill="currentColor"/><rect x="3" y="18" width="18" height="3" rx="1" fill="currentColor"/></svg>'};
+const SHOP_PADLOCK = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><circle cx="12" cy="16" r="2" fill="#0a1430"/></svg>';
+function shopRarity(item) {
+  return !item.req ? 'bronze' : item.req <= 250 ? 'gold'
+    : item.req <= 700 ? 'iridescent' : 'cyan';
 }
+function shopSelItem() {
+  return SHOP_ITEMS[shopCat].find((i) => i.id === shopSelId) ||
+    SHOP_ITEMS[shopCat].find((i) => i.id === myLook[shopCat]) || SHOP_ITEMS[shopCat][0];
+}
+function shopDefaultScope(cat) { return SHOP_HOME_MODE[cat] || selectedGame; }
+function shopReqText(item, cat) { return shopOwnedText(cat, item); }
 function shopPreview(cat, item) {
   if (cat === 'deck') return cardHTML({suit:'S',rank:14}, true, item.id) +
     cardHTML({suit:'H',rank:13}, true, item.id) + cardHTML({suit:'D',rank:10}, true, item.id);
   if (cat === 'character') return `<div class="shop-char">${characterHTML(item.id) || '👤'}</div>`;
   return `<div class="shop-fx">${esc(item.icon || item.name)}</div>`;
 }
-function renderShop() {
-  const tabs = $('shopTabs'), grid = $('shopGrid');
-  if (!tabs || !grid) return;
-  $('shopRank').textContent = `${rankInfo(myRank.points).tier.icon} ${rankInfo(myRank.points).tier.name} · ${myRank.points} pts · 🏆 ${myRank.wins}`;
-  tabs.innerHTML = SHOP_CATS.map((c) =>
-    `<button type="button" class="shop-tab${shopCat === c.id ? ' sel' : ''}" data-shop-cat="${c.id}">${c.icon} ${esc(trickText(c.name))}</button>`).join('');
-  tabs.querySelectorAll('[data-shop-cat]').forEach((b) =>
-    b.addEventListener('click', () => { shopCat = b.dataset.shopCat; renderShop(); }));
-  grid.innerHTML = SHOP_ITEMS[shopCat].map((item) => {
-    const unlocked = shopUnlocked(item, shopCat);
-    const equipped = myLook[shopCat] === item.id;
-    return `<div class="shop-item${equipped ? ' equipped' : ''}${unlocked ? '' : ' locked'}">` +
-      `<div class="shop-prev">${shopPreview(shopCat, item)}</div>` +
-      `<div class="shop-name">${esc(item.name)}</div>` +
-      `<div class="shop-req">${equipped ? '✅ Equipped' : shopReqText(item, shopCat)}</div>` +
-      `<button type="button" class="shop-equip${unlocked && !equipped ? ' ready' : ''}" ` +
-      `data-shop-equip="${item.id}" ${(!unlocked || equipped) ? 'disabled' : ''}>` +
-      `${equipped ? '✅ Equipped' : unlocked ? 'Equip' : '🔒 Locked'}</button></div>`;
-  }).join('');
-  grid.querySelectorAll('[data-shop-equip]').forEach((b) =>
-    b.addEventListener('click', () => equipShopItem(shopCat, b.dataset.shopEquip)));
-  $('shopNote').textContent = 'Win matches to earn rank pts (+25 win) — unlocks are earned, never bought. Your deck, person and effects are yours; other players see them at the table.';
+function shopStageHTML(cat, item) {
+  const replay = `<button type="button" class="stage-replay" id="shopReplayBtn">↻ Replay</button>`;
+  if (cat === 'deck') return replay + `<div class="stage-cards" data-replay="${shopReplay}">` +
+    cardHTML({suit:'S',rank:14}, false, item.id) + cardHTML({suit:'H',rank:13}, false, item.id) +
+    cardHTML({suit:'D',rank:12}, false, item.id) + cardHTML({suit:'C',rank:11}, false, item.id) +
+    `</div><div class="stage-seat">🂠 ${esc(item.name)} deck theme</div>`;
+  if (cat === 'character') return replay +
+    `<div class="shop-char" data-replay="${shopReplay}">${characterHTML(item.id) || '👤'}</div>` +
+    `<div class="stage-seat">${esc(item.name)} · shown at your seat</div>`;
+  const parts = ['♠','♥','♣','♦','✦'].map((g, i) =>
+    `<span class="stage-particle" style="left:${18 + i * 16}%;bottom:22%;--px:${(i - 2) * 22}px;animation-delay:${i * 0.09}s">${g}</span>`).join('');
+  const label = { thulla:'THULLA!', seep:'SEEP!', ace:'ACE!', rang:'RANG WIN!' }[cat];
+  const glyph = { thulla:'◆', seep:'🏠', ace:'♠', rang:'♛' }[cat];
+  return replay + parts +
+    `<div class="stage-fx fx-${esc(item.id)}" data-replay="${shopReplay}">` +
+    `<div class="fx-glyph">${glyph}</div><div class="fx-title">${label}</div></div>` +
+    `<div class="stage-seat">${esc(item.name)} effect · plays in ${SHOP_MODE_NAME[SHOP_HOME_MODE[cat]]}</div>`;
 }
-function equipShopItem(cat, id) {
+function renderShop() {
+  const tabs = $('shopTabs'), grid = $('shopGrid'), pv = $('shopPreview');
+  if (!tabs || !grid || !pv) return;
+  const ri = rankInfo(myRank.points);
+  $('shopRank').innerHTML = `<span>${ri.tier.icon} ${esc(ri.leagueName)}</span>` +
+    `<span class="rp-bar"><b style="width:${Math.round(ri.prog * 100)}%"></b></span>` +
+    `<span class="rp-pts">${myRank.points} pts</span><span>🏆 ${myRank.wins}</span>`;
+  tabs.innerHTML = SHOP_CATS.map((c) =>
+    `<button type="button" class="shop-tab${shopCat === c.id ? ' sel' : ''}" data-shop-cat="${c.id}">${SHOP_CAT_SVG[c.id] || c.icon}<span>${esc(trickText(c.name))}</span></button>`).join('');
+  tabs.querySelectorAll('[data-shop-cat]').forEach((b) =>
+    b.addEventListener('click', () => { shopCat = b.dataset.shopCat;
+      shopSelId = null; shopScope = null; shopReplay++; renderShop(); }));
+  const sel = shopSelItem(); shopSelId = sel.id;
+  if (!shopScope) shopScope = shopDefaultScope(shopCat);
+  grid.innerHTML = SHOP_ITEMS[shopCat].map((item) => {
+    const owned = shopUnlocked(item, shopCat, shopScope === 'all' ? selectedGame : shopScope) ||
+      shopOwnedScope(shopCat, item.id) === 'all';
+    const equippedModes = SHOP_MODES.filter((m) => lookForMode(m)[shopCat] === item.id);
+    const eqAll = equippedModes.length === 3;
+    const badge = eqAll ? '<span class="shop-badge eq">✓ Equipped · All</span>'
+      : equippedModes.length ? `<span class="shop-badge eq">✓ Equipped · ${equippedModes.map((m) => SHOP_MODE_NAME[m]).join('/')}</span>`
+      : owned ? '<span class="shop-badge own">Equip</span>'
+      : `<span class="shop-badge lock">${SHOP_PADLOCK} ${item.req} pts</span>`;
+    const mini = (!owned && item.req)
+      ? `<span class="shop-mini" style="display:block"><b style="width:${Math.min(100, Math.round(myRank.points / item.req * 100))}%"></b></span>` : '';
+    return `<button type="button" class="shop-item rare-${shopRarity(item)}${item.id === sel.id ? ' sel' : ''}${owned ? '' : ' locked'}" data-shop-sel="${item.id}">` +
+      `<span class="shop-prev">${shopPreview(shopCat, item)}</span>` +
+      `<span class="shop-item-main"><span class="shop-name">${esc(item.name)}</span>` +
+      `<span class="shop-req" style="display:block">${esc(shopOwnedText(shopCat, item))}</span>${mini}</span>${badge}</button>`;
+  }).join('');
+  grid.querySelectorAll('[data-shop-sel]').forEach((b) =>
+    b.addEventListener('click', () => { shopSelId = b.dataset.shopSel; shopReplay++; renderShop(); }));
+  // --- live preview + single/all unlock + equip ---
+  const scope = shopScope;
+  const price = shopPrice(sel, scope);
+  const ownedScope = scope === 'all'
+    ? (shopOwnedScope(shopCat, sel.id) === 'all' || !sel.req || shopRewardOwned(shopCat, sel.id))
+    : shopUnlocked(sel, shopCat, scope);
+  const equippedScope = scope === 'all'
+    ? SHOP_MODES.every((m) => lookForMode(m)[shopCat] === sel.id)
+    : lookForMode(scope)[shopCat] === sel.id;
+  const canUnlock = !ownedScope && myRank.points >= price;
+  const save = sel.req ? (sel.req * 3 - shopPrice(sel, 'all')) : 0;
+  const action = equippedScope
+    ? `✅ Equipped · ${SHOP_MODE_NAME[scope]}`
+    : ownedScope ? `Equip · ${SHOP_MODE_NAME[scope]}`
+    : canUnlock ? `Unlock + Equip · ${SHOP_MODE_NAME[scope]} · ${price} rank pts`
+    : `🔒 Need ${price} rank pts · ${SHOP_MODE_NAME[scope]} (you: ${myRank.points})`;
+  pv.className = 'shop-preview rare-' + shopRarity(sel);
+  pv.innerHTML =
+    `<div class="shop-stage">${shopStageHTML(shopCat, sel)}</div>` +
+    `<div class="shop-pv-title"><b>${esc(sel.name)}</b><span>${esc(shopOwnedText(shopCat, sel))}</span></div>` +
+    `<div class="shop-scopes">` + [...SHOP_MODES, 'all'].map((m) =>
+      `<button type="button" class="shop-scope${scope === m ? ' sel' : ''}" data-shop-scope="${m}">` +
+      `${m === 'all' ? '🌍 All' : SHOP_MODE_NAME[m]}${sel.req ? ' · ' + shopPrice(sel, m) : ''}</button>`).join('') + `</div>` +
+    `<button type="button" class="shop-action${(ownedScope || canUnlock) && !equippedScope ? ' ready' : ''}" id="shopActionBtn" ${equippedScope || (!ownedScope && !canUnlock) ? 'disabled' : ''}>${action}</button>` +
+    `<div class="shop-note">Tap item = live preview · rank pts unlock (not spent)${save ? ' · All bundle saves ' + save + ' pts' : ''} · real money later</div>`;
+  pv.querySelectorAll('[data-shop-scope]').forEach((b) =>
+    b.addEventListener('click', () => { shopScope = b.dataset.shopScope; renderShop(); }));
+  const rb = $('shopReplayBtn');
+  if (rb) rb.addEventListener('click', () => { shopReplay++; renderShop(); });
+  const ab = $('shopActionBtn');
+  if (ab) ab.addEventListener('click', () => unlockEquipShopItem(shopCat, sel.id, scope));
+}
+function unlockEquipShopItem(cat, id, scope) {
   const item = (SHOP_ITEMS[cat] || []).find((i) => i.id === id);
-  if (!item || !shopUnlocked(item, cat)) return;
-  myLook[cat] = id; saveLook();
-  if (cat === 'deck') prefs.deckSkin = id;
-  if (cat === 'character') syncPlayerChip();
-  renderShop();
+  if (!item) return;
+  const price = shopPrice(item, scope);
+  const ownedScope = scope === 'all'
+    ? (shopOwnedScope(cat, id) === 'all' || !item.req || shopRewardOwned(cat, id))
+    : shopUnlocked(item, cat, scope);
+  if (!ownedScope) {
+    if (myRank.points < price) return; // rank pts are a threshold, never spent
+    if (scope === 'all') shopState.owned[cat + ':' + id] = 'all';
+    else {
+      const cur = shopOwnedScope(cat, id);
+      const arr = Array.isArray(cur) ? cur.slice() : [];
+      if (!arr.includes(scope)) arr.push(scope);
+      shopState.owned[cat + ':' + id] = arr.length >= 3 ? 'all' : arr;
+    }
+  }
+  if (scope === 'all') {
+    shopState.equipped.all[cat] = id;
+    for (const m of SHOP_MODES) delete shopState.equipped[m][cat];
+  } else shopState.equipped[scope][cat] = id;
+  applyLookForMode(selectedGame); saveLook();
+  if (cat === 'deck' && typeof prefs !== 'undefined') prefs.deckSkin = myLook.deck;
+  shopReplay++; renderShop();
   if (typeof renderSettings === 'function' &&
       !$('settingsSheet').classList.contains('hidden')) renderSettings();
 }
-function openShop() { closeLobbyPanels(); renderShop(); $('shopPanel').classList.remove('hidden'); }
+function equipShopItem(cat, id) { unlockEquipShopItem(cat, id, shopScope || shopDefaultScope(cat)); }
+function openShop() { closeLobbyPanels(); shopSelId = null; shopScope = null; shopReplay++; renderShop(); $('shopPanel').classList.remove('hidden'); }
 
 // ===== v30 Profile: tabs, real local stats/achievements/history,
 // collection, daily + season rewards, honest account placeholder.
@@ -4180,11 +4495,12 @@ function renderProfile() {
       `<div class="pf-note">Owned = free, rank-unlocked in Shop, or won from daily/season rewards. Equip in 🛍️ SHOP.</div>` +
       SHOP_CATS.map((cat) => `<h3>${cat.icon} ${esc(trickText(cat.name))}</h3><div class="pf-grid">` +
         SHOP_ITEMS[cat.id].map((item) => {
-          const owned = shopUnlocked(item, cat.id);
-          const equipped = myLook[cat.id] === item.id;
-          const src = !item.req ? 'Free' : myProfile.rewardOwned.includes(cat.id + ':' + item.id) && myRank.points < item.req ? '🎁 Reward' : item.req + ' rank pts';
+          const owned = shopUnlocked(item, cat.id) || shopOwnedScope(cat.id, item.id) === 'all' ||
+            (Array.isArray(shopOwnedScope(cat.id, item.id)) && shopOwnedScope(cat.id, item.id).length > 0);
+          const eqModes = SHOP_MODES.filter((m) => lookForMode(m)[cat.id] === item.id);
+          const src = shopOwnedText(cat.id, item);
           return `<div class="pf-item${owned ? '' : ' locked'}"><div class="nm">${owned ? '✅' : '🔒'} ${esc(item.name)}</div>` +
-            `<div class="st">${equipped ? 'Equipped now' : owned ? 'Owned · ' + src : 'Locked · ' + src}</div></div>`;
+            `<div class="st">${eqModes.length === 3 ? 'Equipped · All Modes' : eqModes.length ? 'Equipped · ' + eqModes.map((m) => SHOP_MODE_NAME[m]).join(', ') : src}</div></div>`;
         }).join('') + `</div>`).join('');
   } else if (pfTab === 'achievements') {
     box.innerHTML = `<h3>🏅 Achievements</h3><div class="pf-note">Real counters from your games on this device. Tiers: 100 · 10,000 · 100,000.</div><div class="pf-grid">` +
@@ -5706,7 +6022,7 @@ socket.on('connect', () => {
   if (isReconnect && state && state.code && myName) {
     flashNoticeKey('reconnectedReclaim');
     const reconnectEvent = state.youSpectator ? 'spectateTable' : 'joinTable';
-    socket.emit(reconnectEvent, { code: state.code, name: myName, avatar: myAvatar || undefined, look: myLook, region: myRegion }, (res) => {
+    socket.emit(reconnectEvent, { code: state.code, name: myName, avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion }, (res) => {
       if (res && res.error) {
         // Seat could not be reclaimed (e.g. server restarted, table gone).
         // Say so plainly and go home instead of showing a frozen game.
@@ -5805,7 +6121,7 @@ function createFriendsTable() {
     name,
     gameType: selectedGame,
     botLevel: botLevelForRank(), // bots auto-scale with host rank
-    avatar: myAvatar || undefined, look: myLook, region: myRegion,
+    avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion,
     rules: rulesFromHome(),
   }, (res) => { if (res && res.error) setError(res.error); });
   // server broadcast moves us to the waiting lobby (invite code + seats)
@@ -5815,7 +6131,7 @@ function startPractice() {
   closeLobbyPanels(); closeHomeSheet();
   socket.emit('createTable', {
     name, gameType: selectedGame, botLevel: botLevelForRank(),
-    avatar: myAvatar || undefined, look: myLook, region: myRegion, rules: rulesFromHome(),
+    avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion, rules: rulesFromHome(),
   }, (res) => {
     if (res && res.error) return setError(res.error);
     socket.emit('fillBots', { botLevel: botLevelForRank() }, (r2) => {
@@ -5847,7 +6163,7 @@ $('joinBtn').addEventListener('click', () => {
   if (!code) return setError(t('enterCode'));
   if (!socket.connected) return setError(t('notConnected'));
   setError('');
-  socket.emit('joinTable', { code, name, avatar: myAvatar || undefined, look: myLook, region: myRegion }, (res) => { if (res && res.error) setError(res.error); });
+  socket.emit('joinTable', { code, name, avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion }, (res) => { if (res && res.error) setError(res.error); });
 });
 
 function rulesFromHome() {
@@ -5866,7 +6182,7 @@ $('findMatchBtn').addEventListener('click', () => {
   closeLobbyPanels();
   $('findMatchBtn').disabled = true;
   socket.emit('findMatch', { name, gameType: selectedGame, botLevel: botLevelForRank(),
-    avatar: myAvatar || undefined, look: myLook, region: myRegion, rules: rulesFromHome() }, (res) => {
+    avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion, rules: rulesFromHome() }, (res) => {
     $('findMatchBtn').disabled = false;
     if (res && res.error) setError(res.error);
   });
@@ -5877,7 +6193,7 @@ $('watchBtn').addEventListener('click', () => {
   if (!code) return setError(t('enterCode'));
   if (!socket.connected) return setError(t('notConnected'));
   setError('');
-  socket.emit('spectateTable', { code, name, avatar: myAvatar || undefined, look: myLook, region: myRegion }, (res) => {
+  socket.emit('spectateTable', { code, name, avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion }, (res) => {
     if (res && res.error) setError(res.error);
   });
 });
@@ -5892,19 +6208,19 @@ function refreshPublicTables() {
     $('publicList').innerHTML = list.map((tb) => {
       const names = (tb.players || []).filter(Boolean).join(', ') || '—';
       const action = tb.joinable
-        ? `<button class="btn-gold" data-pub-join="${esc(tb.code)}">▶ Join ${tb.filled}/4</button>`
-        : `<button class="btn-gold" data-pub-watch="${esc(tb.code)}">👁 Watch</button>`;
+        ? `<button class="btn-gold" data-pub-join="${esc(tb.code)}" data-pub-game="${esc(tb.gameType || selectedGame)}">▶ Join ${tb.filled}/4</button>`
+        : `<button class="btn-gold" data-pub-watch="${esc(tb.code)}" data-pub-game="${esc(tb.gameType || selectedGame)}">👁 Watch</button>`;
       return `<div class="public-row"><div><div class="pr-main">${esc(GAME_NAMES[tb.gameType] || tb.gameType)} · ${tb.joinable ? 'Waiting ' + tb.filled + '/4' : '▶ Live'}</div>` +
         `<div class="pr-sub">${esc(names)}${tb.spectatorCount ? ' · 👁 ' + tb.spectatorCount : ''}</div></div>${action}</div>`;
     }).join('');
     $('publicList').querySelectorAll('[data-pub-join]').forEach((b) => b.addEventListener('click', () => {
       const name = currentName();
       if (!name) { setError(t('enterNameFirst')); openHomeSheet('nameBox'); return; }
-      socket.emit('joinTable', { code: b.dataset.pubJoin, name, avatar: myAvatar || undefined, look: myLook, region: myRegion },
+      socket.emit('joinTable', { code: b.dataset.pubJoin, name, avatar: myAvatar || undefined, look: lookForMode(b.dataset.pubGame), region: myRegion },
         (r) => { if (r && r.error) { setError(r.error); refreshPublicTables(); } });
     }));
     $('publicList').querySelectorAll('[data-pub-watch]').forEach((b) => b.addEventListener('click', () => {
-      socket.emit('spectateTable', { code: b.dataset.pubWatch, name: currentName() || 'Watcher', avatar: myAvatar || undefined, look: myLook, region: myRegion },
+      socket.emit('spectateTable', { code: b.dataset.pubWatch, name: currentName() || 'Watcher', avatar: myAvatar || undefined, look: lookForMode(b.dataset.pubGame), region: myRegion },
         (r) => { if (r && r.error) setError(r.error); });
     }));
   });
@@ -5915,7 +6231,7 @@ socket.on('connect', () => setTimeout(refreshPublicTables, 300));
 $('rejoinBtn').addEventListener('click', () => {
   const name = currentName();
   if (!name) return setError(t('enterNameSame'));
-  socket.emit('joinTable', { code: lastCode, name, avatar: myAvatar || undefined, look: myLook, region: myRegion }, (res) => { if (res && res.error) setError(res.error); });
+  socket.emit('joinTable', { code: lastCode, name, avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion }, (res) => { if (res && res.error) setError(res.error); });
 });
 
 $('copyLinkBtn').addEventListener('click', async () => {
@@ -7195,7 +7511,7 @@ function setPref(key, value) {
   if (key === 'deckSkin') { // shop decks unlock by rank, Settings too
     const item = SHOP_ITEMS.deck.find((i) => i.id === value);
     if (item && !shopUnlocked(item, 'deck')) { renderSettings(); return; }
-    myLook.deck = value; saveLook();
+    shopState.equipped[selectedGame].deck = value; applyLookForMode(selectedGame); saveLook();
   }
   prefs[key] = value;
   localStorage.setItem(def.ls, value);
