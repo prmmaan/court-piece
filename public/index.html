@@ -1912,6 +1912,55 @@
     #heroTrick{height:132px}.hero-shuffle{height:132px;transform:none}
     .ml-title{font-size:32px}
   }
+
+  /* ===== v27 centre deck: ONE navy/gold deck, split-riffle-merge-
+     square. No floating white piles, no oversized stacks. Deck card
+     54x78 in a 300x132 stage; halves travel +-52px, riffle cards arc
+     +-52->0: max extent 52+27+shadow < 150 half-stage. In-game stage
+     min(320px,86%) so seats stay visible, centre only deck+label. */
+  .deck27{position:relative;width:300px;height:132px;flex:0 0 auto;
+    perspective:700px;overflow:visible}
+  #shuffleShow .deck27{width:min(320px,86%)}
+  .d27-shadow{position:absolute;left:50%;bottom:8px;width:190px;height:24px;
+    transform:translateX(-50%);border-radius:50%;pointer-events:none;
+    background:radial-gradient(ellipse at center,rgba(0,0,0,.72),transparent 68%)}
+  .d27-base,.d27-half,.d27-card{position:absolute;left:50%;top:50%;
+    width:54px;height:78px;margin:-42px 0 0 -27px;border-radius:7px;
+    border:1.5px solid #f5c542;transform-style:preserve-3d;
+    background:
+      radial-gradient(circle at 50% 50%,rgba(245,197,66,.34) 0 11px,transparent 12px),
+      repeating-linear-gradient(45deg,rgba(245,197,66,.15) 0 2px,transparent 2px 10px),
+      repeating-linear-gradient(-45deg,rgba(245,197,66,.15) 0 2px,transparent 2px 10px),
+      linear-gradient(155deg,#2b3580,#141a45 58%,#0b0f30);
+    box-shadow:inset 0 0 0 3px rgba(11,15,48,.92),inset 0 0 0 5px rgba(245,197,66,.85),
+      1px 1px 0 #e8dcc3,2px 2px 0 #d8c9a3,3px 3px 0 #b7a67e,4px 4px 0 #9a8a64,
+      7px 12px 20px rgba(0,0,0,.62)}
+  .d27-base::after,.d27-half::after,.d27-card::after{content:"\2660";
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#f5c542;font-size:27px;text-shadow:0 2px 4px rgba(0,0,0,.85)}
+  .d27-card{box-shadow:inset 0 0 0 3px rgba(11,15,48,.92),
+    inset 0 0 0 5px rgba(245,197,66,.85),1px 1px 0 #e8dcc3,
+    5px 9px 16px rgba(0,0,0,.6)}
+  /* resting / static premium frame: single squared deck only */
+  #heroTrick.resting .d27-half,#heroTrick.resting .d27-card,
+  body.hero-static .d27-half,body.hero-static .d27-card{opacity:0 !important}
+  /* Learn trick cards: navy/gold backs, no red/white piles */
+  .trick-card{background:
+      radial-gradient(circle at 50% 50%,rgba(245,197,66,.3) 0 10px,transparent 11px),
+      repeating-linear-gradient(45deg,rgba(245,197,66,.14) 0 2px,transparent 2px 10px),
+      linear-gradient(155deg,#2b3580,#141a45 58%,#0b0f30);
+    border-color:#f5c542;
+    box-shadow:inset 0 0 0 3px rgba(11,15,48,.92),inset 0 0 0 5px rgba(245,197,66,.8),
+      0 5px 12px rgba(0,0,0,.55)}
+  .deal-fly2{background:
+      repeating-linear-gradient(45deg,rgba(245,197,66,.14) 0 2px,transparent 2px 9px),
+      linear-gradient(155deg,#2b3580,#141a45 58%,#0b0f30);border-color:#f5c542}
+  /* in-game shuffle: exact centre, seats visible around it */
+  #shuffleShow{justify-content:center;align-items:center;gap:4px;padding:0}
+  #shuffleShow.side-0,#shuffleShow.side-1,#shuffleShow.side-2,#shuffleShow.side-3{
+    justify-content:center;align-items:center;padding:0}
+  @media (prefers-reduced-motion: reduce){
+    .d27-half,.d27-card{display:none}}
 </style>
 </head>
 <body>
@@ -4680,25 +4729,75 @@ function heroCardVars(id, i, n) { // v26: 0.72 scale, contained in 420x132
   for (const f of ['sz','mz','tz']) if (v[f]) v[f] = Math.round(v[f] * .65);
   return v;
 }
-function heroShuffleHTML(trick) {
-  const n = 18; let cards = '';
-  const stacks = {
-    riffle: [[-85, 17, -19, -30], [85, 17, 19, 30], [0, 20, 0, 0]],
-    bridge: [[0, 20, 0, 0]], fan: [[-60, 19, -10, -18]], spring: [[-114, 19, -17, -34], [114, 19, 17, 34]],
-    cut: [[0, 20, 0, 0]], overhand: [[94, 16, 15, -24], [-85, 19, -11, 16]],
-  }[trick.id] || [[0, 28, 0, 0]];
-  for (const [x, y, r, ry] of stacks)
-    cards += `<div class="hs-stack" style="--px:${x}px;--py:${y}px;--pr:${r}deg;--pry:${ry}deg"></div>`;
-  for (let i = 0; i < n; i++) {
-    const v = heroCardVars(trick.id, i, n);
-    cards += `<div class="hcard" style="z-index:${i + 2};--d:${v.d}ms;` +
-      `--sx:${v.sx}px;--sy:${v.sy}px;--sz:${v.sz || 0}px;--sr:${v.sr}deg;--sry:${v.sry || 0}deg;--srx:${v.srx || 0}deg;` +
-      `--mx:${v.mx}px;--my:${v.my}px;--mz:${v.mz || 90}px;--mr:${v.mr}deg;--mry:${v.mry || 0}deg;--mrx:${v.mrx || 0}deg;` +
-      `--tx:${v.tx}px;--ty:${v.ty}px;--tz:${v.tz || 0}px;--tr:${v.tr}deg"></div>`;
+// v27: ONE realistic navy/gold deck. Visual only — never touches
+// the real (server) deck order. Timeline per cycle: squared deck ->
+// split into two halves -> halves apart -> individual cards riffle
+// together alternating halves -> merge -> square up neatly.
+function deck27HTML() {
+  let cards = '';
+  for (let i = 0; i < 14; i++) {
+    const side = i % 2 ? 1 : -1, order = Math.floor(i / 2) + (i % 2) * 7;
+    cards += `<div class="d27-card" data-side="${side}" data-order="${order}" ` +
+      `style="z-index:${10 + order};opacity:0"></div>`;
   }
-  return `<div class="hero-shuffle" data-trick="${trick.id}"><div class="hs-scene">` +
-    `<div class="hs-shadow"></div>${cards}</div></div>`;
+  return `<div class="deck27" aria-hidden="true"><div class="d27-shadow"></div>` +
+    `<div class="d27-half" data-side="-1" style="z-index:4"></div>` +
+    `<div class="d27-half" data-side="1" style="z-index:5"></div>${cards}` +
+    `<div class="d27-base" style="z-index:30"></div></div>`;
 }
+let deck27Anims = [];
+document.addEventListener('visibilitychange', () => {
+  deck27Anims = deck27Anims.filter((a) => a.playState !== 'finished');
+  deck27Anims.forEach((a) => { try { document.hidden ? a.pause() : a.play(); } catch (e) {} });
+});
+function animateDeck27(root, cycles, cycleMs) {
+  if (!root || !root.animate) return 0;
+  const reduced = !!(window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (reduced || (typeof animPaused === 'function' && animPaused())) return 0;
+  const total = cycles * cycleMs;
+  const track = (a) => { deck27Anims.push(a); return a; };
+  // base squared deck: visible at start, hidden while split, back at merge
+  const base = root.querySelector('.d27-base');
+  if (base) track(base.animate([
+    { opacity: 1, transform: 'translate3d(0,0,0) rotate(0deg)' },
+    { opacity: 1, offset: .1 }, { opacity: 0, offset: .2 },
+    { opacity: 0, offset: .78 },
+    { opacity: 1, offset: .88, transform: 'translate3d(0,-2px,0) rotate(1.2deg) scale(1.03)' },
+    { opacity: 1, transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
+  ], { duration: cycleMs, iterations: cycles, easing: 'ease-in-out', fill: 'both' }));
+  root.querySelectorAll('.d27-half').forEach((h) => {
+    const side = parseInt(h.dataset.side, 10);
+    track(h.animate([
+      { transform: 'translate3d(0,0,0) rotate(0deg) rotateY(0deg)' },
+      { transform: `translate3d(${side * 54}px,2px,0) rotate(${side * 7}deg) rotateY(${side * -20}deg)`, offset: .18 },
+      { transform: `translate3d(${side * 48}px,0,0) rotate(${side * 5}deg) rotateY(${side * -14}deg)`, offset: .6 },
+      { transform: `translate3d(${side * 5}px,-1px,0) rotate(${side * 1.5}deg) rotateY(0deg)`, offset: .82 },
+      { transform: 'translate3d(2px,0,0) rotate(.8deg)', offset: .9 },
+      { transform: 'translate3d(0,0,0) rotate(0deg) rotateY(0deg)' },
+    ], { duration: cycleMs, iterations: cycles, easing: 'ease-in-out', fill: 'both' }));
+  });
+  root.querySelectorAll('.d27-card').forEach((c) => {
+    const side = parseInt(c.dataset.side, 10), order = parseInt(c.dataset.order, 10);
+    const landY = (order - 6.5) * .55; // interleaved stack, alternating halves
+    track(c.animate([
+      { opacity: 0, transform: `translate3d(${side * 54}px,${2 - order * .3}px,0) rotate(${side * 7}deg) rotateY(${side * -20}deg)` },
+      { opacity: 1, offset: .3,
+        transform: `translate3d(${side * 50}px,${-4 - order * .3}px,26px) rotate(${side * 5}deg) rotateY(${side * -12}deg)` },
+      { opacity: 1, offset: .52,
+        transform: `translate3d(${side * 14}px,-16px,44px) rotate(${side * 2}deg) rotateY(${side * -5}deg)` },
+      { opacity: 1, offset: .74,
+        transform: `translate3d(0,${landY}px,${order}px) rotate(${(order % 3 - 1) * 1.4}deg) rotateY(0deg)` },
+      { opacity: 0, offset: .82, transform: `translate3d(0,${landY}px,${order}px) rotate(0deg)` },
+      { opacity: 0, transform: `translate3d(0,${landY}px,${order}px) rotate(0deg)` },
+    ], { duration: cycleMs, delay: order * 28,
+         iterations: cycles, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'both' }));
+    // duration = full cycle, so per-card delay is a constant phase
+    // shift every iteration: riffle order repeats each cycle.
+  });
+  return total;
+}
+function heroShuffleHTML(trick) { return deck27HTML(); }
 // Card positions per trick: start -> mid -> end (px from stage centre).
 function trickCardVars(id, i, n) {
   const c = i - (n - 1) / 2;
@@ -4740,46 +4839,79 @@ function hideShuffleShow() {
   const el = $('shuffleShow');
   if (el) { el.classList.add('hidden'); el.classList.remove('leaving'); el.innerHTML = ''; }
 }
-function showShuffleShow(handNumber) {
+// Deal visual: cards one at a time, centre deck -> each seat on a
+// curved path, round-robin starting left of the dealer, exact counts
+// from server state. Visual only; real hands already dealt by server.
+function dealFlyToSeats(counts, floorCount, startSeat) {
+  const wrap = $('tableWrap'); if (!wrap) return 0;
+  const reduced = !!(window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (reduced) return 0;
+  const wr = wrap.getBoundingClientRect();
+  const rotated = window.matchMedia &&
+    window.matchMedia('(orientation:portrait) and (max-width:900px)').matches &&
+    document.body.classList.contains('in-game');
+  const toLocal = (dx, dy) => rotated ? [dy, -dx] : [dx, dy];
+  const seatXY = [0, 1, 2, 3].map((seat) => {
+    const el = wrap.querySelector(`.seatbox[data-seat="${seat}"]`);
+    if (!el) return [0, 130];
+    const r = el.getBoundingClientRect();
+    return toLocal(r.left + r.width / 2 - (wr.left + wr.width / 2),
+                   r.top + r.height / 2 - (wr.top + wr.height / 2));
+  });
+  const seq = [];
+  for (let i = 0; i < (floorCount || 0); i++)
+    seq.push([(i - ((floorCount - 1) / 2)) * 34, 6]); // Seep floor, centre
+  const left = counts.slice();
+  let seat = ((startSeat % 4) + 4) % 4, guard = 0;
+  while (left.some((n) => n > 0) && guard++ < 200) {
+    if (left[seat] > 0) { seq.push(seatXY[seat]); left[seat]--; }
+    seat = (seat + 1) % 4;
+  }
+  const step = seq.length > 32 ? 38 : 55, flight = 460;
+  seq.forEach(([dx, dy], k) => {
+    shuffleDealTimers.push(setTimeout(() => {
+      const f = document.createElement('div'); f.className = 'deal-fly2';
+      wrap.appendChild(f);
+      const mx = dx / 2 - dy * .18, my = dy / 2 - Math.abs(dx) * .12 - 26;
+      if (f.animate) f.animate([
+        { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 },
+        { transform: `translate(${mx}px,${my}px) rotate(${(k % 5 - 2) * 7}deg) scale(1.08)`, opacity: 1, offset: .55 },
+        { transform: `translate(${dx}px,${dy}px) rotate(${(k % 3 - 1) * 6}deg) scale(.82)`, opacity: .25 },
+      ], { duration: flight, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'both' });
+      if (typeof playCardSound === 'function' && k % 2 === 0) playCardSound(false);
+      setTimeout(() => f.remove(), flight + 60);
+    }, k * step));
+  });
+  return seq.length ? (seq.length - 1) * step + flight : 0;
+}
+function showShuffleShow(handNumber, cur) {
   const el = $('shuffleShow'); if (!el) return;
   const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  // Rotate trick + dealer look each hand; dealer side rotates around table.
-  let idx = parseInt(localStorage.getItem('cp_trickIdx') || '0', 10) || 0;
-  const trick = TRICKS[idx % TRICKS.length];
-  const dealer = DEALERS[idx % DEALERS.length];
-  localStorage.setItem('cp_trickIdx', String(idx + 1));
-  const side = ((handNumber || 1) - 1) % 4; // 0 bottom 1 left 2 top 3 right
-  el.className = 'side-' + side;
-  el.innerHTML = `<div class="dealer-wrap">${dealerHTML(dealer)}${buildTrickStage(trick, false)}</div>` +
-    `<div class="trick-label">${trick.icon} ${esc(trickText(trick.name))}</div>` +
+  el.className = '';
+  el.innerHTML = deck27HTML() +
+    `<div class="trick-label">🎴 ${esc(trickText(TRICKS[0].name))}</div>` +
     `<div class="trick-skip">👆 ${esc(trickText(TRICK_UI.skip))}</div>`;
+  const shuffleMs = reduced ? 350 : animateDeck27(el.querySelector('.deck27'), 2, 1150) || 2300;
   if (!reduced && typeof playCardSound === 'function') {
-    [0, 550, 1100].forEach((ms) => shuffleDealTimers.push(setTimeout(() => playCardSound(false), ms)));
+    [150, 800, 1450].forEach((ms) => shuffleDealTimers.push(setTimeout(() => playCardSound(false), ms)));
   }
-  // Then dealer deals: cards fly to the 4 seats, dealer pops out.
-  const dealAt = reduced ? 450 : 1750;
+  // After 2 riffles: deal individually to the 4 seats, correct order.
+  let dealMs = 0;
   shuffleDealTimers.push(setTimeout(() => {
     const label = el.querySelector('.trick-label');
     if (label) label.textContent = '🎴 ' + trickText(TRICK_UI.dealing);
-    const wrap = $('tableWrap');
-    if (wrap && !reduced) {
-      const spots = [[0, 150, 6], [-190, 0, -12], [0, -170, -6], [190, 0, 12]];
-      for (let k = 0; k < 8; k++) {
-        shuffleDealTimers.push(setTimeout(() => {
-          const f = document.createElement('div'); f.className = 'deal-fly2';
-          const sp = spots[k % 4];
-          f.style.setProperty('--fx', sp[0] + 'px'); f.style.setProperty('--fy', sp[1] + 'px');
-          f.style.setProperty('--fr', sp[2] + 'deg');
-          wrap.appendChild(f); setTimeout(() => f.remove(), 700);
-          if (typeof playCardSound === 'function') playCardSound(false);
-        }, k * 85));
-      }
+    if (cur && cur.seats) {
+      const counts = [0, 1, 2, 3].map((i) =>
+        cur.seats[i] ? (cur.seats[i].cardCount || 0) : 0);
+      const floor = cur.gameType === 'seep' ? (cur.floor || []).length : 0;
+      dealMs = dealFlyToSeats(counts, floor, (cur.dealerSeat || 0) + 1);
     }
-  }, dealAt));
-  shuffleTimer = setTimeout(() => {
-    el.classList.add('leaving');
-    shuffleTimer = setTimeout(hideShuffleShow, reduced ? 60 : 400);
-  }, reduced ? 800 : 2550);
+    shuffleTimer = setTimeout(() => {
+      el.classList.add('leaving');
+      shuffleTimer = setTimeout(hideShuffleShow, reduced ? 60 : 350);
+    }, Math.max(500, dealMs + 150));
+  }, shuffleMs));
 }
 $('shuffleShow').addEventListener('click', hideShuffleShow);
 // Fire once per new hand (all 3 games), never on join/rejoin mid-hand.
@@ -4788,7 +4920,16 @@ function maybeShuffleShow(prev, cur) {
   if (!['dealing', 'trump', 'bid', 'playing'].includes(cur.status)) return;
   const newHand = (cur.handNumber || 0) > (prev.handNumber || 0) ||
     (cur.matchNumber || 1) > (prev.matchNumber || 1);
-  if (newHand) showShuffleShow(cur.handNumber || 1);
+  if (newHand) { showShuffleShow(cur.handNumber || 1, cur); return; }
+  // Later deal stages (Court 4+4 after Rang pick): centre -> seats,
+  // only the newly dealt cards, same round-robin order.
+  if (prev.seats && cur.seats && cur.status !== 'lobby') {
+    const diff = [0, 1, 2, 3].map((i) => Math.max(0,
+      ((cur.seats[i] || {}).cardCount || 0) - ((prev.seats[i] || {}).cardCount || 0)));
+    const total = diff.reduce((a, b) => a + b, 0);
+    if (total > 0 && total <= 24 && diff.every((n) => n === diff[0] || n === 0))
+      dealFlyToSeats(diff, 0, (cur.dealerSeat || 0) + 1);
+  }
 }
 // Learn panel: same dealer demos each trick, tap chip / prev / next / replay.
 let learnIdx = 0;
@@ -4911,13 +5052,13 @@ let heroTrickIdx = 0, heroTimer = null, heroResting = false;
 function showHeroTrick() {
   const wrap = $('heroTrick'); if (!wrap) return;
   wrap.classList.remove('resting'); heroResting = false;
-  const trick = TRICKS[heroTrickIdx % TRICKS.length];
-  wrap.innerHTML = heroShuffleHTML(trick);
+  wrap.innerHTML = deck27HTML();
+  animateDeck27(wrap.querySelector('.deck27'), 3, 1200);
   const lab = $('heroTrickLabel');
-  if (lab) lab.textContent = trick.icon + ' ' + trickText(trick.name);
+  if (lab) lab.textContent = '🎴 ' + trickText(TRICKS[0].name);
 }
 function heroTrickForMode(g) {
-  heroTrickIdx = { court: 0, bhabhi: 2, seep: 3 }[g] || 0; // riffle / fan / spring
+  heroTrickIdx = 0; // v27: same centre-deck riffle for every mode
   showHeroTrick();
   stopHeroCycle(); scheduleHeroCycle(4000);
 }
