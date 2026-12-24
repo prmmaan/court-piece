@@ -1153,8 +1153,6 @@
   .ml-title{font-size:40px;font-weight:900;letter-spacing:.5px;color:#fff;margin-top:8px;
     text-shadow:0 3px 0 rgba(124,58,237,.9),0 6px 22px rgba(0,0,0,.8)}
   .ml-hero .hint{font-size:14.5px;opacity:.95;max-width:340px;margin:6px auto 0;text-shadow:0 1px 3px #000}
-  .ml-mode-label{position:relative;z-index:2;font-size:15px;font-weight:900;letter-spacing:2px;color:var(--gold);
-    margin:16px 2px 0;text-shadow:0 1px 3px #000}
   .ml-stage .game-pick{position:relative;z-index:2;margin:8px 0 12px}
   .ml-stage .game-pick button{min-height:82px;font-size:21px;border-radius:16px;
     background:linear-gradient(180deg,rgba(49,46,129,.92),rgba(15,23,42,.95));color:#fff;
@@ -1367,6 +1365,101 @@
     body.in-game .overlay .panel{max-height:92dvw}
     body.in-game #playerMenu{bottom:126px}
   }
+
+  /* ===== v16: full-screen landscape game lobby (Mobile Legends style).
+     Home auto-rotates sideways in portrait like the table; no scroll,
+     no webpage boxes. Secondary stuff in #homeSheet. ===== */
+  body.on-home{overflow:hidden;height:100dvh}
+  body.on-home header{position:absolute;right:10px;top:14px;z-index:95;padding:0}
+  body.on-home header h1,body.on-home #settingsBtn{display:none}
+  body.on-home main{max-width:none;width:100%;height:100%;padding:0;margin:0}
+  #screen-home{height:100%}
+  .ml-stage{height:100%;margin:0;border:none;border-radius:0;
+    display:flex;flex-direction:column;padding:10px 14px 12px}
+  .ml-top{align-items:center}
+  .ml-player{max-width:300px;padding:4px 14px 4px 4px;border-radius:999px}
+  .ml-ava{width:44px;height:44px;flex-basis:44px;border-radius:50%;font-size:26px}
+  .ml-pname{font-size:17px;max-width:170px}
+  .ml-lv{font-size:12.5px}.ml-lv i{width:64px}
+  .ml-coins{flex-wrap:nowrap;padding-right:24px}
+  .ml-coin,.ml-gem{padding:7px 14px;font-size:16px}
+  /* friends column, right side under coins */
+  .ml-friends{right:12px;top:70px;width:66px;gap:6px}
+  .ml-friends-title{font-size:11.5px;line-height:1.25}
+  .ml-friend{padding:4px 2px;border-radius:12px;margin:0}
+  .ml-friend .fa{width:29px;height:29px;font-size:16px}
+  .ml-friend .fn{font-size:11.5px}.ml-friend .fs{font-size:9.5px}
+  /* hero centre */
+  .ml-hero{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;padding:0 84px 0 0}
+  .ml-cards{height:auto}
+  .ml-card{width:clamp(64px,17vh,104px);height:clamp(92px,24vh,148px);
+    font-size:clamp(36px,9vh,56px);border-radius:13px}
+  .ml-card span{font-size:clamp(32px,8vh,48px)}
+  .ml-card.c2{width:clamp(70px,18.5vh,114px);height:clamp(100px,26vh,160px);
+    font-size:clamp(40px,10vh,64px)}
+  .ml-title{font-size:clamp(30px,8.5vh,46px);margin-top:6px;line-height:1.05}
+  /* bottom bar: modes | rank+utils | play */
+  .ml-bottom{position:relative;z-index:3;display:grid;gap:12px;align-items:end;
+    grid-template-columns:minmax(300px,38%) 1fr minmax(220px,27%)}
+  .ml-stage .game-pick{margin:0;gap:8px}
+  .ml-stage .game-pick button{min-height:66px;font-size:18px;padding:8px 4px;
+    border-radius:15px;margin:0;line-height:1.15}
+  .ml-stage .game-pick small{font-size:11.5px;margin-top:2px}
+  .ml-centre{display:flex;flex-direction:column;gap:7px;min-width:0}
+  .rank-card.rank-slim{margin:0;padding:7px 14px 9px;border-radius:14px}
+  .rank-slim .rk-icon{font-size:24px}
+  .rank-slim .rk-name{font-size:18px}
+  .rank-slim .rk-stars{font-size:14px}
+  .rank-slim .rk-pts{font-size:14px}
+  .rank-slim .rk-pts small,.rank-slim .rk-sub{display:none}
+  .rank-slim .rk-bar{height:9px;margin-top:5px}
+  .ml-utils{display:flex;gap:7px}
+  .ml-utils button{flex:1;width:auto;margin:0;min-height:46px;padding:6px 4px;
+    font-size:21px;font-weight:800;color:#fff;border-radius:13px;white-space:nowrap;
+    background:rgba(0,0,0,.48);border:1.5px solid rgba(245,197,66,.6)}
+  .ml-utils #homeSettingsBtn{flex:0 0 52px;font-size:20px}
+  .ml-actions{display:flex;flex-direction:column;gap:8px}
+  .ml-play{min-height:70px;font-size:34px;margin:0;border-radius:16px}
+  .ml-play small{font-size:13px}
+  .ml-public{min-height:50px;font-size:20px;margin:0;border-radius:14px}
+  .ml-public small{display:inline;font-size:12px;margin-left:7px}
+  #homeErrorTop{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);
+    z-index:6;background:rgba(0,0,0,.65);border-radius:999px;padding:3px 16px;margin:0}
+  #homeErrorTop:empty{display:none}
+  /* secondary sheet over the lobby */
+  #homeSheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:85;
+    width:min(580px,96%);max-height:94%;overflow-y:auto;
+    background:var(--sheet);border:2px solid rgba(245,197,66,.6);border-bottom:none;
+    border-radius:20px 20px 0 0;padding:14px 14px 20px;
+    box-shadow:0 -14px 44px rgba(0,0,0,.65)}
+  #homeSheetClose{position:sticky;top:0;float:right;width:46px;height:46px;margin:0;
+    border-radius:50%;font-size:19px;font-weight:900;color:#231a00;background:var(--gold);
+    z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+  #homeSheet .card-box{margin-bottom:12px}
+  /* short landscape phones: tighten so PLAY never falls off-screen */
+  @media (max-height:430px){
+    .ml-stage{padding:7px 12px 9px}
+    .ml-ava{width:38px;height:38px;flex-basis:38px;font-size:22px}
+    .ml-friends{top:60px}.ml-friend .fa{width:27px;height:27px;font-size:15px}
+    .ml-stage .game-pick button{min-height:58px;font-size:16.5px}
+    .ml-play{min-height:60px;font-size:30px}
+    .ml-public{min-height:44px;font-size:18px}
+    .ml-utils button{min-height:42px}
+  }
+  /* v16 rotated portrait: home + table lobby turn sideways too, so the
+     whole app runs landscape even with rotation lock / in-app browser. */
+  @media (orientation:portrait) and (max-width:900px){
+    body.on-home,body.on-lobby{overflow:hidden;height:100dvh}
+    body.on-home #appRoot,body.on-lobby #appRoot{
+      position:fixed;left:50%;top:50%;width:100dvh;height:100dvw;
+      transform:translate(-50%,-50%) rotate(90deg);
+      transform-origin:center;overflow:hidden}
+    body.on-home main,body.on-lobby main{height:100%}
+    body.on-home #settingsSheet{max-height:92dvw}
+    body.on-lobby main{overflow-y:auto;max-width:640px;margin:0 auto}
+    body.on-lobby header h1{display:none}
+  }
 </style>
 </head>
 <body>
@@ -1406,19 +1499,31 @@
           <div class="ml-card c3">Q<span>♦</span></div>
         </div>
         <div class="ml-title" id="heroTitle">Court Piece</div>
-        <div class="hint" id="gameHint">Court Piece: partners, Rang trump, first to the match target.</div>
       </div>
-      <div class="ml-mode-label">MODE · ਖੇਡ ਚੁਣੋ · खेल चुनो</div>
+      <div class="ml-bottom">
       <div class="game-pick" id="gamePick">
         <button type="button" data-game="court" class="sel">♠ Court Piece<small>Rang · partners</small></button>
         <button type="button" data-game="bhabhi">😅 Bhabhi<small>Thulla · last one loses</small></button>
         <button type="button" data-game="seep">🏠 Seep<small>Houses · partners</small></button>
       </div>
-      <div class="rank-card" id="rankCardHome"></div>
-      <button class="ml-play" id="createBtn">▶ PLAY<small id="playSub">Create Court Piece table</small></button>
-      <button class="ml-public" id="findMatchBtn">🌍 FIND MATCH<small>Public · real players · ਸਭ ਨਾਲ ਖੇਡੋ</small></button>
+      <div class="ml-centre">
+        <div class="rank-card rank-slim" id="rankCardHome"></div>
+        <div class="ml-utils">
+          <button type="button" data-open-sheet="nameBox" title="Name · ਨਾਮ · नाम" aria-label="Name">👤</button>
+          <button type="button" data-open-sheet="joinCard" title="Join · ਜੁੜੋ · जुड़ें" aria-label="Join table">🔑</button>
+          <button type="button" data-open-sheet="publicCard" title="Public tables" aria-label="Public tables">🌍</button>
+          <button type="button" id="homeSettingsBtn" aria-label="Settings">⚙️</button>
+        </div>
+      </div>
+      <div class="ml-actions">
+        <button class="ml-play" id="createBtn">▶ PLAY<small id="playSub">Create Court Piece table</small></button>
+        <button class="ml-public" id="findMatchBtn">🌍 FIND MATCH<small>Public · real players · ਸਭ ਨਾਲ ਖੇਡੋ</small></button>
+      </div>
+      </div><!-- /.ml-bottom -->
       <div class="error" id="homeErrorTop"></div>
     </div>
+    <div id="homeSheet" class="hidden" role="dialog" aria-label="More">
+      <button type="button" id="homeSheetClose" aria-label="Close">✕</button>
     <div class="card-box">
       <h2 data-i18n="language">Language</h2>
       <div class="lang-row">
@@ -1428,7 +1533,7 @@
       </div>
     </div>
 
-    <div class="card-box">
+    <div class="card-box" id="nameBox">
       <h2 data-i18n="yourName">Your name</h2>
       <input type="text" id="nameInput" placeholder="e.g. Paramjit" data-i18n-ph="namePh" maxlength="20" autocomplete="off">
       <div class="hint" data-i18n="nameHint">Use the same name to rejoin your seat if your phone disconnects.</div>
@@ -1486,6 +1591,7 @@
       <div id="publicList"><div class="hint">Tap refresh — real tables waiting / playing now.</div></div>
       <button class="btn-ghost" id="refreshPublicBtn">↻ Refresh public tables</button>
     </div>
+    </div><!-- /#homeSheet -->
   </section>
 
   <!-- LOBBY -->
@@ -2539,7 +2645,6 @@ function syncPlayerChip() {
 document.querySelectorAll('#gamePick button').forEach(b=>b.addEventListener('click',()=>{
   selectedGame=b.dataset.game;
   document.querySelectorAll('#gamePick button').forEach(x=>x.classList.toggle('sel',x===b));
-  $('gameHint').textContent=GAME_HINTS[selectedGame];
   $('courtRules').style.display=selectedGame==='court'?'block':'none';
   $('appTitle').textContent=GAME_NAMES[selectedGame];
   if ($('heroTitle')) $('heroTitle').textContent = GAME_SHORT[selectedGame];
@@ -2657,7 +2762,7 @@ function rankResultHTML(st) {
 renderRank();
 if ($('nameInput')) $('nameInput').addEventListener('input', syncPlayerChip);
 document.querySelectorAll('[data-friend-slot]').forEach(b=>b.addEventListener('click',()=>{
-  const j = $('joinCard'); if (j) j.scrollIntoView({ behavior:'smooth', block:'center' });
+  openHomeSheet('joinCard');
 }));
 syncPlayerChip();
 $('sortBtn').addEventListener('click', () => {
@@ -3404,11 +3509,22 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+// v16: secondary home stuff lives in a bottom sheet over the lobby.
+function openHomeSheet(targetId) {
+  const sheet = $('homeSheet'); if (!sheet) return;
+  sheet.classList.remove('hidden');
+  const target = targetId && $(targetId);
+  if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+}
+function closeHomeSheet() { const sh = $('homeSheet'); if (sh) sh.classList.add('hidden'); }
+
 function show(screen) {
   for (const id of ['screen-home', 'screen-lobby', 'screen-game']) {
     $(id).classList.toggle('hidden', id !== screen);
   }
   document.body.classList.toggle('in-game', screen === 'screen-game');
+  document.body.classList.toggle('on-home', screen === 'screen-home');
+  document.body.classList.toggle('on-lobby', screen === 'screen-lobby');
 }
 
 function setError(msg) { const m = translateServerText(msg); $('homeError').textContent = m; const top = $('homeErrorTop'); if (top) top.textContent = m; }
@@ -3425,7 +3541,7 @@ function currentName() {
   syncPlayerChip();
   const params = new URLSearchParams(location.search);
   const code = (params.get('code') || '').toUpperCase();
-  if (code) $('codeInput').value = code;
+  if (code) { $('codeInput').value = code; openHomeSheet('joinCard'); }
   if (lastCode) {
     $('rejoinBox').style.display = 'block';
     $('rejoinBtn').textContent = t('rejoinTable', { code: lastCode });
@@ -3551,7 +3667,7 @@ socket.on('state', (s) => {
 
 $('createBtn').addEventListener('click', () => {
   const name = currentName();
-  if (!name) { setError(t('enterNameFirst')); $('nameInput').scrollIntoView({ behavior:'smooth', block:'center' }); setTimeout(()=>$('nameInput').focus(), 350); return; }
+  if (!name) { setError(t('enterNameFirst')); openHomeSheet('nameBox'); setTimeout(()=>$('nameInput').focus(), 350); return; }
   if (!socket.connected) return setError(t('notConnected'));
   setError('');
   socket.emit('createTable', {
@@ -3588,7 +3704,7 @@ function rulesFromHome() {
 }
 $('findMatchBtn').addEventListener('click', () => {
   const name = currentName();
-  if (!name) { setError(t('enterNameFirst')); $('nameInput').scrollIntoView({ behavior:'smooth', block:'center' }); setTimeout(()=>$('nameInput').focus(), 350); return; }
+  if (!name) { setError(t('enterNameFirst')); openHomeSheet('nameBox'); setTimeout(()=>$('nameInput').focus(), 350); return; }
   if (!socket.connected) return setError(t('notConnected'));
   setError('');
   $('findMatchBtn').disabled = true;
@@ -4903,6 +5019,10 @@ function openSettings() {
   $('settingsSheet').classList.remove('hidden');
 }
 $('settingsBtn').addEventListener('click', openSettings);
+document.querySelectorAll('[data-open-sheet]').forEach((b) =>
+  b.addEventListener('click', () => openHomeSheet(b.dataset.openSheet)));
+$('homeSheetClose').addEventListener('click', closeHomeSheet);
+$('homeSettingsBtn').addEventListener('click', openSettings);
 $('settingsCloseBtn').addEventListener('click', () => $('settingsSheet').classList.add('hidden'));
 
 // ---------- Voice chat (WebRTC mesh; signaling via Socket.IO) ----------
