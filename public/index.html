@@ -1524,18 +1524,55 @@
   .ml-utils button{width:46px;height:46px;min-height:46px;flex:0 0 46px;margin:0;
     padding:0;font-size:21px;border-radius:13px}
   .ml-hero{flex:1 1 auto;min-height:0;padding:0;justify-content:center;gap:0}
-  .hero-glow{position:absolute;left:50%;top:46%;width:430px;height:190px;
+  .hero-glow{position:absolute;left:50%;top:44%;width:540px;height:215px;
     transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
-    background:radial-gradient(ellipse at center,rgba(245,197,66,.38),rgba(168,85,247,.18) 55%,transparent 72%)}
-  .hero-ring{position:absolute;left:50%;top:46%;width:360px;height:150px;
+    background:radial-gradient(ellipse at center,rgba(245,197,66,.42),rgba(168,85,247,.2) 55%,transparent 72%)}
+  .hero-ring{position:absolute;left:50%;top:44%;width:470px;height:178px;
     transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
-    border:2px solid rgba(245,197,66,.5);
-    box-shadow:0 0 34px rgba(245,197,66,.45),inset 0 0 34px rgba(245,197,66,.28)}
-  #heroTrick{position:relative;z-index:2;height:122px;display:flex;align-items:center;justify-content:center}
-  #heroTrick .trick-stage{transform:scale(.8)}
+    border:2px solid rgba(245,197,66,.55);
+    box-shadow:0 0 38px rgba(245,197,66,.5),inset 0 0 38px rgba(245,197,66,.3)}
+  /* v19: animated dealer guy shuffling in the lobby centre.
+     Hero budget 844x390: hero area 222 = dealer 148 + label 18 +
+     title 36 + margins. Cards layer in front of his body, hands over
+     the cards; top/bottom bars, label and title stay clear. */
+  #heroTrick{position:relative;z-index:2;height:148px;display:flex;align-items:center;justify-content:center}
+  .hero-dealer{position:relative;width:380px;height:148px;flex:0 0 auto}
+  .hd-char{position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:1;
+    text-align:center;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
+  .hd-face{font-size:62px;line-height:1;animation:dealerBob .5s ease-in-out infinite alternate}
+  .hd-body{font-size:42px;line-height:.9;margin-top:-13px;animation:hdSway .55s ease-in-out infinite alternate}
+  @keyframes hdSway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+  .hd-flag{position:absolute;left:calc(50% + 30px);top:2px;z-index:4;font-size:21px;line-height:1;
+    background:rgba(0,0,0,.68);border:1.5px solid rgba(245,197,66,.85);border-radius:999px;padding:3px 7px}
+  .hd-cards{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);z-index:3;
+    width:300px;height:100px;display:flex;align-items:center;justify-content:center}
+  .hd-cards .trick-stage{transform:scale(.66)}
+  .hd-arm{position:absolute;top:76px;z-index:5;width:92px;height:38px;pointer-events:none}
+  .hd-arm::before{content:"";position:absolute;top:11px;width:62px;height:17px;border-radius:999px;
+    background:linear-gradient(180deg,#2b2f4a,#14172b);border:1.5px solid rgba(245,197,66,.7);
+    box-shadow:0 4px 8px rgba(0,0,0,.5)}
+  .hd-arm .hd-hand{position:absolute;top:0;font-size:33px;line-height:1;
+    filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+  .hd-arm.left{left:44px;transform-origin:8px 50%;animation:hdArmL .5s ease-in-out infinite alternate}
+  .hd-arm.left::before{left:0}
+  .hd-arm.left .hd-hand{right:0}
+  .hd-arm.right{right:44px;transform-origin:calc(100% - 8px) 50%;animation:hdArmR .5s ease-in-out infinite alternate}
+  .hd-arm.right::before{right:0}
+  .hd-arm.right .hd-hand{left:0;transform:scaleX(-1)}
+  @keyframes hdArmL{from{transform:rotate(16deg) translate(0,0)}to{transform:rotate(4deg) translate(13px,-7px)}}
+  @keyframes hdArmR{from{transform:rotate(-4deg) translate(-13px,-7px)}to{transform:rotate(-16deg) translate(0,0)}}
+  /* arm moves change with the trick */
+  .hero-dealer[data-trick="fan"] .hd-arm.right{animation:hdFanR .8s ease-in-out infinite alternate}
+  @keyframes hdFanR{from{transform:rotate(-24deg) translate(6px,4px)}to{transform:rotate(6deg) translate(-26px,-12px)}}
+  .hero-dealer[data-trick="spring"] .hd-arm.left{animation:hdSpringL .65s ease-in-out infinite alternate}
+  .hero-dealer[data-trick="spring"] .hd-arm.right{animation:hdSpringR .65s ease-in-out infinite alternate}
+  @keyframes hdSpringL{from{transform:rotate(10deg) translate(-14px,2px)}to{transform:rotate(10deg) translate(20px,-4px)}}
+  @keyframes hdSpringR{from{transform:rotate(-10deg) translate(14px,2px)}to{transform:rotate(-10deg) translate(-20px,-4px)}}
+  .hero-dealer[data-trick="cut"] .hd-arm.right{animation:hdCutR .9s ease-in-out infinite alternate}
+  @keyframes hdCutR{from{transform:rotate(-14deg) translate(0,6px)}to{transform:rotate(-30deg) translate(-10px,-20px)}}
   #heroTrickLabel{position:relative;z-index:2;font-size:15px;font-weight:900;color:#ffe98a;
-    text-shadow:0 1px 4px #000;line-height:1.2}
-  .ml-title{position:relative;z-index:2;font-size:38px;margin-top:1px}
+    text-shadow:0 1px 4px #000;line-height:1.2;white-space:nowrap;max-width:100%}
+  .ml-title{position:relative;z-index:2;font-size:34px;margin-top:1px;line-height:1.05}
   .ml-bottom{flex:0 0 88px;display:grid;gap:12px;align-items:stretch;
     grid-template-columns:250px minmax(0,1fr) 250px}
   #modeBtn{margin:0;border-radius:16px;cursor:pointer;color:#fff;text-align:left;
@@ -1581,14 +1618,15 @@
     font-size:18px;line-height:1.45;color:var(--cream)}
   .rules-body li{margin:7px 0}
   #homeErrorTop{bottom:106px}
-  @media (orientation:landscape) and (min-height:420px){
-    #heroTrick{height:136px}.ml-title{font-size:42px}
+  @media (min-height:420px){
+    #heroTrick{height:164px}.hero-dealer{height:164px;transform:scale(1.1)}
+    .ml-title{font-size:40px}
   }
   body.on-home header{display:none} /* conn dot/settings would overlap utils */
   .rank-slim .rk-name{font-size:17px}.rank-slim .rk-stars{letter-spacing:1px}
   .ml-player{min-width:0}.ml-lv{white-space:nowrap}
   @media (prefers-reduced-motion: reduce){
-    #heroTrick .trick-card{animation:none}
+    #heroTrick .trick-card,.hd-face,.hd-body,.hd-arm{animation:none}
   }
 </style>
 </head>
@@ -3707,11 +3745,42 @@ function esc(s) {
 // A dealer guy (not a player) pops in at a rotating side of the table
 // each hand, does a shuffle trick, deals cards flying to the 4 seats,
 // pops out. Pure client overlay: server state/timers untouched, tap skips.
+// v19: dealers from many countries rotate — flag + country label,
+// respectful looks (turban for Punjabi dealers, varied faces/outfits).
 const DEALERS = [
-  { face: '🧔🏽', body: '🤵🏽', name: { en: 'Dealer Raju', pa: 'ਡੀਲਰ ਰਾਜੂ', hi: 'डीलर राजू' } },
-  { face: '👳🏽', body: '🧥', name: { en: 'Dealer Baldev', pa: 'ਡੀਲਰ ਬਲਦੇਵ', hi: 'डीलर बलदेव' } },
-  { face: '🧑🏽', body: '🎩', name: { en: 'Dealer Sunny', pa: 'ਡੀਲਰ ਸੰਨੀ', hi: 'डीलर सनी' } },
-  { face: '👨🏽', body: '🕶️', name: { en: 'Dealer Vikram', pa: 'ਡੀਲਰ ਵਿਕਰਮ', hi: 'डीलर विक्रम' } },
+  { face: '👳🏽', body: '🤵🏽', flag: '🇮🇳',
+    name: { en: 'Dealer Baldev', pa: 'ਡੀਲਰ ਬਲਦੇਵ', hi: 'डीलर बलदेव' },
+    country: { en: 'Punjab, India', pa: 'ਪੰਜਾਬ, ਭਾਰਤ', hi: 'पंजाब, भारत' } },
+  { face: '🧔🏽', body: '🧥', flag: '🇵🇰',
+    name: { en: 'Dealer Ahmed', pa: 'ਡੀਲਰ ਅਹਿਮਦ', hi: 'डीलर अहमद' },
+    country: { en: 'Pakistan', pa: 'ਪਾਕਿਸਤਾਨ', hi: 'पाकिस्तान' } },
+  { face: '👳🏽', body: '🧥', flag: '🇨🇦',
+    name: { en: 'Dealer Sunny', pa: 'ਡੀਲਰ ਸੰਨੀ', hi: 'डीलर सनी' },
+    country: { en: 'Canada', pa: 'ਕੈਨੇਡਾ', hi: 'कनाडा' } },
+  { face: '👨🏽', body: '👔', flag: '🇧🇩',
+    name: { en: 'Dealer Arif', pa: 'ਡੀਲਰ ਆਰਿਫ਼', hi: 'डीलर आरिफ़' },
+    country: { en: 'Bangladesh', pa: 'ਬੰਗਲਾਦੇਸ਼', hi: 'बांग्लादेश' } },
+  { face: '🧔🏽', body: '👔', flag: '🇮🇳',
+    name: { en: 'Dealer Raju', pa: 'ਡੀਲਰ ਰਾਜੂ', hi: 'डीलर राजू' },
+    country: { en: 'India', pa: 'ਭਾਰਤ', hi: 'भारत' } },
+  { face: '👨🏻', body: '🤵🏻', flag: '🇬🇧',
+    name: { en: 'Dealer Oliver', pa: 'ਡੀਲਰ ਓਲੀਵਰ', hi: 'डीलर ओलिवर' },
+    country: { en: 'UK', pa: 'ਯੂਕੇ', hi: 'यूके' } },
+  { face: '🧑🏽', body: '🦺', flag: '🇳🇵',
+    name: { en: 'Dealer Bikash', pa: 'ਡੀਲਰ ਬਿਕਾਸ਼', hi: 'डीलर बिकाश' },
+    country: { en: 'Nepal', pa: 'ਨੇਪਾਲ', hi: 'नेपाल' } },
+  { face: '🤠', body: '🦺', flag: '🇺🇸',
+    name: { en: 'Dealer Jack', pa: 'ਡੀਲਰ ਜੈਕ', hi: 'डीलर जैक' },
+    country: { en: 'USA', pa: 'ਅਮਰੀਕਾ', hi: 'अमेरिका' } },
+  { face: '🧔🏻', body: '🤵🏻', flag: '🇦🇪',
+    name: { en: 'Dealer Omar', pa: 'ਡੀਲਰ ਉਮਰ', hi: 'डीलर उमर' },
+    country: { en: 'UAE', pa: 'ਯੂਏਈ', hi: 'यूएई' } },
+  { face: '👱‍♂️', body: '👕', flag: '🇦🇺',
+    name: { en: 'Dealer Liam', pa: 'ਡੀਲਰ ਲਿਅਮ', hi: 'डीलर लियाम' },
+    country: { en: 'Australia', pa: 'ਆਸਟ੍ਰੇਲੀਆ', hi: 'ऑस्ट्रेलिया' } },
+  { face: '👨🏽', body: '🤵🏽', flag: '🇮🇳',
+    name: { en: 'Dealer Vikram', pa: 'ਡੀਲਰ ਵਿਕਰਮ', hi: 'डीलर विक्रम' },
+    country: { en: 'India', pa: 'ਭਾਰਤ', hi: 'भारत' } },
 ];
 const TRICKS = [
   { id: 'riffle', icon: '🎴',
@@ -3754,7 +3823,17 @@ const TRICK_UI = {
 function trickText(obj) { return obj[currentLang] || obj.en; }
 function dealerHTML(d) {
   return `<div class="dealer-char"><div class="d-face">${d.face}</div>` +
-    `<div class="d-body">${d.body}</div><br><span class="d-name">🎴 ${esc(trickText(d.name))}</span></div>`;
+    `<div class="d-body">${d.body}</div><br><span class="d-name">${d.flag || '🎴'} ${esc(trickText(d.name))}</span></div>`;
+}
+// v19 lobby centrepiece: big dealer, arms/hands moving, cards in front.
+function heroDealerHTML(d, trick) {
+  return `<div class="hero-dealer" data-trick="${trick.id}">` +
+    `<div class="hd-char"><div class="hd-face">${d.face}</div>` +
+    `<div class="hd-body">${d.body}</div></div>` +
+    `<div class="hd-flag">${d.flag}</div>` +
+    `<div class="hd-cards">${buildTrickStage(trick, true)}</div>` +
+    `<div class="hd-arm left"><span class="hd-hand">🖐🏽</span></div>` +
+    `<div class="hd-arm right"><span class="hd-hand">🖐🏽</span></div></div>`;
 }
 // Card positions per trick: start -> mid -> end (px from stage centre).
 function trickCardVars(id, i, n) {
@@ -3957,15 +4036,18 @@ function renderLobbyV18() {
     const o = V18[el.dataset.v18]; if (o) el.textContent = trickText(o);
   });
   if (!$('rulesPanel').classList.contains('hidden')) openRules(selectedGame);
+  if (typeof heroDealerIdx !== 'undefined') showHeroTrick();
 }
 // Animated hero: shuffle tricks cycle in the centre (premium gold glow).
-let heroTrickIdx = 0, heroTimer = null;
+let heroTrickIdx = 0, heroDealerIdx = 0, heroTimer = null;
 function showHeroTrick() {
   const wrap = $('heroTrick'); if (!wrap) return;
   const trick = TRICKS[heroTrickIdx % TRICKS.length];
-  wrap.innerHTML = buildTrickStage(trick, true);
+  const dealer = DEALERS[heroDealerIdx % DEALERS.length];
+  wrap.innerHTML = heroDealerHTML(dealer, trick);
   const lab = $('heroTrickLabel');
-  if (lab) lab.textContent = trick.icon + ' ' + trickText(trick.name);
+  if (lab) lab.textContent = dealer.flag + ' ' + trickText(dealer.name) +
+    ' · ' + trickText(dealer.country) + ' — ' + trick.icon + ' ' + trickText(trick.name);
 }
 function heroTrickForMode(g) {
   heroTrickIdx = { court: 0, bhabhi: 2, seep: 3 }[g] || 0; // riffle / fan / spring
@@ -3978,7 +4060,7 @@ heroTimer = setInterval(() => {
   if (!$('modePanel').classList.contains('hidden') ||
       !$('playPanel').classList.contains('hidden') ||
       !$('rulesPanel').classList.contains('hidden')) return;
-  heroTrickIdx++; showHeroTrick();
+  heroTrickIdx++; heroDealerIdx++; showHeroTrick();
 }, 3000);
 
 
