@@ -2151,6 +2151,59 @@
     #playPublicView{grid-template-columns:1fr !important}
   }
 
+
+  /* ===== v30 profile system (ML-style tabs, no overlap) =====
+     Landscape stage 844x390: sheet inset10=824x370, head48,
+     body ~300: tabs150 + content rest; content scrolls inside only.
+     Portrait: sheet counter-rotates upright like PLAY menu. */
+  #homeSheet{background:radial-gradient(ellipse 90% 55% at 50% 0%,rgba(168,85,247,.45),transparent 60%),linear-gradient(180deg,#241254,#120a33)}
+  .pf-body{flex:1;min-height:0;display:grid;grid-template-columns:152px minmax(0,1fr);gap:12px;margin-top:8px}
+  .pf-tabs{display:flex;flex-direction:column;gap:7px;min-height:0}
+  .pf-tab{flex:1;width:auto;margin:0;min-height:44px;padding:6px 8px;border-radius:13px;font-size:15px;font-weight:900;color:#fff;cursor:pointer;text-align:left;background:rgba(0,0,0,.42);border:1.5px solid rgba(245,197,66,.5)}
+  .pf-tab.sel{background:linear-gradient(180deg,#ffe98a,#f5c542);color:#231a00;border-color:#fff3c4}
+  .pf-content{min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px 14px;border-radius:16px;background:linear-gradient(180deg,rgba(49,46,129,.72),rgba(15,23,42,.88));border:1.5px solid rgba(245,197,66,.45);scrollbar-width:thin}
+  .pf-content h3{margin:10px 0 7px;color:var(--gold);font-size:17px}
+  .pf-content h3:first-child{margin-top:0}
+  .pf-top{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;align-items:start}
+  .pf-photo{width:86px;height:86px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:48px;overflow:hidden;background:rgba(0,0,0,.45);border:2px solid rgba(245,197,66,.8)}
+  .pf-photo img{width:100%;height:100%;object-fit:cover}
+  .pf-name{font-size:25px;font-weight:900;line-height:1.1;overflow-wrap:anywhere}
+  .pf-sub{font-size:13px;opacity:.9;margin-top:3px}
+  .pf-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+  .pf-stat{padding:9px 6px;border-radius:13px;text-align:center;background:rgba(0,0,0,.42);border:1.5px solid rgba(245,197,66,.45);min-width:0}
+  .pf-stat b{display:block;font-size:21px;color:#ffe98a;overflow:hidden;text-overflow:ellipsis}
+  .pf-stat span{font-size:11.5px;font-weight:800;opacity:.92}
+  .pf-ranks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .pf-rank{padding:10px 8px;border-radius:14px;text-align:center;background:linear-gradient(160deg,rgba(88,60,180,.85),rgba(25,16,64,.95));border:1.5px solid rgba(245,197,66,.65);box-shadow:0 6px 16px rgba(0,0,0,.4)}
+  .pf-rank .ic{font-size:30px}.pf-rank b{display:block;font-size:16px}.pf-rank span{font-size:11.5px;opacity:.9}
+  .pf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .pf-item{padding:10px 8px;border-radius:14px;background:rgba(0,0,0,.42);border:1.5px solid rgba(245,197,66,.45);min-width:0}
+  .pf-item.locked{opacity:.62}.pf-item .nm{font-weight:900;font-size:14.5px;overflow-wrap:anywhere}
+  .pf-item .st{font-size:12px;margin-top:3px;opacity:.92}
+  .pf-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:7px}
+  .pf-bar b{display:block;height:100%;background:linear-gradient(90deg,#f5c542,#ffe98a);border-radius:99px}
+  .pf-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+  .pf-day{padding:9px 3px;border-radius:12px;text-align:center;background:rgba(0,0,0,.42);border:1.5px solid rgba(245,197,66,.45);font-size:11.5px;font-weight:800;min-width:0;overflow-wrap:anywhere}
+  .pf-day.done{background:linear-gradient(180deg,#ffe98a,#f5c542);color:#231a00}
+  .pf-day .ic{display:block;font-size:23px;margin:3px 0}
+  .pf-claim{width:100%;margin:10px 0 0;min-height:50px;border-radius:13px;font-size:17px;font-weight:900}
+  .pf-claim:disabled{opacity:.55}
+  .pf-row{display:flex;align-items:center;gap:10px;padding:9px 10px;margin-top:7px;border-radius:13px;background:rgba(0,0,0,.42);border:1.5px solid rgba(245,197,66,.4)}
+  .pf-row .grow{flex:1;min-width:0}.pf-row button{width:auto;margin:0;min-height:44px;padding:6px 14px;border-radius:11px;font-weight:900}
+  .pf-connect{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .pf-connect button{min-height:58px;border-radius:14px;font-size:15px;font-weight:900;color:#fff;background:rgba(0,0,0,.45);border:1.5px solid rgba(245,197,66,.6)}
+  .pf-note{font-size:13px;line-height:1.45;opacity:.94;margin-top:8px}
+  .pf-content .avatar-row{gap:7px}.pf-content .avatar-btn{width:42px;height:42px;font-size:23px}
+  .pf-content input[type="text"]{padding:11px 12px;font-size:17px;border-radius:11px;background:rgba(0,0,0,.45);border:1.5px solid rgba(245,197,66,.55)}
+  @media (orientation:portrait) and (max-width:900px){
+    #homeSheet{inset:auto;left:50%;top:50%;width:100dvw;height:100dvh;transform:translate(-50%,-50%) rotate(-90deg);padding:16px}
+    .pf-body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+    .pf-tabs{flex-direction:row;flex-wrap:wrap}.pf-tab{flex:1 1 30%;text-align:center;font-size:13.5px}
+    .pf-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .pf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .pf-days{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .pf-connect{grid-template-columns:1fr}
+  }
 </style>
 </head>
 <body>
@@ -2358,30 +2411,17 @@
         <h2 class="hs-title">👤 Profile</h2>
         <button type="button" id="homeSheetClose" aria-label="Close">✕</button>
       </div>
-      <div class="hs-pane">
-        <div class="hs-col">
-          <h2 data-i18n="language">Language</h2>
-          <div class="lang-row">
-            <button type="button" class="btn-ghost lang-btn" data-lang="en">English</button>
-            <button type="button" class="btn-ghost lang-btn" data-lang="pa">ਪੰਜਾਬੀ</button>
-            <button type="button" class="btn-ghost lang-btn" data-lang="hi">हिन्दी</button>
-          </div>
-          <div id="nameBox">
-            <h2 data-i18n="yourName">Your name</h2>
-            <input type="text" id="nameInput" placeholder="e.g. Paramjit" data-i18n-ph="namePh" maxlength="20" autocomplete="off">
-            <div class="hint" data-i18n="nameHint">Use the same name to rejoin your seat if your phone disconnects.</div>
-          </div>
-        </div>
-        <div class="hs-col">
-          <h2 data-i18n="yourPicture">Your picture (optional)</h2>
-          <div class="avatar-row" id="avatarRow"></div>
-          <div class="btnrow hs-picbtns">
-            <button type="button" class="btn-ghost" id="avatarUploadBtn" data-i18n="uploadPhoto">📷 Upload photo</button>
-            <button type="button" class="btn-ghost" id="avatarNoneBtn" data-i18n="noPicture">No picture</button>
-          </div>
-          <input type="file" id="avatarFile" accept="image/*" class="hidden">
-          <div class="hint" data-i18n="pictureHint">Shown on your seat at the table. Saved on this device.</div>
-        </div>
+      <div class="pf-body">
+        <nav class="pf-tabs" id="pfTabs" aria-label="Profile sections"></nav>
+        <div class="pf-content" id="pfContent"></div>
+      </div>
+      <!-- name/avatar controls live in Profile tab; kept in DOM for game logic -->
+      <div class="hidden" aria-hidden="true">
+        <div id="nameBox"><input type="text" id="nameInput" placeholder="e.g. Paramjit" maxlength="20" autocomplete="off"></div>
+        <div class="avatar-row" id="avatarRow"></div>
+        <button type="button" id="avatarUploadBtn">📷 Upload photo</button>
+        <button type="button" id="avatarNoneBtn">No picture</button>
+        <input type="file" id="avatarFile" accept="image/*" class="hidden">
       </div>
     </div><!-- /#homeSheet -->
   </section>
@@ -3742,6 +3782,7 @@ function applyRankResult(st) {
   const rec = { delta: myRank.points - before, points: myRank.points, won };
   myRank.applied[key] = rec;
   saveRank(); renderRank();
+  if (typeof recordProfileMatch === 'function') recordProfileMatch(st, won, rec);
   if (typeof maybeAutoSubmitScore === 'function') maybeAutoSubmitScore();
   return rec;
 }
@@ -3905,14 +3946,20 @@ let myLook = (() => {
   const old = localStorage.getItem('cp_deckSkin');
   return { ...SHOP_DEFAULT, deck: SHOP_ITEMS.deck.some((i) => i.id === old) ? old : 'royal-gold' };
 })();
-function shopUnlocked(item) { return myRank.points >= item.req; }
+function shopUnlocked(item, cat) {
+  if (myRank.points >= item.req) return true;
+  try { const p = JSON.parse(localStorage.getItem('cp_profile_v30') || 'null');
+    return !!(p && Array.isArray(p.rewardOwned) && cat && p.rewardOwned.includes(cat + ':' + item.id));
+  } catch (e) { return false; }
+}
 function saveLook() {
   try { localStorage.setItem('cp_shop_v1', JSON.stringify(myLook)); } catch (e) {}
   try { localStorage.setItem('cp_deckSkin', myLook.deck); } catch (e) {}
 }
 let shopCat = 'deck';
-function shopReqText(item) {
+function shopReqText(item, cat) {
   if (!item.req) return '✅ Free for everyone';
+  if (shopUnlocked(item, cat)) return '🎁 Reward unlocked';
   const tier = [...RANK_TIERS].reverse().find((t) => item.req >= t.at);
   return `🔒 ${tier.icon} ${tier.name} · ${item.req} pts (you: ${myRank.points})`;
 }
@@ -3931,12 +3978,12 @@ function renderShop() {
   tabs.querySelectorAll('[data-shop-cat]').forEach((b) =>
     b.addEventListener('click', () => { shopCat = b.dataset.shopCat; renderShop(); }));
   grid.innerHTML = SHOP_ITEMS[shopCat].map((item) => {
-    const unlocked = shopUnlocked(item);
+    const unlocked = shopUnlocked(item, shopCat);
     const equipped = myLook[shopCat] === item.id;
     return `<div class="shop-item${equipped ? ' equipped' : ''}${unlocked ? '' : ' locked'}">` +
       `<div class="shop-prev">${shopPreview(shopCat, item)}</div>` +
       `<div class="shop-name">${esc(item.name)}</div>` +
-      `<div class="shop-req">${equipped ? '✅ Equipped' : shopReqText(item)}</div>` +
+      `<div class="shop-req">${equipped ? '✅ Equipped' : shopReqText(item, shopCat)}</div>` +
       `<button type="button" class="shop-equip${unlocked && !equipped ? ' ready' : ''}" ` +
       `data-shop-equip="${item.id}" ${(!unlocked || equipped) ? 'disabled' : ''}>` +
       `${equipped ? '✅ Equipped' : unlocked ? 'Equip' : '🔒 Locked'}</button></div>`;
@@ -3947,7 +3994,7 @@ function renderShop() {
 }
 function equipShopItem(cat, id) {
   const item = (SHOP_ITEMS[cat] || []).find((i) => i.id === id);
-  if (!item || !shopUnlocked(item)) return;
+  if (!item || !shopUnlocked(item, cat)) return;
   myLook[cat] = id; saveLook();
   if (cat === 'deck') prefs.deckSkin = id;
   if (cat === 'character') syncPlayerChip();
@@ -3956,6 +4003,243 @@ function equipShopItem(cat, id) {
       !$('settingsSheet').classList.contains('hidden')) renderSettings();
 }
 function openShop() { closeLobbyPanels(); renderShop(); $('shopPanel').classList.remove('hidden'); }
+
+// ===== v30 Profile: tabs, real local stats/achievements/history,
+// collection, daily + season rewards, honest account placeholder.
+// Language lives ONLY in Settings. No fake login/rewards: daily and
+// season claims grant real local unlocks (shopUnlocked honours them).
+const PF_TABS = [
+  ['profile','👤 Profile'],['collection','🂠 Collection'],
+  ['achievements','🏅 Achievements'],['history','📜 Match History'],
+  ['account','🔗 Account']];
+let pfTab = 'profile';
+const PF_DAILY = [ // 7-day cycle, real unlocks / season points
+  { icon:'⭐', label:'+10 Season pts', pts:10 },
+  { icon:'🂠', label:'Emerald Raj deck', item:'deck:emerald-raj' },
+  { icon:'⭐', label:'+15 Season pts', pts:15 },
+  { icon:'🧑🏽', label:'Truck Driver', item:'character:trucker' },
+  { icon:'⭐', label:'+20 Season pts', pts:20 },
+  { icon:'◆', label:'Fire Thulla', item:'thulla:fire' },
+  { icon:'♠', label:'Garden Seep', item:'seep:garden' }];
+const PF_SEASON = [ // season points thresholds, free track
+  { at:25, icon:'🂠', label:'Ruby Darbar deck', item:'deck:ruby-darbar' },
+  { at:75, icon:'🏪', label:'Shopkeeper', item:'character:shopkeeper' },
+  { at:150, icon:'✦', label:'Fire Ace', item:'ace:fire' },
+  { at:300, icon:'♛', label:'Golden Rang Win', item:'rang:gold' }];
+const PF_ACH = [
+  ['sweeps','🏠','Seep Sweeps','Clear the floor in Seep'],
+  ['thullas','◆','Thullas Forced','Make an opponent pick up in Bhabhi'],
+  ['courtWins','♠','Court Wins','Win Court Piece matches'],
+  ['rangAces','♛','Rang / Ace Tricks','Win a trick with Ace or Rang'],
+  ['wins','🏆','Match Wins','Win any match'],
+  ['likes','👍','Likes Received','👍👏🔥🎉 reactions aimed at you']];
+function pfSeasonId(d) { const x = d || new Date();
+  return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); }
+function pfToday() { const x = new Date();
+  return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+function pfDefault() {
+  return { counters:{ sweeps:0, thullas:0, courtWins:0, rangAces:0, wins:0, likes:0, gifts:0 },
+    history:[], rewardOwned:[], daily:{ last:'', streak:0, claimed:0 },
+    season:{ id:pfSeasonId(), pts:0, claimed:[], prevRankPts:null, bestRankPts:myRank.points } };
+}
+function pfLoad() {
+  let p = pfDefault();
+  try { const raw = JSON.parse(localStorage.getItem('cp_profile_v30') || 'null');
+    if (raw && typeof raw === 'object') {
+      p.counters = { ...p.counters, ...(raw.counters || {}) };
+      p.history = Array.isArray(raw.history) ? raw.history.slice(0, 50) : [];
+      p.rewardOwned = Array.isArray(raw.rewardOwned) ? raw.rewardOwned : [];
+      p.daily = { ...p.daily, ...(raw.daily || {}) };
+      p.season = { ...p.season, ...(raw.season || {}) };
+    } } catch (e) {}
+  // Season rollover: archive previous season rank, reset season pts.
+  if (p.season.id !== pfSeasonId()) {
+    p.season.prevRankPts = myRank.points;
+    p.season.bestRankPts = Math.max(p.season.bestRankPts || 0, myRank.points);
+    p.season.id = pfSeasonId(); p.season.pts = 0; p.season.claimed = [];
+  }
+  p.season.bestRankPts = Math.max(p.season.bestRankPts || 0, myRank.points);
+  return p;
+}
+let myProfile = pfLoad();
+function pfSave() { try { localStorage.setItem('cp_profile_v30', JSON.stringify(myProfile)); } catch (e) {} }
+pfSave();
+function pfGrant(itemKey) {
+  if (itemKey && !myProfile.rewardOwned.includes(itemKey)) myProfile.rewardOwned.push(itemKey);
+}
+function recordProfileMatch(st, won, rec) {
+  myProfile = pfLoad();
+  if (won) { myProfile.counters.wins++; myProfile.season.pts += 25;
+    if (st.gameType === 'court') myProfile.counters.courtWins++; }
+  myProfile.season.bestRankPts = Math.max(myProfile.season.bestRankPts || 0, myRank.points);
+  myProfile.history.unshift({ date:pfToday(), game:st.gameType, won:!!won,
+    delta:rec ? rec.delta : 0, points:myRank.points });
+  myProfile.history = myProfile.history.slice(0, 50);
+  pfSave();
+}
+function recordImpactAchievement(impact) {
+  if (!state || state.you == null || state.youSpectator) return;
+  myProfile = pfLoad();
+  if (impact.kind === 'seep' && impact.seat === state.you) myProfile.counters.sweeps++;
+  // Thulla picker is the victim; count when an opponent picks up.
+  if (impact.kind === 'thulla' && impact.seat != null && (impact.seat % 2) !== (state.you % 2))
+    myProfile.counters.thullas++;
+  pfSave();
+}
+function recordTrickAchievement(cur, winnerSeat, card, trump) {
+  if (!cur || cur.you == null || cur.youSpectator || winnerSeat !== cur.you || !card) return;
+  if (card.rank === 14 || (trump && card.suit === trump)) {
+    myProfile = pfLoad(); myProfile.counters.rangAces++; pfSave();
+  }
+}
+function recordProfileSocial(kind) {
+  myProfile = pfLoad();
+  if (kind === 'likes') myProfile.counters.likes++;
+  if (kind === 'gifts') myProfile.counters.gifts++;
+  pfSave();
+}
+function pfRankCard(label, pts) {
+  if (pts == null) return `<div class="pf-rank"><div class="ic">—</div><b>No season yet</b><span>${label}</span></div>`;
+  const r = rankInfo(pts);
+  return `<div class="pf-rank"><div class="ic">${r.tier.icon}</div><b>${r.leagueName}</b><span>${label} · ${pts} pts</span></div>`;
+}
+function pfItemName(key) {
+  const [cat, id] = String(key).split(':');
+  const it = (SHOP_ITEMS[cat] || []).find((i) => i.id === id);
+  return it ? it.name : key;
+}
+function pfDailyHTML() {
+  const today = pfToday();
+  const claimedToday = myProfile.daily.last === today;
+  const nextIdx = myProfile.daily.claimed % 7;
+  const cells = PF_DAILY.map((d, i) => {
+    const done = claimedToday ? i === ((myProfile.daily.claimed - 1) % 7) : false;
+    return `<div class="pf-day${done ? ' done' : ''}">Day ${i + 1}<span class="ic">${d.icon}</span>${esc(d.label)}${done ? '<br>✅ Claimed' : i === nextIdx && !claimedToday ? '<br>▶ Today' : ''}</div>`;
+  }).join('');
+  return `<h3>🎁 Daily login reward</h3><div class="pf-days">${cells}</div>` +
+    `<button type="button" class="btn-gold pf-claim" id="pfDailyClaim" ${claimedToday ? 'disabled' : ''}>` +
+    `${claimedToday ? '✅ Claimed today — come back tomorrow' : '🎁 Claim Day ' + (nextIdx + 1) + ': ' + esc(PF_DAILY[nextIdx].label)}</button>` +
+    `<div class="pf-note">Streak: ${myProfile.daily.streak || 0} day(s) · claimed ${myProfile.daily.claimed || 0} total. Once per day, saved on this device.</div>`;
+}
+function pfSeasonHTML() {
+  const pts = myProfile.season.pts || 0;
+  const rows = PF_SEASON.map((r) => {
+    const claimed = myProfile.season.claimed.includes(r.at);
+    const ready = pts >= r.at && !claimed;
+    return `<div class="pf-row"><span style="font-size:26px">${r.icon}</span>` +
+      `<span class="grow"><b>${esc(r.label)}</b><br><small>${r.at} season pts (you: ${pts})</small>` +
+      `<span class="pf-bar"><b style="width:${Math.min(100, Math.round(pts / r.at * 100))}%"></b></span></span>` +
+      `<button type="button" class="${ready ? 'btn-gold' : 'btn-ghost'}" data-pf-season="${r.at}" ${ready ? '' : 'disabled'}>${claimed ? '✅ Claimed' : ready ? 'Claim' : '🔒'}</button></div>`;
+  }).join('');
+  return `<h3>🏆 Season progress — ${esc(myProfile.season.id)} · ${pts} pts</h3>` +
+    `<div class="pf-note">Win matches (+25 season pts) and claim daily rewards to move along the free season track.</div>` + rows;
+}
+function renderProfile() {
+  const tabs = $('pfTabs'), box = $('pfContent');
+  if (!tabs || !box) return;
+  myProfile = pfLoad(); pfSave();
+  tabs.innerHTML = PF_TABS.map(([id, label]) =>
+    `<button type="button" class="pf-tab${pfTab === id ? ' sel' : ''}" data-pf-tab="${id}">${label}</button>`).join('');
+  tabs.querySelectorAll('[data-pf-tab]').forEach((b) =>
+    b.addEventListener('click', () => { pfTab = b.dataset.pfTab; renderProfile(); }));
+  const name = (($('nameInput') && $('nameInput').value.trim()) || localStorage.getItem('cp_name') || 'Player');
+  const matches = myRank.wins + myRank.losses;
+  if (pfTab === 'profile') {
+    const av = localStorage.getItem('cp_avatar') || '';
+    const photo = av.startsWith('data:image/') ? `<img src="${av}" alt="">` : esc(av || '👤');
+    box.innerHTML =
+      `<div class="pf-top"><div class="pf-photo">${photo}</div><div>` +
+      `<div class="pf-name">${esc(name)}</div>` +
+      `<div class="pf-sub">${myRegion ? '📍 ' + esc(regionName(myRegion)) + ' · ' : ''}ID ${esc(myPlayerId().slice(0, 8))} · Season ${esc(myProfile.season.id)}</div>` +
+      `<div class="pf-stats">` +
+      `<div class="pf-stat"><b>${matches}</b><span>Matches</span></div>` +
+      `<div class="pf-stat"><b>${myRank.wins}</b><span>Wins</span></div>` +
+      `<div class="pf-stat"><b>${myProfile.counters.likes}</b><span>👍 Likes</span></div>` +
+      `<div class="pf-stat"><b>${myProfile.counters.gifts}</b><span>🎁 Gifts</span></div></div></div></div>` +
+      `<h3>🏆 Ranks</h3><div class="pf-ranks">` +
+      pfRankCard('Current rank', myRank.points) +
+      pfRankCard('Previous season', myProfile.season.prevRankPts) +
+      pfRankCard('Best season ever', myProfile.season.bestRankPts) + `</div>` +
+      pfDailyHTML() + pfSeasonHTML() +
+      `<h3>✏️ Your name</h3><input type="text" id="pfNameInput" maxlength="20" autocomplete="off" value="${esc(name === 'Player' ? '' : name)}" placeholder="Pick your name">` +
+      `<div class="pf-note">First name pick is set up at the start of the game (coming with accounts). Changing your name later will be charged — for now it is free on this device. Use the same name to rejoin your seat if your phone disconnects.</div>` +
+      `<h3>📷 Profile photo</h3><div class="avatar-row" id="pfAvatarRow"></div>` +
+      `<div class="btnrow hs-picbtns"><button type="button" class="btn-ghost" id="pfUploadBtn">📷 Upload photo</button>` +
+      `<button type="button" class="btn-ghost" id="pfNoneBtn">No picture</button></div>` +
+      `<div class="pf-note">Shown on your seat at the table. Saved on this device. Language is in ⚙️ Settings only.</div>`;
+    const row = $('pfAvatarRow');
+    row.innerHTML = AVATAR_EMOJIS.map((e) =>
+      `<button type="button" class="avatar-btn${av === e ? ' sel' : ''}" data-pf-avatar="${e}">${e}</button>`).join('');
+    row.querySelectorAll('[data-pf-avatar]').forEach((b) =>
+      b.addEventListener('click', () => setAvatar(b.dataset.pfAvatar)));
+    $('pfUploadBtn').addEventListener('click', () => $('avatarFile').click());
+    $('pfNoneBtn').addEventListener('click', () => setAvatar(''));
+    $('pfNameInput').addEventListener('input', (e) => {
+      $('nameInput').value = e.target.value;
+      if (e.target.value.trim()) localStorage.setItem('cp_name', e.target.value.trim());
+      syncPlayerChip();
+    });
+  } else if (pfTab === 'collection') {
+    box.innerHTML = `<h3>🂠 Collection — decks, people &amp; effects</h3>` +
+      `<div class="pf-note">Owned = free, rank-unlocked in Shop, or won from daily/season rewards. Equip in 🛍️ SHOP.</div>` +
+      SHOP_CATS.map((cat) => `<h3>${cat.icon} ${esc(trickText(cat.name))}</h3><div class="pf-grid">` +
+        SHOP_ITEMS[cat.id].map((item) => {
+          const owned = shopUnlocked(item, cat.id);
+          const equipped = myLook[cat.id] === item.id;
+          const src = !item.req ? 'Free' : myProfile.rewardOwned.includes(cat.id + ':' + item.id) && myRank.points < item.req ? '🎁 Reward' : item.req + ' rank pts';
+          return `<div class="pf-item${owned ? '' : ' locked'}"><div class="nm">${owned ? '✅' : '🔒'} ${esc(item.name)}</div>` +
+            `<div class="st">${equipped ? 'Equipped now' : owned ? 'Owned · ' + src : 'Locked · ' + src}</div></div>`;
+        }).join('') + `</div>`).join('');
+  } else if (pfTab === 'achievements') {
+    box.innerHTML = `<h3>🏅 Achievements</h3><div class="pf-note">Real counters from your games on this device. Tiers: 100 · 10,000 · 100,000.</div><div class="pf-grid">` +
+      PF_ACH.map(([key, icon, label, sub]) => {
+        const n = myProfile.counters[key] || 0;
+        const tier = [100, 10000, 100000].find((x) => n < x) || 100000;
+        const done = n >= 100000;
+        return `<div class="pf-item"><div class="nm">${icon} ${label}</div><div class="st">${esc(sub)}</div>` +
+          `<div class="st"><b>${n.toLocaleString()}</b> / ${tier.toLocaleString()}${done ? ' · 👑 MAX' : ''}</div>` +
+          `<div class="pf-bar"><b style="width:${Math.min(100, Math.round(n / tier * 100))}%"></b></div></div>`;
+      }).join('') + `</div>`;
+  } else if (pfTab === 'history') {
+    box.innerHTML = `<h3>📜 Match History</h3>` +
+      (myProfile.history.length ? myProfile.history.map((h) =>
+        `<div class="pf-row"><span style="font-size:24px">${h.won ? '🏆' : '💔'}</span>` +
+        `<span class="grow"><b>${esc(GAME_SHORT[h.game] || h.game)}</b> · ${h.won ? 'Won' : 'Lost'}<br><small>${esc(h.date)} · ${h.delta >= 0 ? '+' : ''}${h.delta} rank pts · ${h.points} pts after</small></span></div>`).join('')
+        : `<div class="pf-note">No finished matches yet on this device. Play a match — real results will show here. Matches so far: ${matches} (🏆 ${myRank.wins} · 💔 ${myRank.losses}).</div>`);
+  } else {
+    box.innerHTML = `<h3>🔗 Connect account</h3>` +
+      `<div class="pf-connect">` +
+      `<button type="button" data-pf-connect="Game Centre">🎮 Game Centre</button>` +
+      `<button type="button" data-pf-connect="Facebook">📘 Facebook</button>` +
+      `<button type="button" data-pf-connect="Gmail">✉️ Gmail</button></div>` +
+      `<div class="pf-note" id="pfConnectMsg">Coming with accounts — not live yet, no fake login.</div>` +
+      `<h3>🎁 Why connect?</h3><div class="pf-note">When accounts launch: connecting earns a real reward, saves your rank, collection, achievements and season progress, and lets you rejoin where you left off on any phone. Until then, progress is saved on this device only.</div>`;
+    box.querySelectorAll('[data-pf-connect]').forEach((b) =>
+      b.addEventListener('click', () => {
+        $('pfConnectMsg').textContent = b.dataset.pfConnect + ' connect is coming with accounts — no login or reward yet. Your progress stays saved on this device.';
+      }));
+  }
+  const dc = $('pfDailyClaim');
+  if (dc) dc.addEventListener('click', () => {
+    myProfile = pfLoad();
+    if (myProfile.daily.last === pfToday()) { renderProfile(); return; }
+    const reward = PF_DAILY[myProfile.daily.claimed % 7];
+    const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+    const yStr = yesterday.getFullYear() + '-' + String(yesterday.getMonth() + 1).padStart(2, '0') + '-' + String(yesterday.getDate()).padStart(2, '0');
+    myProfile.daily.streak = myProfile.daily.last === yStr ? (myProfile.daily.streak || 0) + 1 : 1;
+    myProfile.daily.last = pfToday(); myProfile.daily.claimed++;
+    if (reward.pts) myProfile.season.pts += reward.pts;
+    if (reward.item) pfGrant(reward.item);
+    pfSave(); renderProfile();
+  });
+  box.querySelectorAll('[data-pf-season]').forEach((b) =>
+    b.addEventListener('click', () => {
+      myProfile = pfLoad();
+      const r = PF_SEASON.find((x) => x.at === parseInt(b.dataset.pfSeason, 10));
+      if (!r || myProfile.season.pts < r.at || myProfile.season.claimed.includes(r.at)) return;
+      myProfile.season.claimed.push(r.at); pfGrant(r.item); pfSave(); renderProfile();
+    }));
+}
 
 // ===== v22 Leagues panel: your league/division, region picker +
 // 📍 location, REAL leaderboards (World / My Region / League),
@@ -4404,6 +4688,7 @@ function setAvatar(v) {
   else localStorage.removeItem('cp_avatar');
   renderAvatarPicker();
   syncPlayerChip();
+  if (typeof renderProfile === 'function' && !$('homeSheet').classList.contains('hidden')) renderProfile();
 }
 function renderAvatarPicker() {
   const row = $('avatarRow');
@@ -4666,6 +4951,7 @@ function vibrateImpact(kind) {
 }
 function showImpact(impact) {
   if (!impact || $('screen-game').classList.contains('hidden')) return;
+  if (typeof recordImpactAchievement === 'function') recordImpactAchievement(impact);
   const kind = impact.kind === 'seep' ? 'seep' : 'thulla';
   const picker = impact.seat;
   const name = state && state.seats[picker] ? displayName(state.seats[picker].name) : t('seatN', { n: picker + 1 });
@@ -4797,6 +5083,7 @@ function showTrickWin(prev, cur, winnerSeat) {
   const isAce = card && card.rank === 14;
   const isTrump = card && trump && card.suit === trump;
   const big = !!(isAce || isTrump);
+  if (typeof recordTrickAchievement === 'function') recordTrickAchievement(cur, winnerSeat, card, trump);
   const myTeam = (cur.you == null ? 0 : cur.you) % 2;
   const name = cur.seats[winnerSeat] ? displayName(cur.seats[winnerSeat].name) : t('seatN', { n: winnerSeat + 1 });
   const banner = $('trickWinBanner');
@@ -5353,6 +5640,7 @@ function openHomeSheet(targetId) {
   if (targetId === 'createCard') return openPlayPanel('create');
   const sheet = $('homeSheet'); if (!sheet) return;
   closeLobbyPanels();
+  if (typeof renderProfile === 'function') renderProfile();
   sheet.classList.remove('hidden');
   refreshAnimState();
 }
@@ -6803,6 +7091,7 @@ function renderGiftPicker() {
 
 socket.on('gift', (g) => {
   if (!state || (g.code && g.code !== state.code)) return;
+  if (g.toSeat === state.you && typeof recordProfileSocial === 'function') recordProfileSocial('gifts');
   const rel = (g.toSeat - (state.you == null ? 0 : state.you) + 4) % 4;
   const el = document.createElement('div');
   el.className = 'gift-fly';
@@ -6838,6 +7127,7 @@ function renderReactPicker() {
   }));
 }
 socket.on('react', (r) => {
+  if (state && r.toSeat === state.you && ['👍','👏','🔥','🎉'].includes(r.emoji) && typeof recordProfileSocial === 'function') recordProfileSocial('likes');
   // Floats over the table by the reacting player's seat (game screen only —
   // in the lobby the chat line carries it).
   if (!state || (r.code && r.code !== state.code) || $('screen-game').classList.contains('hidden')) return;
@@ -6908,7 +7198,7 @@ function setPref(key, value) {
   if (!def || !def.options.some((o) => o[0] === value)) return;
   if (key === 'deckSkin') { // shop decks unlock by rank, Settings too
     const item = SHOP_ITEMS.deck.find((i) => i.id === value);
-    if (item && !shopUnlocked(item)) { renderSettings(); return; }
+    if (item && !shopUnlocked(item, 'deck')) { renderSettings(); return; }
     myLook.deck = value; saveLook();
   }
   prefs[key] = value;
