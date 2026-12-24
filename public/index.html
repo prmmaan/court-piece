@@ -1524,53 +1524,75 @@
   .ml-utils button{width:46px;height:46px;min-height:46px;flex:0 0 46px;margin:0;
     padding:0;font-size:21px;border-radius:13px}
   .ml-hero{flex:1 1 auto;min-height:0;padding:0;justify-content:center;gap:0}
-  .hero-glow{position:absolute;left:50%;top:44%;width:540px;height:215px;
+  .hero-glow{position:absolute;left:50%;top:42%;width:640px;height:235px;
     transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
     background:radial-gradient(ellipse at center,rgba(245,197,66,.42),rgba(168,85,247,.2) 55%,transparent 72%)}
-  .hero-ring{position:absolute;left:50%;top:44%;width:470px;height:178px;
+  .hero-ring{position:absolute;left:50%;top:42%;width:580px;height:205px;
     transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
     border:2px solid rgba(245,197,66,.55);
     box-shadow:0 0 38px rgba(245,197,66,.5),inset 0 0 38px rgba(245,197,66,.3)}
-  /* v20: lobby hero = premium shuffle only, no dealer character.
-     Realistic card look: gold-edged navy backs, layered shadows,
-     3D tilt mid-flight, smooth easing, natural overlap. Stage is
-     380x148 inside the 222px hero budget; label/title stay clear. */
-  #heroTrick{position:relative;z-index:2;height:148px;display:flex;align-items:center;justify-content:center}
-  .hero-shuffle{position:relative;width:380px;height:148px;flex:0 0 auto;perspective:720px}
-  .hs-shadow{position:absolute;left:50%;bottom:4px;width:250px;height:26px;
+  /* v24: TRUE 3D shuffle hero — big centrepiece. Perspective scene,
+     tilted table plane, deck thickness/edges, cards fly in depth
+     (translateZ + rotateX/Y), shadows scale with height. Transforms
+     + opacity only for 60fps. Stage 560x172 in the ~228px hero
+     budget (844x390): label 18 + title 36 stay clear, no overlap. */
+  #heroTrick{position:relative;z-index:2;height:172px;display:flex;align-items:center;justify-content:center}
+  .hero-shuffle{position:relative;width:560px;height:172px;flex:0 0 auto;
+    perspective:900px;perspective-origin:50% 38%}
+  .hs-scene{position:absolute;inset:0;transform-style:preserve-3d;
+    transform:rotateX(14deg)}
+  /* tilted table plane the deck sits on */
+  .hs-table{position:absolute;left:50%;top:56%;width:520px;height:150px;
+    margin:-75px 0 0 -260px;border-radius:50%;pointer-events:none;
+    transform:rotateX(66deg) translateZ(-26px);
+    background:radial-gradient(ellipse at center,rgba(88,28,135,.85),rgba(30,10,64,.92) 62%,transparent 74%);
+    border:3px solid rgba(245,197,66,.75);
+    box-shadow:0 0 44px rgba(245,197,66,.45),inset 0 0 60px rgba(0,0,0,.65)}
+  .hs-shadow{position:absolute;left:50%;bottom:2px;width:340px;height:34px;
     transform:translateX(-50%);border-radius:50%;pointer-events:none;
-    background:radial-gradient(ellipse at center,rgba(0,0,0,.62),transparent 68%);
+    background:radial-gradient(ellipse at center,rgba(0,0,0,.7),transparent 68%);
     animation:hsShadow 2.9s ease-in-out infinite}
-  @keyframes hsShadow{0%,100%{transform:translateX(-50%) scaleX(.92);opacity:.75}
-    50%{transform:translateX(-50%) scaleX(1.06);opacity:1}}
-  /* deck halves / base stacks the cards fly from and land on */
-  .hs-stack{position:absolute;left:50%;top:50%;width:48px;height:66px;margin:-33px 0 0 -24px;
-    border-radius:6px;pointer-events:none;
+  @keyframes hsShadow{0%,100%{transform:translateX(-50%) scaleX(.9);opacity:.7}
+    50%{transform:translateX(-50%) scaleX(1.08);opacity:1}}
+  /* deck stacks with real thickness: layered card edges + side face */
+  .hs-stack{position:absolute;left:50%;top:52%;width:62px;height:88px;margin:-44px 0 0 -31px;
+    border-radius:8px;pointer-events:none;transform-style:preserve-3d;
     background:linear-gradient(160deg,#fdf6e0,#e8dcc3 55%,#cbbd97);
-    border:1.5px solid rgba(245,197,66,.9);
-    box-shadow:2px 2px 0 #d8c9a3,4px 4px 0 #b7a67e,6px 7px 14px rgba(0,0,0,.6);
-    transform:translate(var(--px,0px),var(--py,0px)) rotate(var(--pr,0deg))}
-  .hcard{position:absolute;left:50%;top:50%;width:46px;height:64px;margin:-32px 0 0 -23px;
-    border-radius:6px;will-change:transform,opacity;transform-style:preserve-3d;
+    border:1.5px solid rgba(245,197,66,.95);
+    box-shadow:2px 2px 0 #efe3c2,4px 4px 0 #d8c9a3,6px 6px 0 #b7a67e,
+      8px 9px 0 #9a8a64,12px 16px 26px rgba(0,0,0,.65);
+    transform:translate3d(var(--px,0px),var(--py,0px),var(--pz,0px)) rotate(var(--pr,0deg)) rotateY(var(--pry,0deg))}
+  .hs-stack::before{content:"";position:absolute;right:-9px;top:3px;width:9px;height:calc(100% - 5px);
+    border-radius:0 4px 4px 0;transform:rotateY(38deg);transform-origin:left center;
+    background:repeating-linear-gradient(180deg,#f4ead0 0 2px,#c9b98f 2px 4px)}
+  .hs-stack::after{content:"";position:absolute;left:3px;bottom:-8px;width:calc(100% - 5px);height:8px;
+    border-radius:0 0 4px 4px;transform:rotateX(-42deg);transform-origin:center top;
+    background:repeating-linear-gradient(90deg,#e9dcba 0 2px,#b3a075 2px 4px)}
+  .hcard{position:absolute;left:50%;top:52%;width:62px;height:88px;margin:-44px 0 0 -31px;
+    border-radius:8px;will-change:transform,opacity;transform-style:preserve-3d;
     border:1.5px solid #f5c542;
     background:
-      radial-gradient(circle at 50% 50%,rgba(245,197,66,.34) 0 9px,transparent 10px),
-      repeating-linear-gradient(45deg,rgba(245,197,66,.16) 0 2px,transparent 2px 9px),
-      repeating-linear-gradient(-45deg,rgba(245,197,66,.16) 0 2px,transparent 2px 9px),
-      linear-gradient(155deg,#27306e,#141a45 58%,#0b0f30);
-    box-shadow:0 10px 18px rgba(0,0,0,.55),0 2px 5px rgba(0,0,0,.5),
-      inset 0 0 0 3px rgba(11,15,48,.9),inset 0 0 0 4.5px rgba(245,197,66,.75);
-    animation:hcardMove 2.9s cubic-bezier(.32,.72,.24,1) var(--d,0ms) infinite both}
+      radial-gradient(circle at 50% 50%,rgba(245,197,66,.36) 0 12px,transparent 13px),
+      repeating-linear-gradient(45deg,rgba(245,197,66,.16) 0 2px,transparent 2px 11px),
+      repeating-linear-gradient(-45deg,rgba(245,197,66,.16) 0 2px,transparent 2px 11px),
+      linear-gradient(155deg,#2b3580,#141a45 58%,#0b0f30);
+    box-shadow:0 16px 26px rgba(0,0,0,.6),0 3px 7px rgba(0,0,0,.55),
+      inset 0 0 0 3px rgba(11,15,48,.9),inset 0 0 0 5px rgba(245,197,66,.8);
+    animation:hcardMove 2.9s cubic-bezier(.3,.7,.25,1) var(--d,0ms) infinite both}
+  .hcard::before{content:"";position:absolute;inset:0;border-radius:8px;
+    transform:translateZ(-3px);background:linear-gradient(160deg,#fdf6e0,#d8c9a3);
+    box-shadow:0 2px 0 #b7a67e}
   .hcard::after{content:"\2660";position:absolute;inset:0;display:flex;align-items:center;
-    justify-content:center;color:#f5c542;font-size:24px;
-    text-shadow:0 1px 3px rgba(0,0,0,.8)}
+    justify-content:center;color:#f5c542;font-size:32px;transform:translateZ(2px);
+    text-shadow:0 2px 4px rgba(0,0,0,.85)}
   @keyframes hcardMove{
-    0%{opacity:0;transform:translate3d(var(--sx),var(--sy),0) rotate(var(--sr)) rotateY(var(--sry,0deg))}
-    7%{opacity:1;transform:translate3d(var(--sx),var(--sy),0) rotate(var(--sr)) rotateY(var(--sry,0deg))}
-    48%{opacity:1;transform:translate3d(var(--mx),var(--my),34px) rotate(var(--mr)) rotateY(var(--mry,0deg)) scale(1.05)}
-    74%{opacity:1;transform:translate3d(var(--tx),var(--ty),0) rotate(var(--tr)) rotateY(0deg)}
-    93%{opacity:1;transform:translate3d(var(--tx),var(--ty),0) rotate(var(--tr))}
-    100%{opacity:0;transform:translate3d(var(--tx),var(--ty),0) rotate(var(--tr))}}
+    0%{opacity:0;transform:translate3d(var(--sx),var(--sy),var(--sz,0px)) rotateX(var(--srx,0deg)) rotateY(var(--sry,0deg)) rotate(var(--sr))}
+    7%{opacity:1;transform:translate3d(var(--sx),var(--sy),var(--sz,0px)) rotateX(var(--srx,0deg)) rotateY(var(--sry,0deg)) rotate(var(--sr))}
+    30%{opacity:1;transform:translate3d(calc((var(--sx) + var(--mx)) / 2),calc((var(--sy) + var(--my)) / 2 - 14px),calc(var(--mz,90px) * .72)) rotateX(var(--mrx,0deg)) rotateY(calc(var(--mry,0deg) * .6)) rotate(calc((var(--sr) + var(--mr)) / 2))}
+    52%{opacity:1;transform:translate3d(var(--mx),var(--my),var(--mz,90px)) rotateX(var(--mrx,0deg)) rotateY(var(--mry,0deg)) rotate(var(--mr))}
+    76%{opacity:1;transform:translate3d(var(--tx),var(--ty),var(--tz,0px)) rotateX(0deg) rotateY(0deg) rotate(var(--tr))}
+    93%{opacity:1;transform:translate3d(var(--tx),var(--ty),var(--tz,0px)) rotate(var(--tr))}
+    100%{opacity:0;transform:translate3d(var(--tx),var(--ty),var(--tz,0px)) rotate(var(--tr))}}
   #heroTrickLabel{position:relative;z-index:2;font-size:15px;font-weight:900;color:#ffe98a;
     text-shadow:0 1px 4px #000;line-height:1.2;white-space:nowrap;max-width:100%}
   .ml-title{position:relative;z-index:2;font-size:34px;margin-top:1px;line-height:1.05}
@@ -1620,14 +1642,14 @@
   .rules-body li{margin:7px 0}
   #homeErrorTop{bottom:106px}
   @media (min-height:420px){
-    #heroTrick{height:164px}.hero-shuffle{height:164px;transform:scale(1.1)}
+    #heroTrick{height:190px}.hero-shuffle{height:190px;transform:scale(1.12)}
     .ml-title{font-size:40px}
   }
   body.on-home header{display:none} /* conn dot/settings would overlap utils */
   .rank-slim .rk-name{font-size:17px}.rank-slim .rk-stars{letter-spacing:1px}
   .ml-player{min-width:0}.ml-lv{white-space:nowrap}
   @media (prefers-reduced-motion: reduce){
-    #heroTrick .hcard{animation:none;opacity:1;transform:translate3d(var(--tx),var(--ty),0) rotate(var(--tr))}
+    #heroTrick .hcard{animation:none;opacity:1;transform:translate3d(var(--tx),var(--ty),var(--tz,0px)) rotate(var(--tr))}
     .hs-shadow{animation:none}
   }
 
@@ -1650,7 +1672,7 @@
     background:linear-gradient(180deg,#ffe98a,#f5c542 60%,#d99a16);border:2px solid #fff3c4;
     box-shadow:0 8px 20px rgba(0,0,0,.5);font-weight:1000;font-size:19px;line-height:1.1}
   #shopBtn small{display:block;font-size:11px;font-weight:900;letter-spacing:1px}
-  .ml-bottom{grid-template-columns:225px 104px minmax(0,1fr) 225px}
+  .ml-bottom{grid-template-columns:132px minmax(0,1fr) 198px 218px} /* v24: SHOP left, LEAGUES centre, MODE+PLAY right */
   .shop-tabs{flex:0 0 48px;display:flex;gap:8px;margin-top:8px}
   .shop-tab{flex:1;margin:0;border-radius:13px;cursor:pointer;font-size:17px;font-weight:1000;color:#fff;
     background:rgba(0,0,0,.45);border:2px solid rgba(245,197,66,.55)}
@@ -1875,15 +1897,15 @@
         <div class="ml-title" id="heroTitle">Court Piece</div>
       </div>
       <div class="ml-bottom">
+      <button type="button" id="shopBtn" aria-label="Shop">🛍️ SHOP<small id="shopBtnSub">Decks · People · Effects</small></button>
+      <div class="ml-centre">
+        <div class="rank-card rank-slim" id="rankCardHome" role="button" tabindex="0" aria-label="Leagues and leaderboards" title="🏆 Leagues"></div>
+      </div>
       <button type="button" id="modeBtn" aria-label="Choose mode">
         <div class="mode-k" data-v18="mode">MODE</div>
         <div class="mode-v" id="modeBtnValue">♠ Court Piece</div>
         <div class="mode-s" id="modeBtnSub">Rang · partners ▸</div>
       </button>
-      <button type="button" id="shopBtn" aria-label="Shop">🛍️ SHOP<small id="shopBtnSub">Decks · People · Effects</small></button>
-      <div class="ml-centre">
-        <div class="rank-card rank-slim" id="rankCardHome" role="button" tabindex="0" aria-label="Leagues and leaderboards" title="🏆 Leagues"></div>
-      </div>
       <div class="ml-actions">
         <button class="ml-play" id="createBtn">▶ PLAY<small id="playSub">Court Piece</small></button>
       </div>
@@ -4499,7 +4521,7 @@ function dealerHTML(d) {
     `<span class="d-flag">${d.flag || '🌍'}</span></div>` +
     `<span class="d-name">${esc(trickText(d.name))}</span></div>`;
 }
-// v20 lobby hero: premium shuffle, cards only (no dealer in lobby;
+// v24 lobby hero: true 3D shuffle, cards only (no dealer in lobby;
 // country dealers stay in the in-game pop-up + Learn demos).
 // Per-trick card physics: start -> arc mid -> land, staggered so
 // cards interleave / cascade one by one, gold-edged backs, 3D tilt.
@@ -4507,54 +4529,53 @@ function heroCardVars(id, i, n) {
   const c = i - (n - 1) / 2, side = i % 2 ? 1 : -1;
   const order = Math.floor(i / 2) + (i % 2) * Math.ceil(n / 2); // alternate halves
   switch (id) {
-    case 'riffle': // two bent halves, thumbs release cards interleaving
-      return { sx: side * 84, sy: 16 - Math.floor(i / 2) * 1.1, sr: side * 17, sry: side * -26,
-               mx: side * 34, my: -30, mr: side * 6, mry: side * -12,
-               tx: c * 1.1, ty: 20 - (n - i) * .55, tr: c * .7, d: order * 62 };
-    case 'bridge': // arched bend, cascade down into a flat stack
-      return { sx: c * 10.5, sy: -26 + Math.abs(c) * 4.6, sr: c * 6.5, sry: c * 2,
-               mx: c * 6, my: 2, mr: c * 3, mry: 0,
-               tx: c * 1.1, ty: 20 - (n - i) * .55, tr: c * .6,
+    case 'riffle': // bent halves in depth, cards interleave toward viewer
+      return { sx: side * 118, sy: 14 - Math.floor(i / 2) * 1.6, sz: 6, sr: side * 19, sry: side * -38, srx: 16,
+               mx: side * 44, my: -38, mz: 110, mr: side * 7, mry: side * -18, mrx: -12,
+               tx: c * 1.5, ty: 22 - (n - i) * .8, tz: i * 1.6, tr: c * .8, d: order * 62 };
+    case 'bridge': // high arch, cascade down flat
+      return { sx: c * 15, sy: -34 + Math.abs(c) * 6.4, sz: 70 - Math.abs(c) * 5, sr: c * 7.5, sry: c * 3, srx: -26,
+               mx: c * 8, my: -4, mz: 96, mr: c * 3.5, mry: 0, mrx: 14,
+               tx: c * 1.5, ty: 22 - (n - i) * .8, tz: i * 1.6, tr: c * .7,
                d: (Math.abs(c) * 2 + (i % 2)) * 52 };
-    case 'fan': // smooth spread from a held stack, pivot at bottom
-      return { sx: -58, sy: 18, sr: -8, sry: -14,
-               mx: c * 8, my: 4 - (9 - Math.abs(c)) * 2.4, mr: c * 5.5, mry: 0,
-               tx: c * 15.5, ty: 12 - (9 - Math.abs(c)) * 3.1, tr: c * 8.6, d: i * 58 };
-    case 'spring': // cascade flying hand to hand in a high arc
-      return { sx: -112, sy: 18 - i * .8, sr: -15, sry: -30,
-               mx: c * 3.5, my: -40, mr: c * 2.5, mry: 150,
-               tx: 112, ty: 18 - (n - i) * .8, tr: 15, d: i * 58 };
-    case 'cut': { // three packets lift, move, restack in new order
-      const pkt = Math.floor(i / 6), px = [-88, 0, 88][pkt];
-      return { sx: 0, sy: 16 - i * .7, sr: 0, sry: 0,
-               mx: px, my: pkt === 1 ? -6 : -22, mr: (pkt - 1) * 7, mry: (pkt - 1) * -16,
-               tx: c * 1.1, ty: 20 - ((i + 6) % n) * .55, tr: c * .6, d: pkt * 300 + (i % 6) * 36 }; }
-    default: { // overhand: packets pulled from right stack to left
+    case 'fan': // 3D arc fan, centre cards closest to viewer
+      return { sx: -84, sy: 20, sz: 0, sr: -10, sry: -22, srx: 10,
+               mx: c * 11, my: 2 - (9 - Math.abs(c)) * 3.4, mz: 60 + (9 - Math.abs(c)) * 7, mr: c * 6.5, mry: c * -3, mrx: -8,
+               tx: c * 22, ty: 14 - (9 - Math.abs(c)) * 4.4, tz: (9 - Math.abs(c)) * 6, tr: c * 9.4, d: i * 58 };
+    case 'spring': // cascade toward viewer, flipping in depth
+      return { sx: -158, sy: 20 - i * 1.1, sz: 0, sr: -17, sry: -42, srx: 12,
+               mx: c * 5, my: -52, mz: 165, mr: c * 3, mry: 165, mrx: -20,
+               tx: 158, ty: 20 - (n - i) * 1.1, tz: i * 1.4, tr: 17, d: i * 58 };
+    case 'cut': { // packets lift high in Z, shadows grow, restack
+      const pkt = Math.floor(i / 6), px = [-126, 0, 126][pkt];
+      return { sx: 0, sy: 18 - i * 1.0, sz: i * 1.2, sr: 0, sry: 0, srx: 8,
+               mx: px, my: pkt === 1 ? -16 : -34, mz: 120 + pkt * 22, mr: (pkt - 1) * 9, mry: (pkt - 1) * -24, mrx: -14,
+               tx: c * 1.5, ty: 22 - ((i + 6) % n) * .8, tz: ((i + 6) % n) * 1.6, tr: c * .7, d: pkt * 300 + (i % 6) * 36 }; }
+    default: { // overhand packets arc over in depth
       const pkt = Math.floor(i / 3);
-      return { sx: 92, sy: 14 - i * .75, sr: 13, sry: -20,
-               mx: 18, my: -34, mr: -6, mry: 24,
-               tx: -84 + (i % 3) * 2.5, ty: 18 - pkt * 2.2, tr: -9, d: pkt * 330 + (i % 3) * 42 }; }
+      return { sx: 130, sy: 16 - i * 1.05, sz: 4, sr: 15, sry: -30, srx: 12,
+               mx: 24, my: -46, mz: 130, mr: -8, mry: 34, mrx: -16,
+               tx: -118 + (i % 3) * 3.4, ty: 20 - pkt * 3, tz: pkt * 4, tr: -11, d: pkt * 330 + (i % 3) * 42 }; }
   }
 }
 function heroShuffleHTML(trick) {
   const n = 18; let cards = '';
-  // base stacks cards fly from / land on, per trick
   const stacks = {
-    riffle: [[-84, 20, -17], [84, 20, 17], [0, 24, 0]],
-    bridge: [[0, 24, 0]], fan: [[-58, 22, -8]], spring: [[-112, 22, -15], [112, 22, 15]],
-    cut: [[0, 24, 0]], overhand: [[92, 18, 13], [-84, 22, -9]],
-  }[trick.id] || [[0, 24, 0]];
-  for (const [x, y, r] of stacks)
-    cards += `<div class="hs-stack" style="--px:${x}px;--py:${y}px;--pr:${r}deg"></div>`;
+    riffle: [[-118, 24, -19, -30], [118, 24, 19, 30], [0, 28, 0, 0]],
+    bridge: [[0, 28, 0, 0]], fan: [[-84, 26, -10, -18]], spring: [[-158, 26, -17, -34], [158, 26, 17, 34]],
+    cut: [[0, 28, 0, 0]], overhand: [[130, 22, 15, -24], [-118, 26, -11, 16]],
+  }[trick.id] || [[0, 28, 0, 0]];
+  for (const [x, y, r, ry] of stacks)
+    cards += `<div class="hs-stack" style="--px:${x}px;--py:${y}px;--pr:${r}deg;--pry:${ry}deg"></div>`;
   for (let i = 0; i < n; i++) {
     const v = heroCardVars(trick.id, i, n);
     cards += `<div class="hcard" style="z-index:${i + 2};--d:${v.d}ms;` +
-      `--sx:${v.sx}px;--sy:${v.sy}px;--sr:${v.sr}deg;--sry:${v.sry || 0}deg;` +
-      `--mx:${v.mx}px;--my:${v.my}px;--mr:${v.mr}deg;--mry:${v.mry || 0}deg;` +
-      `--tx:${v.tx}px;--ty:${v.ty}px;--tr:${v.tr}deg"></div>`;
+      `--sx:${v.sx}px;--sy:${v.sy}px;--sz:${v.sz || 0}px;--sr:${v.sr}deg;--sry:${v.sry || 0}deg;--srx:${v.srx || 0}deg;` +
+      `--mx:${v.mx}px;--my:${v.my}px;--mz:${v.mz || 90}px;--mr:${v.mr}deg;--mry:${v.mry || 0}deg;--mrx:${v.mrx || 0}deg;` +
+      `--tx:${v.tx}px;--ty:${v.ty}px;--tz:${v.tz || 0}px;--tr:${v.tr}deg"></div>`;
   }
-  return `<div class="hero-shuffle" data-trick="${trick.id}">` +
-    `<div class="hs-shadow"></div>${cards}</div>`;
+  return `<div class="hero-shuffle" data-trick="${trick.id}"><div class="hs-scene">` +
+    `<div class="hs-table"></div><div class="hs-shadow"></div>${cards}</div></div>`;
 }
 // Card positions per trick: start -> mid -> end (px from stage centre).
 function trickCardVars(id, i, n) {
