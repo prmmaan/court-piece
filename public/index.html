@@ -1963,7 +1963,7 @@
     .d27-half,.d27-card{display:none}}
 
   /* ===== v28: deduped icons + premium home sheet =====
-     Only 👤 Profile + ⚙️ Settings top-right. Sheet = compact
+     v29: profile via chip, settings alone top-right. Sheet = compact
      landscape panel inside stage bounds: 844x390 -> inset10 =>
      824x370; head48 + rejoin0/52 + pane rest; panes 2 cols,
      everything visible, no scroll, no native dropdowns. */
@@ -2050,6 +2050,107 @@
     font-size:17px;font-weight:900;color:#fff;background:linear-gradient(180deg,#991b1b,#7f1d1d);
     border:2px solid #fca5a5;box-shadow:0 12px 34px rgba(0,0,0,.65)}
   #penaltyToast.hidden{display:none}
+  /* ===== v29: profile = tap lion/rank/name chip top-left =====
+     Settings alone top-right. PLAY panel: 5 clear choices +
+     Create/Join/Public sub-views inside it. Bottom bar sized for
+     narrow rotated viewport (~750px): pad28+SHOP98+MODE156+
+     PLAY176+gaps24 => LEAGUES centre 268 (700=>218, 844=>362), no clip. */
+  .ml-player{cursor:pointer;text-align:left;font:inherit;color:#fff}
+  .ml-player .ml-pname{display:block}
+  .ml-player .ml-ava{display:flex}
+  .ml-player:active{transform:scale(.98)}
+  .ml-player:focus-visible{outline:3px solid #ffe98a;outline-offset:2px}
+  .ml-player .ml-edit{flex:0 0 auto;font-size:14px;opacity:.85}
+  .ml-utils{margin-left:auto}
+  .ml-player{flex:0 1 auto;max-width:min(360px,74%);overflow:hidden}
+  .ml-lv i{flex:0 1 64px;min-width:26px}
+  #regionChip{overflow:hidden;text-overflow:ellipsis}
+  .ml-bottom{grid-template-columns:98px minmax(0,1fr) 156px 176px;gap:8px}
+  #shopBtn{font-size:17px;padding:6px 4px;white-space:nowrap}
+  #shopBtn small{font-size:10px;letter-spacing:0;white-space:nowrap}
+  #rankCardHome{padding:8px 12px}
+  .lg-strip-top{font-size:13.5px;letter-spacing:0}
+  .lg-strip-top span{white-space:nowrap}
+  .lg-strip-sub{font-size:12px}
+  #modeBtn{padding:8px 10px}
+  #modeBtn .mode-v{font-size:18px}
+  #modeBtn .mode-s{font-size:11.5px}
+  .ml-play{font-size:32px;white-space:nowrap}
+  .hs-title{flex:1;margin:0;font-size:24px;color:var(--gold);letter-spacing:.5px}
+  /* PLAY: 5 choices across, then sub-views in same panel */
+  .play-choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  .play-choice{padding:12px 6px;min-width:0}
+  .play-choice .pc-icon{font-size:38px}
+  .play-choice .pc-name{font-size:19px;overflow-wrap:break-word}
+  .play-choice .pc-sub{font-size:11.5px}
+  .play-view{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;
+    gap:14px;margin-top:10px}
+  .play-view.hidden,.play-choices.hidden{display:none}
+  .play-view .hs-col{overflow-y:auto}
+  .play-back{flex:0 0 auto;width:auto;margin:0;min-height:46px;padding:6px 18px;
+    border-radius:13px;font-size:16px;font-weight:900;color:#fff;cursor:pointer;
+    background:rgba(0,0,0,.45);border:1.5px solid rgba(245,197,66,.65)}
+  .play-back.hidden{display:none}
+  .play-rejoin{flex:0 0 auto;display:flex;align-items:center;gap:12px;margin-top:8px;
+    padding:6px 6px 6px 16px;border-radius:14px;font-weight:900;font-size:16px;
+    background:rgba(245,197,66,.14);border:1.5px solid rgba(245,197,66,.7)}
+  .play-rejoin button{flex:1;width:auto;margin:0;min-height:42px;font-size:17px;
+    font-weight:900;border-radius:11px}
+
+  /* ===== v29b PLAY menu redesign: upright portrait on iPhone =====
+     Portrait: root is rotated 90deg, so PLAY panel counter-rotates
+     -90deg with swapped viewport dims => menu stands upright
+     portrait (393x~750), net rotation 0, text readable. Landscape
+     unchanged 5-across. Royal purple, gold borders, soft shadows. */
+  #playPanel{background:
+    radial-gradient(ellipse 90% 55% at 50% 0%,rgba(168,85,247,.5),transparent 60%),
+    linear-gradient(180deg,#2a1458 0%,#1b1040 45%,#120a33 100%)}
+  #playPanel .play-choice{border:1.5px solid rgba(245,197,66,.75);
+    box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);
+    background:linear-gradient(160deg,rgba(88,60,180,.92),rgba(35,22,84,.97))}
+  #playPanel .play-choice.friends{
+    background:linear-gradient(160deg,#ffe98a,#f5c542 60%,#d99a16)}
+  #rulesChoiceBtn{display:none}
+  @media (orientation:portrait) and (max-width:900px){
+    #playPanel{inset:auto;left:50%;top:50%;width:100dvw;height:100dvh;
+      transform:translate(-50%,-50%) rotate(-90deg);
+      padding:18px 18px 22px;overflow:hidden}
+    #playPanel .panel-head{flex-basis:52px}
+    #playPanelTitle{font-size:27px;letter-spacing:.5px}
+    .play-rejoin{flex-wrap:wrap;padding:10px 12px}
+    .play-rejoin button{flex:1 1 100%}
+    .play-choices{grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr auto;
+      gap:13px;margin-top:14px}
+    #practiceBtn{grid-area:1/1/2/4}
+    #friendsBtn{grid-area:2/1/3/4}
+    #findMatchBtn{grid-area:3/1/4/4}
+    #joinChoiceBtn{grid-area:4/1/5/2}
+    #publicChoiceBtn{grid-area:4/2/5/3}
+    #rulesChoiceBtn{grid-area:4/3/5/4;display:flex}
+    /* premium big cards: icon left, text left, consistent type */
+    #practiceBtn,#friendsBtn,#findMatchBtn{display:grid;
+      grid-template-columns:58px minmax(0,1fr);grid-template-rows:auto auto;
+      align-content:center;justify-items:start;text-align:left;
+      padding:18px 20px;border-radius:20px;column-gap:16px;row-gap:3px}
+    #practiceBtn .pc-icon,#friendsBtn .pc-icon,#findMatchBtn .pc-icon{
+      grid-row:1/3;font-size:42px;align-self:center;justify-self:center}
+    #practiceBtn .pc-name,#friendsBtn .pc-name,#findMatchBtn .pc-name{
+      font-size:24px;line-height:1.15;text-align:left}
+    #practiceBtn .pc-sub,#friendsBtn .pc-sub,#findMatchBtn .pc-sub{
+      font-size:14px;line-height:1.35;text-align:left;opacity:.9}
+    /* smaller cleaner Join / Public / Rules */
+    #joinChoiceBtn,#publicChoiceBtn,#rulesChoiceBtn{padding:13px 6px;
+      border-radius:16px;gap:4px;min-height:92px}
+    #joinChoiceBtn .pc-icon,#publicChoiceBtn .pc-icon,#rulesChoiceBtn .pc-icon{font-size:24px}
+    #joinChoiceBtn .pc-name,#publicChoiceBtn .pc-name,#rulesChoiceBtn .pc-name{font-size:15px;line-height:1.2}
+    #joinChoiceBtn .pc-sub,#publicChoiceBtn .pc-sub,#rulesChoiceBtn .pc-sub{font-size:11px;line-height:1.25}
+    /* sub-views upright single column, scroll inside panel */
+    .play-view{grid-template-columns:1fr;overflow-y:auto;align-content:start;
+      padding-bottom:6px}
+    .play-view .hs-col{overflow:visible}
+    #playPublicView{grid-template-columns:1fr !important}
+  }
+
 </style>
 </head>
 <body>
@@ -2068,13 +2169,13 @@
     <div class="ml-stage" id="mlStage">
       <div class="ml-ribbon r1"></div><div class="ml-ribbon r2"></div>
       <div class="ml-top">
-        <div class="ml-player">
-          <div class="ml-ava" id="mlAva">👤</div>
-          <div><div class="ml-pname" id="mlPname">Player</div>
-          <div class="ml-lv"><span id="rankChipText">🥉 Bronze</span><i><b id="rankChipBar"></b></i><span id="regionChip"></span></div></div>
-        </div>
+        <button type="button" class="ml-player" id="mlPlayer" aria-label="Profile" title="Profile · ਪ੍ਰੋਫ਼ਾਈਲ · प्रोफ़ाइल">
+          <span class="ml-ava" id="mlAva">👤</span>
+          <span><span class="ml-pname" id="mlPname">Player</span>
+          <span class="ml-lv"><span id="rankChipText">🥉 Bronze</span><i><b id="rankChipBar"></b></i><span id="regionChip"></span></span></span>
+          <span class="ml-edit" aria-hidden="true">✏️</span>
+        </button>
         <div class="ml-utils">
-          <button type="button" data-open-sheet="nameBox" title="Name · ਨਾਮ · नाम" aria-label="Profile">👤</button>
           <button type="button" id="homeSettingsBtn" aria-label="Settings">⚙️</button>
         </div>
       </div>
@@ -2086,7 +2187,7 @@
         <div class="ml-title" id="heroTitle">Court Piece</div>
       </div>
       <div class="ml-bottom">
-      <button type="button" id="shopBtn" aria-label="Shop">🛍️ SHOP<small id="shopBtnSub">Decks · People · Effects</small></button>
+      <button type="button" id="shopBtn" aria-label="Shop">🛍️ SHOP<small id="shopBtnSub">Decks·People·FX</small></button>
       <div class="ml-centre">
         <div class="rank-card rank-slim" id="rankCardHome" role="button" tabindex="0" aria-label="Leagues and leaderboards" title="🏆 Leagues"></div>
       </div>
@@ -2127,25 +2228,88 @@
           </div>
         </div>
       </div>
-      <!-- PLAY choices -->
+      <!-- PLAY choices: Practice / Create / Join / Public / Find -->
       <div id="playPanel" class="lobby-panel hidden" role="dialog" aria-label="Play">
-        <div class="panel-head"><h2 id="playPanelTitle">▶ PLAY</h2>
+        <div class="panel-head"><button type="button" class="play-back hidden" id="playBackBtn" data-v18="back">‹ Back</button>
+          <h2 id="playPanelTitle">▶ PLAY</h2>
           <button type="button" class="panel-close" data-close-panel="playPanel" aria-label="Close">✕</button></div>
-        <div class="play-choices">
+        <div class="play-rejoin" id="rejoinBox" style="display:none">
+          <span data-i18n="backToTable">Back to your table</span>
+          <button class="btn-gold" id="rejoinBtn" data-i18n="rejoinPlain">Rejoin table</button>
+        </div>
+        <div class="play-choices" id="playChoices">
           <button type="button" class="play-choice" id="practiceBtn">
             <div class="pc-icon">🤖</div><div class="pc-name" data-v18="practice">Practice vs AI</div>
             <div class="pc-sub" data-v18="practiceSub">You + 3 bots · starts now</div></button>
           <button type="button" class="play-choice friends" id="friendsBtn">
             <div class="pc-icon">👥</div><div class="pc-name" data-v18="friends">Play with Friends</div>
             <div class="pc-sub" data-v18="friendsSub">Create table · share code · waiting lobby</div></button>
+          <button type="button" class="play-choice" id="joinChoiceBtn">
+            <div class="pc-icon">🔑</div><div class="pc-name" data-v18="joinCode">Join with Code</div>
+            <div class="pc-sub" data-v18="joinCodeSub">Enter friend's table code</div></button>
+          <button type="button" class="play-choice" id="publicChoiceBtn">
+            <div class="pc-icon">👁</div><div class="pc-name" data-v18="publicWatch">Public Tables</div>
+            <div class="pc-sub" data-v18="publicWatchSub">Watch live · join waiting</div></button>
           <button type="button" class="play-choice" id="findMatchBtn">
             <div class="pc-icon">🌍</div><div class="pc-name" data-v18="findMatch">Find Match</div>
             <div class="pc-sub" data-v18="findMatchSub">Public · real players</div></button>
+          <button type="button" class="play-choice" id="rulesChoiceBtn">
+            <div class="pc-icon">📖</div><div class="pc-name" data-v18="tableRules">Table Rules</div>
+            <div class="pc-sub" data-v18="tableRulesSub">How to play</div></button>
         </div>
-        <div class="play-subrow">
-          <button type="button" id="playJoinBtn">🔑 Join with code</button>
-          <button type="button" id="playPublicBtn">🌍 Public tables · 👁 Watch</button>
-          <button type="button" id="playCreateBtn">♠ Table rules</button>
+        <!-- CREATE view (inside PLAY) -->
+        <div class="play-view hidden" id="playCreateView">
+        <div class="hs-col">
+          <h2 data-i18n="createTable">Create a table</h2>
+          <div id="courtRules">
+            <div class="hs-label" data-i18n="matchTarget">Match target — first to (points)</div>
+            <div class="seg" id="targetSeg" role="radiogroup" aria-label="Match target">
+              <button type="button" data-target="5"><span data-i18n="points5">5 points</span></button>
+              <button type="button" data-target="7" class="sel"><span data-i18n="points7">7 points</span></button>
+              <button type="button" data-target="10"><span data-i18n="points10">10 points</span></button>
+            </div>
+            <div class="hs-label" data-i18n="dealerNext">Dealer for next hand</div>
+            <div class="seg seg-col" id="dealerSeg" role="radiogroup" aria-label="Dealer">
+              <button type="button" data-dealer="rotate" class="sel"><span data-i18n="dealerRotate">Rotate each hand (traditional)</span></button>
+              <button type="button" data-dealer="winner"><span data-i18n="dealerWinner">Winning team deals</span></button>
+              <button type="button" data-dealer="loser"><span data-i18n="dealerLoser">Losing team deals</span></button>
+            </div>
+          </div>
+          <div class="hint" id="createModeHint">Rules apply to Court Piece. Bhabhi / Seep use their own rules.</div>
+        </div>
+        <div class="hs-col">
+          <h2>House rules</h2>
+          <div id="houseRulesBox">
+          <label class="hs-check"><input type="checkbox" id="kotChk" checked><span class="hs-box" aria-hidden="true"></span><span data-i18n="kotRule">Kot (all 13 tricks) = 2 points</span></label>
+          <label class="hs-check"><input type="checkbox" id="redealChk"><span class="hs-box" aria-hidden="true"></span><span data-i18n="redealRule">Redeal if a player gets no face cards</span></label>
+          </div>
+          <button class="btn-gold hs-big" id="createTableBtn">👥 <span data-i18n="createBtn">Create table</span></button>
+          <div class="hint">Creates your table and opens the waiting lobby — share the code with friends.</div>
+        </div>
+        </div>
+        <!-- JOIN view (inside PLAY) -->
+        <div class="play-view hidden" id="playJoinView">
+        <div class="hs-col" id="joinCard">
+          <h2 data-i18n="joinTable">Join a table</h2>
+          <div class="hs-label" data-i18n="tableCode">Table code</div>
+          <input type="text" id="codeInput" placeholder="e.g. K7QX2" data-i18n-ph="codePh" maxlength="5" autocomplete="off" style="text-transform:uppercase">
+          <button class="btn-gold hs-big" id="joinBtn" data-i18n="joinBtn">Join table</button>
+          <button class="btn-ghost hs-big2" id="watchBtn">👁 Watch this table · ਦੇਖੋ</button>
+          <div class="error" id="homeError"></div>
+        </div>
+          <div class="hs-col">
+            <h2>🔑 <span data-v18="joinCode">Join with Code</span></h2>
+            <div class="hint" data-v18="joinHelp">Ask your friend for the 5-letter table code, type it, tap Join table. Or tap Watch to only watch.</div>
+          </div>
+        </div>
+        <!-- PUBLIC view (inside PLAY) -->
+        <div class="play-view hidden" id="playPublicView" style="grid-template-columns:1fr">
+        <div class="hs-col" id="publicCard">
+          <h2>🌍 Public tables · 👁 Watch live</h2>
+          <div id="publicList"><div class="hint">Tap refresh — real tables waiting / playing now.</div></div>
+          <button class="btn-ghost hs-big2" id="refreshPublicBtn">↻ Refresh public tables</button>
+          <div class="hint" data-i18n="soloHint">Practice alone? Tap ▶ PLAY → 🤖 Practice vs AI. Bots are only for practice — never in a real friend table.</div>
+        </div>
         </div>
       </div>
       <!-- Rules per game -->
@@ -2189,21 +2353,12 @@
       </div>
       <div class="error" id="homeErrorTop"></div>
     </div>
-    <div id="homeSheet" class="hidden" role="dialog" aria-label="Profile and tables">
+    <div id="homeSheet" class="hidden" role="dialog" aria-label="Profile">
       <div class="hs-head">
-        <div class="hs-tabs" role="tablist">
-          <button type="button" class="hs-tab sel" data-hs-tab="profile">👤 Profile</button>
-          <button type="button" class="hs-tab" data-hs-tab="create">♠ Create</button>
-          <button type="button" class="hs-tab" data-hs-tab="join">🔑 Join</button>
-        </div>
+        <h2 class="hs-title">👤 Profile</h2>
         <button type="button" id="homeSheetClose" aria-label="Close">✕</button>
       </div>
-      <div class="hs-rejoin" id="rejoinBox" style="display:none">
-        <span data-i18n="backToTable">Back to your table</span>
-        <button class="btn-gold" id="rejoinBtn" data-i18n="rejoinPlain">Rejoin table</button>
-      </div>
-      <!-- PROFILE -->
-      <div class="hs-pane" data-hs-pane="profile">
+      <div class="hs-pane">
         <div class="hs-col">
           <h2 data-i18n="language">Language</h2>
           <div class="lang-row">
@@ -2226,51 +2381,6 @@
           </div>
           <input type="file" id="avatarFile" accept="image/*" class="hidden">
           <div class="hint" data-i18n="pictureHint">Shown on your seat at the table. Saved on this device.</div>
-        </div>
-      </div>
-      <!-- CREATE -->
-      <div class="hs-pane hidden" data-hs-pane="create">
-        <div class="hs-col">
-          <h2 data-i18n="createTable">Create a table</h2>
-          <div id="courtRules">
-            <div class="hs-label" data-i18n="matchTarget">Match target — first to (points)</div>
-            <div class="seg" id="targetSeg" role="radiogroup" aria-label="Match target">
-              <button type="button" data-target="5"><span data-i18n="points5">5 points</span></button>
-              <button type="button" data-target="7" class="sel"><span data-i18n="points7">7 points</span></button>
-              <button type="button" data-target="10"><span data-i18n="points10">10 points</span></button>
-            </div>
-            <div class="hs-label" data-i18n="dealerNext">Dealer for next hand</div>
-            <div class="seg seg-col" id="dealerSeg" role="radiogroup" aria-label="Dealer">
-              <button type="button" data-dealer="rotate" class="sel"><span data-i18n="dealerRotate">Rotate each hand (traditional)</span></button>
-              <button type="button" data-dealer="winner"><span data-i18n="dealerWinner">Winning team deals</span></button>
-              <button type="button" data-dealer="loser"><span data-i18n="dealerLoser">Losing team deals</span></button>
-            </div>
-          </div>
-          <div class="hint" id="createModeHint">Rules apply to Court Piece. Bhabhi / Seep use their own rules.</div>
-        </div>
-        <div class="hs-col">
-          <h2>House rules</h2>
-          <label class="hs-check"><input type="checkbox" id="kotChk" checked><span class="hs-box" aria-hidden="true"></span><span data-i18n="kotRule">Kot (all 13 tricks) = 2 points</span></label>
-          <label class="hs-check"><input type="checkbox" id="redealChk"><span class="hs-box" aria-hidden="true"></span><span data-i18n="redealRule">Redeal if a player gets no face cards</span></label>
-          <button class="btn-gold hs-big" id="createTableBtn">👥 <span data-i18n="createBtn">Create table</span></button>
-          <div class="hint">Creates your table and opens the waiting lobby — share the code with friends.</div>
-        </div>
-      </div>
-      <!-- JOIN -->
-      <div class="hs-pane hidden" data-hs-pane="join">
-        <div class="hs-col" id="joinCard">
-          <h2 data-i18n="joinTable">Join a table</h2>
-          <div class="hs-label" data-i18n="tableCode">Table code</div>
-          <input type="text" id="codeInput" placeholder="e.g. K7QX2" data-i18n-ph="codePh" maxlength="5" autocomplete="off" style="text-transform:uppercase">
-          <button class="btn-gold hs-big" id="joinBtn" data-i18n="joinBtn">Join table</button>
-          <button class="btn-ghost hs-big2" id="watchBtn">👁 Watch this table · ਦੇਖੋ</button>
-          <div class="error" id="homeError"></div>
-        </div>
-        <div class="hs-col" id="publicCard">
-          <h2>🌍 Public tables · 👁 Watch live</h2>
-          <div id="publicList"><div class="hint">Tap refresh — real tables waiting / playing now.</div></div>
-          <button class="btn-ghost hs-big2" id="refreshPublicBtn">↻ Refresh public tables</button>
-          <div class="hint" data-i18n="soloHint">Practice alone? Tap ▶ PLAY → 🤖 Practice vs AI. Bots are only for practice — never in a real friend table.</div>
         </div>
       </div>
     </div><!-- /#homeSheet -->
@@ -3427,6 +3537,13 @@ function selectGame(g) {
   document.querySelectorAll('[data-mode-card]').forEach((c) =>
     c.classList.toggle('sel', c.dataset.modeCard === g));
   $('courtRules').style.display = g === 'court' ? 'block' : 'none';
+  // v29 all modes: same PLAY menu/profile; Court-only options hidden
+  // for Bhabhi/Seep, hint names the selected game.
+  const hr = $('houseRulesBox'); if (hr) hr.style.display = g === 'court' ? 'block' : 'none';
+  const ch = $('createModeHint');
+  if (ch) ch.textContent = g === 'court'
+    ? 'Court Piece: pick target + dealer, then create your table.'
+    : GAME_SHORT[g] + ': own rules — tap Create table, share the code.';
   $('appTitle').textContent = GAME_NAMES[g];
   if ($('heroTitle')) $('heroTitle').textContent = GAME_SHORT[g];
   if ($('playSub')) $('playSub').textContent = GAME_SHORT[g];
@@ -5079,7 +5196,16 @@ const V18 = {
   practice: { en:'Practice vs AI', pa:'AI ਨਾਲ ਅਭਿਆਸ', hi:'AI से अभ्यास' },
   practiceSub: { en:'You + 3 bots · starts now', pa:'ਤੁਸੀਂ + 3 ਬੋਟ · ਹੁਣੇ ਸ਼ੁਰੂ', hi:'आप + 3 बॉट · अभी शुरू' },
   friends: { en:'Play with Friends', pa:'ਦੋਸਤਾਂ ਨਾਲ ਖੇਡੋ', hi:'दोस्तों के साथ खेलें' },
-  friendsSub: { en:'Create table · share code · waiting lobby', pa:'ਮੇਜ਼ ਬਣਾਓ · ਕੋਡ ਸਾਂਝਾ ਕਰੋ · ਉਡੀਕ ਲੌਬੀ', hi:'मेज़ बनाएँ · कोड साझा करें · प्रतीक्षा लॉबी' },
+  createFriends: { en:'Create Table', pa:'ਮੇਜ਼ ਬਣਾਓ', hi:'मेज़ बनाएँ' },
+  friendsSub: { en:'Create table · share code · waiting lobby', pa:'ਦੋਸਤ · ਕੋਡ ਸਾਂਝਾ ਕਰੋ · ਉਡੀਕ ਲੌਬੀ', hi:'दोस्त · कोड साझा करें · प्रतीक्षा लॉबी' },
+  joinCode: { en:'Join with Code', pa:'ਕੋਡ ਨਾਲ ਜੁੜੋ', hi:'कोड से जुड़ें' },
+  joinCodeSub: { en:"Enter friend's table code", pa:'ਦੋਸਤ ਦਾ ਮੇਜ਼ ਕੋਡ ਪਾਓ', hi:'दोस्त का मेज़ कोड डालें' },
+  joinHelp: { en:'Ask your friend for the 5-letter table code, type it, tap Join table. Or tap Watch to only watch.', pa:'ਦੋਸਤ ਤੋਂ 5-ਅੱਖਰਾਂ ਦਾ ਮੇਜ਼ ਕੋਡ ਲਓ, ਲਿਖੋ, ਜੁੜੋ ਦਬਾਓ। ਜਾਂ ਸਿਰਫ਼ ਦੇਖਣ ਲਈ ਦੇਖੋ ਦਬਾਓ।', hi:'दोस्त से 5-अक्षर का मेज़ कोड लें, लिखें, जुड़ें दबाएँ। या सिर्फ़ देखने के लिए देखें दबाएँ।' },
+  publicWatch: { en:'Public Tables', pa:'ਪਬਲਿਕ ਮੇਜ਼', hi:'पब्लिक मेज़' },
+  publicWatchSub: { en:'Watch live · join waiting', pa:'ਲਾਈਵ ਦੇਖੋ · ਉਡੀਕ ਵਾਲੇ ਨਾਲ ਜੁੜੋ', hi:'लाइव देखें · प्रतीक्षा में जुड़ें' },
+  tableRules: { en:'Table Rules', pa:'ਮੇਜ਼ ਦੇ ਨਿਯਮ', hi:'मेज़ के नियम' },
+  tableRulesSub: { en:'How to play', pa:'ਕਿਵੇਂ ਖੇਡਣਾ', hi:'कैसे खेलें' },
+  back: { en:'‹ Back', pa:'‹ ਵਾਪਸ', hi:'‹ वापस' },
   findMatch: { en:'Find Match', pa:'ਮੈਚ ਲੱਭੋ', hi:'मैच खोजें' },
   findMatchSub: { en:'Public · real players', pa:'ਪਬਲਿਕ · ਅਸਲੀ ਖਿਡਾਰੀ', hi:'पब्लिक · असली खिलाड़ी' },
   rules: { en:'Rules', pa:'ਨਿਯਮ', hi:'नियम' },
@@ -5141,10 +5267,26 @@ const GAME_RULES = {
 function closeLobbyPanels() {
   ['modePanel', 'playPanel', 'rulesPanel', 'shopPanel', 'leaguesPanel'].forEach((id) => { const el = $(id); if (el) el.classList.add('hidden'); });
 }
-function openPlayPanel() {
-  closeLobbyPanels();
-  $('playPanelTitle').textContent = '▶ ' + GAME_SHORT[selectedGame];
+function showPlayView(view) {
+  const views = { choices:'playChoices', create:'playCreateView',
+    join:'playJoinView', public:'playPublicView' };
+  Object.entries(views).forEach(([k, id]) => {
+    const el = $(id); if (el) el.classList.toggle('hidden', k !== view);
+  });
+  $('playBackBtn').classList.toggle('hidden', view === 'choices');
+  $('playBackBtn').textContent = trickText(V18.back);
+  $('playPanelTitle').textContent = view === 'create'
+    ? '👥 ' + trickText(V18.createFriends)
+    : view === 'join' ? '🔑 ' + trickText(V18.joinCode)
+    : view === 'public' ? '👁 ' + trickText(V18.publicWatch)
+    : '▶ ' + GAME_SHORT[selectedGame];
+  if (view === 'public') refreshPublicTables();
+  refreshAnimState();
+}
+function openPlayPanel(view) {
+  closeLobbyPanels(); closeHomeSheet();
   $('playPanel').classList.remove('hidden');
+  showPlayView(view || 'choices');
 }
 function openRules(g) {
   closeLobbyPanels();
@@ -5202,20 +5344,15 @@ renderLobbyV18();
 refreshAnimState();
 
 
-// v16: secondary home stuff lives in a bottom sheet over the lobby.
+// v29: homeSheet = Profile only (language/name/picture), opened by
+// tapping the lion/rank/name chip. Create/Join/Public live in PLAY.
 let homeTarget = 7, homeDealer = 'rotate';
-function showHomeTab(tab) {
-  document.querySelectorAll('[data-hs-tab]').forEach((b) =>
-    b.classList.toggle('sel', b.dataset.hsTab === tab));
-  document.querySelectorAll('[data-hs-pane]').forEach((p) =>
-    p.classList.toggle('hidden', p.dataset.hsPane !== tab));
-  if (tab === 'join') refreshPublicTables();
-}
 function openHomeSheet(targetId) {
+  if (targetId === 'joinCard') return openPlayPanel('join');
+  if (targetId === 'publicCard') return openPlayPanel('public');
+  if (targetId === 'createCard') return openPlayPanel('create');
   const sheet = $('homeSheet'); if (!sheet) return;
-  const tab = targetId === 'joinCard' || targetId === 'publicCard' ? 'join'
-    : targetId === 'createCard' ? 'create' : 'profile';
-  showHomeTab(tab);
+  closeLobbyPanels();
   sheet.classList.remove('hidden');
   refreshAnimState();
 }
@@ -5245,9 +5382,9 @@ function currentName() {
   syncPlayerChip();
   const params = new URLSearchParams(location.search);
   const code = (params.get('code') || '').toUpperCase();
-  if (code) { $('codeInput').value = code; openHomeSheet('joinCard'); }
+  if (code) { $('codeInput').value = code; openPlayPanel('join'); }
   if (lastCode) {
-    $('rejoinBox').style.display = 'block';
+    $('rejoinBox').style.display = 'flex';
     $('rejoinBtn').textContent = t('rejoinTable', { code: lastCode });
   }
 })();
@@ -5403,8 +5540,8 @@ function startPractice() {
     });
   });
 }
-$('createBtn').addEventListener('click', openPlayPanel);
-$('friendsBtn').addEventListener('click', createFriendsTable);
+$('createBtn').addEventListener('click', () => openPlayPanel());
+$('friendsBtn').addEventListener('click', () => showPlayView('create'));
 $('practiceBtn').addEventListener('click', startPractice);
 $('modeBtn').addEventListener('click', () => { closeLobbyPanels(); $('modePanel').classList.remove('hidden'); });
 $('shopBtn').addEventListener('click', openShop);
@@ -5422,7 +5559,7 @@ document.querySelectorAll('[data-mode-learn]').forEach((b) =>
 $('joinBtn').addEventListener('click', () => {
   const name = currentName();
   const code = $('codeInput').value.trim().toUpperCase();
-  if (!name) return setError(t('enterNameFirst'));
+  if (!name) { setError(t('enterNameFirst')); openHomeSheet('nameBox'); return; }
   if (!code) return setError(t('enterCode'));
   if (!socket.connected) return setError(t('notConnected'));
   setError('');
@@ -5478,7 +5615,7 @@ function refreshPublicTables() {
     }).join('');
     $('publicList').querySelectorAll('[data-pub-join]').forEach((b) => b.addEventListener('click', () => {
       const name = currentName();
-      if (!name) return setError(t('enterNameFirst'));
+      if (!name) { setError(t('enterNameFirst')); openHomeSheet('nameBox'); return; }
       socket.emit('joinTable', { code: b.dataset.pubJoin, name, avatar: myAvatar || undefined, look: myLook, region: myRegion },
         (r) => { if (r && r.error) { setError(r.error); refreshPublicTables(); } });
     }));
@@ -6826,12 +6963,9 @@ function openSettings() {
   $('settingsSheet').classList.remove('hidden');
 }
 $('settingsBtn').addEventListener('click', openSettings);
-document.querySelectorAll('[data-open-sheet]').forEach((b) =>
-  b.addEventListener('click', () => openHomeSheet(b.dataset.openSheet)));
+$('mlPlayer').addEventListener('click', () => openHomeSheet('nameBox'));
 $('homeSheetClose').addEventListener('click', closeHomeSheet);
 $('homeSettingsBtn').addEventListener('click', openSettings);
-document.querySelectorAll('[data-hs-tab]').forEach((b) =>
-  b.addEventListener('click', () => showHomeTab(b.dataset.hsTab)));
 document.querySelectorAll('#targetSeg button').forEach((b) =>
   b.addEventListener('click', () => {
     homeTarget = parseInt(b.dataset.target, 10);
@@ -6845,9 +6979,10 @@ document.querySelectorAll('#dealerSeg button').forEach((b) =>
       x.classList.toggle('sel', x === b));
   }));
 $('createTableBtn').addEventListener('click', createFriendsTable);
-$('playJoinBtn').addEventListener('click', () => { closeLobbyPanels(); openHomeSheet('joinCard'); });
-$('playPublicBtn').addEventListener('click', () => { closeLobbyPanels(); openHomeSheet('publicCard'); });
-$('playCreateBtn').addEventListener('click', () => { closeLobbyPanels(); openHomeSheet('createCard'); });
+$('joinChoiceBtn').addEventListener('click', () => showPlayView('join'));
+$('publicChoiceBtn').addEventListener('click', () => showPlayView('public'));
+$('playBackBtn').addEventListener('click', () => showPlayView('choices'));
+$('rulesChoiceBtn').addEventListener('click', () => openRules(selectedGame));
 $('settingsCloseBtn').addEventListener('click', () => $('settingsSheet').classList.add('hidden'));
 
 // ---------- Voice chat (WebRTC mesh; signaling via Socket.IO) ----------
