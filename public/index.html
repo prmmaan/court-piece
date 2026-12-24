@@ -2151,7 +2151,7 @@
   /* ===== v30 profile system (ML-style tabs, no overlap) =====
      Landscape stage 844x390: sheet inset10=824x370, head48,
      body ~300: tabs150 + content rest; content scrolls inside only.
-     Portrait: sheet counter-rotates upright. */
+     Landscape sheet inside the rotated stage (v38). */
   #homeSheet{background:radial-gradient(ellipse 90% 55% at 50% 0%,rgba(168,85,247,.45),transparent 60%),linear-gradient(180deg,#241254,#120a33)}
   .pf-body{flex:1;min-height:0;display:grid;grid-template-columns:152px minmax(0,1fr);gap:12px;margin-top:8px}
   .pf-tabs{display:flex;flex-direction:column;gap:7px;min-height:0}
@@ -2191,15 +2191,7 @@
   .pf-note{font-size:13px;line-height:1.45;opacity:.94;margin-top:8px}
   .pf-content .avatar-row{gap:7px}.pf-content .avatar-btn{width:42px;height:42px;font-size:23px}
   .pf-content input[type="text"]{padding:11px 12px;font-size:17px;border-radius:11px;background:rgba(0,0,0,.45);border:1.5px solid rgba(245,197,66,.55)}
-  @media (orientation:portrait) and (max-width:900px){
-    #homeSheet{inset:auto;left:50%;top:50%;width:100dvw;height:100dvh;transform:translate(-50%,-50%) rotate(-90deg);padding:16px}
-    .pf-body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
-    .pf-tabs{flex-direction:row;flex-wrap:wrap}.pf-tab{flex:1 1 30%;text-align:center;font-size:13.5px}
-    .pf-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .pf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .pf-days{grid-template-columns:repeat(4,minmax(0,1fr))}
-    .pf-connect{grid-template-columns:1fr}
-  }
+  /* v38: Profile stays landscape in the rotated stage — no portrait layout. */
 
   /* ===== v32 Shop previews + single/all-mode unlocks =====
      Landscape bounds: 844x390 pad24+head42+tabs42+gaps14 => body268.
@@ -3067,9 +3059,174 @@
     #mlStage .perim-emblem{height:74px}
   }
 
+
+  /* ===== v38 EVERYTHING LANDSCAPE — audit fix =====
+     One rotated landscape stage for home, waiting, game and EVERY
+     panel/modal. No portrait counter-rotation anywhere (the old
+     counter-rotated #homeSheet made Profile/Stats portrait).
+     Local landscape size = stage size; in rotated portrait the
+     local height is the viewport WIDTH, so small-height rules use
+     (max-height:…) OR (orientation:portrait) and (max-width:…). */
+  html,body{height:100%;overflow:hidden}
+  body{height:100dvh}
+  header{display:none !important} /* duplicate sound/settings; drawer + home icons own them */
+  #appRoot{position:relative;width:100%;height:100%;overflow:hidden}
+  main{height:100%}
+  @media (orientation:portrait) and (max-width:900px){
+    #appRoot{position:fixed;left:50%;top:50%;width:100dvh;height:100dvw;
+      transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;overflow:hidden}
+    body.on-lobby main{overflow:hidden;max-width:none;margin:0}
+  }
+  /* every panel lives inside the stage, landscape, contained */
+  .lobby-panel{inset:6px;border-radius:18px;overflow:hidden;z-index:80}
+  #rulesPanel{position:absolute;inset:6px;z-index:96;border-radius:18px;
+    background:linear-gradient(180deg,rgba(22,38,92,.98),rgba(10,20,48,.98));
+    border:2px solid rgba(245,197,66,.7);box-shadow:0 18px 50px rgba(0,0,0,.7)}
+  #rulesPanel.hidden{display:none}
+  .rules-body{min-height:0;overflow-y:auto;overflow-x:hidden}
+  #homeSheet{inset:6px;transform:none !important;width:auto;height:auto;max-height:none;z-index:85}
+  #penaltyToast{position:absolute;left:50%;top:10px;transform:translateX(-50%);
+    max-width:calc(100% - 24px);white-space:normal}
+  /* Settings: wide landscape sheet, 2-column body, internal scroll */
+  #settingsSheet{position:absolute;inset:6px;left:6px;right:6px;top:6px;bottom:6px;
+    transform:none;width:auto;max-width:none;height:auto;max-height:none;z-index:97;
+    display:flex;flex-direction:column;overflow:hidden;padding:10px 14px;border-radius:18px}
+  #settingsSheet.hidden{display:none}
+  #settingsSheet .sheet-head{flex:0 0 44px;margin:0}
+  #settingsSheet .hint{flex:0 0 auto;margin:0}
+  #settingsPreview{flex:0 0 auto;margin:2px 0}
+  #settingsPreview .pcard{width:42px;height:58px}
+  #settingsBody{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+    columns:2;column-gap:22px;padding-right:4px}
+  #settingsBody>*{break-inside:avoid}
+  .set-group-label{margin:9px 0 5px}
+  .set-row button,.lang-row button{min-height:40px;padding:6px 10px}
+  /* Learn: full landscape sheet */
+  #learnSheet{position:absolute;inset:6px;left:6px;right:6px;top:6px;bottom:6px;
+    transform:none;width:auto;max-width:none;height:auto;max-height:none;z-index:97;
+    display:flex;flex-direction:column;overflow:hidden;padding:8px 14px;border-radius:18px}
+  #learnSheet.hidden{display:none}
+  #learnSheet .learn-head{flex:0 0 44px}
+  #learnStageWrap{flex:1;min-height:0;overflow:hidden;align-items:center}
+  #learnTitle{flex:0 0 auto;font-size:21px}
+  #learnHow{flex:0 0 auto;min-height:0;font-size:14.5px;line-height:1.35}
+  .learn-nav{flex:0 0 auto}.learn-nav button{min-height:44px}
+  .learn-chips{flex:0 0 auto;margin-top:6px}.learn-chips button{min-height:36px;padding:4px 11px}
+  /* Game sheets: inside game stage, never fixed-to-portrait-viewport */
+  #chatSheet{position:absolute;left:auto;right:6px;bottom:56px;transform:none;z-index:94;
+    width:min(560px,calc(100% - 12px));height:min(302px,calc(100% - 66px));max-height:none;
+    border-radius:16px;padding:8px 12px 10px}
+  #voiceSheet{position:absolute;left:auto;right:6px;bottom:56px;transform:none;z-index:94;
+    width:min(460px,calc(100% - 12px));max-height:calc(100% - 66px);overflow-y:auto;
+    border-radius:16px;padding:8px 12px 10px}
+  #playerMenu{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);z-index:94;
+    width:min(340px,calc(100% - 24px));max-height:calc(100% - 66px);overflow-y:auto}
+  .overlay{position:absolute;inset:0;z-index:98;padding:10px}
+  .overlay .panel{width:min(680px,100%);max-width:680px;max-height:100%;overflow-y:auto;padding:14px 18px}
+  .overlay .panel button{min-height:44px;margin-top:8px}
+  #tableDrawer{max-height:calc(100% - 64px);overflow-y:auto;width:min(238px,calc(100% - 14px))}
+  /* game HUD: no header, turn/trump clear of each other */
+  #turnBanner{right:7px;top:5px;max-width:46%;overflow:hidden;text-overflow:ellipsis}
+  #trumpCorner{right:7px;top:44px}
+  #topbar{left:56px;max-width:calc(100% - 270px);overflow:hidden}
+  #topbar .pill{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #noticeLine{max-width:34%}
+  /* trump / bid pickers: centred landscape cards above the hand */
+  #trumpPick,#bidPick{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);
+    z-index:76;margin:0;padding:10px 16px;border-radius:16px;text-align:center;
+    width:min(520px,calc(100% - 24px));max-height:calc(100% - 110px);overflow-y:auto;
+    background:rgba(11,18,38,.94);border:2px solid rgba(245,197,66,.7);
+    box-shadow:0 18px 44px rgba(0,0,0,.65);backdrop-filter:blur(8px)}
+  #trumpPick.hidden,#bidPick.hidden{display:none}
+  #trumpPick .suits{gap:8px;margin-top:6px}
+  .suitbtn{width:56px;height:56px}
+  .bidbtn{min-width:52px;padding:10px 8px;margin:4px;font-size:21px}
+  #seepActions{width:min(520px,62%)}
+  /* Private: create side two columns so Create button is visible */
+  #playPanel .play-view{gap:10px;margin-top:8px}
+  .private-side{padding:10px 12px;gap:8px}
+  .private-create{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+    align-content:start;overflow:hidden}
+  .private-create .hs-col{padding:0;min-width:0}
+  .private-create .hs-col h2{font-size:17px;margin:0 0 6px}
+  .private-create .hs-label{margin:6px 0 4px;font-size:12px}
+  .private-create .seg button{min-height:40px;font-size:14px;padding:4px 2px}
+  .private-create .seg-col button{min-height:34px;font-size:13.5px;padding:4px 10px;text-align:left}
+  .private-create .hs-check{padding:8px 10px;margin-bottom:7px;font-size:13.5px}
+  .private-create .hs-big{min-height:46px;font-size:16px}
+  .private-create .hint{font-size:11.5px;line-height:1.35}
+  .private-join .hs-col{padding:0}
+  .private-join #codeInput{padding:10px;font-size:23px}
+  .private-join .hs-big{min-height:48px}.private-join .hs-big2{min-height:42px}
+  #playPublicView .hs-col{display:flex;flex-direction:column;padding:10px 12px}
+  #publicList{flex:1;min-height:0;max-height:none;overflow-y:auto}
+  /* Leagues / Shop / Rewards / Profile containment */
+  .lg-body{grid-template-columns:minmax(238px,300px) minmax(0,1fr);gap:10px}
+  .lg-left,.lg-board{min-width:0;min-height:0}
+  .lg-tab{min-width:0;padding:4px 2px;text-overflow:ellipsis}
+  .shop-body{grid-template-columns:minmax(0,1.25fr) minmax(228px,.85fr)}
+  .rw-body{min-height:0}
+  .pf-body{grid-template-columns:148px minmax(0,1fr)}
+  .pf-content{min-width:0;overflow-x:hidden}
+  .pf-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pf-days{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .pf-connect{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pf-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  /* Waiting: seats never collide */
+  .wait-stage{grid-template-columns:210px minmax(0,1fr) 220px;gap:8px;padding:8px 10px}
+  .lobby-seat{width:104px;padding:5px 3px}
+  .lobby-seat .avatar{width:40px;height:40px;font-size:22px}
+  .lobby-seat .nm{font-size:13px}
+  #lobbyHostBtns{display:flex;gap:7px}
+  #lobbyHostBtns button{min-height:40px;font-size:13.5px;padding:4px 6px}
+  #waitBox{margin-top:6px;padding:8px 10px}
+  #waitText{font-size:16px}.wait-btns button{min-height:40px;font-size:13.5px}
+  .wait-pen{font-size:12px;margin-top:5px}
+  /* Small LOCAL landscape height (incl. rotated portrait) */
+  @media (max-height:365px), (orientation:portrait) and (max-width:365px){
+    .panel-head{flex-basis:40px}.panel-head h2{font-size:21px}
+    .panel-close{width:40px;height:40px;flex-basis:40px}
+    #homeSheet{padding:8px 12px}.hs-head{flex-basis:40px}
+    #homeSheetClose{width:40px;height:40px;flex-basis:40px}
+    .pf-body{grid-template-columns:128px minmax(0,1fr);gap:9px;margin-top:6px}
+    .pf-tab{min-height:38px;font-size:13px;padding:4px 7px}
+    .pf-content{padding:9px 11px}
+    .pf-photo{width:64px;height:64px;font-size:36px}
+    .pf-top{grid-template-columns:64px minmax(0,1fr);gap:10px}
+    .pf-name{font-size:21px}.pf-stat{padding:6px 4px}.pf-stat b{font-size:17px}
+    .pf-item{padding:7px 8px}.pf-day{padding:6px 2px}
+    #shopPanel .vault-bar{flex-basis:38px}.vault-name{font-size:17px}
+    .shop-tabs{flex-basis:32px}.shop-tab{font-size:12.5px}
+    .vault-ribbon{flex-basis:16px;font-size:9.5px}
+    .rank-pill .rp-bar{display:none}
+    .shop-stage{min-height:52px}
+    .shop-stage .stage-cards .pcard{width:42px;height:58px}
+    .shop-scope{min-height:32px}.shop-action{min-height:36px;font-size:13.5px}
+    .shop-note{display:none}
+    .lg-body{grid-template-columns:minmax(216px,258px) minmax(0,1fr)}
+    .lg-tabs{flex-basis:38px}.lg-tab{font-size:13.5px}
+    .lg-card{padding:9px 11px}.lg-you .lg-icon{font-size:38px}.lg-you .lg-name{font-size:21px}
+    .pod{padding:6px 4px}.pod.p1{padding:9px 4px 7px}
+    .pod .pod-medal{font-size:22px}.pod.p1 .pod-medal{font-size:30px}
+    .pod .pod-name{font-size:15px}.pod .pod-pts{font-size:16px}
+    .rw-tab{height:36px;font-size:13px}.rw-body{padding:8px 12px 10px}
+    .wait-stage{grid-template-columns:178px minmax(0,1fr) 190px;padding:6px 8px;gap:6px}
+    .wait-side{padding:8px;gap:5px}
+    .wait-game{font-size:17px}.wait-left .bigcode{font-size:29px}
+    .wait-share{min-height:40px;font-size:14px}.wait-leave{min-height:36px}
+    .lobby-seat{width:92px}.lobby-seat .avatar{width:34px;height:34px;font-size:19px}
+    .lobby-seat .team{font-size:10px}
+    #lobbyHostBtns button{min-height:36px;font-size:12.5px}
+    #settingsPreview{display:none}
+    #mlStage .reward-btn .ic{display:none}
+    #mlStage .pts-pill{padding:0 8px}
+    .learn-chips button{min-height:32px;font-size:13px}
+    #learnHow{font-size:13px}
+  }
+
 </style>
 </head>
-<body>
+<body class="on-home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -3104,8 +3261,8 @@
 <symbol id="ic-speaker-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
 <symbol id="ic-key" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11.2 10.8L20 2M16.5 5.5l3 3M13.8 8.2l2.4 2.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 </defs></svg>
-<div id="penaltyToast" class="hidden" role="alert"></div>
 <div id="appRoot">
+<div id="penaltyToast" class="hidden" role="alert"></div>
 <header>
   <h1 id="appTitle">♠ Court Piece — Rang</h1>
   <span class="head-right">
@@ -3126,7 +3283,6 @@
         <span class="ml-edit" aria-hidden="true"><svg class="ic"><use href="#ic-edit"/></svg></span>
       </button>
       <div class="perim-icons">
-        <button type="button" class="perim-icon" id="homeLeaguesBtn" aria-label="Leagues" title="Leagues"><svg class="ic"><use href="#ic-trophy"/></svg></button>
         <button type="button" class="perim-icon" id="homeSoundBtn" aria-label="Sound on/off" title="Sound on/off"><svg class="ic"><use href="#ic-speaker"/></svg></button>
         <button type="button" class="perim-icon" id="homeSettingsBtn" aria-label="Settings"><svg class="ic"><use href="#ic-gear"/></svg></button>
       </div>
@@ -3183,35 +3339,6 @@
         <button type="button" class="bottom-tab" id="homeStatsBtn" aria-label="Stats and achievements"><svg class="ic"><use href="#ic-medal"/></svg><span>Stats</span></button>
         <button type="button" class="bottom-tab" id="homeDeckBtn" aria-label="Card decks shop"><svg class="ic"><use href="#ic-cards"/></svg><span>Deck</span></button>
       </nav>
-      <div class="mode-carousel" id="homeModes" role="radiogroup" aria-label="Choose game" aria-hidden="true">
-        <article class="home-mode sel" data-mode-card="court">
-          <button type="button" class="home-mode-main" data-home-game="court" tabindex="-1" aria-label="Court Piece">
-            <span class="hm-suit"><svg class="ic"><use href="#ic-spade"/></svg></span>
-            <span class="hm-name">Court Piece</span>
-            <span class="hm-tag">Rang • Partners</span>
-          </button>
-          <button type="button" class="hm-info" data-home-rules="court" tabindex="-1" aria-label="Court Piece rules and tricks"><svg class="ic"><use href="#ic-info"/></svg></button>
-          <span class="hm-check" aria-hidden="true"><svg class="ic"><use href="#ic-check"/></svg></span>
-        </article>
-        <article class="home-mode" data-mode-card="bhabhi">
-          <button type="button" class="home-mode-main" data-home-game="bhabhi" tabindex="-1" aria-label="Bhabhi">
-            <span class="hm-suit"><svg class="ic"><use href="#ic-diamond"/></svg></span>
-            <span class="hm-name">Bhabhi</span>
-            <span class="hm-tag">Thulla • Last One Loses</span>
-          </button>
-          <button type="button" class="hm-info" data-home-rules="bhabhi" tabindex="-1" aria-label="Bhabhi rules and tricks"><svg class="ic"><use href="#ic-info"/></svg></button>
-          <span class="hm-check" aria-hidden="true"><svg class="ic"><use href="#ic-check"/></svg></span>
-        </article>
-        <article class="home-mode" data-mode-card="seep">
-          <button type="button" class="home-mode-main" data-home-game="seep" tabindex="-1" aria-label="Seep">
-            <span class="hm-suit"><svg class="ic"><use href="#ic-house"/></svg></span>
-            <span class="hm-name">Seep</span>
-            <span class="hm-tag">Houses • Partners</span>
-          </button>
-          <button type="button" class="hm-info" data-home-rules="seep" tabindex="-1" aria-label="Seep rules and tricks"><svg class="ic"><use href="#ic-info"/></svg></button>
-          <span class="hm-check" aria-hidden="true"><svg class="ic"><use href="#ic-check"/></svg></span>
-        </article>
-      </div>
       <!-- PRIVATE split modal: Create (left) | Enter code (right);
            PUBLIC live tables view. Landscape, inside the stage. -->
       <div id="playPanel" class="lobby-panel hidden" role="dialog" aria-label="Private table">
@@ -3268,13 +3395,6 @@
         </div>
         </div>
       </div>
-      <!-- Rules per game -->
-      <div id="rulesPanel" class="lobby-panel hidden" role="dialog" aria-label="Rules">
-        <div class="panel-head"><h2 id="rulesTitle">Rules</h2>
-          <button type="button" class="rules-learn" id="rulesLearnBtn"><svg class="ic"><use href="#ic-wand"/></svg><span data-v18="learn">Learn tricks</span></button>
-          <button type="button" class="panel-close" data-close-panel="rulesPanel" aria-label="Close">✕</button></div>
-        <div class="rules-body" id="rulesBody"></div>
-      </div>
       <!-- SHOP panel: rank-unlocked decks / people / effects -->
       <div id="shopPanel" class="lobby-panel hidden" role="dialog" aria-label="Royal Vault Shop">
         <div class="panel-head vault-bar">
@@ -3326,7 +3446,7 @@
     </div>
     <div id="homeSheet" class="hidden" role="dialog" aria-label="Profile">
       <div class="hs-head">
-        <h2 class="hs-title"><svg class="ic ic-gold"><use href="#ic-person"/></svg> Profile</h2>
+        <h2 class="hs-title" id="pfTitle">Profile</h2>
         <button type="button" id="homeSheetClose" aria-label="Close">✕</button>
       </div>
       <div class="pf-body">
@@ -3507,6 +3627,13 @@
   </section>
 </main>
 
+      <!-- Rules per game -->
+      <div id="rulesPanel" class="lobby-panel hidden" role="dialog" aria-label="Rules">
+        <div class="panel-head"><h2 id="rulesTitle">Rules</h2>
+          <button type="button" class="rules-learn" id="rulesLearnBtn"><svg class="ic"><use href="#ic-wand"/></svg><span data-v18="learn">Learn tricks</span></button>
+          <button type="button" class="panel-close" data-close-panel="rulesPanel" aria-label="Close">✕</button></div>
+        <div class="rules-body" id="rulesBody"></div>
+      </div>
 <!-- Learn card tricks: same dealer demos each trick -->
 <div id="learnSheet" class="hidden" role="dialog" aria-label="Learn card tricks">
   <div class="learn-head"><h2 id="learnHead"><svg class="ic ic-gold"><use href="#ic-wand"/></svg> Learn tricks</h2>
@@ -3563,8 +3690,9 @@ const $ = (id) => document.getElementById(id);
    or under prefers-reduced-motion. A panel over the lobby freezes
    the hero shuffle to a static premium frame. Any tap resumes. */
 const REDUCED_MQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-const PANEL_IDS = ['modePanel','playPanel','rulesPanel','shopPanel','leaguesPanel','rewardsPanel',
-  'homeSheet','learnSheet','settingsSheet','chatSheet','voiceSheet','playerMenu','historyOverlay'];
+const PANEL_IDS = ['playPanel','rulesPanel','shopPanel','leaguesPanel','rewardsPanel',
+  'homeSheet','learnSheet','settingsSheet','chatSheet','voiceSheet','playerMenu',
+  'tableDrawer','historyOverlay','resultOverlay'];
 let batterySaver = false, userIdle = false, idleTimer = null;
 function anyPanelOpen() {
   return PANEL_IDS.some((id) => { const el = $(id); return el && !el.classList.contains('hidden'); });
@@ -5095,7 +5223,7 @@ function unlockEquipShopItem(cat, id, scope) {
       !$('settingsSheet').classList.contains('hidden')) renderSettings();
 }
 function equipShopItem(cat, id) { unlockEquipShopItem(cat, id, shopScope || shopDefaultScope(cat)); }
-function openShop() { closeLobbyPanels(); shopSelId = null; shopScope = null; shopReplay++; renderShop(); $('shopPanel').classList.remove('hidden'); }
+function openShop() { closeAllPanels('shopPanel'); shopSelId = null; shopScope = null; shopReplay++; renderShop(); $('shopPanel').classList.remove('hidden'); }
 
 // ===== v30 Profile: tabs, real local stats/achievements/history,
 // collection, daily + season rewards, honest account placeholder.
@@ -5280,7 +5408,7 @@ function renderRewards() {
 }
 function openRewards(tab) {
   rwTab = tab || 'season';
-  closeLobbyPanels(); closeHomeSheet();
+  closeAllPanels('rewardsPanel');
   renderRewards();
   $('rewardsPanel').classList.remove('hidden');
   refreshAnimState();
@@ -5293,6 +5421,8 @@ function renderProfile() {
     `<button type="button" class="pf-tab${pfTab === id ? ' sel' : ''}" data-pf-tab="${id}">${label}</button>`).join('');
   tabs.querySelectorAll('[data-pf-tab]').forEach((b) =>
     b.addEventListener('click', () => { pfTab = b.dataset.pfTab; renderProfile(); }));
+  const pfTitle = $('pfTitle');
+  if (pfTitle) pfTitle.textContent = { profile:'Profile', collection:'Collection', achievements:'Stats · Achievements', history:'Match History', account:'Account' }[pfTab] || 'Profile';
   const name = (($('nameInput') && $('nameInput').value.trim()) || localStorage.getItem('cp_name') || 'Player');
   const matches = myRank.wins + myRank.losses;
   if (pfTab === 'profile') {
@@ -5311,7 +5441,6 @@ function renderProfile() {
       pfRankCard('Current rank', myRank.points) +
       pfRankCard('Previous season', myProfile.season.prevRankPts) +
       pfRankCard('Best season ever', myProfile.season.bestRankPts) + `</div>` +
-      pfDailyHTML() + pfSeasonHTML() +
       `<h3>✏️ Your name</h3><input type="text" id="pfNameInput" maxlength="20" autocomplete="off" value="${esc(name === 'Player' ? '' : name)}" placeholder="Pick your name">` +
       `<div class="pf-note">First name pick is set up at the start of the game (coming with accounts). Changing your name later will be charged — for now it is free on this device. Use the same name to rejoin your seat if your phone disconnects.</div>` +
       `<h3>📷 Profile photo</h3><div class="avatar-row" id="pfAvatarRow"></div>` +
@@ -5331,7 +5460,7 @@ function renderProfile() {
       syncPlayerChip();
     });
   } else if (pfTab === 'collection') {
-    box.innerHTML = `<h3>🂠 Collection — decks, people &amp; effects</h3>` +
+    box.innerHTML = `<div class="pf-note">Decks, people &amp; effects — owned, locked and equipped.</div>` +
       `<div class="pf-note">Owned = free, rank-unlocked in Shop, or won from daily/season rewards. Equip in 🛍️ SHOP.</div>` +
       SHOP_CATS.map((cat) => `<h3>${cat.icon} ${esc(trickText(cat.name))}</h3><div class="pf-grid">` +
         SHOP_ITEMS[cat.id].map((item) => {
@@ -5343,7 +5472,7 @@ function renderProfile() {
             `<div class="st">${eqModes.length === 3 ? 'Equipped · All Modes' : eqModes.length ? 'Equipped · ' + eqModes.map((m) => SHOP_MODE_NAME[m]).join(', ') : src}</div></div>`;
         }).join('') + `</div>`).join('');
   } else if (pfTab === 'achievements') {
-    box.innerHTML = `<h3>🏅 Achievements</h3><div class="pf-note">Real counters from your games on this device. Tiers: 100 · 10,000 · 100,000.</div><div class="pf-grid">` +
+    box.innerHTML = `<div class="pf-note">Real counters from your games on this device. Tiers: 100 · 10,000 · 100,000.</div><div class="pf-grid">` +
       PF_ACH.map(([key, icon, label, sub]) => {
         const n = myProfile.counters[key] || 0;
         const tier = [100, 10000, 100000].find((x) => n < x) || 100000;
@@ -5353,13 +5482,13 @@ function renderProfile() {
           `<div class="pf-bar"><b style="width:${Math.min(100, Math.round(n / tier * 100))}%"></b></div></div>`;
       }).join('') + `</div>`;
   } else if (pfTab === 'history') {
-    box.innerHTML = `<h3>📜 Match History</h3>` +
+    box.innerHTML = `` +
       (myProfile.history.length ? myProfile.history.map((h) =>
         `<div class="pf-row"><span style="font-size:24px">${h.won ? '🏆' : '💔'}</span>` +
         `<span class="grow"><b>${esc(GAME_SHORT[h.game] || h.game)}</b> · ${h.won ? 'Won' : 'Lost'}<br><small>${esc(h.date)} · ${h.delta >= 0 ? '+' : ''}${h.delta} rank pts · ${h.points} pts after</small></span></div>`).join('')
         : `<div class="pf-note">No finished matches yet on this device. Play a match — real results will show here. Matches so far: ${matches} (🏆 ${myRank.wins} · 💔 ${myRank.losses}).</div>`);
   } else {
-    box.innerHTML = `<h3>🔗 Connect account</h3>` +
+    box.innerHTML = `` +
       `<div class="pf-connect">` +
       `<button type="button" data-pf-connect="Game Centre">🎮 Game Centre</button>` +
       `<button type="button" data-pf-connect="Facebook">📘 Facebook</button>` +
@@ -5534,7 +5663,7 @@ function renderLeagues() {
     `<div class="lg-note" style="text-align:center">${boardData.totalPlayers} ${esc(trickText(LG_TXT.players))} · ${esc(trickText(LG_TXT.realOnly))}</div>`;
 }
 function openLeagues() {
-  closeLobbyPanels();
+  closeAllPanels('leaguesPanel');
   boardMsg = '';
   $('leaguesPanel').classList.remove('hidden');
   renderLeagues();
@@ -6775,10 +6904,10 @@ function renderLearn(restart) {
     b.addEventListener('click', () => { learnIdx = parseInt(b.dataset.learn, 10); renderLearn(true); }));
 }
 function openLearn() {
-  closeHomeSheet(); $('learnSheet').classList.remove('hidden'); renderLearn(true);
+  closeAllPanels('learnSheet'); $('learnSheet').classList.remove('hidden'); renderLearn(true); refreshAnimState();
 }
 const _learnBtn=$('learnBtn'); if(_learnBtn) _learnBtn.addEventListener('click', openLearn);
-$('learnClose').addEventListener('click', () => $('learnSheet').classList.add('hidden'));
+$('learnClose').addEventListener('click', () => { $('learnSheet').classList.add('hidden'); refreshAnimState(); });
 $('learnPrev').addEventListener('click', () => { learnIdx = (learnIdx + TRICKS.length - 1) % TRICKS.length; renderLearn(true); });
 $('learnNext').addEventListener('click', () => { learnIdx = (learnIdx + 1) % TRICKS.length; renderLearn(true); });
 $('learnReplay').addEventListener('click', () => renderLearn(true));
@@ -6858,9 +6987,16 @@ const GAME_RULES = {
          'जो टीम 100 अंक आगे, वह बाज़ी जीतती है।'],
   },
 };
-function closeLobbyPanels() {
-  ['playPanel', 'rulesPanel', 'shopPanel', 'leaguesPanel', 'rewardsPanel'].forEach((id) => { const el = $(id); if (el) el.classList.add('hidden'); });
+function closeAllPanels(exceptId) {
+  PANEL_IDS.forEach((id) => {
+    if (id === exceptId) return;
+    const el = $(id); if (el) el.classList.add('hidden');
+  });
+  try { if (exceptId !== 'chatSheet' && typeof chatOpen !== 'undefined' && chatOpen) chatOpen = false; } catch (e) {}
+  try { if (exceptId !== 'playerMenu' && typeof playerMenuSeat !== 'undefined') playerMenuSeat = null; } catch (e) {}
+  refreshAnimState();
 }
+function closeLobbyPanels() { closeAllPanels(); }
 function showPlayView(view) {
   const priv = view === 'private' || view === 'create' || view === 'join' || view === 'choices' || !view;
   $('playPrivateView').classList.toggle('hidden', !priv);
@@ -6874,12 +7010,12 @@ function showPlayView(view) {
   refreshAnimState();
 }
 function openPlayPanel(view) {
-  closeLobbyPanels(); closeHomeSheet();
+  closeAllPanels('playPanel');
   $('playPanel').classList.remove('hidden');
   showPlayView(view || 'private');
 }
 function openRules(g) {
-  closeLobbyPanels();
+  closeAllPanels('rulesPanel');
   $('rulesTitle').textContent = GAME_SHORT[g] + ' · ' + trickText(V18.rules);
   const lines = (GAME_RULES[g] && (GAME_RULES[g][currentLang] || GAME_RULES[g].en)) || [];
   $('rulesBody').innerHTML = '<ul>' + lines.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>';
@@ -6945,7 +7081,7 @@ function openHomeSheet(targetId) {
   if (targetId === 'publicCard') return openPlayPanel('public');
   if (targetId === 'createCard') return openPlayPanel('create');
   const sheet = $('homeSheet'); if (!sheet) return;
-  closeLobbyPanels();
+  closeAllPanels('homeSheet');
   if (typeof renderProfile === 'function') renderProfile();
   sheet.classList.remove('hidden');
   refreshAnimState();
@@ -6953,6 +7089,8 @@ function openHomeSheet(targetId) {
 function closeHomeSheet() { const sh = $('homeSheet'); if (sh) sh.classList.add('hidden'); refreshAnimState(); }
 
 function show(screen) {
+  if (show._cur && show._cur !== screen) closeAllPanels();
+  show._cur = screen;
   for (const id of ['screen-home', 'screen-lobby', 'screen-game']) {
     $(id).classList.toggle('hidden', id !== screen);
   }
@@ -7173,7 +7311,7 @@ $('friendsBtn').addEventListener('click', () => openPlayPanel('private'));
 $('practiceBtn').addEventListener('click', startPractice);
 $('shopBtn').addEventListener('click', openShop);
 document.querySelectorAll('[data-close-panel]').forEach((b) =>
-  b.addEventListener('click', () => $(b.dataset.closePanel).classList.add('hidden')));
+  b.addEventListener('click', () => { $(b.dataset.closePanel).classList.add('hidden'); refreshAnimState(); }));
 
 document.querySelectorAll('[data-home-game]').forEach((b) =>
   b.addEventListener('click', () => selectGame(b.dataset.homeGame)));
@@ -7302,6 +7440,10 @@ function renderWaitBox() {
   const filled = state.seats.filter(Boolean).length;
   const show = state.status === 'lobby' && filled < 4 && !state.youSpectator;
   box.classList.toggle('hidden', !show);
+  const hostBtns = $('lobbyHostBtns'), hint = $('lobbyHint');
+  if (hostBtns) hostBtns.style.display = show ? 'none'
+    : (state.you === state.hostSeat ? 'flex' : 'none');
+  if (hint) hint.style.display = show ? 'none' : '';
   if (!show) return;
   const isHost = state.you === state.hostSeat;
   $('waitBtns').style.display = isHost ? 'flex' : 'none';
@@ -7391,7 +7533,7 @@ $('suggestRematchBtn').addEventListener('click', () => {
 
 $('historyBtn').addEventListener('click', openHistory);
 $('resultHistoryBtn').addEventListener('click', openHistory);
-$('closeHistoryBtn').addEventListener('click', () => $('historyOverlay').classList.add('hidden'));
+$('closeHistoryBtn').addEventListener('click', () => { $('historyOverlay').classList.add('hidden'); refreshAnimState(); });
 
 function openHistory() {
   if (!state) return;
@@ -7451,7 +7593,7 @@ function renderLobby() {
   $('lobbyGame').textContent = GAME_NAMES[state.gameType||'court'];
   $('appTitle').textContent = GAME_NAMES[state.gameType||'court'];
   const isHost = state.you === state.hostSeat;
-  $('lobbyHostBtns').style.display = isHost ? 'block' : 'none';
+  $('lobbyHostBtns').style.display = isHost ? 'flex' : 'none';
   $('lobbyWatchers').textContent =
     (state.visibility === 'public' ? 'Public table' : 'Private table') +
     (state.spectatorCount ? ' · ' + state.spectatorCount + ' watching' : '') +
@@ -8641,7 +8783,7 @@ function renderSettings() {
     `<div class="hint">${esc(t('silentHint'))}</div>`;
   $('settingsBody').querySelectorAll('.lang-btn').forEach((b) =>
     b.addEventListener('click', () => setLanguage(b.dataset.lang)));
-  $('settingsBody').querySelectorAll('button').forEach((b) =>
+  $('settingsBody').querySelectorAll('button[data-pref]').forEach((b) =>
     b.addEventListener('click', () => setPref(b.dataset.pref, b.dataset.value)));
   $('testSoundBtn').addEventListener('click', playTestSound);
   $('soundVolume').addEventListener('input', (e) => {
@@ -8653,8 +8795,10 @@ function renderSettings() {
 }
 
 function openSettings() {
+  closeAllPanels('settingsSheet');
   renderSettings();
   $('settingsSheet').classList.remove('hidden');
+  refreshAnimState();
 }
 $('settingsBtn').addEventListener('click', openSettings);
 $('mlPlayer').addEventListener('click', () => openHomeSheet('nameBox'));
@@ -8681,7 +8825,6 @@ $('publicChoiceBtn').addEventListener('click', () => openPlayPanel('public'));
 $('modePrevBtn').addEventListener('click', () => cycleMode(-1));
 $('modeNextBtn').addEventListener('click', () => cycleMode(1));
 $('modeCurrentBtn').addEventListener('click', () => cycleMode(1));
-$('homeLeaguesBtn').addEventListener('click', () => $('rankCardHome').click());
 $('homeRulesBtn').addEventListener('click', () => openRules(selectedGame));
 $('homeStatsBtn').addEventListener('click', () => { pfTab = 'achievements'; openHomeSheet('nameBox'); });
 $('homeDeckBtn').addEventListener('click', () => { shopCat = 'deck'; openShop(); });
@@ -8692,8 +8835,8 @@ document.querySelectorAll('[data-rw-tab]').forEach((b) =>
   b.addEventListener('click', () => { rwTab = b.dataset.rwTab; renderRewards(); }));
 syncRewardsUI();
 updateModeSwitcher(selectedGame);
-$('playBackBtn').addEventListener('click', () => $('playPanel').classList.add('hidden'));
-$('settingsCloseBtn').addEventListener('click', () => $('settingsSheet').classList.add('hidden'));
+$('playBackBtn').addEventListener('click', () => { $('playPanel').classList.add('hidden'); refreshAnimState(); });
+$('settingsCloseBtn').addEventListener('click', () => { $('settingsSheet').classList.add('hidden'); refreshAnimState(); });
 
 // ---------- Voice chat (WebRTC mesh; signaling via Socket.IO) ----------
 
