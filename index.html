@@ -4472,9 +4472,43 @@
     border:1.5px solid #4ade80;font-weight:1000}
   #leaguesPanel .v58-your-rank .grow{flex:1;min-width:0}
   #leaguesPanel .v58-your-rank small{display:block;font-weight:800;opacity:.9}
+
+  /* ===== v59 season dialog fix: Royal Pass banner + dual track.
+     Root cause: global button{width:100%} made the banner's
+     "Coming soon" button a full-width flex item, squeezing the
+     description into a narrow wrapping column. Scoped to the two
+     panels that render pfSeasonHTML (Rewards + Profile). ===== */
+  #rewardsPanel .v58-season-head,#homeSheet .v58-season-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  #rewardsPanel .v58-season-head h3,#homeSheet .v58-season-head h3{flex:0 1 auto;white-space:nowrap}
+  #rewardsPanel .v58-season-xp,#homeSheet .v58-season-xp{flex:1 1 220px;min-width:0}
+  #rewardsPanel .v58-season-bar,#homeSheet .v58-season-bar{display:block;height:12px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:5px}
+  #rewardsPanel .v58-season-bar b,#homeSheet .v58-season-bar b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#f5c542,#ffe98a)}
+  #rewardsPanel .v58-pass-banner,#homeSheet .v58-pass-banner{display:flex;align-items:center;gap:10px;margin:9px 0;padding:10px 12px;border-radius:14px;background:linear-gradient(120deg,rgba(212,175,55,.28),rgba(88,28,135,.35));border:1px solid rgba(212,175,55,.6)}
+  #rewardsPanel .v58-pass-banner .grow,#homeSheet .v58-pass-banner .grow{flex:1 1 auto;min-width:0}
+  #rewardsPanel .v58-pass-banner small,#homeSheet .v58-pass-banner small{display:block;line-height:1.35;overflow-wrap:break-word}
+  #rewardsPanel .v58-pass-banner button,#homeSheet .v58-pass-banner button{width:auto;flex:0 0 auto;margin:0;padding:9px 14px;white-space:nowrap;font-size:13px}
+  #rewardsPanel .v58-track-head,#homeSheet .v58-track-head{display:grid;grid-template-columns:46px minmax(0,1fr) minmax(0,1fr);gap:8px;font-size:11px;font-weight:1000;letter-spacing:1px;text-transform:uppercase;margin:4px 0}
+  #rewardsPanel .v58-tier,#homeSheet .v58-tier{display:grid;grid-template-columns:46px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch;margin:0 0 7px}
+  #rewardsPanel .v58-tier-no,#homeSheet .v58-tier-no{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font-weight:1000;font-size:15px;line-height:1.15}
+  #rewardsPanel .v58-tier-no small,#homeSheet .v58-tier-no small{font-size:9.5px;opacity:.85;font-weight:900;white-space:nowrap}
+  #rewardsPanel .v58-tier.reached .v58-tier-no,#homeSheet .v58-tier.reached .v58-tier-no{background:linear-gradient(180deg,#ffe98a,#d4af37);color:#231a00}
+  #rewardsPanel .v58-reward,#homeSheet .v58-reward{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;border-radius:12px;background:rgba(18,22,28,.85);border:1px solid rgba(255,255,255,.1);text-align:left}
+  #rewardsPanel .v58-reward .ic,#homeSheet .v58-reward .ic{font-size:24px;flex:0 0 auto;line-height:1}
+  #rewardsPanel .v58-reward .grow,#homeSheet .v58-reward .grow{flex:1 1 auto;min-width:0}
+  #rewardsPanel .v58-reward b,#homeSheet .v58-reward b{display:block;font-size:13px;line-height:1.25;overflow-wrap:break-word}
+  #rewardsPanel .v58-reward small,#homeSheet .v58-reward small{display:block;font-size:11px;line-height:1.3;opacity:.88;overflow-wrap:break-word}
+  #rewardsPanel .v58-reward.paid,#homeSheet .v58-reward.paid{background:linear-gradient(140deg,rgba(212,175,55,.2),rgba(88,28,135,.28));border-color:rgba(212,175,55,.5)}
+  #rewardsPanel .v58-reward button,#homeSheet .v58-reward button{width:auto;margin:0;min-height:34px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:1000;flex:0 0 auto;white-space:nowrap}
+  #rewardsPanel .v58-reward .v58-state,#homeSheet .v58-reward .v58-state{flex:0 0 auto;font-size:11px;font-weight:1000;opacity:.92;white-space:nowrap}
+  @media (max-height:365px),(orientation:portrait) and (max-width:365px){
+    #rewardsPanel .v58-pass-banner,#homeSheet .v58-pass-banner{padding:8px 10px;gap:8px}
+    #rewardsPanel .v58-pass-banner button,#homeSheet .v58-pass-banner button{padding:7px 10px;font-size:12px}
+    #rewardsPanel .v58-reward,#homeSheet .v58-reward{padding:6px 8px;gap:6px}
+    #rewardsPanel .v58-reward .ic,#homeSheet .v58-reward .ic{font-size:20px}
+    #rewardsPanel .v58-reward b,#homeSheet .v58-reward b{font-size:12.5px}}
 </style>
 </head>
-<body class="on-home" data-version="v58">
+<body class="on-home" data-version="v59">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -7065,10 +7099,10 @@ function pfSeasonHTML() {
       `<span class="grow"><b>${esc(t.paid.label)}</b><small>Royal Pass preview</small></span>` +
       `<span class="v58-state">👑 Soon</span></span></div>`;
   }).join('');
-  return `<div class="v58-season-head"><h3 style="margin:0">🏆 Season ${esc(myProfile.season.id)} · Tier ${tierNow}/50</h3>` +
+  return `<div class="v58-season-head"><h3 style="margin:0">🏆 Season ${esc(myProfile.season.id)} · Tier ${tierNow} of 50</h3>` +
     `<span class="v58-season-xp"><b>${pts} / 1,000 Season XP</b> · ${seasonDaysLeft()}d left` +
     `<span class="v58-season-bar"><b style="width:${pct}%"></b></span></span></div>` +
-    `<div class="pf-note">Earn XP by playing: win +25, played match +5, daily quests and login add more. Free rewards unlock for real on this device.</div>` +
+    `<div class="pf-note">Each tier = 20 XP. Earn XP by playing: win +25, played match +5, daily quests and login add more. Free rewards unlock for real on this device.</div>` +
     `<div class="v58-pass-banner"><span style="font-size:30px">👑</span><span class="grow">` +
     `<b>Royal Pass — coming soon</b><br><small>Preview only: payments are not live, so there is nothing to buy and no fake coins. Paid rewards will be richer when it launches.</small></span>` +
     `<button type="button" class="btn-ghost" disabled>Coming soon</button></div>` +
