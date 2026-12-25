@@ -4209,9 +4209,56 @@
   body.vibe-pind{--felt:#5b3a1e;--felt-dark:#2e1c0e;--gold:#ffcf87;--sheet:#3a2413}
   body.vibe-pind #screen-game{background:radial-gradient(circle at 12% 8%,rgba(255,190,90,.35) 0 3px,transparent 7px),radial-gradient(circle at 32% 5%,rgba(255,190,90,.3) 0 3px,transparent 7px),radial-gradient(circle at 55% 8%,rgba(255,190,90,.35) 0 3px,transparent 7px),radial-gradient(circle at 78% 5%,rgba(255,190,90,.3) 0 3px,transparent 7px),radial-gradient(circle at 93% 9%,rgba(255,190,90,.35) 0 3px,transparent 7px),linear-gradient(180deg,#241407,#120a04)}
   body.vibe-royal #screen-game{background:radial-gradient(ellipse at 50% 40%,rgba(245,197,66,.13),transparent 60%)}
+
+  /* ===== v54 chat bubbles, layered SFX hooks, premium Mandli ===== */
+  #giftLayer{z-index:9998}
+  #bubbleLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
+  .chat-bubble{position:absolute;transform:translate(-50%,-115%);max-width:190px;
+    padding:7px 12px;border-radius:16px;background:rgba(11,13,16,.92);
+    border:1px solid rgba(212,175,55,.65);color:#fff8e7;font-size:15px;font-weight:800;
+    line-height:1.25;text-align:center;overflow-wrap:anywhere;pointer-events:none;
+    box-shadow:0 10px 24px rgba(0,0,0,.55);animation:bubbleLife 3s ease 1 forwards}
+  .chat-bubble::after{content:'';position:absolute;left:50%;bottom:-6px;width:10px;height:10px;
+    transform:translateX(-50%) rotate(45deg);background:rgba(11,13,16,.92);
+    border-right:1px solid rgba(212,175,55,.65);border-bottom:1px solid rgba(212,175,55,.65)}
+  .chat-bubble.emoji-only{font-size:36px;padding:2px 8px;background:rgba(11,13,16,.55);
+    border-color:rgba(212,175,55,.35)}
+  .chat-bubble.emoji-only::after{display:none}
+  @keyframes bubbleLife{0%{opacity:0;transform:translate(-50%,-95%) scale(.7)}
+    10%{opacity:1;transform:translate(-50%,-118%) scale(1.06)}
+    16%{transform:translate(-50%,-115%) scale(1)}82%{opacity:1}
+    100%{opacity:0;transform:translate(-50%,-135%) scale(.96)}}
+  body.reduced-motion .chat-bubble,body.battery-saver .chat-bubble{animation:none}
+  /* Mandli: single premium column, obsidian glass, no sidebar */
+  #clubsPanel{background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(212,175,55,.14),transparent 60%),
+    linear-gradient(180deg,#10141a,#0B0D10)}
+  #clubsPanel .club-body{display:flex;flex-direction:column;gap:10px;overflow-y:auto;
+    -webkit-overflow-scrolling:touch;width:100%;max-width:560px;margin:0 auto;
+    padding:2px 2px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}
+  #clubsPanel .club-col{overflow:visible;flex:0 0 auto;padding-right:0;gap:10px}
+  #clubsPanel .club-card{background:rgba(18,22,28,.85);border:1px solid rgba(255,255,255,.08);
+    border-radius:16px;padding:15px 16px;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+  #clubsPanel .club-card h3{color:#F4F6F8;font-size:16px;margin:0 0 10px}
+  #clubsPanel .club-form{grid-template-columns:minmax(0,1fr) 92px;gap:9px}
+  #clubsPanel .club-form input,#clubsPanel .club-chatrow input{background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:11px 12px;color:#F4F6F8}
+  #clubsPanel .club-seg{gap:9px;margin-top:10px}
+  #clubsPanel .club-seg button{white-space:nowrap;padding:10px 6px;border-radius:999px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#F4F6F8}
+  #clubsPanel .club-seg button.sel{background:linear-gradient(180deg,#ffe98a,#d4af37);
+    color:#231a00;border-color:transparent}
+  #clubsPanel .club-btn{background:linear-gradient(180deg,#ffe98a,#d4af37);color:#231a00;
+    border-radius:11px;padding:9px 14px;white-space:nowrap}
+  #clubsPanel .club-btn.ghost{background:rgba(255,255,255,.07);color:#F4F6F8;
+    border:1px solid rgba(255,255,255,.16)}
+  #clubsPanel .club-create{width:100%;margin-top:12px;padding:13px;font-size:15px}
+  #clubsPanel .club-chatlog{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.09);
+    min-height:110px;max-height:190px}
+  #clubsPanel .club-row{border-bottom:1px solid rgba(255,255,255,.07)}
+  #clubsPanel .club-note{color:#b9c2cc}
 </style>
 </head>
-<body class="on-home" data-version="v53">
+<body class="on-home" data-version="v54">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -4564,6 +4611,7 @@
     <div id="tableWrap" style="position:relative">
       <div id="tableArea"></div>
       <div id="giftLayer"></div>
+      <div id="bubbleLayer"></div>
       <div id="trickWinBanner" class="hidden" aria-live="polite"></div>
       <div id="impactBanner" class="hidden" aria-live="assertive"></div>
       <div id="juiceBanner" class="hidden" aria-live="polite"></div>
@@ -7258,6 +7306,7 @@ function playCardSound(big) {
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
     src.connect(bp); bp.connect(g); g.connect(sfxMaster);
     src.start(t); src.stop(t + 0.2);
+    noiseBurst(t, 0.05, big ? 0.16 : 0.10, 4200, 7500, 'highpass'); // v54 crisp snap
     // Gentle table thump under the snap
     const osc = audioCtx.createOscillator();
     osc.type = 'sine';
@@ -7317,17 +7366,51 @@ function playTrumpReveal() { // deep royal chime
     noiseBurst(t, 0.34, 0.045, 3200, 5200, 'highpass');
   } catch (e) {}
 }
-function playThullaBuzz() { // buzzer + flip whoosh
+function bassThump(at, fromHz, toHz, peak, dur) { // v54 layered SFX building block
+  const osc = audioCtx.createOscillator(); osc.type = 'sine';
+  osc.frequency.setValueAtTime(fromHz, at);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(30, toHz), at + dur);
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(peak, at + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  osc.connect(g); g.connect(sfxMaster);
+  osc.start(at); osc.stop(at + dur + 0.05);
+}
+function brassHit(at, freq, dur, peak) { // v54 saw+square brass-ish stab
+  [freq, freq * 1.007].forEach((f) => {
+    const osc = audioCtx.createOscillator(); osc.type = 'sawtooth'; osc.frequency.value = f;
+    const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(2400, at);
+    lp.frequency.exponentialRampToValueAtTime(700, at + dur);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(peak, at + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    osc.connect(lp); lp.connect(g); g.connect(sfxMaster);
+    if (sfxReverb) g.connect(sfxReverb);
+    osc.start(at); osc.stop(at + dur + 0.05);
+  });
+}
+function coinSparkle(at, notes) { // v54 bright coin/crystal sweep
+  (notes || [1567.98, 2093.00, 2637.02, 3135.96]).forEach((f, i) =>
+    playTone(f, at + i * 0.07, 0.5, 0.10));
+  noiseBurst(at, 0.4, 0.05, 5000, 9000, 'highpass');
+}
+function playThullaBuzz() { // v54 layered: bass slam + card slap + brass buzz
   if (prefs.soundFx !== 'on' || !audioReady()) return;
   try {
     const t = audioCtx.currentTime;
+    bassThump(t, 165, 38, 0.65, 0.42);              // deep drum slam
+    noiseBurst(t, 0.16, 0.30, 2200, 420, 'bandpass'); // card-stack slap
+    brassHit(t + 0.02, 110, 0.5, 0.07);               // low brass impact
     const osc = audioCtx.createOscillator(); osc.type = 'sawtooth';
     osc.frequency.setValueAtTime(150, t);
     osc.frequency.exponentialRampToValueAtTime(82, t + 0.34);
     const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 720;
     const g = audioCtx.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.16, t + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.22, t + 0.025);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
     osc.connect(lp); lp.connect(g); g.connect(sfxMaster);
     if (sfxReverb) g.connect(sfxReverb);
@@ -7343,12 +7426,31 @@ function playTurnChime() { // gentle bell, your turn only
     playTone(1760.00, t + 0.09, 0.65, 0.08);
   } catch (e) {}
 }
-function playWinFanfare() { // warm major arpeggio + chord
+function playWinFanfare() { // v54 brass fanfare + chord + coin sparkle
   if (prefs.soundFx !== 'on' || !audioReady()) return;
   try {
     const t = audioCtx.currentTime;
-    [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => playTone(f, t + i * 0.13, 0.85, 0.17));
-    [523.25, 659.25, 783.99].forEach((f) => playTone(f, t + 0.55, 1.05, 0.11));
+    bassThump(t, 130, 55, 0.35, 0.4);
+    [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+      brassHit(t + i * 0.13, f, 0.7, 0.055);
+      playTone(f, t + i * 0.13, 0.85, 0.15);
+    });
+    [523.25, 659.25, 783.99].forEach((f) => brassHit(t + 0.55, f, 1.0, 0.045));
+    coinSparkle(t + 0.6);
+  } catch (e) {}
+}
+function playKotFanfare() { // v54 Kot: bigger royal brass + gold burst
+  if (prefs.soundFx !== 'on' || !audioReady()) return;
+  try {
+    const t = audioCtx.currentTime;
+    bassThump(t, 150, 42, 0.55, 0.55);
+    noiseBurst(t, 0.25, 0.16, 900, 3600, 'bandpass');
+    [392.00, 523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+      brassHit(t + 0.05 + i * 0.14, f, 0.9, 0.065);
+      playTone(f * 2, t + 0.05 + i * 0.14, 0.7, 0.07);
+    });
+    [523.25, 659.25, 783.99, 1046.50].forEach((f) => brassHit(t + 0.78, f, 1.2, 0.05));
+    coinSparkle(t + 0.8, [1318.51, 1567.98, 2093.00, 2637.02, 3135.96, 3520.00]);
   } catch (e) {}
 }
 function syncSoundButtons() {
@@ -7372,7 +7474,7 @@ function toggleSoundMute() {
 const soundManager = {
   unlock: () => unlockAudioThen(() => {}),
   deal: playCardDeal, snap: playCardSnap, trump: playTrumpReveal,
-  thulla: playThullaBuzz, turn: playTurnChime, win: playWinFanfare,
+  thulla: playThullaBuzz, turn: playTurnChime, win: playWinFanfare, kot: playKotFanfare,
   setVolume: (v) => { setSoundVolume(v); syncSoundButtons(); },
   toggleMute: toggleSoundMute,
   isMuted: () => prefs.soundFx !== 'on' || soundVolume === 0,
@@ -7481,15 +7583,19 @@ function stopMusic() {
   if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
 }
 // First tap anywhere unlocks audio; if music was left on, it starts then.
-const unlockOnGesture = () => {
+const unlockOnGesture = () => { // v54 iOS: unlock on FIRST touch/click anywhere
   primeVoice();
-  if (prefs.soundFx === 'on' || prefs.music === 'on') {
-    ensureAudio();
-    if (prefs.music === 'on') startMusic();
-  }
+  ensureAudio(); // create + resume inside the gesture, SFX default ON
+  if (audioCtx && audioCtx.state !== 'running')
+    audioCtx.resume().catch(() => {});
+  if (prefs.music === 'on') startMusic();
 };
-document.addEventListener('pointerdown', unlockOnGesture, { passive: true });
-document.addEventListener('touchend', unlockOnGesture, { passive: true });
+['touchstart', 'pointerdown', 'touchend', 'click'].forEach((ev) =>
+  document.addEventListener(ev, unlockOnGesture, { passive: true }));
+document.addEventListener('visibilitychange', () => { // iOS suspends on hide
+  if (!document.hidden && audioCtx && audioCtx.state !== 'running' &&
+      prefs.soundFx === 'on') audioCtx.resume().catch(() => {});
+});
 // visibility/music handled by the v25 battery governor above.
 
 // Player avatar (optional): emoji or uploaded photo, saved on this device.
@@ -7737,24 +7843,19 @@ function suitBurst(card, trumpSuit, style) {
 // table shake + rings (centre and picker seat) + sparks, cards fly to
 // the picker, seat shakes/pops/glows, thump sound. iOS Safari has no
 // navigator.vibrate, so the hit is visual there; Android vibrates too.
-function playImpactSound(kind) {
+function playImpactSound(kind) { // v54 layered impact SFX
   if (prefs.soundFx !== 'on' || !audioReady()) return;
   try {
     const t = audioCtx.currentTime;
-    // Deep table thump (the slam)
-    const osc = audioCtx.createOscillator(); osc.type = 'sine';
-    osc.frequency.setValueAtTime(kind === 'seep' ? 170 : 150, t);
-    osc.frequency.exponentialRampToValueAtTime(42, t + 0.28);
-    const og = audioCtx.createGain();
-    og.gain.setValueAtTime(0.55, t);
-    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
-    osc.connect(og); og.connect(sfxMaster); osc.start(t); osc.stop(t + 0.38);
-    playCardSound(true);
-    if (kind !== 'seep') playThullaBuzz();
     if (kind === 'seep') {
-      [659.25, 880.00, 1046.50, 1318.51].forEach((f, i) => playTone(f, t + 0.08 + i * 0.09, 0.6, 0.17));
+      bassThump(t, 175, 60, 0.4, 0.35);
+      noiseBurst(t, 0.45, 0.12, 1400, 6500, 'highpass'); // shimmering sweep up
+      [659.25, 880.00, 1046.50, 1318.51, 1567.98].forEach((f, i) =>
+        playTone(f, t + 0.06 + i * 0.08, 0.65, 0.16));
+      coinSparkle(t + 0.35);
     } else {
-      [392.00, 311.13, 233.08].forEach((f, i) => playTone(f, t + 0.07 + i * 0.11, 0.45, 0.16));
+      playThullaBuzz(); // bass slam + slap + brass buzz (v54 layers)
+      [392.00, 311.13, 233.08].forEach((f, i) => brassHit(t + 0.08 + i * 0.12, f, 0.5, 0.05));
     }
   } catch (e) { /* ignore */ }
 }
@@ -8771,7 +8872,7 @@ socket.on('state', (s) => {
       const won = s.gameType === 'bhabhi' ? r.bhabhiSeat !== s.you : r.winnerTeam === myTeam;
       if (s.gameType === 'court' && r.kot) {
         playFinisher('kot', r.winnerTeam); // v53 winner-team deck
-        if (won) playWinFanfare();
+        playKotFanfare(); // v54 royal brass for the whole table
         showJuiceBanner('KOT SWEEP!', won ? 'All 13 tricks · 2 points' : 'Other team took all 13');
       } else if (s.gameType === 'teenpatti' && r.winnerSeat != null &&
           (r.showdown || []).some((x) => x.seat === r.winnerSeat && x.name === 'Trail')) {
@@ -10244,8 +10345,41 @@ function updateChatHeader() {
   el.classList.toggle('hidden', chatUnread === 0);
 }
 
+// v54 floating speech/emoji bubble over the sender's seat (z 9999, 3s).
+// Broadcast already reaches every seat + spectators via emitToTable;
+// this renders it ON the table, not only in the chat log. Works in
+// Practice vs AI too (same server table). Fairness unchanged: all see it.
+function showChatBubble(seat, text, emojiOnly) {
+  const layer = $('bubbleLayer');
+  if (!layer || !text || $('screen-game').classList.contains('hidden')) return;
+  const W = layer.clientWidth || 600, H = layer.clientHeight || 300;
+  let pos = seat != null ? seatCentreInLayer(seat, 'bubbleLayer') : null;
+  if (!pos) {
+    const rel = seat != null
+      ? (seat - (state && state.you != null ? state.you : 0) + 4) % 4 : 2;
+    pos = [{ x: W / 2, y: H - 64 }, { x: 66, y: H / 2 },
+           { x: W / 2, y: 64 }, { x: W - 66, y: H / 2 }][rel];
+  }
+  layer.querySelectorAll(`.chat-bubble[data-seat="${seat}"]`).forEach((e) => e.remove());
+  const el = document.createElement('div');
+  el.className = 'chat-bubble' + (emojiOnly ? ' emoji-only' : '');
+  el.dataset.seat = seat == null ? 'spec' : seat;
+  el.textContent = text;
+  el.style.left = Math.max(72, Math.min(W - 72, pos.x)) + 'px';
+  el.style.top = Math.max(56, Math.min(H - 8, pos.y)) + 'px';
+  layer.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+const isEmojiOnly = (s) => {
+  const t = String(s || '').trim();
+  return t.length <= 8 && /^[\p{Extended_Pictographic}\uFE0F\u200D\s]+$/u.test(t);
+};
 socket.on('chat', (msg) => {
   if (msg.code && (!state || msg.code !== state.code)) return; // other table's chat
+  if (!msg.system) {
+    const shown = msg.phraseId ? phraseText(msg.phraseId) : msg.text;
+    showChatBubble(msg.seat, shown, isEmojiOnly(shown));
+  }
   chatLog.push(msg);
   if (chatLog.length > 50) chatLog.splice(0, chatLog.length - 50);
   // No unread badge while sitting in the lobby — the messages are right there.
@@ -10387,8 +10521,8 @@ function renderGiftPicker() {
   }));
 }
 
-function seatCentreInLayer(seat) {
-  const layer = $('giftLayer'); if (!layer) return null;
+function seatCentreInLayer(seat, layerId) {
+  const layer = $(layerId || 'giftLayer'); if (!layer) return null;
   const lr = layer.getBoundingClientRect();
   const el = document.querySelector(`#tableArea .seatbox[data-seat="${seat}"] .avatar`) ||
              document.querySelector(`#seatList .lobby-seat:nth-child(${seat + 1}) .avatar`);
@@ -10437,6 +10571,7 @@ function flyGift(fromSeat, toSeat, emoji) {
 }
 socket.on('gift', (g) => {
   if (!state || (g.code && g.code !== state.code)) return;
+  showChatBubble(g.fromSeat, g.emoji + ' → ' + displayName(g.toName || ''), false); // v54
   if (g.toSeat === state.you && typeof recordProfileSocial === 'function') recordProfileSocial('gifts');
   flyGift(g.fromSeat, g.toSeat, g.emoji);
 });
@@ -10466,6 +10601,7 @@ function renderReactPicker() {
 socket.on('react', (r) => {
   if (state && r.toSeat === state.you && ['👍','👏','🔥','🎉'].includes(r.emoji) && typeof recordProfileSocial === 'function') recordProfileSocial('likes');
   if (!state || (r.code && r.code !== state.code) || $('screen-game').classList.contains('hidden')) return;
+  showChatBubble(r.seat, r.emoji, true); // v54 floating emoji over sender
   flyGift(r.seat, r.toSeat != null ? r.toSeat : r.seat, r.emoji);
 });
 
@@ -11129,7 +11265,7 @@ function openClubs() {
 function clubBoardHTML() {
   if (!clubBoardData.length)
     return '<div class="club-card"><h3>🏆 Weekly Club Board</h3>' +
-      '<div class="club-note">No clubs yet — create the first Mandli! Real clubs only, no fake members.</div></div>';
+      '<div class="club-note">No clubs yet — create the first Mandli!</div></div>';
   return '<div class="club-card"><h3>🏆 Weekly Club Board</h3>' +
     clubBoardData.map((c, i) =>
       `<div class="club-row"><span>${i === 0 ? '👑' : '#' + (i + 1)}</span>` +
@@ -11145,7 +11281,7 @@ function clubBoardHTML() {
 function renderClubs() {
   const left = $('clubLeft'), right = $('clubRight');
   if (!left || !right) return;
-  $('clubWeek').textContent = 'Weekly pts reset Monday · win +25 (2+ humans)';
+  $('clubWeek').textContent = 'Weekly pts reset Monday'; // v54 short
   const err = clubErr ? `<div class="club-err">${esc(clubErr)}</div>` : '';
   if (!clubData) {
     left.innerHTML = err +
@@ -11153,17 +11289,11 @@ function renderClubs() {
       '<div class="club-form"><input id="clubNameInput" maxlength="28" placeholder="Club name e.g. Punjab Kings">' +
       '<input id="clubTagInput" maxlength="4" placeholder="TAG" style="text-transform:uppercase"></div>' +
       '<div class="club-seg" style="margin-top:7px">' +
-      `<button type="button" data-club-open="1" class="${clubOpenSel ? 'sel' : ''}">🌍 Open — anyone joins</button>` +
-      `<button type="button" data-club-open="0" class="${clubOpenSel ? '' : 'sel'}">🔒 Invite only — you accept</button></div>` +
-      '<button type="button" class="club-btn" id="clubCreateBtn" style="width:100%;margin-top:8px;padding:11px">Create Club · ਮੰਡਲੀ ਬਣਾਓ</button>' +
-      '<div class="club-note" style="margin-top:6px">Max 30 members · one club per player · tag shows at your table. ' +
-      'Fair play: in public Quick Match clubmates only sit as partners, never opponents. ' +
-      'Clubs are saved on the server — a server redeploy can reset them for now (accounts coming).</div></div>' +
+      `<button type="button" data-club-open="1" class="${clubOpenSel ? 'sel' : ''}">🌍 Open</button>` +
+      `<button type="button" data-club-open="0" class="${clubOpenSel ? '' : 'sel'}">🔒 Invite Only</button></div>` +
+      '<button type="button" class="club-btn club-create" id="clubCreateBtn">Create Mandli · ਮੰਡਲੀ ਬਣਾਓ</button></div>' +
       clubBoardHTML();
-    right.innerHTML = '<div class="club-card"><h3>Why a Mandli?</h3>' +
-      '<div class="club-note">Trusted partners for Court Piece &amp; Seep, a lounge to chat between games, ' +
-      'one-tap private table invites, and weekly club points from ranked wins. ' +
-      'Lounge chat is outside live hands — table fairness rules still apply in game.</div></div>';
+    right.innerHTML = ''; // v54 single column — no Why-a-Mandli sidebar
   } else {
     const c = clubData;
     left.innerHTML = err +
@@ -11194,7 +11324,7 @@ function renderClubs() {
       '</div><div class="club-chatrow" style="margin-top:7px">' +
       '<input id="clubChatInput" maxlength="200" placeholder="Message your Mandli…">' +
       '<button type="button" class="club-btn" id="clubChatSend">Send</button></div>' +
-      '<div class="club-note" style="margin-top:5px">Lounge is outside live hands. In game, open-table fairness still rules.</div></div>';
+      '</div>';
     const log = $('clubChatLog'); if (log) log.scrollTop = log.scrollHeight;
   }
   // wire dynamic controls
