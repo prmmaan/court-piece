@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Court Piece — Rang</title>
+<meta name="theme-color" content="#0b3d20">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Court Piece">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <style>
   :root {
     --felt: #14532d;
@@ -3585,9 +3593,59 @@
     .rw-tab{height:36px;font-size:12.5px}
     .dc-row{padding:7px 9px;margin:5px 0}
   }
+
+  /* ===== v46 Clubs / Mandli + PWA install hint ===== */
+  #clubsPanel{padding:8px 12px;gap:6px;color:#fff8e7;
+    background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(245,197,66,.16),transparent 60%),
+    linear-gradient(180deg,#173d24,#081f12)}
+  #clubsPanel .panel-head{flex:0 0 40px}
+  .club-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:10px}
+  .club-col{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+  .club-card{background:rgba(0,0,0,.32);border:1px solid rgba(245,197,66,.4);
+    border-radius:12px;padding:9px 11px}
+  .club-card h3{margin:0 0 6px;font-size:14px;color:#ffe98a;letter-spacing:.4px}
+  .club-tag{display:inline-block;background:linear-gradient(180deg,#ffe98a,#f5c542);
+    color:#231a00;font-weight:1000;border-radius:6px;padding:1px 6px;font-size:11px}
+  .club-row{display:flex;align-items:center;gap:8px;padding:6px 2px;
+    border-bottom:1px solid rgba(255,248,231,.12);font-size:13px;min-width:0}
+  .club-row:last-child{border-bottom:none}
+  .club-row .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .club-row small{display:block;color:#cfe8d4;font-size:11px;white-space:normal}
+  .club-dot{width:9px;height:9px;border-radius:50%;background:#666;flex:0 0 auto}
+  .club-dot.on{background:#4ade80;box-shadow:0 0 6px #4ade80}
+  .club-btn{background:linear-gradient(180deg,#ffe98a,#f5c542);color:#231a00;border:none;
+    border-radius:9px;padding:7px 12px;font-weight:1000;font-size:12.5px;cursor:pointer;flex:0 0 auto}
+  .club-btn.ghost{background:rgba(255,248,231,.1);color:#fff8e7;border:1px solid rgba(245,197,66,.5)}
+  .club-btn:disabled{opacity:.45}
+  .club-form{display:grid;grid-template-columns:1fr 84px;gap:7px}
+  .club-form input,.club-chatrow input{background:rgba(0,0,0,.45);color:#fff8e7;
+    border:1px solid rgba(245,197,66,.45);border-radius:9px;padding:9px 10px;
+    font-size:14px;min-width:0;width:100%}
+  .club-seg{display:flex;gap:7px}
+  .club-seg button{flex:1;background:rgba(255,248,231,.08);color:#fff8e7;
+    border:1px solid rgba(245,197,66,.4);border-radius:9px;padding:8px 4px;
+    font-weight:900;font-size:12.5px;cursor:pointer}
+  .club-seg button.sel{background:linear-gradient(180deg,#ffe98a,#f5c542);color:#231a00}
+  .club-chatlog{flex:1;min-height:70px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;
+    background:rgba(0,0,0,.3);border:1px solid rgba(245,197,66,.3);border-radius:12px;padding:8px 10px}
+  .club-msg{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+  .club-msg b{color:#ffe98a}
+  .club-msg.sys{color:#bfe3c8;font-style:italic}
+  .club-chatrow{display:flex;gap:7px}
+  .club-note{font-size:11px;color:#cfe8d4;line-height:1.4}
+  .club-err{color:#ffb4b4;font-size:12.5px;font-weight:800;min-height:16px}
+  .badge.club{background:linear-gradient(180deg,#ffe98a,#f5c542);color:#231a00;font-weight:1000}
+  #installHint{align-self:center;background:rgba(0,0,0,.45);color:#ffe98a;
+    border:1px solid rgba(245,197,66,.65);border-radius:999px;padding:4px 12px;
+    font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+  #installHint.hidden{display:none}
+  @media (max-height:365px),(orientation:portrait) and (max-width:365px){
+    .club-card{padding:7px 9px}.club-row{font-size:12px;padding:4px 2px}
+    #clubsPanel .panel-head{flex-basis:34px}
+  }
 </style>
 </head>
-<body class="on-home" data-version="v45">
+<body class="on-home" data-version="v46">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -3669,6 +3727,7 @@
       <div class="perim-centre">
         <div class="perim-emblem" id="heroTrick" aria-hidden="true"></div>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
+        <button type="button" id="installHint" class="hidden">📲 Add to Home Screen — full-screen app</button>
         <div class="error" id="homeErrorTop"></div>
       </div>
       <div class="perim-right">
@@ -3696,6 +3755,7 @@
         <button type="button" class="bottom-tab" id="homeStatsBtn" aria-label="Stats and achievements"><svg class="ic"><use href="#ic-medal"/></svg><span>Achievements</span></button>
         <button type="button" class="bottom-tab" id="homeRulesBtn" aria-label="Rules and tricks"><svg class="ic"><use href="#ic-book"/></svg><span>Rules</span></button>
         <button type="button" class="bottom-tab" id="homeDeckBtn" aria-label="Card decks shop"><svg class="ic"><use href="#ic-cards"/></svg><span>Deck</span></button>
+        <button type="button" class="bottom-tab" id="homeClubsBtn" aria-label="Clubs Mandli"><svg class="ic"><use href="#ic-users"/></svg><span>Mandli</span></button>
       </nav>
       <!-- PRIVATE split modal: Create (left) | Enter code (right);
            PUBLIC live tables view. Landscape, inside the stage. -->
@@ -3822,6 +3882,17 @@
         </div>
         <div class="rw-body" id="rewardsBody"></div>
       </div>
+
+      <!-- CLUBS / MANDLI v46: real members only, lounge outside hands -->
+      <div id="clubsPanel" class="lobby-panel hidden" role="dialog" aria-label="Clubs Mandli">
+        <div class="panel-head"><h2><svg class="ic ic-gold"><use href="#ic-users"/></svg> CLUBS · ਮੰਡਲੀ Mandli</h2>
+          <span class="club-note" id="clubWeek"></span>
+          <button type="button" class="panel-close" data-close-panel="clubsPanel" aria-label="Close">✕</button></div>
+        <div class="club-body">
+          <div class="club-col" id="clubLeft"></div>
+          <div class="club-col" id="clubRight"></div>
+        </div>
+      </div>
     </div>
     <div id="homeSheet" class="hidden" role="dialog" aria-label="Profile">
       <div class="hs-head">
@@ -3862,6 +3933,7 @@
         <div class="wait-code-label" data-i18n="tableCode">Table code</div>
         <div class="bigcode" id="lobbyCode">Generating…</div>
         <div class="hint" id="shareHint">Share this code (or the invite link) with your 3 friends.</div>
+        <button class="btn-ghost wait-share hidden" id="clubInviteBtn">🎴 Invite Mandli</button>
         <button class="btn-gold wait-share" id="copyLinkBtn"><svg class="ic"><use href="#ic-share"/></svg><span id="copyLinkLabel" data-i18n="copyInvite">Copy invite link</span></button>
         <div class="hint" id="lobbyWatchers"></div>
         <div class="rank-card small" id="rankCardLobby"></div>
@@ -4099,7 +4171,8 @@
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
-const socket = io();
+const socket = io({ reconnection: true, reconnectionAttempts: Infinity,
+  reconnectionDelay: 600, reconnectionDelayMax: 5000, timeout: 20000 });
 
 const $ = (id) => document.getElementById(id);
 /* ===== v25 battery governor =====
@@ -4108,7 +4181,7 @@ const $ = (id) => document.getElementById(id);
    or under prefers-reduced-motion. A panel over the lobby freezes
    the hero shuffle to a static premium frame. Any tap resumes. */
 const REDUCED_MQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-const PANEL_IDS = ['playPanel','rulesPanel','shopPanel','leaguesPanel','rewardsPanel',
+const PANEL_IDS = ['playPanel','rulesPanel','shopPanel','leaguesPanel','rewardsPanel','clubsPanel',
   'homeSheet','displayAchPanel','learnSheet','settingsSheet','chatSheet','voiceSheet','playerMenu',
   'tableDrawer','historyOverlay','resultOverlay'];
 let batterySaver = false, userIdle = false, idleTimer = null;
@@ -7877,7 +7950,7 @@ socket.on('connect', () => {
   if (isReconnect && state && state.code && myName) {
     flashNoticeKey('reconnectedReclaim');
     const reconnectEvent = state.youSpectator ? 'spectateTable' : 'joinTable';
-    socket.emit(reconnectEvent, { code: state.code, name: myName, avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion }, (res) => {
+    socket.emit(reconnectEvent, { code: state.code, name: myName, avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion, playerId: myPlayerId(), playerId: myPlayerId() }, (res) => {
       if (res && res.error) {
         // Seat could not be reclaimed (e.g. server restarted, table gone).
         // Say so plainly and go home instead of showing a frozen game.
@@ -8011,7 +8084,7 @@ function createFriendsTable() {
     name,
     gameType: selectedGame,
     botLevel: botLevelForRank(), // bots auto-scale with host rank
-    avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion,
+    avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion, playerId: myPlayerId(),
     rules: rulesFromHome(),
   }, (res) => { if (res && res.error) setError(res.error); });
   // server broadcast moves us to the waiting lobby (invite code + seats)
@@ -8022,7 +8095,7 @@ function startPractice() {
   closeLobbyPanels(); closeHomeSheet();
   socket.emit('createTable', {
     name, gameType: selectedGame, botLevel: botLevelForRank(),
-    avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion, rules: rulesFromHome(),
+    avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion, playerId: myPlayerId(), rules: rulesFromHome(),
   }, (res) => {
     if (res && res.error) return setError(res.error);
     socket.emit('fillBots', { botLevel: botLevelForRank() }, (r2) => {
@@ -8051,7 +8124,7 @@ $('joinBtn').addEventListener('click', () => {
   if (!code) return setError(t('enterCode'));
   if (!socket.connected) return setError(t('notConnected'));
   setError('');
-  socket.emit('joinTable', { code, name, avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion }, (res) => { if (res && res.error) setError(res.error); });
+  socket.emit('joinTable', { code, name, avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion, playerId: myPlayerId(), playerId: myPlayerId() }, (res) => { if (res && res.error) setError(res.error); });
 });
 
 let homeVoice = 'open'; // v45 host table voice: open | off
@@ -8084,7 +8157,7 @@ $('findMatchBtn').addEventListener('click', () => {
   closeLobbyPanels();
   $('findMatchBtn').disabled = true;
   socket.emit('findMatch', { name, gameType: selectedGame, botLevel: botLevelForRank(),
-    avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion, rules: rulesFromHome() }, (res) => {
+    avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion, playerId: myPlayerId(), rules: rulesFromHome() }, (res) => {
     $('findMatchBtn').disabled = false;
     if (res && res.error) setError(res.error);
   });
@@ -8095,7 +8168,7 @@ $('watchBtn').addEventListener('click', () => {
   if (!code) return setError(t('enterCode'));
   if (!socket.connected) return setError(t('notConnected'));
   setError('');
-  socket.emit('spectateTable', { code, name, avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion }, (res) => {
+  socket.emit('spectateTable', { code, name, avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion, playerId: myPlayerId(), playerId: myPlayerId() }, (res) => {
     if (res && res.error) setError(res.error);
   });
 });
@@ -8118,11 +8191,11 @@ function refreshPublicTables() {
     $('publicList').querySelectorAll('[data-pub-join]').forEach((b) => b.addEventListener('click', () => {
       const name = currentName();
       if (!name) { setError(t('enterNameFirst')); openHomeSheet('nameBox'); return; }
-      socket.emit('joinTable', { code: b.dataset.pubJoin, name, avatar: myAvatar || undefined, look: lookForMode(b.dataset.pubGame), region: myRegion },
+      socket.emit('joinTable', { code: b.dataset.pubJoin, name, avatar: myAvatar || undefined, look: lookForMode(b.dataset.pubGame), region: myRegion, playerId: myPlayerId() },
         (r) => { if (r && r.error) { setError(r.error); refreshPublicTables(); } });
     }));
     $('publicList').querySelectorAll('[data-pub-watch]').forEach((b) => b.addEventListener('click', () => {
-      socket.emit('spectateTable', { code: b.dataset.pubWatch, name: currentName() || 'Watcher', avatar: myAvatar || undefined, look: lookForMode(b.dataset.pubGame), region: myRegion },
+      socket.emit('spectateTable', { code: b.dataset.pubWatch, name: currentName() || 'Watcher', avatar: myAvatar || undefined, look: lookForMode(b.dataset.pubGame), region: myRegion, playerId: myPlayerId() },
         (r) => { if (r && r.error) setError(r.error); });
     }));
   });
@@ -8134,7 +8207,7 @@ $('rejoinBtn').addEventListener('click', () => {
   if (!lastCode || $('rejoinBox').hidden) return; // v43
   const name = currentName();
   if (!name) return setError(t('enterNameSame'));
-  socket.emit('joinTable', { code: lastCode, name, avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion }, (res) => { if (res && res.error) setError(res.error); });
+  socket.emit('joinTable', { code: lastCode, name, avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion, playerId: myPlayerId(), playerId: myPlayerId() }, (res) => { if (res && res.error) setError(res.error); });
 });
 
 // v41 Last Trick peek — real last completed trick from server state
@@ -8394,6 +8467,7 @@ function renderLobby() {
     }
     if (i === state.you) badges += `<span class="badge">${esc(t('youBadge'))}</span>` +
       `<span class="badge rank">${myRank.points} pts</span>`;
+    if (s.clubTag) badges += `<span class="badge club">[${esc(s.clubTag)}]</span>`;
     if (s.region) badges += regionBadge(s.region);
     return `<div class="lobby-seat ${posNames[rel]}"><div class="avatar">${avatarHTML(s)}</div>` +
       `<div class="nm">${esc(displayName(s.name))}</div><div>${badges}</div>` +
@@ -10240,6 +10314,238 @@ socket.on('voiceSignal', async ({ fromSeat, data }) => {
 applyStaticI18n();
 updateVoiceBtn();
 show('screen-home');
+
+// ===== v46 Clubs / Mandli =====
+let clubData = null;       // my club detail or null
+let clubBoardData = [];    // weekly club leaderboard (real clubs only)
+let clubErr = '';
+let clubOpenSel = true;    // create form: open vs invite-only
+function clubPayload(extra) {
+  return Object.assign({ playerId: myPlayerId(), name: currentName() || boardName(),
+    region: myRegion }, extra || {});
+}
+function clubApply(res) {
+  if (!res) return;
+  if (res.error) { clubErr = res.error; }
+  else {
+    clubErr = res.message || '';
+    if ('club' in res) clubData = res.club;
+    if (res.board) clubBoardData = res.board;
+  }
+  renderClubs(); syncClubInviteBtn();
+}
+function fetchClubs() {
+  if (!socket.connected) { clubErr = 'Not connected — clubs load when connection is back.'; renderClubs(); return; }
+  socket.emit('clubList', clubPayload(), clubApply);
+}
+function openClubs() {
+  closeAllPanels('clubsPanel');
+  $('clubsPanel').classList.remove('hidden');
+  renderClubs(); fetchClubs(); refreshAnimState();
+}
+function clubBoardHTML() {
+  if (!clubBoardData.length)
+    return '<div class="club-card"><h3>🏆 Weekly Club Board</h3>' +
+      '<div class="club-note">No clubs yet — create the first Mandli! Real clubs only, no fake members.</div></div>';
+  return '<div class="club-card"><h3>🏆 Weekly Club Board</h3>' +
+    clubBoardData.map((c, i) =>
+      `<div class="club-row"><span>${i === 0 ? '👑' : '#' + (i + 1)}</span>` +
+      `<span class="club-tag">[${esc(c.tag)}]</span>` +
+      `<span class="grow">${esc(c.name)}${c.mine ? ' · YOU' : ''}` +
+      `<small>${c.members}/${c.cap} members · ${c.open ? 'Open' : 'Invite only'}${c.region ? ' · ' + esc(regionName(c.region)) : ''}</small></span>` +
+      `<b>${c.weeklyPoints} pts</b>` +
+      (!clubData && !c.mine
+        ? `<button type="button" class="club-btn" data-club-join="${esc(c.id)}">${c.requested ? 'Requested ✓' : (c.open ? 'Join' : 'Request')}</button>`
+        : '') +
+      '</div>').join('') + '</div>';
+}
+function renderClubs() {
+  const left = $('clubLeft'), right = $('clubRight');
+  if (!left || !right) return;
+  $('clubWeek').textContent = 'Weekly pts reset Monday · win +25 (2+ humans)';
+  const err = clubErr ? `<div class="club-err">${esc(clubErr)}</div>` : '';
+  if (!clubData) {
+    left.innerHTML = err +
+      '<div class="club-card"><h3>Create your Mandli</h3>' +
+      '<div class="club-form"><input id="clubNameInput" maxlength="28" placeholder="Club name e.g. Punjab Kings">' +
+      '<input id="clubTagInput" maxlength="4" placeholder="TAG" style="text-transform:uppercase"></div>' +
+      '<div class="club-seg" style="margin-top:7px">' +
+      `<button type="button" data-club-open="1" class="${clubOpenSel ? 'sel' : ''}">🌍 Open — anyone joins</button>` +
+      `<button type="button" data-club-open="0" class="${clubOpenSel ? '' : 'sel'}">🔒 Invite only — you accept</button></div>` +
+      '<button type="button" class="club-btn" id="clubCreateBtn" style="width:100%;margin-top:8px;padding:11px">Create Club · ਮੰਡਲੀ ਬਣਾਓ</button>' +
+      '<div class="club-note" style="margin-top:6px">Max 30 members · one club per player · tag shows at your table. ' +
+      'Fair play: in public Quick Match clubmates only sit as partners, never opponents. ' +
+      'Clubs are saved on the server — a server redeploy can reset them for now (accounts coming).</div></div>' +
+      clubBoardHTML();
+    right.innerHTML = '<div class="club-card"><h3>Why a Mandli?</h3>' +
+      '<div class="club-note">Trusted partners for Court Piece &amp; Seep, a lounge to chat between games, ' +
+      'one-tap private table invites, and weekly club points from ranked wins. ' +
+      'Lounge chat is outside live hands — table fairness rules still apply in game.</div></div>';
+  } else {
+    const c = clubData;
+    left.innerHTML = err +
+      `<div class="club-card"><h3><span class="club-tag">[${esc(c.tag)}]</span> ${esc(c.name)}</h3>` +
+      `<div class="club-note">${c.members}/${c.cap} members · ${c.open ? '🌍 Open' : '🔒 Invite only'}` +
+      `${c.region ? ' · 📍 ' + esc(regionName(c.region)) : ''} · <b>${c.weeklyPoints} weekly pts</b></div>` +
+      '<div style="display:flex;gap:7px;margin-top:8px">' +
+      '<button type="button" class="club-btn" id="clubPrivateBtn" style="flex:1">🎴 Private table + invite</button>' +
+      '<button type="button" class="club-btn ghost" id="clubLeaveBtn">Leave</button></div></div>' +
+      (c.requests && c.requests.length
+        ? '<div class="club-card"><h3>Join requests</h3>' + c.requests.map((r) =>
+            `<div class="club-row"><span class="grow">${esc(r.name)}</span>` +
+            `<button type="button" class="club-btn" data-club-accept="${esc(r.id)}">Accept</button>` +
+            `<button type="button" class="club-btn ghost" data-club-decline="${esc(r.id)}">No</button></div>`).join('') + '</div>'
+        : '') +
+      '<div class="club-card"><h3>Members</h3>' +
+      c.memberList.map((m) =>
+        `<div class="club-row"><span class="club-dot${m.online ? ' on' : ''}"></span>` +
+        `<span class="grow">${esc(m.name)}${m.you ? ' · YOU' : ''}${m.owner ? ' 👑' : ''}` +
+        `<small>${m.online ? 'Online' : 'Offline'} · 🏆 ${m.weeklyWins} wins this week</small></span>` +
+        `<b>${m.weeklyPoints} pts</b></div>`).join('') + '</div>' +
+      clubBoardHTML();
+    right.innerHTML =
+      '<div class="club-card" style="flex:1;display:flex;flex-direction:column;min-height:0">' +
+      '<h3>💬 Mandli Lounge</h3><div class="club-chatlog" id="clubChatLog">' +
+      ((c.chat || []).length ? c.chat.map(clubMsgHTML).join('')
+        : '<div class="club-msg sys">Say sat sri akal to your Mandli 👋</div>') +
+      '</div><div class="club-chatrow" style="margin-top:7px">' +
+      '<input id="clubChatInput" maxlength="200" placeholder="Message your Mandli…">' +
+      '<button type="button" class="club-btn" id="clubChatSend">Send</button></div>' +
+      '<div class="club-note" style="margin-top:5px">Lounge is outside live hands. In game, open-table fairness still rules.</div></div>';
+    const log = $('clubChatLog'); if (log) log.scrollTop = log.scrollHeight;
+  }
+  // wire dynamic controls
+  left.querySelectorAll('[data-club-open]').forEach((b) =>
+    b.addEventListener('click', () => { clubOpenSel = b.dataset.clubOpen === '1'; renderClubs(); }));
+  left.querySelectorAll('[data-club-join]').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (!currentName()) { clubErr = 'Set your name first (tap your player chip).'; renderClubs(); return; }
+      socket.emit('clubJoin', clubPayload({ clubId: b.dataset.clubJoin }), clubApply);
+    }));
+  left.querySelectorAll('[data-club-accept]').forEach((b) =>
+    b.addEventListener('click', () =>
+      socket.emit('clubRequestDecide', clubPayload({ requestId: b.dataset.clubAccept, accept: true }), clubApply)));
+  left.querySelectorAll('[data-club-decline]').forEach((b) =>
+    b.addEventListener('click', () =>
+      socket.emit('clubRequestDecide', clubPayload({ requestId: b.dataset.clubDecline, accept: false }), clubApply)));
+  const createBtn = $('clubCreateBtn');
+  if (createBtn) createBtn.addEventListener('click', () => {
+    if (!currentName()) { clubErr = 'Set your name first (tap your player chip).'; renderClubs(); return; }
+    socket.emit('clubCreate', clubPayload({
+      clubName: $('clubNameInput').value, tag: $('clubTagInput').value,
+      open: clubOpenSel }), clubApply);
+  });
+  const leaveBtn = $('clubLeaveBtn');
+  if (leaveBtn) leaveBtn.addEventListener('click', () =>
+    socket.emit('clubLeave', clubPayload(), clubApply));
+  const privBtn = $('clubPrivateBtn');
+  if (privBtn) privBtn.addEventListener('click', () => {
+    closeAllPanels(); createFriendsTable();
+    // invite lands once the private lobby state arrives (see state hook)
+    clubInvitePending = true;
+  });
+  const sendBtn = $('clubChatSend');
+  const sendClubChat = () => {
+    const inp = $('clubChatInput'); if (!inp || !inp.value.trim()) return;
+    socket.emit('clubChat', clubPayload({ text: inp.value }), (res) => {
+      if (res && res.error) { clubErr = res.error; renderClubs(); }
+    });
+    inp.value = '';
+  };
+  if (sendBtn) sendBtn.addEventListener('click', sendClubChat);
+  const chatInp = $('clubChatInput');
+  if (chatInp) chatInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendClubChat(); });
+  right.querySelectorAll('[data-club-table]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const name = currentName();
+      if (!name) { clubErr = 'Set your name first.'; renderClubs(); return; }
+      closeAllPanels();
+      socket.emit('joinTable', { code: b.dataset.clubTable, name,
+        avatar: myAvatar || undefined, look: lookForMode(selectedGame),
+        region: myRegion, playerId: myPlayerId() },
+        (res) => { if (res && res.error) setError(res.error); });
+    }));
+}
+function clubMsgHTML(m) {
+  if (m.system) return `<div class="club-msg sys">${esc(m.text)}</div>`;
+  return `<div class="club-msg"><b>${esc(m.name || '')}:</b> ${esc(m.text)}` +
+    (m.invite && m.code
+      ? ` <button type="button" class="club-btn" data-club-table="${esc(m.code)}">Join table</button>` : '') +
+    '</div>';
+}
+let clubInvitePending = false;
+function syncClubInviteBtn() {
+  const b = $('clubInviteBtn');
+  if (b) b.classList.toggle('hidden', !clubData);
+}
+$('homeClubsBtn').addEventListener('click', openClubs);
+const _clubInviteBtn = $('clubInviteBtn');
+if (_clubInviteBtn) _clubInviteBtn.addEventListener('click', () =>
+  socket.emit('clubInvite', clubPayload(), (res) => {
+    if (res && res.error) flashNotice(res.error);
+    else flashNotice('Mandli invited 🎴');
+  }));
+socket.on('clubChat', (d) => {
+  if (!clubData || !d || d.clubId !== clubData.id) return;
+  clubData.chat = (clubData.chat || []).concat([d.msg]).slice(-50);
+  if (!$('clubsPanel').classList.contains('hidden')) renderClubs();
+});
+socket.on('connect', () => {
+  // v46: presence + club state refresh on every (re)connect
+  socket.emit('clubHello', clubPayload(), (res) => {
+    if (res && res.ok) { clubData = res.club; clubBoardData = res.board || clubBoardData; syncClubInviteBtn(); }
+  });
+});
+// Invite pending: once our new private lobby state lands, post invite.
+socket.on('state', (st) => {
+  if (clubInvitePending && st && st.status === 'lobby' &&
+      st.visibility === 'private' && st.you != null && clubData) {
+    clubInvitePending = false;
+    socket.emit('clubInvite', clubPayload(), () => {});
+    syncClubInviteBtn();
+  }
+});
+
+// ===== v46 PWA: install hint + service worker (network-first game) =====
+let deferredInstall = null;
+function isStandaloneApp() {
+  return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ||
+    navigator.standalone === true;
+}
+function syncInstallHint() {
+  const hint = $('installHint'); if (!hint) return;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+  const show = !isStandaloneApp() && (!!deferredInstall || ios);
+  hint.classList.toggle('hidden', !show);
+  hint.textContent = deferredInstall
+    ? '📲 Install app — full screen'
+    : '📲 Add to Home Screen: Share → Add to Home Screen';
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault(); deferredInstall = e; syncInstallHint();
+});
+window.addEventListener('appinstalled', () => { deferredInstall = null; syncInstallHint(); });
+$('installHint').addEventListener('click', async () => {
+  if (deferredInstall) {
+    deferredInstall.prompt();
+    try { await deferredInstall.userChoice; } catch (e) {}
+    deferredInstall = null; syncInstallHint();
+  } else {
+    setError('Tap Share ⎋ then “Add to Home Screen” — game opens full-screen like an app.');
+  }
+});
+syncInstallHint();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+// v46 reconnect: phone lock / app switch / network back -> reconnect now
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !socket.connected) socket.connect();
+});
+window.addEventListener('online', () => { if (!socket.connected) socket.connect(); });
+
 </script>
 </body>
 </html>

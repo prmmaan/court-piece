@@ -199,6 +199,171 @@ function regionTotals() {
   return Object.values(by).sort((a, b) => b.total - a.total);
 }
 
+
+// ===== v46 Clubs / Mandli V1 =====
+// Real members only, no fake clubs/members. File-backed like the
+// leaderboard; Render free disk is ephemeral so a redeploy/restart
+// can wipe clubs.json (UI says so honestly). One club per player,
+// cap 30. Identity = device player id (same as leaderboard); the
+// club tag at a table is resolved SERVER-side from membership,
+// never trusted from the client. Weekly points: +25 per ranked win
+// (tables with 2+ humans; solo bot practice does not farm club pts),
+// awarded once per match/hand by the server at hand/match end.
+const CLUBS_FILE = process.env.CLUBS_FILE || path.join(__dirname, 'clubs.json');
+const CLUB_CAP = 30;
+let clubs = new Map(); // id -> club
+try {
+  const raw = JSON.parse(fs.readFileSync(CLUBS_FILE, 'utf8'));
+  if (Array.isArray(raw)) raw.forEach((c) => {
+    if (c && typeof c.id === 'string' && Array.isArray(c.members)) clubs.set(c.id, c);
+  });
+} catch (e) { /* first run: start empty */ }
+function saveClubs() {
+  try {
+    const rows = [...clubs.values()].slice(0, 500);
+    const tmp = CLUBS_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(rows));
+    fs.renameSync(tmp, CLUBS_FILE);
+    return true;
+  } catch (e) { return false; }
+}
+function weekKeyOf(ts) {
+  const d = new Date(ts || Date.now());
+  const day = (d.getUTCDay() + 6) % 7; // Mon=0
+  const thu = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day + 3));
+  const jan4 = new Date(Date.UTC(thu.getUTCFullYear(), 0, 4));
+  const wk = 1 + Math.round(((thu - jan4) / 86400000 - 3 + ((jan4.getUTCDay() + 6) % 7)) / 7);
+  return thu.getUTCFullYear() + '-W' + String(wk).padStart(2, '0');
+}
+function cleanPlayerId(v) {
+  const id = String(v || '').trim();
+  return /^[A-Za-z0-9-]{8,64}$/.test(id) ? id : '';
+}
+function clubOfPlayer(playerId) {
+  if (!playerId) return null;
+  for (const c of clubs.values())
+    if (c.members.some((m) => m.id === playerId)) return c;
+  return null;
+}
+function touchWeek(member) {
+  const wk = weekKeyOf();
+  if (member.weekKey !== wk) {
+    member.weekKey = wk; member.weeklyPoints = 0; member.weeklyWins = 0;
+  }
+}
+function clubWeeklyTotal(club) {
+  return club.members.reduce((a, m) => { touchWeek(m); return a + (m.weeklyPoints || 0); }, 0);
+}
+const onlinePlayers = new Map(); // playerId -> Set<socketId>
+function markOnline(socket, playerId) {
+  const id = cleanPlayerId(playerId);
+  if (!id) return '';
+  if (socket.data.playerId && socket.data.playerId !== id) markOffline(socket);
+  socket.data.playerId = id;
+  if (!onlinePlayers.has(id)) onlinePlayers.set(id, new Set());
+  onlinePlayers.get(id).add(socket.id);
+  return id;
+}
+function markOffline(socket) {
+  const id = socket.data && socket.data.playerId;
+  if (id && onlinePlayers.has(id)) {
+    onlinePlayers.get(id).delete(socket.id);
+    if (!onlinePlayers.get(id).size) onlinePlayers.delete(id);
+  }
+}
+function isOnline(playerId) {
+  const set = onlinePlayers.get(playerId);
+  return !!(set && set.size);
+}
+function clubSummary(club, myId) {
+  return { id: club.id, name: club.name, tag: club.tag, region: club.region || '',
+    open: !!club.open, members: club.members.length, cap: CLUB_CAP,
+    weeklyPoints: clubWeeklyTotal(club),
+    mine: !!myId && club.members.some((m) => m.id === myId),
+    requested: !!myId && (club.requests || []).some((r) => r.id === myId) };
+}
+function clubDetail(club, myId) {
+  const out = clubSummary(club, myId);
+  out.owner = club.ownerId === myId;
+  out.memberList = club.members.map((m) => { touchWeek(m); return {
+    name: m.name, online: isOnline(m.id), you: m.id === myId,
+    owner: club.ownerId === m.id,
+    weeklyPoints: m.weeklyPoints || 0, weeklyWins: m.weeklyWins || 0 }; })
+    .sort((a, b) => (b.online - a.online) || (b.weeklyPoints - a.weeklyPoints));
+  out.chat = (club.chat || []).slice(-50);
+  out.requests = club.ownerId === myId
+    ? (club.requests || []).map((r) => ({ id: r.id, name: r.name })) : [];
+  out.weekKey = weekKeyOf();
+  return out;
+}
+function clubBoard(myId) {
+  return [...clubs.values()].map((c) => clubSummary(c, myId))
+    .sort((a, b) => (b.weeklyPoints - a.weeklyPoints) || (b.members - a.members))
+    .slice(0, 50);
+}
+function pushClubChat(club, msg) {
+  club.chat = club.chat || [];
+  club.chat.push(msg);
+  if (club.chat.length > 50) club.chat.splice(0, club.chat.length - 50);
+  // Lounge chat lives OUTSIDE live hands: deliver to online members only.
+  club.members.forEach((m) => {
+    const set = onlinePlayers.get(m.id);
+    if (set) set.forEach((sid) => io.to(sid).emit('clubChat', { clubId: club.id, msg }));
+  });
+}
+// Award weekly club points once per finished match/hand (server-side).
+const clubAwarded = new Set();
+function awardClubPoints(table) {
+  const r = table.lastHandResult;
+  if (!r) return;
+  const isMatchEnd = table.status === 'matchEnd';
+  const isHandEnd = table.status === 'handEnd';
+  if (!isMatchEnd && !isHandEnd) return;
+  if ((table.gameType === 'court' || table.gameType === 'seep') && !isMatchEnd) return;
+  const humans = table.seats.filter((x) => x && !x.isBot).length;
+  if (humans < 2) return; // solo bot practice never farms club points
+  const key = [table.code, table.createdAt, table.matchNumber, table.handNumber, table.gameType].join('|');
+  if (clubAwarded.has(key)) return;
+  let winnerSeats = [];
+  if (table.gameType === 'bhabhi')
+    winnerSeats = activeSeatIdx(table).filter((i) => i !== r.bhabhiSeat);
+  else if (table.gameType === 'teenpatti' || table.gameType === 'teen325')
+    winnerSeats = r.winnerSeat != null ? [r.winnerSeat] : [];
+  else if (r.winnerTeam != null)
+    winnerSeats = activeSeatIdx(table).filter((i) => teamOf(i) === r.winnerTeam);
+  if (!winnerSeats.length) return;
+  clubAwarded.add(key);
+  if (clubAwarded.size > 2000) clubAwarded.delete(clubAwarded.values().next().value);
+  let changed = false;
+  winnerSeats.forEach((i) => {
+    const seat = table.seats[i];
+    if (!seat || seat.isBot || !seat.playerId) return;
+    const club = clubOfPlayer(seat.playerId);
+    if (!club) return;
+    const m = club.members.find((x) => x.id === seat.playerId);
+    if (!m) return;
+    touchWeek(m); m.weeklyPoints = (m.weeklyPoints || 0) + 25;
+    m.weeklyWins = (m.weeklyWins || 0) + 1; changed = true;
+  });
+  if (changed) saveClubs();
+}
+// Same-club fairness in PUBLIC Quick Match: clubmates may only sit as
+// PARTNERS (Court/Seep opposite seats), never opponents; in
+// free-for-all modes clubmates do not share a public table at all.
+function clubSeatConflict(table, playerId, seatIdx) {
+  const club = clubOfPlayer(playerId);
+  if (!club) return false;
+  const mateSeats = [];
+  table.seats.forEach((x, i) => {
+    if (x && !x.isBot && x.playerId && x.playerId !== playerId &&
+        club.members.some((m) => m.id === x.playerId)) mateSeats.push(i);
+  });
+  if (!mateSeats.length) return false;
+  if (table.gameType === 'court' || table.gameType === 'seep')
+    return mateSeats.some((i) => teamOf(i) !== teamOf(seatIdx));
+  return true; // bhabhi / teenpatti / teen325: no clubmates together in public
+}
+
 const BOT_LOOKS = [
   { deck:'emerald-raj', character:'farmer', thulla:'fire', seep:'garden', ace:'fire', rang:'gold' },
   { deck:'peacock', character:'teacher', thulla:'storm', seep:'rainbow', ace:'stars', rang:'royal' },
@@ -247,8 +412,8 @@ function activeSeatIdx(table){ return [0,1,2,3].slice(0, seatCountFor(table.game
 function cleanBotLevel(v, fallback) {
   return BOT_LEVELS.includes(v) ? v : (fallback || 'beginner');
 }
-function makeSeat(name, isBot, avatar, botLevel, look, region, botChar) {
-  return { name, isBot: !!isBot, botLevel: isBot ? cleanBotLevel(botLevel) : null,
+function makeSeat(name, isBot, avatar, botLevel, look, region, botChar, playerId) {
+  return { name, isBot: !!isBot, playerId: isBot ? '' : cleanPlayerId(playerId), botLevel: isBot ? cleanBotLevel(botLevel) : null,
     botChar: isBot && botChar ? botChar : null,
     avatar: avatar || null, look: cleanLook(look), region: cleanRegion(region),
     socketId: null, connected: false, hand: [], revealed: 0 };
@@ -256,7 +421,7 @@ function makeSeat(name, isBot, avatar, botLevel, look, region, botChar) {
 
 const tables = new Map();
 
-function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look, region) {
+function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look, region, playerId) {
   const code = makeCode();
   const table = {
     code,
@@ -323,7 +488,7 @@ function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look,
     targets325: [0,0,0,0], score325: [0,0,0,0], pull325: [],
     botSocial: { askedMatch: 0, thanked: {}, askTimer: null },
   };
-  table.seats[0] = makeSeat(hostName, false, avatar, null, look, region);
+  table.seats[0] = makeSeat(hostName, false, avatar, null, look, region, null, playerId);
   tables.set(code, table);
   return table;
 }
@@ -353,6 +518,7 @@ function publicState(table, forSeat) {
       deckSkin: (s.look && s.look.deck) || 'royal-gold',
       character: (s.look && s.look.character) || '',
       region: s.region || '',
+      clubTag: (!s.isBot && s.playerId && clubOfPlayer(s.playerId)) ? clubOfPlayer(s.playerId).tag : '',
       fx: { thulla: (s.look&&s.look.thulla)||'classic', seep: (s.look&&s.look.seep)||'classic',
             ace: (s.look&&s.look.ace)||'classic', rang: (s.look&&s.look.rang)||'classic' },
       connected: s.connected,
@@ -383,8 +549,15 @@ function publicState(table, forSeat) {
     matchNumber: table.matchNumber,
     score: table.score,
     handNumber: table.handNumber,
-    yourHand: (forSeat != null && table.seats[forSeat])
+    // v46 security: only YOUR cards ever leave the server, and a
+    // Teen Patti BLIND hand is not sent at all until you See it
+    // (DevTools cannot peek at blind cards). Spectators: [] always.
+    yourHand: (forSeat != null && table.seats[forSeat] &&
+        !(table.gameType === 'teenpatti' && table.tp && table.status === 'playing' &&
+          !table.tp.seen[forSeat]))
       ? sortHand(table.seats[forSeat].hand.slice(0, table.seats[forSeat].revealed || 0)) : [],
+    yourCardCount: (forSeat != null && table.seats[forSeat])
+      ? Math.min(table.seats[forSeat].revealed || 0, table.seats[forSeat].hand.length) : 0,
     lastHandResult: table.lastHandResult,
     matchHistory: table.matchHistory,
     notice: table.notice,
@@ -521,6 +694,7 @@ function waitTimeout(table) {
   startTable(table);
 }
 function broadcast(table) {
+  awardClubPoints(table); // v46 weekly club pts, once per match/hand
   refreshWait(table);
   table.lastActivity = Date.now();
   table.seats.forEach((s, i) => {
@@ -1493,8 +1667,9 @@ function doTeenPattiAction(table, seat, action){
     const a=tpEval(table.seats[from].hand), b=tpEval(table.seats[seat].hand);
     const loser = a.score>b.score ? seat : from; // tie: challenger loses
     tp.active[loser]=false; tp.folded[loser]=true;
-    table.notice='Sideshow! '+table.seats[loser].name+' packs ('+
-      (loser===from?a.name:b.name)+' vs '+(loser===from?b.name:a.name)+').';
+    // v46: sideshow hands stay private between the two players —
+    // never broadcast their hand categories to the whole table.
+    table.notice='Sideshow! '+table.seats[loser].name+' packs.';
     tp.lastAction={seat,action,loser};
     return tpAdvance(table, from);
   }
@@ -1531,7 +1706,7 @@ function doTeenPattiAction(table, seat, action){
     const paid=tpPay(table,seat,tpCallCost(table,seat));
     const act=tpActiveSeats(table);
     const showdown=act.map(i=>{ const e=tpEval(table.seats[i].hand);
-      return {seat:i,cards:table.seats[i].hand.map(c=>({suit:c.suit,rank:c.rank})),name:e.name,score:e.score}; });
+      return {seat:i,cards:table.seats[i].hand.map(c=>({suit:c.suit,rank:c.rank})),name:e.name}; });
     const winner = showdown[0].score===showdown[1].score ? act.find(i=>i!==seat)
       : (showdown[0].score>showdown[1].score?showdown[0].seat:showdown[1].seat);
     tp.lastAction={seat,action,amount:paid};
@@ -1861,7 +2036,8 @@ io.on('connection', (socket) => {
     const name = cleanName(data && data.name);
     if (!name) return ack && ack({ error: 'Enter your name.' });
     leaveCurrentSeat(socket); // never seated at two tables at once
-    const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar), data && data.gameType, data && data.botLevel, data && data.visibility, data && data.look, data && data.region);
+    markOnline(socket, data && data.playerId);
+    const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar), data && data.gameType, data && data.botLevel, data && data.visibility, data && data.look, data && data.region, data && data.playerId);
     table.seats[0].socketId = socket.id;
     table.seats[0].connected = true;
     table.joinedAt[0] = Date.now();
@@ -1890,6 +2066,7 @@ io.on('connection', (socket) => {
   socket.on('joinTable', (data, ack) => {
     const code = String((data && data.code) || '').toUpperCase().trim();
     const name = cleanName(data && data.name);
+    const playerId = markOnline(socket, data && data.playerId);
     const table = tables.get(code);
     if (!table) return ack && ack({ error: 'Table not found. Check the code.' });
     if (!name) return ack && ack({ error: 'Enter your name.' });
@@ -1908,6 +2085,19 @@ io.on('connection', (socket) => {
     }
     if (existing === -1 && activeSeatIdx(table).every((i) => table.seats[i]) && socket.data.code !== code) {
       return ack && ack({ error: 'This table is full.' });
+    }
+    // v46 seat security: a seat bound to a device id can only be
+    // reclaimed from that device (name alone no longer hijacks it).
+    if (existing !== -1 && table.seats[existing].playerId && playerId &&
+        table.seats[existing].playerId !== playerId) {
+      return ack && ack({ error: 'That seat belongs to another device. Join with your own name.' });
+    }
+    // v46 public fairness: no same-club opponents via public list join.
+    if (existing === -1 && table.visibility === 'public' && playerId) {
+      const emptySeat = activeSeatIdx(table).find((i) => !table.seats[i]);
+      if (emptySeat !== undefined && clubSeatConflict(table, playerId, emptySeat)) {
+        return ack && ack({ error: 'A clubmate is at this public table — clubmates only play as partners in Quick Match. Use a private table together.' });
+      }
     }
 
     // Leave the previous table first (unless this is a same-seat rejoin),
@@ -1930,6 +2120,7 @@ io.on('connection', (socket) => {
       if (av) s.avatar = av;
       if (data && data.look) s.look = cleanLook(data.look);
       if (data && data.region) s.region = cleanRegion(data.region);
+      if (!s.playerId && playerId) s.playerId = playerId;
       socket.data.code = code;
       socket.data.seat = existing;
       deliverPenalties(socket, name);
@@ -1941,7 +2132,7 @@ io.on('connection', (socket) => {
 
     const empty = activeSeatIdx(table).find((i) => !table.seats[i]);
     if (empty === undefined || empty === -1) return ack && ack({ error: 'This table is full.' });
-    table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar), null, data && data.look, data && data.region);
+    table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar), null, data && data.look, data && data.region, null, playerId);
     table.seats[empty].socketId = socket.id;
     table.seats[empty].connected = true;
     table.joinedAt[empty] = Date.now();
@@ -1959,20 +2150,25 @@ io.on('connection', (socket) => {
   socket.on('findMatch', (data, ack) => {
     const name = cleanName(data && data.name);
     if (!name) return ack && ack({ error: 'Enter your name.' });
+    const playerId = markOnline(socket, data && data.playerId);
     const gameType = cleanGameType(data && data.gameType);
     const candidates = [...tables.values()]
       .filter((t) => t.visibility === 'public' && t.gameType === gameType &&
         t.status === 'lobby' && activeSeatIdx(t).some((i) => !t.seats[i]) &&
         // not a table we already sit at / a name already seated there
         !(socket.data.code === t.code) &&
-        !t.seats.some((x) => x && !x.isBot && x.name.toLowerCase() === name.toLowerCase()))
+        !t.seats.some((x) => x && !x.isBot && x.name.toLowerCase() === name.toLowerCase()) &&
+        // v46: never seat clubmates as opponents in public Quick Match
+        // (partner seat opposite a clubmate is fine in Court/Seep).
+        activeSeatIdx(t).some((i) => !t.seats[i] && !clubSeatConflict(t, playerId, i)))
       .sort((a, b) => (b.seats.filter(Boolean).length - a.seats.filter(Boolean).length) ||
         (a.createdAt - b.createdAt));
     leaveCurrentSeat(socket);
     if (candidates.length) {
       const table = candidates[0];
-      const empty = activeSeatIdx(table).find((i) => !table.seats[i]);
-      table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar), null, data && data.look, data && data.region);
+      const empty = activeSeatIdx(table).find((i) => !table.seats[i] &&
+        !clubSeatConflict(table, playerId, i));
+      table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar), null, data && data.look, data && data.region, null, playerId);
       table.seats[empty].socketId = socket.id;
       table.seats[empty].connected = true;
       socket.data.code = table.code;
@@ -1983,7 +2179,7 @@ io.on('connection', (socket) => {
       return;
     }
     const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar),
-      gameType, data && data.botLevel, 'public', data && data.look, data && data.region);
+      gameType, data && data.botLevel, 'public', data && data.look, data && data.region, playerId);
     table.seats[0].socketId = socket.id;
     table.seats[0].connected = true;
     table.joinedAt[0] = Date.now();
@@ -2048,6 +2244,127 @@ io.on('connection', (socket) => {
     socket.data.spectateCode = code;
     ack && ack({ ok: true, code, spectator: true, gameType: table.gameType, visibility: table.visibility });
     broadcast(table);
+  });
+
+
+  // ===== v46 Clubs / Mandli =====
+  socket.on('clubHello', (data, ack) => {
+    const id = markOnline(socket, data && data.playerId);
+    const mine = clubOfPlayer(id);
+    ack && ack({ ok: true, club: mine ? clubDetail(mine, id) : null,
+      board: clubBoard(id), weekKey: weekKeyOf() });
+  });
+  socket.on('clubList', (data, ack) => {
+    const id = markOnline(socket, data && data.playerId);
+    const mine = clubOfPlayer(id);
+    ack && ack({ ok: true, club: mine ? clubDetail(mine, id) : null,
+      board: clubBoard(id), weekKey: weekKeyOf() });
+  });
+  socket.on('clubCreate', (data, ack) => {
+    const id = markOnline(socket, data && data.playerId);
+    const name = cleanName(data && data.name);
+    const clubName = String((data && data.clubName) || '').trim().replace(/\s+/g, ' ').slice(0, 28);
+    const tag = String((data && data.tag) || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    if (!id || !name) return ack && ack({ error: 'Set your name first.' });
+    if (clubName.length < 3) return ack && ack({ error: 'Club name needs 3+ letters.' });
+    if (tag.length < 3) return ack && ack({ error: 'Tag needs 3-4 letters/numbers.' });
+    if (clubOfPlayer(id)) return ack && ack({ error: 'Leave your current club first.' });
+    if ([...clubs.values()].some((c) => c.tag === tag))
+      return ack && ack({ error: 'That tag is taken — pick another.' });
+    if ([...clubs.values()].some((c) => c.name.toLowerCase() === clubName.toLowerCase()))
+      return ack && ack({ error: 'That club name is taken.' });
+    const club = { id: 'club-' + Date.now().toString(36) + '-' +
+        Math.random().toString(36).slice(2, 8),
+      name: clubName, tag, region: cleanRegion(data && data.region),
+      open: !(data && data.open === false), ownerId: id, createdAt: Date.now(),
+      members: [{ id, name, joinedAt: Date.now(), weekKey: weekKeyOf(),
+        weeklyPoints: 0, weeklyWins: 0 }],
+      requests: [], chat: [] };
+    clubs.set(club.id, club); saveClubs();
+    ack && ack({ ok: true, club: clubDetail(club, id), board: clubBoard(id) });
+  });
+  socket.on('clubJoin', (data, ack) => {
+    const id = markOnline(socket, data && data.playerId);
+    const name = cleanName(data && data.name);
+    const club = clubs.get(String((data && data.clubId) || ''));
+    if (!id || !name) return ack && ack({ error: 'Set your name first.' });
+    if (!club) return ack && ack({ error: 'Club not found.' });
+    if (clubOfPlayer(id)) return ack && ack({ error: 'Leave your current club first.' });
+    if (club.members.length >= CLUB_CAP) return ack && ack({ error: 'Club is full (30).' });
+    if (!club.open) {
+      club.requests = club.requests || [];
+      if (!club.requests.some((r) => r.id === id))
+        club.requests.push({ id, name, ts: Date.now() });
+      saveClubs();
+      return ack && ack({ ok: true, requested: true, board: clubBoard(id),
+        club: null, message: 'Request sent — club owner must accept.' });
+    }
+    club.members.push({ id, name, joinedAt: Date.now(), weekKey: weekKeyOf(),
+      weeklyPoints: 0, weeklyWins: 0 });
+    saveClubs();
+    pushClubChat(club, { name: null, system: true,
+      text: name + ' joined the club 🎉', ts: Date.now() });
+    ack && ack({ ok: true, club: clubDetail(club, id), board: clubBoard(id) });
+  });
+  socket.on('clubLeave', (data, ack) => {
+    const id = markOnline(socket, data && data.playerId);
+    const club = clubOfPlayer(id);
+    if (!club) return ack && ack({ ok: true, club: null, board: clubBoard(id) });
+    const me = club.members.find((m) => m.id === id);
+    club.members = club.members.filter((m) => m.id !== id);
+    if (!club.members.length) clubs.delete(club.id);
+    else if (club.ownerId === id) club.ownerId = club.members[0].id;
+    saveClubs();
+    if (clubs.has(club.id)) pushClubChat(club, { name: null, system: true,
+      text: (me ? me.name : 'A member') + ' left the club.', ts: Date.now() });
+    ack && ack({ ok: true, club: null, board: clubBoard(id) });
+  });
+  socket.on('clubRequestDecide', (data, ack) => {
+    const id = markOnline(socket, data && data.playerId);
+    const club = clubOfPlayer(id);
+    if (!club || club.ownerId !== id) return ack && ack({ error: 'Only the club owner decides.' });
+    const reqId = String((data && data.requestId) || '');
+    const req = (club.requests || []).find((r) => r.id === reqId);
+    club.requests = (club.requests || []).filter((r) => r.id !== reqId);
+    if (req && data && data.accept) {
+      if (club.members.length >= CLUB_CAP) { saveClubs();
+        return ack && ack({ error: 'Club is full (30).' }); }
+      if (clubOfPlayer(req.id)) { saveClubs();
+        return ack && ack({ error: 'They already joined another club.' }); }
+      club.members.push({ id: req.id, name: req.name, joinedAt: Date.now(),
+        weekKey: weekKeyOf(), weeklyPoints: 0, weeklyWins: 0 });
+      saveClubs();
+      pushClubChat(club, { name: null, system: true,
+        text: req.name + ' joined the club 🎉', ts: Date.now() });
+    } else saveClubs();
+    ack && ack({ ok: true, club: clubDetail(club, id), board: clubBoard(id) });
+  });
+  socket.on('clubChat', (data, ack) => {
+    const id = markOnline(socket, data && data.playerId);
+    const club = clubOfPlayer(id);
+    if (!club) return ack && ack({ error: 'Join a club first.' });
+    const text = String((data && data.text) || '').trim().slice(0, CHAT_TEXT_MAX);
+    if (!text) return ack && ack({ error: 'Type a message first.' });
+    const me = club.members.find((m) => m.id === id);
+    const msg = { name: me ? me.name : cleanName(data && data.name), text, ts: Date.now() };
+    pushClubChat(club, msg); saveClubs();
+    ack && ack({ ok: true });
+  });
+  // Invite clubmates to YOUR private table (code shared in lounge only).
+  socket.on('clubInvite', (data, ack) => {
+    const id = markOnline(socket, data && data.playerId);
+    const club = clubOfPlayer(id);
+    if (!club) return ack && ack({ error: 'Join a club first.' });
+    const { table, seat } = seatOf(socket);
+    if (!table || seat == null || table.visibility !== 'private')
+      return ack && ack({ error: 'Create a private table first, then invite.' });
+    const me = club.members.find((m) => m.id === id);
+    const msg = { name: me ? me.name : 'Clubmate', system: false, invite: true,
+      code: table.code, gameType: table.gameType,
+      text: '🎴 Private ' + table.gameType + ' table — tap Join! Code ' + table.code,
+      ts: Date.now() };
+    pushClubChat(club, msg); saveClubs();
+    ack && ack({ ok: true });
   });
 
   socket.on('fillBots', (data, ack) => {
@@ -2362,6 +2679,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => {
+    markOffline(socket); // v46 club online presence
     leaveSpectating(socket);
     const { table, seat } = seatOf(socket);
     if (!table || seat == null) return;
@@ -2423,4 +2741,4 @@ if (require.main === module) server.listen(PORT, '0.0.0.0', () => {
     console.log(`  Same Wi-Fi:     http://${ip}:${PORT}`);
   }
 });
-module.exports = { tpEval, build325Deck, seatCountFor, GAME_TYPES };
+module.exports = { tpEval, build325Deck, seatCountFor, GAME_TYPES, weekKeyOf, clubSeatConflict };
