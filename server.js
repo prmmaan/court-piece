@@ -131,6 +131,9 @@ function cleanLook(look) {
     const v = look && typeof look[k] === 'string' ? look[k] : '';
     out[k] = LOOK_IDS[k].includes(v) ? v : LOOK_IDS[k][0];
   }
+  // v53 mastery crest: device-earned mode tier, strict whitelist.
+  const crest = look && typeof look.crest === 'string' ? look.crest : '';
+  out.crest = /^(court|bhabhi|seep|teenpatti|teen325):(bronze|silver|gold|mythic)$/.test(crest) ? crest : '';
   return out;
 }
 // v22 Regions: player picks one (or browser location, region-level
@@ -534,6 +537,7 @@ function publicState(table, forSeat) {
       avatar: s.avatar || null,
       deckSkin: (s.look && s.look.deck) || 'royal-gold',
       character: (s.look && s.look.character) || '',
+      crest: (s.look && s.look.crest) || '', // v53
       region: s.region || '',
       clubTag: (!s.isBot && s.playerId && clubOfPlayer(s.playerId)) ? clubOfPlayer(s.playerId).tag : '',
       fx: { thulla: (s.look&&s.look.thulla)||'classic', seep: (s.look&&s.look.seep)||'classic',
