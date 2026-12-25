@@ -239,6 +239,11 @@ const BOT_THANKS = [
   'Yay, thank you friend! 🎉 You are a star!',
 ];
 const BOT_LEVELS = ['beginner', 'advanced'];
+// v42 modes. Solitaire is solo client-side; these are server tables.
+const GAME_TYPES = ['court','bhabhi','seep','teenpatti','teen325'];
+function cleanGameType(g){ return GAME_TYPES.includes(g) ? g : 'court'; }
+function seatCountFor(gameType){ return gameType==='teen325' ? 3 : 4; }
+function activeSeatIdx(table){ return [0,1,2,3].slice(0, seatCountFor(table.gameType)); }
 function cleanBotLevel(v, fallback) {
   return BOT_LEVELS.includes(v) ? v : (fallback || 'beginner');
 }
@@ -255,7 +260,7 @@ function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look,
   const code = makeCode();
   const table = {
     code,
-    gameType: ['court','bhabhi','seep'].includes(gameType) ? gameType : 'court',
+    gameType: cleanGameType(gameType),
     botLevel: cleanBotLevel(botLevel || (rules && rules.botLevel)), // beginner | advanced (all bots at table)
     visibility: visibility === 'public' ? 'public' : 'private',
     spectators: new Map(), // socketId -> {name, avatar, socketId} (watch-only, no hidden cards)
@@ -307,6 +312,10 @@ function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look,
     bidderSeat: null, seepFirstPlay: false, lastCaptureSeat: null,
     seepSweeps: [0,0], seepDealPoints: [0,0], seepPlays: 0,
     impact: null, impactSeq: 0, // {kind,seat,cards,points,seq,ts} thulla/seep effect
+    // v42 Teen Patti (FREE chips only, never purchasable / no money)
+    tp: null, tpChips: [1000,1000,1000,1000],
+    // v42 3-2-5
+    targets325: [0,0,0,0], score325: [0,0,0,0], pull325: [],
     botSocial: { askedMatch: 0, thanked: {}, askTimer: null },
   };
   table.seats[0] = makeSeat(hostName, false, avatar, null, look, region);
@@ -390,6 +399,18 @@ function publicState(table, forSeat) {
     seepSweeps: table.seepSweeps.slice(),
     impact: table.impact || null,
     seepDealPoints: table.seepDealPoints.slice(),
+    seatCount: seatCountFor(table.gameType),
+    tp: table.tp ? {
+      pot: table.tp.pot, stake: table.tp.stake, boot: table.tp.boot,
+      chips: table.tpChips.slice(), bets: table.tp.bets.slice(),
+      folded: table.tp.folded.slice(), seen: table.tp.seen.slice(),
+      active: table.tp.active.slice(), lastAction: table.tp.lastAction,
+      sideshow: table.tp.sideshow, winnerSeat: table.tp.winnerSeat,
+      showdown: table.tp.showdown, freeChips: true,
+    } : null,
+    targets325: table.targets325.slice(),
+    score325: table.score325.slice(),
+    pull325: table.pull325.slice(),
   };
 }
 
@@ -427,6 +448,7 @@ function fillBotsInto(table) {
   const used = new Set(table.seats.filter((x) => x && x.botChar).map((x) => x.botChar));
   let offset = [...String(table.code || '')].reduce((a, c) => a + c.charCodeAt(0), 0);
   table.seats.forEach((seat, i) => {
+    if (i >= seatCountFor(table.gameType)) return; // 3-2-5: seat 4 unused
     if (!seat) {
       let ch = null;
       for (let k = 0; k < BOT_CHARACTERS.length; k++) {
@@ -450,8 +472,11 @@ function startTable(table) {
   table.score = [0, 0]; table.bhabhiCount = [0,0,0,0];
   table.handNumber = 0; table.matchHistory = []; table.matchNumber = 1;
   table.dealerSeat = table.hostSeat;
+  table.tpChips = [1000,1000,1000,1000]; table.score325 = [0,0,0,0]; table.pull325 = [];
   if (table.gameType === 'bhabhi') startBhabhi(table);
   else if (table.gameType === 'seep') startSeep(table);
+  else if (table.gameType === 'teenpatti') startTeenPatti(table);
+  else if (table.gameType === 'teen325') start325(table);
   else startHand(table);
   scheduleBotGiftAsk(table);
 }
@@ -461,7 +486,7 @@ function clearWait(table) {
 }
 function waitEligible(table) {
   return table.status === 'lobby' && !table.waitCancelled &&
-    table.seats.some((x) => !x) &&
+    activeSeatIdx(table).some((i) => !table.seats[i]) &&
     table.seats.some((x) => x && !x.isBot);
 }
 function armWait(table, ms) {
@@ -477,7 +502,7 @@ function refreshWait(table) {
 function waitTimeout(table) {
   table.waitTimer = null; table.waitDeadline = null;
   if (table.status !== 'lobby') return;
-  if (!table.seats.some((x) => !x)) return; // filled meanwhile
+  if (!activeSeatIdx(table).some((i) => !table.seats[i])) return; // filled meanwhile
   if (!table.seats.some((x) => x && !x.isBot && x.connected)) return; // nobody waiting
   // No-shows: joined then vanished -> bot takes seat, -40 pending.
   table.seats.forEach((seat, i) => {
@@ -528,7 +553,8 @@ function publicTableList(gameType) {
       filled, humans, botLevel: table.botLevel,
       players: table.seats.map((x) => (x ? x.name : null)),
       spectatorCount: table.spectators ? table.spectators.size : 0,
-      joinable: table.status === 'lobby' && filled < 4,
+      joinable: table.status === 'lobby' && filled < seatCountFor(table.gameType),
+      seatCount: seatCountFor(table.gameType),
       spectatable: true,
       createdAt: table.createdAt,
     });
@@ -627,6 +653,7 @@ function broadcastVoiceState(table) {
 
 function legalCards(table, seat) {
   const hand = table.seats[seat].hand;
+  if (table.gameType === 'teenpatti') return []; // betting actions, not card plays
   if (table.gameType === 'seep') return hand.slice();
   if (table.gameType === 'bhabhi' && table.firstTrick && table.currentTrick.length === 0) {
     const ace = hand.filter(c=>c.suit==='S'&&c.rank===14);
@@ -669,6 +696,13 @@ function armTurnTimer(table) {
     table.turnDeadline = null;
     if (!['playing','bid'].includes(table.status) || table.turnSeat !== seat) return;
     if (table.status === 'bid') { doChooseBid(table, seat, botChooseBid(table, seat)); return; }
+    if (table.gameType === 'teenpatti') {
+      if (table.tp && table.tp.sideshow && table.tp.sideshow.to === seat) {
+        doTeenPattiAction(table, seat, 'sideshow-decline'); return;
+      }
+      table.autoPlayNotice = { seat, name: table.seats[seat].name, card: null, ts: Date.now() };
+      doTeenPattiAction(table, seat, 'pack'); return;
+    }
     const card = lowestLegalCard(table, seat);
     if (!card) return;
     table.autoPlayNotice = { seat, name: table.seats[seat].name, card, ts: Date.now() };
@@ -797,6 +831,15 @@ function doChooseTrump(table, seat, suit) {
   if (table.status !== 'trump') return 'Not choosing trump right now.';
   if (seat !== table.trumpChooserSeat) return 'Only the trump chooser can pick the colour.';
   if (!SUITS.includes(suit)) return 'Invalid suit.';
+  if (table.gameType === 'teen325') {
+    clearTimeout(table.trumpTimer); table.trumpTimer = null; table.trumpDeadline = null;
+    table.trumpSuit = suit;
+    activeSeatIdx(table).forEach((i) => { table.seats[i].revealed = table.seats[i].hand.length; });
+    table.status = 'playing'; table.trickLeader = seat; table.turnSeat = seat;
+    table.notice = 'Trump is ' + SUIT_NAMES[suit] + '. Target ' + table.targets325[seat] + ' tricks — lead!';
+    armTurnTimer(table); broadcast(table); maybeBotAct(table);
+    return null;
+  }
   clearTimeout(table.trumpTimer);
   table.trumpTimer = null;
   table.trumpDeadline = null;
@@ -850,15 +893,15 @@ function doPlayCard(table, seat, card, sel) {
   const trickDone = table.gameType==='bhabhi'
     ? (bhabhiThulla || table.currentTrick.length >= Math.min(4,
         [0,1,2,3].filter(i=>table.seats[i].hand.length>0||table.currentTrick.some(p=>p.seat===i)).length))
-    : table.currentTrick.length === 4;
+    : table.currentTrick.length === seatCountFor(table.gameType);
   if (trickDone) {
     table.turnSeat = null;
     armTurnTimer(table); // clears the deadline — trick is complete
     broadcast(table); // let everyone see the full trick
     clearTimeout(table.trickTimer);
-    table.trickTimer = setTimeout(() => table.gameType==='bhabhi'?finishBhabhiTrick(table):finishTrick(table), TRICK_DELAY_MS);
+    table.trickTimer = setTimeout(() => table.gameType==='bhabhi'?finishBhabhiTrick(table):table.gameType==='teen325'?finish325Trick(table):finishTrick(table), TRICK_DELAY_MS);
   } else {
-    table.turnSeat = table.gameType==='bhabhi' ? nextActiveSeat(table, seat) : (seat + 1) % 4;
+    table.turnSeat = table.gameType==='bhabhi' ? nextActiveSeat(table, seat) : (seat + 1) % seatCountFor(table.gameType);
     armTurnTimer(table);
     broadcast(table);
     maybeBotAct(table);
@@ -1345,6 +1388,292 @@ function botChooseBhabhiCard(table,seat,level){
   return under.length?under[under.length-1]:follow[0];
 }
 
+
+// ---------- v42 Teen Patti + 3-2-5 ----------
+// Teen Patti: FREE chips only. Chips are never bought, sold, cashed
+// out or tied to rank/money; a free top-up keeps the table playing.
+const TP_BOOT = 10, TP_MAX_STAKE = 128;
+function tpEval(hand) {
+  const ranks = hand.map(c=>c.rank).sort((a,b)=>b-a);
+  const flush = hand.every(c=>c.suit===hand[0].suit);
+  const uniq = [...new Set(ranks)];
+  let seqHigh = 0;
+  if (uniq.length===3) {
+    if (ranks[0]-ranks[2]===2) seqHigh = ranks[0];
+    else if (ranks[0]===14 && ranks[1]===3 && ranks[2]===2) seqHigh = 13.5; // A-2-3, second only to A-K-Q
+  }
+  let cat, name, tie;
+  if (uniq.length===1) { cat=6; name='Trail'; tie=[ranks[0]]; }
+  else if (seqHigh && flush) { cat=5; name='Pure Sequence'; tie=[seqHigh]; }
+  else if (seqHigh) { cat=4; name='Sequence'; tie=[seqHigh]; }
+  else if (flush) { cat=3; name='Color'; tie=ranks; }
+  else if (uniq.length===2) {
+    const pair = ranks.find(r=>ranks.filter(x=>x===r).length===2);
+    const kicker = ranks.find(r=>r!==pair);
+    cat=2; name='Pair'; tie=[pair,kicker];
+  } else { cat=1; name='High Card'; tie=ranks; }
+  const score = cat*1000000 + (tie[0]||0)*10000 + (tie[1]||0)*100 + (tie[2]||0);
+  return { cat, name, tie, score };
+}
+function tpActiveSeats(table){ return activeSeatIdx(table).filter(i=>table.tp.active[i]); }
+function tpNextActive(table, from){
+  for(let k=1;k<=4;k++){ const i=(from+k)%4; if(i<4 && table.tp.active[i]) return i; }
+  return null;
+}
+function tpPrevActive(table, from){
+  for(let k=1;k<=4;k++){ const i=(from-k+8)%4; if(table.tp.active[i]) return i; }
+  return null;
+}
+function tpCallCost(table, seat){
+  return table.tp.seen[seat] ? table.tp.stake : Math.max(1, Math.floor(table.tp.stake/2));
+}
+function startTeenPatti(table){
+  table.handNumber++; resetCommon(table);
+  const deck=shuffle(buildDeck());
+  table.seats.forEach((s,i)=>{ s.hand=[]; s.revealed=0; });
+  for(let k=0;k<3;k++) for(let i=0;i<4;i++) table.seats[i].hand.push(deck[k*4+i]);
+  table.seats.forEach(s=>{ s.revealed=3; });
+  // Free top-up: nobody is ever locked out or asked to buy chips.
+  for(let i=0;i<4;i++) if(table.tpChips[i] < TP_BOOT) table.tpChips[i]=1000;
+  table.tp={ pot:0, stake:TP_BOOT, boot:TP_BOOT, bets:[0,0,0,0],
+    folded:[false,false,false,false], seen:[false,false,false,false],
+    active:[true,true,true,true], lastAction:null, sideshow:null,
+    winnerSeat:null, showdown:null, raises:0 };
+  for(let i=0;i<4;i++){ table.tpChips[i]-=TP_BOOT; table.tp.bets[i]+=TP_BOOT; table.tp.pot+=TP_BOOT; }
+  table.dealerSeat = table.dealerSeat % 4;
+  table.turnSeat=(table.dealerSeat+1)%4; table.trickLeader=table.turnSeat;
+  table.status='playing';
+  table.notice='Teen Patti — FREE chips only, no money. Boot 10 each. Blind pays half.';
+  armTurnTimer(table); broadcast(table); maybeBotAct(table);
+}
+function finishTeenPatti(table, winnerSeat, showdown){
+  table.tp.winnerSeat=winnerSeat; table.tp.showdown=showdown||null;
+  table.tpChips[winnerSeat]+=table.tp.pot;
+  const winHand = showdown ? showdown.find(x=>x.seat===winnerSeat) : null;
+  table.notice = table.seats[winnerSeat].name + ' wins ' + table.tp.pot +
+    ' free chips' + (winHand ? ' with ' + winHand.name : '') + '!';
+  table.lastHandResult={ gameType:'teenpatti', handNumber:table.handNumber,
+    winnerSeat, winnerTeam:teamOf(winnerSeat), pot:table.tp.pot,
+    chips:table.tpChips.slice(), showdown:table.tp.showdown,
+    tricksWon:[0,0], scoreAfter:table.score.slice(), trumpSuit:null,
+    trumpChooserSeat:null, kot:false, points:0, tricks:[] };
+  table.status='handEnd'; table.turnSeat=null;
+  armTurnTimer(table); broadcast(table);
+}
+function tpAdvance(table, seat){
+  const act=tpActiveSeats(table);
+  if(act.length<=1){ finishTeenPatti(table, act[0], null); return null; }
+  table.turnSeat=tpNextActive(table, seat);
+  armTurnTimer(table); broadcast(table); maybeBotAct(table);
+  return null;
+}
+function tpPay(table, seat, amount){
+  const pay=Math.min(amount, table.tpChips[seat]);
+  table.tpChips[seat]-=pay; table.tp.bets[seat]+=pay; table.tp.pot+=pay;
+  return pay;
+}
+function doTeenPattiAction(table, seat, action){
+  if(table.gameType!=='teenpatti' || table.status!=='playing' || !table.tp)
+    return 'Teen Patti is not in play.';
+  const tp=table.tp;
+  // Sideshow answer comes from the target, out of turn order.
+  if(action==='sideshow-accept' || action==='sideshow-decline'){
+    if(!tp.sideshow || tp.sideshow.to!==seat) return 'No sideshow waiting for you.';
+    const from=tp.sideshow.from; tp.sideshow=null;
+    if(action==='sideshow-decline'){
+      table.notice=table.seats[seat].name+' declined the sideshow.';
+      tp.lastAction={seat,action};
+      return tpAdvance(table, from);
+    }
+    const a=tpEval(table.seats[from].hand), b=tpEval(table.seats[seat].hand);
+    const loser = a.score>b.score ? seat : from; // tie: challenger loses
+    tp.active[loser]=false; tp.folded[loser]=true;
+    table.notice='Sideshow! '+table.seats[loser].name+' packs ('+
+      (loser===from?a.name:b.name)+' vs '+(loser===from?b.name:a.name)+').';
+    tp.lastAction={seat,action,loser};
+    return tpAdvance(table, from);
+  }
+  if(seat!==table.turnSeat) return 'Not your turn.';
+  if(!tp.active[seat]) return 'You have packed.';
+  if(tp.sideshow) return 'Sideshow waiting for an answer.';
+  if(action==='see'){
+    if(tp.seen[seat]) return 'You have already seen your cards.';
+    tp.seen[seat]=true; tp.lastAction={seat,action};
+    table.notice=table.seats[seat].name+' sees their cards.';
+    broadcast(table); maybeBotAct(table); return null; // still your turn to bet
+  }
+  if(action==='pack'){
+    tp.active[seat]=false; tp.folded[seat]=true; tp.lastAction={seat,action};
+    table.notice=table.seats[seat].name+' packs.';
+    return tpAdvance(table, seat);
+  }
+  if(action==='chaal' || action==='raise'){
+    let cost=tpCallCost(table,seat);
+    if(action==='raise'){
+      if(tp.stake>=TP_MAX_STAKE) return 'Stake is already at the table max.';
+      tp.stake=Math.min(TP_MAX_STAKE, tp.stake*2); tp.raises++;
+      cost=tpCallCost(table,seat);
+    }
+    if(table.tpChips[seat]<=0) return 'No free chips left — pack, top-up next hand.';
+    const paid=tpPay(table,seat,cost);
+    tp.lastAction={seat,action,amount:paid,stake:tp.stake};
+    table.notice=table.seats[seat].name+(action==='raise'?' raises to ':' chaals ')+
+      tp.stake+(tp.seen[seat]?' (seen)':' (blind, half)')+'. Pot '+tp.pot+' free chips.';
+    return tpAdvance(table, seat);
+  }
+  if(action==='show'){
+    if(tpActiveSeats(table).length!==2) return 'Show is only when 2 players remain.';
+    const paid=tpPay(table,seat,tpCallCost(table,seat));
+    const act=tpActiveSeats(table);
+    const showdown=act.map(i=>{ const e=tpEval(table.seats[i].hand);
+      return {seat:i,cards:table.seats[i].hand.map(c=>({suit:c.suit,rank:c.rank})),name:e.name,score:e.score}; });
+    const winner = showdown[0].score===showdown[1].score ? act.find(i=>i!==seat)
+      : (showdown[0].score>showdown[1].score?showdown[0].seat:showdown[1].seat);
+    tp.lastAction={seat,action,amount:paid};
+    finishTeenPatti(table, winner, showdown);
+    return null;
+  }
+  if(action==='sideshow'){
+    if(!tp.seen[seat]) return 'See your cards first — blind cannot sideshow.';
+    if(tpActiveSeats(table).length<3) return 'Sideshow needs 3+ players. Use Show.';
+    const prev=tpPrevActive(table,seat);
+    if(prev==null || !tp.seen[prev]) return 'Previous player is blind — no sideshow.';
+    const paid=tpPay(table,seat,tp.stake);
+    tp.sideshow={from:seat,to:prev};
+    tp.lastAction={seat,action,amount:paid,to:prev};
+    table.notice=table.seats[seat].name+' asks '+table.seats[prev].name+' for a sideshow!';
+    // Answer timer belongs to the target.
+    table.turnSeat=prev; armTurnTimer(table);
+    // Timeout on a sideshow answer = decline, handled in armTurnTimer via pack
+    // only if still their betting turn; guard: auto-decline timer here.
+    clearTimeout(table.tpSideshowTimer);
+    table.tpSideshowTimer=setTimeout(()=>{
+      if(table.tp && table.tp.sideshow && table.tp.sideshow.to===prev)
+        doTeenPattiAction(table, prev, 'sideshow-decline');
+    }, TURN_SECONDS*1000);
+    if(table.tpSideshowTimer.unref) table.tpSideshowTimer.unref();
+    broadcast(table); maybeBotAct(table);
+    return null;
+  }
+  return 'Unknown Teen Patti action.';
+}
+function botTeenPattiAction(table, seat, level){
+  const tp=table.tp;
+  if(tp.sideshow && tp.sideshow.to===seat){
+    const e=tpEval(table.seats[seat].hand);
+    return e.cat>=2 || e.score>140000 ? 'sideshow-accept' : 'sideshow-decline';
+  }
+  const e=tpEval(table.seats[seat].hand);
+  const strength=e.cat*10 + (e.tie[0]||0)/2; // ~7..65
+  const beginner=cleanBotLevel(level,'advanced')==='beginner';
+  if(!tp.seen[seat]){
+    // Blind for a round or two, then look (beginners look sooner).
+    if(tp.pot > (beginner?70:130) || Math.random()<(beginner?0.45:0.25)) return 'see';
+    return 'chaal';
+  }
+  const act=tpActiveSeats(table).length;
+  if(act===2 && (strength>=24 || tp.stake>=64)) return 'show';
+  if(act>=3 && strength>=42 && Math.random()<0.18){
+    const prev=tpPrevActive(table,seat);
+    if(prev!=null && tp.seen[prev]) return 'sideshow';
+  }
+  if(strength>=40 && tp.stake<TP_MAX_STAKE && Math.random()<(beginner?0.25:0.55)) return 'raise';
+  if(strength>=18) return 'chaal';
+  if(tp.stake<=20 && Math.random()<0.5) return 'chaal';
+  return 'pack';
+}
+
+// 3-2-5 (Teen Do Panch): 3 players, 30-card deck
+// (8..A all suits + 7H + 7S), 10 cards each. Targets rotate with the
+// dealer: next player 5, next 3, dealer 2. Trump chooser (target 5)
+// picks trump from first 5, then remaining 5 are revealed.
+function build325Deck(){
+  const deck=[];
+  for(const s of SUITS) for(let r=8;r<=14;r++) deck.push({suit:s,rank:r});
+  deck.push({suit:'H',rank:7},{suit:'S',rank:7});
+  return deck;
+}
+function start325(table){
+  table.handNumber++; resetCommon(table);
+  table.dealerSeat=((table.dealerSeat%3)+3)%3;
+  const deck=shuffle(build325Deck());
+  activeSeatIdx(table).forEach(i=>{ table.seats[i].hand=[]; });
+  if(table.seats[3]) table.seats[3].hand=[];
+  for(let k=0;k<10;k++) for(let i=0;i<3;i++) table.seats[i].hand.push(deck[k*3+i]);
+  // Pull rule: last hand's surplus players pull cards from deficit
+  // players and give back their lowest cards (exchange, counts equal).
+  const pulls=[];
+  for(const pl of (table.pull325||[])){
+    const n=Math.min(pl.count, table.seats[pl.from].hand.length, table.seats[pl.to].hand.length);
+    for(let k=0;k<n;k++){
+      const idx=Math.floor(Math.random()*table.seats[pl.from].hand.length);
+      const pulled=table.seats[pl.from].hand.splice(idx,1)[0];
+      table.seats[pl.to].hand.sort((a,b)=>a.rank-b.rank);
+      const give=table.seats[pl.to].hand.shift();
+      table.seats[pl.to].hand.push(pulled);
+      table.seats[pl.from].hand.push(give);
+    }
+    if(n) pulls.push(table.seats[pl.to].name+' pulled '+n+' from '+table.seats[pl.from].name);
+  }
+  table.pull325=[];
+  table.targets325=[0,0,0,0];
+  table.targets325[(table.dealerSeat+1)%3]=5;
+  table.targets325[(table.dealerSeat+2)%3]=3;
+  table.targets325[table.dealerSeat]=2;
+  activeSeatIdx(table).forEach(i=>{ table.seats[i].revealed=5; });
+  table.trumpChooserSeat=(table.dealerSeat+1)%3;
+  table.turnSeat=null; table.trickLeader=null; table.status='trump';
+  table.notice=(pulls.length?pulls.join('. ')+'. ':'')+
+    '3-2-5 targets: '+activeSeatIdx(table).map(i=>table.seats[i].name+' '+table.targets325[i]).join(' · ')+
+    '. '+table.seats[table.trumpChooserSeat].name+' picks trump from first 5.';
+  armTrumpTimer(table); broadcast(table); maybeBotAct(table);
+}
+function finish325Trick(table){
+  if(table.currentTrick.length!==3) return;
+  const winner=trickWinnerSeat(table.currentTrick, table.trumpSuit);
+  table.tricksWonBySeat[winner]++;
+  table.lastTrick={ trick:table.trickNumber+1,
+    plays:table.currentTrick.map(p=>({seat:p.seat,card:p.card})), winnerSeat:winner };
+  table.currentHandTricks.push(table.lastTrick);
+  table.currentTrick=[]; table.trickNumber++;
+  if(table.trickNumber>=10){
+    const diff=activeSeatIdx(table).map(i=>table.tricksWonBySeat[i]-table.targets325[i]);
+    activeSeatIdx(table).forEach((i,k)=>{ table.score325[i]+=diff[k]; });
+    // Pull setup for next hand: surplus pulls from deficit.
+    table.pull325=[];
+    const surplus=activeSeatIdx(table).filter(i=>table.tricksWonBySeat[i]>table.targets325[i]);
+    const deficit=activeSeatIdx(table).filter(i=>table.tricksWonBySeat[i]<table.targets325[i]);
+    for(const to of surplus){
+      let need=table.tricksWonBySeat[to]-table.targets325[to];
+      for(const from of deficit){
+        if(!need) break;
+        const give=Math.min(need, table.targets325[from]-table.tricksWonBySeat[from]);
+        if(give>0){ table.pull325.push({to,from,count:give}); need-=give; }
+      }
+    }
+    const best=Math.max(...diff);
+    const winners=activeSeatIdx(table).filter((i,k)=>diff[k]===best);
+    table.lastHandResult={ gameType:'teen325', handNumber:table.handNumber,
+      winnerSeat:winners[0], winnerTeam:teamOf(winners[0]),
+      tricksBySeat:table.tricksWonBySeat.slice(), targets:table.targets325.slice(),
+      score325:table.score325.slice(), pullNext:table.pull325.slice(),
+      tricksWon:[0,0], scoreAfter:table.score.slice(), trumpSuit:table.trumpSuit,
+      trumpChooserSeat:table.trumpChooserSeat, kot:false, points:0,
+      tricks:table.currentHandTricks };
+    table.notice=activeSeatIdx(table).map(i=>table.seats[i].name+' '+
+      table.tricksWonBySeat[i]+'/'+table.targets325[i]).join(' · ')+
+      (table.pull325.length?' — surplus pulls cards next hand.':'');
+    table.status='handEnd'; table.turnSeat=null;
+    armTurnTimer(table); broadcast(table); return;
+  }
+  table.trickLeader=winner; table.turnSeat=winner;
+  armTurnTimer(table); broadcast(table); maybeBotAct(table);
+}
+function botChoose325Card(table, seat, level){
+  // Reuse Court bot brain: follow suit, win cheap, keep trump.
+  return botChooseCard(table, seat, level);
+}
+
 // ---------- Bots (solo test only) ----------
 
 function botChooseTrump(hand, level) {
@@ -1415,6 +1744,8 @@ function maybeBotAct(table) {
   let actor = null;
   if (table.status === 'trump') actor = table.trumpChooserSeat;
   else if (table.status === 'bid' || table.status === 'playing') actor = table.turnSeat;
+  if (table.gameType==='teenpatti' && table.tp && table.tp.sideshow)
+    actor = table.tp.sideshow.to;
   if (actor == null) return;
   const s = table.seats[actor];
   if (!s || !s.isBot) return;
@@ -1429,9 +1760,17 @@ function maybeBotAct(table) {
       doChooseTrump(table, actor, botChooseTrump(table.seats[actor].hand.slice(0, table.seats[actor].revealed || 0), level));
     } else if (table.status === 'bid' && table.turnSeat === actor) {
       doChooseBid(table, actor, botChooseBid(table, actor, level));
+    } else if (table.gameType==='teenpatti' && table.status==='playing' &&
+        (table.turnSeat===actor || (table.tp && table.tp.sideshow && table.tp.sideshow.to===actor))) {
+      let act=botTeenPattiAction(table, actor, level);
+      let err=doTeenPattiAction(table, actor, act);
+      if (err) err=doTeenPattiAction(table, actor, 'pack');
+      // 'see' keeps the turn: act again shortly.
+      if (!err && act==='see') maybeBotAct(table);
     } else if (table.status === 'playing' && table.turnSeat === actor) {
       let err;
       if (table.gameType === 'seep') { const m=botChooseSeepCard(table,actor,level); err=doPlayCard(table, actor, m.card, m.sel); }
+      else if (table.gameType === 'teen325') err=doPlayCard(table, actor, botChoose325Card(table, actor, level));
       else if (table.gameType === 'bhabhi') err=doPlayCard(table, actor, botChooseBhabhiCard(table, actor, level));
       else err=doPlayCard(table, actor, botChooseCard(table, actor, level));
       if (err) {
@@ -1557,7 +1896,7 @@ io.on('connection', (socket) => {
     if (existing === -1 && table.status !== 'lobby') {
       return ack && ack({ error: 'This game already started. Seated players can rejoin with the same name.' });
     }
-    if (existing === -1 && table.seats.every((s) => s) && socket.data.code !== code) {
+    if (existing === -1 && activeSeatIdx(table).every((i) => table.seats[i]) && socket.data.code !== code) {
       return ack && ack({ error: 'This table is full.' });
     }
 
@@ -1590,8 +1929,8 @@ io.on('connection', (socket) => {
       return;
     }
 
-    const empty = table.seats.findIndex((s) => !s);
-    if (empty === -1) return ack && ack({ error: 'This table is full.' });
+    const empty = activeSeatIdx(table).find((i) => !table.seats[i]);
+    if (empty === undefined || empty === -1) return ack && ack({ error: 'This table is full.' });
     table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar), null, data && data.look, data && data.region);
     table.seats[empty].socketId = socket.id;
     table.seats[empty].connected = true;
@@ -1610,10 +1949,10 @@ io.on('connection', (socket) => {
   socket.on('findMatch', (data, ack) => {
     const name = cleanName(data && data.name);
     if (!name) return ack && ack({ error: 'Enter your name.' });
-    const gameType = ['court','bhabhi','seep'].includes(data && data.gameType) ? data.gameType : 'court';
+    const gameType = cleanGameType(data && data.gameType);
     const candidates = [...tables.values()]
       .filter((t) => t.visibility === 'public' && t.gameType === gameType &&
-        t.status === 'lobby' && t.seats.some((x) => !x) &&
+        t.status === 'lobby' && activeSeatIdx(t).some((i) => !t.seats[i]) &&
         // not a table we already sit at / a name already seated there
         !(socket.data.code === t.code) &&
         !t.seats.some((x) => x && !x.isBot && x.name.toLowerCase() === name.toLowerCase()))
@@ -1622,7 +1961,7 @@ io.on('connection', (socket) => {
     leaveCurrentSeat(socket);
     if (candidates.length) {
       const table = candidates[0];
-      const empty = table.seats.findIndex((x) => !x);
+      const empty = activeSeatIdx(table).find((i) => !table.seats[i]);
       table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar), null, data && data.look, data && data.region);
       table.seats[empty].socketId = socket.id;
       table.seats[empty].connected = true;
@@ -1679,7 +2018,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('listPublicTables', (data, ack) => {
-    const gameType = ['court','bhabhi','seep'].includes(data && data.gameType) ? data.gameType : null;
+    const gameType = GAME_TYPES.includes(data && data.gameType) ? data.gameType : null;
     ack && ack({ ok: true, tables: publicTableList(gameType) });
   });
 
@@ -1742,7 +2081,7 @@ io.on('connection', (socket) => {
     if (!table) return ack && ack({ error: 'Not at a table.' });
     if (seat !== table.hostSeat) return ack && ack({ error: 'Only the host can start the game.' });
     if (table.status !== 'lobby') return ack && ack({ error: 'Game already started.' });
-    if (table.seats.some((s) => !s)) return ack && ack({ error: 'Need 4 players (or fill empty seats with bots for a solo test).' });
+    if (activeSeatIdx(table).some((i) => !table.seats[i])) return ack && ack({ error: 'Need ' + seatCountFor(table.gameType) + ' players (or fill empty seats with bots for a solo test).' });
     ack && ack({ ok: true });
     startTable(table);
   });
@@ -1765,6 +2104,13 @@ io.on('connection', (socket) => {
     const { table, seat } = seatOf(socket);
     if (!table) return ack && ack({ error: 'Not at a table.' });
     const err = doChooseBid(table, seat, data && data.value);
+    ack && ack(err ? { error: err } : { ok: true });
+  });
+
+  socket.on('teenPattiAction', (data, ack) => {
+    const { table, seat } = seatOf(socket);
+    if (!table) return ack && ack({ error: 'Not at a table.' });
+    const err = doTeenPattiAction(table, seat, data && data.action);
     ack && ack(err ? { error: err } : { ok: true });
   });
 
@@ -1914,6 +2260,12 @@ io.on('connection', (socket) => {
       } else if (table.gameType === 'seep') {
         table.dealerSeat = (table.dealerSeat+1)%4;
         startSeep(table);
+      } else if (table.gameType === 'teenpatti') {
+        table.dealerSeat = (table.dealerSeat+1)%4;
+        startTeenPatti(table);
+      } else if (table.gameType === 'teen325') {
+        table.dealerSeat = (table.dealerSeat+1)%3;
+        start325(table);
       } else {
         table.dealerSeat = nextDealerSeat(table);
         startHand(table);
@@ -1927,8 +2279,11 @@ io.on('connection', (socket) => {
       table.bhabhiCount = [0,0,0,0];
       table.dealerSeat = table.hostSeat;
       ack && ack({ ok: true });
+      table.tpChips=[1000,1000,1000,1000]; table.score325=[0,0,0,0]; table.pull325=[];
       if (table.gameType === 'bhabhi') startBhabhi(table);
       else if (table.gameType === 'seep') startSeep(table);
+      else if (table.gameType === 'teenpatti') startTeenPatti(table);
+      else if (table.gameType === 'teen325') start325(table);
       else startHand(table);
       scheduleBotGiftAsk(table);
     } else {
@@ -2005,7 +2360,7 @@ io.on('connection', (socket) => {
 });
 
 // Clean up abandoned tables (no connected humans for 2+ hours).
-setInterval(() => {
+const cleanupTimer = setInterval(() => {
   const now = Date.now();
   for (const [code, table] of tables) {
     const anyHumanConnected = table.seats.some((s) => s && !s.isBot && s.connected) || (table.spectators && table.spectators.size > 0);
@@ -2020,6 +2375,7 @@ setInterval(() => {
     }
   }
 }, 10 * 60 * 1000);
+if (cleanupTimer.unref) cleanupTimer.unref();
 
 function lanAddresses() {
   const out = [];
@@ -2032,10 +2388,11 @@ function lanAddresses() {
   return out;
 }
 
-server.listen(PORT, '0.0.0.0', () => {
+if (require.main === module) server.listen(PORT, '0.0.0.0', () => {
   console.log(`Court Piece server listening on port ${PORT}`);
   console.log(`  This computer:  http://localhost:${PORT}`);
   for (const ip of lanAddresses()) {
     console.log(`  Same Wi-Fi:     http://${ip}:${PORT}`);
   }
 });
+module.exports = { tpEval, build325Deck, seatCountFor, GAME_TYPES };

@@ -3488,9 +3488,54 @@
   #noticeLine{left:56px !important;top:42px;max-width:42% !important}
   @media (max-height:365px){#mlStage .rail-btn.practice .ic{width:40px;height:40px;flex-basis:40px}
     #lastTrickBtn{top:88px;min-height:30px;font-size:11px}}
+
+  /* ===== v42 Teen Patti / 3-2-5 / Solitaire ===== */
+  #modeActions{margin:4px auto 0;max-width:min(860px,96%);text-align:center}
+  .tp-pot{display:inline-block;padding:3px 14px;border-radius:999px;font-weight:1000;color:#231a00;
+    background:linear-gradient(180deg,#ffe98a,#f5c542);border:1.5px solid #fff3c4;font-size:15px}
+  .tp-free{display:block;font-size:11px;font-weight:800;color:#ffe98a;margin-top:2px;letter-spacing:.4px}
+  .tp-btns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:5px}
+  .tp-btn{min-height:42px;padding:6px 13px;border-radius:12px;border:1.5px solid #d4af37;cursor:pointer;
+    background:linear-gradient(180deg,#3a2410,#241505);color:#ffe9a8;font-weight:1000;font-size:15px}
+  .tp-btn small{display:block;font-size:10px;font-weight:700;opacity:.85}
+  .tp-btn.gold{background:linear-gradient(180deg,#ffe98a,#f5c542);color:#231a00}
+  .tp-btn:disabled{opacity:.38;cursor:default}
+  .tp-showdown{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+  .tp-showdown .sd{text-align:center}.tp-showdown .sd-cards{display:flex;gap:3px;justify-content:center}
+  /* Solitaire: landscape board inside the rotated stage flow */
+  #screen-solitaire{position:relative;height:100dvh;overflow:hidden}
+    background:radial-gradient(ellipse at 50% 32%,#0d6b4f 0%,#064e3b 45%,#022c22 100%)}
+  .sol-wrap{position:absolute;inset:0;display:flex;flex-direction:column;padding:8px 12px;box-sizing:border-box}
+  .sol-head{display:flex;align-items:center;gap:8px;min-height:40px}
+  .sol-head h2{margin:0;font-size:20px;color:#ffe98a;letter-spacing:.5px}
+  .sol-head .sol-stat{color:#e7fff3;font-weight:900;font-size:14px}
+  .sol-head .spacer{flex:1}
+  .sol-btn{min-height:38px;padding:5px 14px;border-radius:11px;border:1.5px solid #d4af37;cursor:pointer;
+    background:linear-gradient(180deg,#3a2410,#241505);color:#ffe9a8;font-weight:1000;font-size:14px}
+  .sol-btn.gold{background:linear-gradient(180deg,#ffe98a,#f5c542);color:#231a00}
+  .sol-top{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:4px}
+  .sol-cols{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:8px;flex:1;min-height:0}
+  .sol-slot{position:relative;border:2px dashed rgba(255,233,168,.45);border-radius:10px;
+    min-height:64px;display:flex;align-items:center;justify-content:center;color:rgba(255,233,168,.6);
+    font-size:24px;font-weight:900;background:rgba(0,0,0,.14)}
+  .sol-col{position:relative}
+  .sol-card{position:absolute;left:50%;transform:translateX(-50%);cursor:pointer;touch-action:none}
+  .sol-card .pcard{width:62px;height:88px}
+  .sol-card.sel .pcard{outline:3px solid #f5c542;box-shadow:0 0 14px 3px rgba(245,197,66,.65)}
+  .sol-top .sol-card{position:relative;left:auto;transform:none}
+  .sol-top .sol-card .pcard{width:56px;height:78px}
+  .sol-msg{min-height:20px;text-align:center;color:#ffe98a;font-weight:900;font-size:15px}
+  body.in-game #screen-solitaire{height:100%}
+  @media (max-height:430px){
+    .tp-btn{min-height:36px;font-size:14px;padding:4px 10px}
+    .sol-card .pcard{width:50px;height:70px}
+    .sol-top .sol-card .pcard{width:46px;height:64px}
+    .sol-slot{min-height:52px}
+    .sol-head h2{font-size:17px}
+  }
 </style>
 </head>
-<body class="on-home" data-version="v41">
+<body class="on-home" data-version="v42">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -3828,6 +3873,7 @@
     <div id="commentaryLine" aria-live="polite"></div>
 
     <div id="seepActions" class="hidden"></div>
+    <div id="modeActions" class="hidden"></div>
     <div id="bidPick" class="hidden"></div>
 
     <div id="myHandWrap">
@@ -3939,6 +3985,26 @@
   <div id="settingsPreview"></div>
   <div id="settingsBody"></div>
 </div>
+
+
+  <!-- v42 SOLITAIRE (Klondike, solo, landscape) -->
+  <section id="screen-solitaire" class="hidden" aria-label="Solitaire">
+    <div class="sol-wrap">
+      <div class="sol-head">
+        <button type="button" class="sol-btn" id="solBackBtn">‹ Lobby</button>
+        <h2>♠ Solitaire</h2>
+        <span class="sol-stat" id="solMoves">Moves 0</span>
+        <span class="sol-stat" id="solFound">Foundations 0/52</span>
+        <span class="spacer"></span>
+        <button type="button" class="sol-btn" id="solUndoBtn">Undo</button>
+        <button type="button" class="sol-btn" id="solHintBtn">Hint</button>
+        <button type="button" class="sol-btn gold" id="solNewBtn">New game</button>
+      </div>
+      <div class="sol-msg" id="solMsg">Tap stock to draw · tap a card, tap where it goes · double-tap sends to foundation</div>
+      <div class="sol-top" id="solTop"></div>
+      <div class="sol-cols" id="solCols"></div>
+    </div>
+  </section>
 
 <!-- Hand / match result overlay -->
 <div id="resultOverlay" class="overlay hidden">
@@ -4897,13 +4963,16 @@ let state = null;
 let selectedGame = 'court';
 let seepSelFloor = new Set();
 let seepSelHouse = null;
-const GAME_NAMES = { court:'♠ Court Piece — Rang', bhabhi:'♠ Bhabhi — Thulla', seep:'🏠 Seep — Sweep' };
+const GAME_NAMES = { court:'♠ Court Piece — Rang', bhabhi:'♠ Bhabhi — Thulla', seep:'🏠 Seep — Sweep', teenpatti:'◆ Teen Patti — Free Chips', teen325:'♠ 3-2-5 — Teen Do Panch', solitaire:'♠ Solitaire — Solo' };
 const GAME_HINTS = {
   court:'Court Piece: partners, Rang trump, first to the match target.',
   bhabhi:'Bhabhi: Ace of Spades starts. Follow suit. Cannot follow = thulla, highest card picks up. Last player with cards is Bhabhi.',
-  seep:'Seep: partners. Bid 9–13, build houses on the floor, pick up cards that add up. Spades score. Clear floor = Seep +50.'
+  seep:'Seep: partners. Bid 9–13, build houses on the floor, pick up cards that add up. Spades score. Clear floor = Seep +50.',
+  teenpatti:'Teen Patti: 3 cards each, FREE chips only — no money, no buying chips. Blind pays half, seen pays full. Trail > Pure Sequence > Sequence > Color > Pair > High Card.',
+  teen325:'3-2-5: 3 players, 30-card deck, 10 cards each. Targets 5, 3 and 2 tricks. Trump from first 5 cards. Extra tricks pull cards next hand.',
+  solitaire:'Solitaire: solo Klondike. Build foundations Ace to King by suit. Tableau builds down in alternating colours. Only Kings on empty columns.'
 };
-const GAME_SHORT = { court:'Court Piece', bhabhi:'Bhabhi', seep:'Seep' };
+const GAME_SHORT = { court:'Court Piece', bhabhi:'Bhabhi', seep:'Seep', teenpatti:'Teen Patti', teen325:'3-2-5', solitaire:'Solitaire' };
 function syncPlayerChip() {
   const nameEl = $('nameInput');
   const nm = (nameEl && nameEl.value.trim()) || localStorage.getItem('cp_name') || 'Player';
@@ -4919,7 +4988,7 @@ function syncPlayerChip() {
     else avaEl.innerHTML = '<svg class="ic"><use href="#ic-person"/></svg>';
   }
 }
-const GAME_SUB = { court:'Rang · partners', bhabhi:'Thulla · last one loses', seep:'Houses · partners' };
+const GAME_SUB = { court:'Rang · partners', bhabhi:'Thulla · last one loses', seep:'Houses · partners', teenpatti:'Free chips · no money', teen325:'3 players · targets 5·3·2', solitaire:'Solo · Klondike' };
 const GAME_ICON = { court:'♠', bhabhi:'♠', seep:'🏠' };
 function selectGame(g) {
   selectedGame = g;
@@ -4938,9 +5007,21 @@ function selectGame(g) {
   if (typeof updateModeSwitcher === 'function') updateModeSwitcher(g);
   if (typeof heroTrickForMode === 'function') heroTrickForMode(g);
   if (typeof applyLookForMode === 'function') applyLookForMode(g);
+  // v42: Solitaire is solo — Play opens it, private/quick are table games.
+  const solo = g === 'solitaire';
+  const pb = $('practiceBtn');
+  if (pb) {
+    const nm = pb.querySelector('.ha-name'), sub = pb.querySelector('.ha-sub');
+    if (nm) nm.textContent = solo ? 'Play Solitaire' : 'Play Now vs AI';
+    if (sub) sub.textContent = solo ? 'Solo · starts now'
+      : (g === 'teen325' ? 'You + 2 bots · starts now' : 'You + 3 bots · starts now');
+  }
+  const fb = $('findMatchBtn'), fr = $('friendsBtn');
+  if (fb) fb.style.opacity = solo ? '.45' : '';
+  if (fr) fr.style.opacity = solo ? '.45' : '';
 }
-const MODE_ORDER = ['court', 'bhabhi', 'seep'];
-const MODE_ICON = { court: 'ic-spade', bhabhi: 'ic-diamond', seep: 'ic-house' };
+const MODE_ORDER = ['court', 'bhabhi', 'seep', 'teenpatti', 'teen325', 'solitaire'];
+const MODE_ICON = { court: 'ic-spade', bhabhi: 'ic-diamond', seep: 'ic-house', teenpatti: 'ic-diamond', teen325: 'ic-spade', solitaire: 'ic-cards' };
 function updateModeSwitcher(g) {
   const name = $('modeSwitchName'), ic = $('modeSwitchIcon');
   if (name) name.textContent = GAME_SHORT[g] || g;
@@ -5111,7 +5192,7 @@ function renderRank() {
 const rankSeenPlaying = new Set();
 function rankMatchKey(st) {
   return [st.code, st.createdAt || 0, st.matchNumber || 1, st.gameType,
-          st.gameType === 'bhabhi' ? st.handNumber : ''].join('|');
+          ['bhabhi','teenpatti','teen325'].includes(st.gameType) ? st.handNumber : ''].join('|');
 }
 function noteRankPlaying(st) {
   if (!st || st.you == null || st.youSpectator) return;
@@ -5130,6 +5211,9 @@ function applyRankResult(st) {
   if (st.gameType === 'bhabhi') {
     if (st.status !== 'handEnd') return null;
     won = r.bhabhiSeat !== st.you; // not-last wins, Bhabhi loses
+  } else if (st.gameType === 'teenpatti' || st.gameType === 'teen325') {
+    if (st.status !== 'handEnd') return null;
+    won = r.winnerSeat === st.you;
   } else {
     if (st.status !== 'matchEnd') return null; // Court match / Seep baazi only
     won = r.winnerTeam === (st.you % 2);
@@ -7356,6 +7440,49 @@ const GAME_RULES = {
          'जो टीम 100 अंक आगे, वह बाज़ी जीतती है।'],
   },
 };
+GAME_RULES.teenpatti = {
+  en: ['4 players, 3 cards each. FREE chips only — chips are never bought, sold or cashed out. No real money.',
+       'Boot 10 free chips each. Blind players pay half the stake, seen players pay full. Tap See to look at your cards.',
+       'Chaal = call the stake. Raise doubles the stake (max 128). Pack = fold.',
+       'Hand rank: Trail (3 of a kind) > Pure Sequence > Sequence > Color (flush) > Pair > High Card. A-K-Q is the top sequence, A-2-3 second.',
+       'Sideshow: a seen player asks the previous seen player to compare — loser packs. Show: when 2 remain, pay and compare, winner takes the pot.'],
+  pa: ['4 ਖਿਡਾਰੀ, ਹਰੇਕ ਨੂੰ 3 ਪੱਤੇ। ਸਿਰਫ਼ ਮੁਫ਼ਤ ਚਿਪਸ — ਕੋਈ ਅਸਲੀ ਪੈਸਾ ਨਹੀਂ, ਚਿਪਸ ਖਰੀਦੇ/ਵੇਚੇ ਨਹੀਂ ਜਾਂਦੇ।',
+       'ਬੂਟ 10 ਮੁਫ਼ਤ ਚਿਪਸ। ਬਲਾਈਂਡ ਅੱਧਾ, ਦੇਖਿਆ ਹੋਇਆ ਪੂਰਾ ਦਿੰਦਾ ਹੈ।',
+       'ਚਾਲ = ਸਟੇਕ ਦੇਣਾ, ਰੇਜ਼ = ਦੁੱਗਣਾ (ਵੱਧ ਤੋਂ ਵੱਧ 128), ਪੈਕ = ਛੱਡਣਾ।',
+       'ਰੈਂਕ: ਟ੍ਰੇਲ > ਪਿਓਰ ਸੀਕਵੈਂਸ > ਸੀਕਵੈਂਸ > ਕਲਰ > ਪੇਅਰ > ਹਾਈ ਕਾਰਡ।'],
+  hi: ['4 खिलाड़ी, हर एक को 3 पत्ते। सिर्फ़ मुफ़्त चिप्स — कोई असली पैसा नहीं।',
+       'बूट 10 मुफ़्त चिप्स। ब्लाइंड आधा, देखा हुआ पूरा देता है।',
+       'चाल = स्टेक देना, रेज़ = दुगना (अधिकतम 128), पैक = छोड़ना।',
+       'रैंक: ट्रेल > प्योर सीक्वेंस > सीक्वेंस > कलर > पेयर > हाई कार्ड।'],
+};
+GAME_RULES.teen325 = {
+  en: ['3 players, 30-card deck (8 to Ace, plus 7♥ and 7♠), 10 cards each.',
+       'Targets rotate with the dealer: next player needs 5 tricks, next 3, dealer 2.',
+       'The 5-target player picks trump from their first 5 cards, then the rest are dealt.',
+       'Follow suit if you can. Highest led card wins unless trump is played.',
+       'Win more than your target and next hand you pull that many cards from a player who fell short, giving back your lowest cards.'],
+  pa: ['3 ਖਿਡਾਰੀ, 30 ਪੱਤਿਆਂ ਦੀ ਗੱਡੀ, ਹਰੇਕ ਨੂੰ 10 ਪੱਤੇ।',
+       'ਟੀਚੇ: ਅਗਲਾ ਖਿਡਾਰੀ 5, ਫਿਰ 3, ਡੀਲਰ 2 ਸਰ।',
+       '5 ਵਾਲਾ ਖਿਡਾਰੀ ਪਹਿਲੇ 5 ਪੱਤਿਆਂ ਵਿੱਚੋਂ ਰੰਗ ਚੁਣਦਾ ਹੈ।',
+       'ਟੀਚੇ ਤੋਂ ਵੱਧ ਸਰ ਜਿੱਤੋ ਤਾਂ ਅਗਲੇ ਹੱਥ ਵਿੱਚ ਘੱਟ ਰਹੇ ਖਿਡਾਰੀ ਤੋਂ ਪੱਤੇ ਖਿੱਚੋ।'],
+  hi: ['3 खिलाड़ी, 30 पत्तों की गड्डी, हर एक को 10 पत्ते।',
+       'लक्ष्य: अगला खिलाड़ी 5, फिर 3, डीलर 2 सर।',
+       '5 वाला खिलाड़ी पहले 5 पत्तों में से रंग चुनता है।',
+       'लक्ष्य से ज़्यादा सर जीतो तो अगले हाथ में कम रहे खिलाड़ी से पत्ते खींचो।'],
+};
+GAME_RULES.solitaire = {
+  en: ['Solo Klondike. 7 tableau columns, stock and waste, 4 foundations.',
+       'Foundations build Ace to King in the same suit.',
+       'Tableau builds down in alternating colours. Only a King (or King run) goes on an empty column.',
+       'Tap the stock to draw. Tap a card then tap its destination, drag it, or double-tap to send it to a foundation.',
+       'Win by moving all 52 cards to the foundations.'],
+  pa: ['ਇਕੱਲੇ ਖੇਡੋ। 7 ਕਾਲਮ, ਸਟਾਕ ਅਤੇ 4 ਫਾਊਂਡੇਸ਼ਨ।',
+       'ਫਾਊਂਡੇਸ਼ਨ ਇੱਕੇ ਤੋਂ ਬਾਦਸ਼ਾਹ ਤੱਕ, ਇੱਕੋ ਸੂਟ।',
+       'ਕਾਲਮ ਵਿੱਚ ਉਲਟੇ ਰੰਗਾਂ ਨਾਲ ਘਟਦੇ ਕ੍ਰਮ ਵਿੱਚ ਲਾਓ। ਖਾਲੀ ਥਾਂ ਤੇ ਸਿਰਫ਼ ਬਾਦਸ਼ਾਹ।'],
+  hi: ['अकेले खेलो। 7 कॉलम, स्टॉक और 4 फाउंडेशन।',
+       'फाउंडेशन इक्के से बादशाह तक, एक ही सूट।',
+       'कॉलम में उल्टे रंगों के साथ घटते क्रम में लगाओ। खाली जगह पर सिर्फ़ बादशाह।'],
+};
 function closeAllPanels(exceptId) {
   PANEL_IDS.forEach((id) => {
     if (id === exceptId) return;
@@ -7461,10 +7588,10 @@ function closeHomeSheet() { const sh = $('homeSheet'); if (sh) sh.classList.add(
 function show(screen) {
   if (show._cur && show._cur !== screen) closeAllPanels();
   show._cur = screen;
-  for (const id of ['screen-home', 'screen-lobby', 'screen-game']) {
+  for (const id of ['screen-home', 'screen-lobby', 'screen-game', 'screen-solitaire']) {
     $(id).classList.toggle('hidden', id !== screen);
   }
-  document.body.classList.toggle('in-game', screen === 'screen-game');
+  document.body.classList.toggle('in-game', screen === 'screen-game' || screen === 'screen-solitaire');
   document.body.classList.toggle('on-home', screen === 'screen-home');
   document.body.classList.toggle('on-lobby', screen === 'screen-lobby');
   refreshAnimState();
@@ -7625,7 +7752,7 @@ socket.on('state', (s) => {
     lastAutoPlayTs = s.autoPlayNotice.ts;
     const a = s.autoPlayNotice;
     autoPlayFlash = {
-      key: 'autoPlayed', params: { name: displayName(a.name), card: cardText(a.card) },
+      key: 'autoPlayed', params: { name: displayName(a.name), card: a.card ? cardText(a.card) : 'pack' },
       until: Date.now() + 4000,
     };
   }
@@ -7659,6 +7786,7 @@ function requireNameConnected() {
   return name;
 }
 function createFriendsTable() {
+  if (selectedGame === 'solitaire') { openSolitaire(); return; }
   const name = requireNameConnected(); if (!name) return;
   closeLobbyPanels(); closeHomeSheet();
   socket.emit('createTable', {
@@ -7671,6 +7799,7 @@ function createFriendsTable() {
   // server broadcast moves us to the waiting lobby (invite code + seats)
 }
 function startPractice() {
+  if (selectedGame === 'solitaire') { openSolitaire(); return; }
   const name = requireNameConnected(); if (!name) return;
   closeLobbyPanels(); closeHomeSheet();
   socket.emit('createTable', {
@@ -7684,7 +7813,7 @@ function startPractice() {
     });
   });
 }
-$('friendsBtn').addEventListener('click', () => openPlayPanel('private'));
+$('friendsBtn').addEventListener('click', () => { if (selectedGame === 'solitaire') { setError('Solitaire is solo — tap Play Solitaire.'); return; } openPlayPanel('private'); });
 $('practiceBtn').addEventListener('click', startPractice);
 $('shopBtn').addEventListener('click', openShop);
 document.querySelectorAll('[data-close-panel]').forEach((b) =>
@@ -7717,6 +7846,7 @@ function rulesFromHome() {
   };
 }
 $('findMatchBtn').addEventListener('click', () => {
+  if (selectedGame === 'solitaire') { setError('Solitaire is solo — tap Play Solitaire.'); return; }
   const name = currentName();
   if (!name) { setError(t('enterNameFirst')); openHomeSheet('nameBox'); setTimeout(()=>$('nameInput').focus(), 350); return; }
   if (!socket.connected) return setError(t('notConnected'));
@@ -7750,9 +7880,9 @@ function refreshPublicTables() {
     $('publicList').innerHTML = list.map((tb) => {
       const names = (tb.players || []).filter(Boolean).join(', ') || '—';
       const action = tb.joinable
-        ? `<button class="btn-gold" data-pub-join="${esc(tb.code)}" data-pub-game="${esc(tb.gameType || selectedGame)}">▶ Join ${tb.filled}/4</button>`
+        ? `<button class="btn-gold" data-pub-join="${esc(tb.code)}" data-pub-game="${esc(tb.gameType || selectedGame)}">▶ Join ${tb.filled}/${tb.seatCount || 4}</button>`
         : `<button class="btn-gold" data-pub-watch="${esc(tb.code)}" data-pub-game="${esc(tb.gameType || selectedGame)}">👁 Watch</button>`;
-      return `<div class="public-row"><div><div class="pr-main">${esc(GAME_NAMES[tb.gameType] || tb.gameType)} · ${tb.joinable ? 'Waiting ' + tb.filled + '/4' : '▶ Live'}</div>` +
+      return `<div class="public-row"><div><div class="pr-main">${esc(GAME_NAMES[tb.gameType] || tb.gameType)} · ${tb.joinable ? 'Waiting ' + tb.filled + '/' + (tb.seatCount || 4) : '▶ Live'}</div>` +
         `<div class="pr-sub">${esc(names)}${tb.spectatorCount ? ' · 👁 ' + tb.spectatorCount : ''}</div></div>${action}</div>`;
     }).join('');
     $('publicList').querySelectorAll('[data-pub-join]').forEach((b) => b.addEventListener('click', () => {
@@ -7829,8 +7959,8 @@ $('leaveLobbyBtn').addEventListener('click', leaveTable);
 let waitTotalMs = 60000;
 function renderWaitBox() {
   const box = $('waitBox'); if (!box || !state) return;
-  const filled = state.seats.filter(Boolean).length;
-  const show = state.status === 'lobby' && filled < 4 && !state.youSpectator;
+  const filled = state.seats.slice(0, state.seatCount || 4).filter(Boolean).length;
+  const show = state.status === 'lobby' && filled < (state.seatCount || 4) && !state.youSpectator;
   box.classList.toggle('hidden', !show);
   const hostBtns = $('lobbyHostBtns'), hint = $('lobbyHint');
   if (hostBtns) hostBtns.style.display = show ? 'none'
@@ -7958,6 +8088,7 @@ function legalForMe() {
   if (!state || state.status !== 'playing' || state.turnSeat !== state.you) return [];
   const hand = state.yourHand || [];
   if (state.gameType === 'seep') return hand;
+  if (state.gameType === 'teenpatti') return []; // betting buttons, cards stay in hand
   if (state.gameType === 'bhabhi' && state.trickNumber === 0 && !state.currentTrick.length) {
     const ace = hand.filter(c=>c.suit==='S'&&c.rank===14);
     if (ace.length) return ace;
@@ -7991,25 +8122,29 @@ function renderLobby() {
     (state.spectatorCount ? ' · ' + state.spectatorCount + ' watching' : '') +
     (state.youSpectator ? ' · You are watching' : '');
   renderRank();
-  const filled = state.seats.filter(Boolean).length;
-  $('startBtn').disabled = filled < 4;
+  const seatCount = state.seatCount || 4;
+  const filled = state.seats.slice(0, seatCount).filter(Boolean).length;
+  $('startBtn').disabled = filled < seatCount;
   renderWaitBox();
   $('lobbyHint').textContent = state.youSpectator
     ? 'Watching — game starts when host starts.'
     : isHost
-    ? (filled < 4 ? (state.visibility === 'public'
-        ? 'Waiting for real players… ' + filled + '/4 (share code too)'
-        : t('waitingMore', { n: 4 - filled })) : t('allFilled'))
+    ? (filled < seatCount ? (state.visibility === 'public'
+        ? 'Waiting for real players… ' + filled + '/' + seatCount + ' (share code too)'
+        : t('waitingMore', { n: seatCount - filled })) : t('allFilled'))
     : t('waitingHostStart');
   // Visual 4-seat table: you bottom, partner opposite (top), rivals
   // left/right. Empty seats are invite slots — tap copies the link.
   const youSeat = state.you == null ? 0 : state.you;
   const posNames = ['pos-bottom', 'pos-left', 'pos-top', 'pos-right'];
-  const wf = $('waitFilled'); if (wf) wf.textContent = filled + ' / 4';
+  const wf = $('waitFilled'); if (wf) wf.textContent = filled + ' / ' + seatCount;
   $('seatList').innerHTML = state.seats.map((s, i) => {
     const rel = (i - youSeat + 4) % 4;
-    const team = state.gameType==='bhabhi' ? 'Solo'
+    const team = (state.gameType==='bhabhi'||state.gameType==='teenpatti'||state.gameType==='teen325') ? 'Solo'
       : rel === 0 ? 'You' : rel === 2 ? 'Partner' : 'Rival';
+    if (i >= seatCount) return `<div class="lobby-seat empty ${posNames[rel]}" aria-hidden="true">` +
+      `<span class="avatar">♠</span><span class="nm">3-player game</span>` +
+      `<span class="team">Seat not used</span></div>`;
     if (!s) return `<button type="button" class="lobby-seat empty ${posNames[rel]}" data-invite-seat="${i}" aria-label="Invite a friend to this seat">` +
       `<span class="avatar"><svg class="ic"><use href="#ic-person"/></svg></span>` +
       `<span class="nm">Invite</span><span class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</span></button>`;
@@ -8269,6 +8404,18 @@ function renderGame() {
       `<span class="pill">♠ ×${(state.bhabhiCount||[])[you]||0}</span>` +
       `<span class="pill">✅ ${(state.safeSeats||[]).length}/3</span>` +
       `<span class="pill">#${state.handNumber}</span>`;
+  } else if (state.gameType === 'teenpatti') {
+    const tp = state.tp || {};
+    $('topbar').innerHTML =
+      `<span class="pill score-pill">◆ Pot ${tp.pot || 0} free chips</span>` +
+      `<span class="pill score-pill">Stake ${tp.stake || 10}</span>` +
+      `<span class="pill score-pill">You ${tp.chips ? tp.chips[you] : 1000} · FREE</span>` +
+      `<span class="pill score-pill">#${state.handNumber}</span>`;
+  } else if (state.gameType === 'teen325') {
+    $('topbar').innerHTML =
+      `<span class="pill score-pill">♠ You ${state.tricksWonBySeat[you]}/${(state.targets325||[])[you] || 0} tricks</span>` +
+      `<span class="pill score-pill">Score ${(state.score325||[])[you] || 0}</span>` +
+      `<span class="pill score-pill">#${state.handNumber}</span>`;
   } else if (state.gameType === 'seep') {
     $('topbar').innerHTML =
       `<div class="seep-score">` +
@@ -8295,6 +8442,16 @@ function renderGame() {
     } else if (state.gameType === 'seep') {
       tc.innerHTML = `<span class="tc-suit"><svg class="ic"><use href="#ic-house"/></svg></span>` +
         `<span class="tc-text"><b>SEEP</b><small>${state.bidValue ? 'bid ' + state.bidValue : 'bid 9–13'}</small></span>`;
+      tc.classList.remove('hidden');
+    } else if (state.gameType === 'teenpatti') {
+      tc.innerHTML = `<span class="tc-suit">◆</span><span class="tc-text"><b>TEEN PATTI</b><small>free chips · no money</small></span>`;
+      tc.classList.remove('hidden');
+    } else if (state.gameType === 'teen325' && state.trumpSuit) {
+      tc.innerHTML = `<span class="tc-suit${isRed(state.trumpSuit) ? ' red' : ''}">${SUIT_SYM[state.trumpSuit]}</span>` +
+        `<span class="tc-text"><b>TRUMP · ${esc(suitName(state.trumpSuit))}</b><small>target ${(state.targets325||[])[you] || 0} tricks</small></span>`;
+      tc.classList.remove('hidden');
+    } else if (state.gameType === 'teen325') {
+      tc.innerHTML = `<span class="tc-suit">♠</span><span class="tc-text"><b>3-2-5</b><small>targets 5 · 3 · 2</small></span>`;
       tc.classList.remove('hidden');
     } else tc.classList.add('hidden');
   }
@@ -8368,24 +8525,31 @@ function renderGame() {
     `<div class="emblem-label">${esc(label)}</div></div></div>`;
   let html = state.gameType==='bhabhi'
     ? emblemHTML('♠', 'THULLA', 'bhabhi')
+    : state.gameType==='teenpatti'
+    ? emblemHTML('◆', 'TEEN PATTI · FREE', 'bhabhi')
     : state.gameType==='seep'
     ? '' /* floor cards fill the centre — no emblem */
     : state.trumpSuit
     ? emblemHTML(SUIT_SYM[state.trumpSuit],
-        'RANG · ' + suitName(state.trumpSuit), isRed(state.trumpSuit) ? 'red' : '') +
+        (state.gameType==='teen325' ? 'TRUMP · ' : 'RANG · ') + suitName(state.trumpSuit), isRed(state.trumpSuit) ? 'red' : '') +
       ['tl','tr','bl','br'].map((c) =>
         `<div class="rang-corner ${c}${isRed(state.trumpSuit) ? ' red' : ''}"><span class="rc-suit">${SUIT_SYM[state.trumpSuit]}</span>${esc(suitName(state.trumpSuit))}</div>`).join('')
     : emblemHTML('♠', 'RANG', 'none');
   for (let seat = 0; seat < 4; seat++) {
     const s = state.seats[seat];
     if (!s) continue;
-    const rel = (seat - you + 4) % 4;
+    const rel = state.gameType === 'teen325'
+      ? [0,1,3][(seat - you + 3) % 3] : (seat - you + 4) % 4;
     const isTurn = state.turnSeat === seat || (state.status === 'trump' && state.trumpChooserSeat === seat);
     let badges = '';
     if (seat === state.dealerSeat) badges += `<span class="badge" title="Dealer">🎴</span>`;
     if (s.isBot) badges += `<span class="badge bot">🤖 ${esc(t('botBadge'))}</span>`;
     if (state.gameType === 'court' && seat === state.trumpChooserSeat && state.trumpSuit)
       badges += `<span class="badge rang-caller">👑 RANG</span>`;
+    if (state.gameType === 'teenpatti' && state.tp) {
+      if (state.tp.folded[seat]) badges += `<span class="badge off">PACKED</span>`;
+      else badges += `<span class="badge">${state.tp.seen[seat] ? '👁 SEEN' : '🙈 BLIND'}</span>`;
+    }
     if (!s.connected && !s.isBot) {
       const gl = s.graceDeadline ? Math.max(0, Math.ceil((s.graceDeadline - Date.now()) / 1000)) : null;
       badges += `<span class="badge off">${esc(t('offlineBadge'))}${gl != null ? ' ' + gl + 's' : ''}</span>`;
@@ -8398,8 +8562,13 @@ function renderGame() {
       ? ((state.safeSeats||[]).includes(seat) ? '✅' : '♠×'+((state.bhabhiCount||[])[seat]||0))
       : state.gameType==='seep'
       ? ('🏠'+(state.capturedCounts?state.capturedCounts[seat%2]:0))
+      : state.gameType==='teenpatti'
+      ? ('◆'+(state.tp && state.tp.chips ? state.tp.chips[seat] : 0))
+      : state.gameType==='teen325'
+      ? ('🏆 '+tricks+'/'+((state.targets325||[])[seat]||0))
       : ('🏆 '+tricks);
-    const teamCls = spectator ? '' : (s.team === myTeam ? 'team-us' : 'team-them');
+    const teamCls = (spectator || ['bhabhi','teenpatti','teen325'].includes(state.gameType))
+      ? '' : (s.team === myTeam ? 'team-us' : 'team-them');
     const isDealing = state.status === 'dealing' && state.dealingSeat === seat;
     const isTrickWinner = trickWinFlash.seat === seat && Date.now() < trickWinFlash.until;
     const isImpactPicker = impactSeatFlash.seat === seat && Date.now() < impactSeatFlash.until;
@@ -8426,7 +8595,8 @@ function renderGame() {
   // Gold ring on the card currently winning the trick.
   const winSeat = currentTrickWinnerSeat();
   for (const p of state.currentTrick) {
-    const rel = (p.seat - you + 4) % 4;
+    const rel = state.gameType === 'teen325'
+      ? [0,1,3][(p.seat - you + 3) % 3] : (p.seat - you + 4) % 4;
     html += `<div class="trickcard ${tcClass[rel]}${p.seat === winSeat ? ' winning' : ''}">${cardHTML(p.card, true, state.seats[p.seat] && state.seats[p.seat].deckSkin)}</div>`;
   }
   if (state.status === 'dealing' && state.dealingSeat != null) {
@@ -8628,6 +8798,7 @@ function renderGame() {
     } else bidEl.classList.add('hidden');
   } else { seepEl.classList.add('hidden'); bidEl.classList.add('hidden'); }
 
+  renderModeActions(you, spectator);
   // Trump picker — sits directly BELOW the hand, so the chooser sees
   // their first 5 cards first and then picks the colour from them.
   const iChoose = state.status === 'trump' && state.trumpChooserSeat === you;
@@ -8649,8 +8820,10 @@ function renderGame() {
   const myTurn = state.status === 'playing' && state.turnSeat === you;
   if (!myTurn) selectedCard = null;
   if (selectedCard && !isLegal(selectedCard)) selectedCard = null;
-  const handCards = displayHand(state.yourHand || []);
-  $('myHandLabel').textContent = spectator ? 'Watching — hands hidden' : handCards.length + ' cards';
+  const tpBlind = state.gameType === 'teenpatti' && state.tp && !state.tp.seen[you] &&
+    state.status === 'playing';
+  const handCards = tpBlind ? [] : displayHand(state.yourHand || []);
+  $('myHandLabel').textContent = spectator ? 'Watching — hands hidden' : tpBlind ? 'Blind — 3 cards hidden' : handCards.length + ' cards';
   const sortBtn = $('sortBtn');
   if (sortBtn) {
     sortBtn.innerHTML = '<svg class="ic"><use href="#ic-sort"/></svg><span>' + esc(t('sortCards')) + (sortDir === 'asc' ? ' ↑' : ' ↓') + '</span>';
@@ -8662,7 +8835,9 @@ function renderGame() {
   // Face-down backs for the rest of the current deal round (5 / 9 / 13).
   const roundTarget = handCards.length < 5 ? 5 : handCards.length < 9 ? 9 : 13;
   const backs = (state.gameType==='court' && (state.status === 'trump' || state.status === 'dealing'))
-    ? Math.max(0, roundTarget - handCards.length) : 0;
+    ? Math.max(0, roundTarget - handCards.length)
+    : (state.gameType==='teen325' && state.status === 'trump')
+    ? Math.max(0, 10 - handCards.length) : 0;
   const total = handCards.length + backs;
   const mid = (total - 1) / 2;
   const fanStyle = (i) => `--fan: rotate(${((i - mid) * 3.1).toFixed(1)}deg) translateY(${(Math.pow(Math.abs(i - mid), 1.35) * 2.1).toFixed(1)}px)`;
@@ -8670,7 +8845,9 @@ function renderGame() {
   const handKey = `${state.matchNumber || 0}:${state.handNumber}`;
   if (handKey !== prevHandKey) { prevHandKey = handKey; prevHandKeys = new Set(); manualOrder = null; }
   let newIdx = 0;
-  $('myHand').innerHTML = handCards.map((c, i) => {
+  $('myHand').innerHTML = (tpBlind
+    ? [0,1,2].map((i) => `<div class="pcard back ${deckSkinClass(prefs.deckSkin)}" style="${fanStyle(i)}" title="Blind — tap See"></div>`).join('')
+    : '') + handCards.map((c, i) => {
     const ok = myTurn && isLegal(c);
     const sel = selectedCard && selectedCard.suit === c.suit && selectedCard.rank === c.rank;
     const isNew = !prevHandKeys.has(cardKey(c));
@@ -8848,6 +9025,40 @@ function renderResultOverlay() {
   }
   const r = state.lastHandResult;
   const myTeam = (state.you == null ? 0 : state.you) % 2;
+  if (state.gameType==='teenpatti' || state.gameType==='teen325') {
+    const isHost3 = state.you === state.hostSeat;
+    if (state.gameType==='teenpatti') {
+      $('resultTitle').textContent = r.winnerSeat===state.you
+        ? '◆ You win the pot!' : '◆ '+seatName(r.winnerSeat)+' wins the pot';
+      const sd = (r.showdown||[]).map((x) =>
+        `<div class="sd"><div class="sd-cards">${x.cards.map(c=>cardHTML(c,true,state.seats[x.seat]&&state.seats[x.seat].deckSkin)).join('')}</div>` +
+        `<b>${esc(seatName(x.seat))}</b><br>${esc(x.name)}</div>`).join('');
+      $('resultBody').innerHTML =
+        (sd ? `<div class="tp-showdown">${sd}</div>` : '') +
+        `<p style="text-align:center;font-size:19px">Pot: ${r.pot} free chips<br>` +
+        state.seats.map((s,i)=>s?esc(seatName(i))+': ◆'+((r.chips||[])[i]||0):'').filter(Boolean).join(' · ') +
+        `</p><p style="text-align:center">Free chips only — no money, nothing to buy.</p>` + rankResultHTML(state);
+      $('nextHandBtn').textContent = 'Next hand';
+    } else {
+      $('resultTitle').textContent = r.winnerSeat===state.you
+        ? '♠ You beat your target best!' : '♠ '+seatName(r.winnerSeat)+' tops 3-2-5';
+      $('resultBody').innerHTML =
+        `<p style="text-align:center;font-size:19px">` +
+        [0,1,2].map(i=>esc(seatName(i))+': '+(r.tricksBySeat[i]||0)+'/'+(r.targets[i]||0)+
+          ' tricks · score '+(r.score325[i]||0)).join('<br>') + `</p>` +
+        ((r.pullNext||[]).length
+          ? `<p style="text-align:center">Pull next hand: ` +
+            r.pullNext.map(x=>esc(seatName(x.to))+' pulls '+x.count+' from '+esc(seatName(x.from))).join(' · ') + `</p>`
+          : `<p style="text-align:center">Everyone hit target — no pull.</p>`) +
+        rankResultHTML(state);
+      $('nextHandBtn').textContent = 'Next hand';
+    }
+    $('nextHandBtn').style.display = isHost3 ? 'block' : 'none';
+    $('suggestRematchBtn').style.display = 'none';
+    $('resultHint').textContent = isHost3 ? '' : t('waitingHostContinue');
+    overlay.classList.remove('hidden');
+    return;
+  }
   if (state.gameType==='bhabhi' || state.gameType==='seep') {
     const isHost2 = state.you === state.hostSeat;
     if (state.gameType==='bhabhi') {
@@ -9263,6 +9474,277 @@ $('rewardedVideoBtn').addEventListener('click', () => openRewards('video'));
 document.querySelectorAll('[data-rw-tab]').forEach((b) =>
   b.addEventListener('click', () => { rwTab = b.dataset.rwTab; renderRewards(); }));
 syncRewardsUI();
+
+// ===== v42 Teen Patti actions + Solitaire =====
+function renderModeActions(you, spectator) {
+  const el = $('modeActions'); if (!el) return;
+  if (state.gameType !== 'teenpatti' || spectator || !state.tp) {
+    el.classList.add('hidden'); el.innerHTML = ''; return;
+  }
+  const tp = state.tp;
+  el.classList.remove('hidden');
+  const myTurn = state.status === 'playing' && state.turnSeat === you && !tp.sideshow;
+  const activeCount = tp.active.filter(Boolean).length;
+  const seen = !!tp.seen[you];
+  const callCost = seen ? tp.stake : Math.max(1, Math.floor(tp.stake / 2));
+  const raiseStake = Math.min(128, tp.stake * 2);
+  const raiseCost = seen ? raiseStake : Math.max(1, Math.floor(raiseStake / 2));
+  let btns = '';
+  if (tp.sideshow && tp.sideshow.to === you) {
+    btns = `<button type="button" class="tp-btn gold" data-tp="sideshow-accept">Accept sideshow<small>compare cards</small></button>` +
+      `<button type="button" class="tp-btn" data-tp="sideshow-decline">Decline<small>keep playing</small></button>`;
+  } else if (state.status === 'playing' && tp.active[you]) {
+    btns =
+      (!seen ? `<button type="button" class="tp-btn gold" data-tp="see" ${myTurn?'':'disabled'}>👁 See cards<small>then pay full</small></button>` : '') +
+      `<button type="button" class="tp-btn gold" data-tp="chaal" ${myTurn?'':'disabled'}>Chaal ${callCost}<small>${seen?'seen':'blind half'}</small></button>` +
+      `<button type="button" class="tp-btn" data-tp="raise" ${myTurn && tp.stake<128?'':'disabled'}>Raise ${raiseStake}<small>pay ${raiseCost}</small></button>` +
+      (activeCount >= 3
+        ? `<button type="button" class="tp-btn" data-tp="sideshow" ${myTurn && seen?'':'disabled'}>Sideshow<small>${seen?'ask previous':'see first'}</small></button>`
+        : `<button type="button" class="tp-btn" data-tp="show" ${myTurn?'':'disabled'}>Show<small>compare · ${callCost}</small></button>`) +
+      `<button type="button" class="tp-btn" data-tp="pack" ${myTurn?'':'disabled'}>Pack<small>fold</small></button>`;
+  }
+  el.innerHTML = `<span class="tp-pot">◆ Pot ${tp.pot} · Stake ${tp.stake} · You ${tp.chips[you]}</span>` +
+    `<span class="tp-free">FREE CHIPS ONLY — NO MONEY · NOTHING TO BUY</span>` +
+    (btns ? `<div class="tp-btns">${btns}</div>` : '');
+  el.querySelectorAll('[data-tp]').forEach((b) => b.addEventListener('click', () => {
+    socket.emit('teenPattiAction', { action: b.dataset.tp }, ackError);
+  }));
+}
+
+// --- Klondike Solitaire (solo, client-side, deck skin from shop) ---
+let sol = null; // {stock,waste,found[4],cols[7],moves,sel,history}
+const SOL_SUITS = ['S','H','D','C'];
+function solNewGame() {
+  const deck = [];
+  for (const s of SOL_SUITS) for (let r = 1; r <= 13; r++) deck.push({ suit: s, rank: r, up: false });
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  const cols = [[],[],[],[],[],[],[]];
+  for (let c = 0; c < 7; c++) for (let k = 0; k <= c; k++) {
+    const card = deck.pop(); card.up = k === c; cols[c].push(card);
+  }
+  sol = { stock: deck, waste: [], found: [[],[],[],[]], cols, moves: 0, sel: null, history: [] };
+  solMsg('Tap stock to draw · tap a card, tap where it goes · double-tap sends to foundation');
+  renderSolitaire();
+}
+function solSnapshot() {
+  sol.history.push(JSON.stringify({ stock: sol.stock, waste: sol.waste, found: sol.found, cols: sol.cols, moves: sol.moves }));
+  if (sol.history.length > 80) sol.history.shift();
+}
+function solMsg(t) { const m = $('solMsg'); if (m) m.textContent = t; }
+function solCardHTML(card, sel) {
+  if (!card.up) return `<div class="pcard back ${deckSkinClass(prefs.deckSkin)}"></div>`;
+  return cardHTML({ suit: card.suit, rank: card.rank === 1 ? 14 : card.rank }, false, prefs.deckSkin)
+    .replace('A<', 'A<');
+}
+function solRed(s) { return s === 'H' || s === 'D'; }
+function solCanTableau(card, destTop) {
+  if (!destTop) return card.rank === 13;
+  return destTop.up && solRed(card.suit) !== solRed(destTop.suit) && card.rank === destTop.rank - 1;
+}
+function solCanFoundation(card, pile, suitIdx) {
+  if (card.suit !== SOL_SUITS[suitIdx]) return false;
+  if (!pile.length) return card.rank === 1;
+  return card.rank === pile[pile.length - 1].rank + 1;
+}
+function solSelCards() {
+  if (!sol || !sol.sel) return [];
+  const { zone, col, idx } = sol.sel;
+  if (zone === 'waste') return sol.waste.length ? [sol.waste[sol.waste.length - 1]] : [];
+  if (zone === 'found') { const p = sol.found[col]; return p.length ? [p[p.length - 1]] : []; }
+  return sol.cols[col].slice(idx);
+}
+function solRemoveSel() {
+  const { zone, col, idx } = sol.sel;
+  if (zone === 'waste') sol.waste.pop();
+  else if (zone === 'found') sol.found[col].pop();
+  else {
+    sol.cols[col].splice(idx);
+    const c = sol.cols[col];
+    if (c.length && !c[c.length - 1].up) c[c.length - 1].up = true;
+  }
+}
+function solAfterMove() {
+  sol.moves++; sol.sel = null;
+  const total = sol.found.reduce((a, p) => a + p.length, 0);
+  if (total === 52) solMsg('🏆 YOU WIN! All 52 on foundations in ' + sol.moves + ' moves!');
+  renderSolitaire();
+}
+function solTryMoveTo(dest) { // dest {zone:'col'|'found', col}
+  const cards = solSelCards(); if (!cards.length) return false;
+  const first = cards[0];
+  if (dest.zone === 'found') {
+    if (cards.length !== 1 || !solCanFoundation(first, sol.found[dest.col], dest.col)) return false;
+    solSnapshot(); solRemoveSel(); sol.found[dest.col].push(first); solAfterMove(); return true;
+  }
+  const destCol = sol.cols[dest.col];
+  if (sol.sel.zone === 'col' && sol.sel.col === dest.col) return false;
+  if (!solCanTableau(first, destCol[destCol.length - 1])) return false;
+  solSnapshot(); solRemoveSel(); cards.forEach((c) => destCol.push(c)); solAfterMove(); return true;
+}
+function solAutoFoundation(zone, col, idx) {
+  sol.sel = { zone, col, idx };
+  const cards = solSelCards();
+  if (cards.length === 1) {
+    const fi = SOL_SUITS.indexOf(cards[0].suit);
+    if (solTryMoveTo({ zone: 'found', col: fi })) return true;
+  }
+  sol.sel = null; return false;
+}
+function renderSolitaire() {
+  if (!sol) return;
+  $('solMoves').textContent = 'Moves ' + sol.moves;
+  $('solFound').textContent = 'Foundations ' + sol.found.reduce((a,p)=>a+p.length,0) + '/52';
+  const sel = sol.sel;
+  const isSel = (zone, col, idx) => sel && sel.zone === zone && sel.col === col &&
+    (zone !== 'col' || idx >= sel.idx);
+  // Top row: stock, waste, gap, 4 foundations (7 grid cells)
+  let top = '';
+  top += `<div class="sol-slot" data-sol-stock="1" role="button" aria-label="Stock">` +
+    (sol.stock.length
+      ? `<div class="sol-card"><div class="pcard back ${deckSkinClass(prefs.deckSkin)}"></div></div>`
+      : '↻') + `</div>`;
+  const w = sol.waste[sol.waste.length - 1];
+  top += `<div class="sol-slot" data-sol-waste="1">` + (w
+    ? `<div class="sol-card${isSel('waste',0,0)?' sel':''}" data-sol-card="waste:0:0">${solCardHTML(w)}</div>` : '') + `</div>`;
+  top += `<div></div>`;
+  sol.found.forEach((pile, i) => {
+    const c = pile[pile.length - 1];
+    top += `<div class="sol-slot" data-sol-found="${i}">` + (c
+      ? `<div class="sol-card${isSel('found',i,0)?' sel':''}" data-sol-card="found:${i}:0">${solCardHTML(c)}</div>`
+      : `<span style="color:${solRed(SOL_SUITS[i])?'#fda4af':'rgba(255,233,168,.65)'}">${SUIT_SYM[SOL_SUITS[i]]}</span>`) + `</div>`;
+  });
+  $('solTop').innerHTML = top;
+  $('solCols').innerHTML = sol.cols.map((col, ci) => {
+    if (!col.length) return `<div class="sol-col"><div class="sol-slot" data-sol-col="${ci}">K</div></div>`;
+    const step = col.length > 12 ? 13 : col.length > 8 ? 17 : 22;
+    return `<div class="sol-col" data-sol-col="${ci}">` + col.map((card, idx) =>
+      `<div class="sol-card${isSel('col',ci,idx)?' sel':''}" style="top:${idx*step}px;z-index:${idx+1}" ` +
+      `data-sol-card="col:${ci}:${idx}">${solCardHTML(card)}</div>`).join('') + `</div>`;
+  }).join('');
+  // Wire taps + drag
+  const stockEl = document.querySelector('[data-sol-stock]');
+  if (stockEl) stockEl.addEventListener('click', () => {
+    solSnapshot();
+    if (sol.stock.length) { const c = sol.stock.pop(); c.up = true; sol.waste.push(c); }
+    else { sol.stock = sol.waste.reverse().map((c) => ({ ...c, up: false })); sol.waste = []; }
+    sol.moves++; sol.sel = null; renderSolitaire();
+  });
+  document.querySelectorAll('[data-sol-found]').forEach((el) =>
+    el.addEventListener('click', () => {
+      if (sol.sel && !solTryMoveTo({ zone: 'found', col: parseInt(el.dataset.solFound, 10) }))
+        solMsg('Foundation builds Ace → King, same suit.');
+    }));
+  document.querySelectorAll('[data-sol-col]').forEach((el) =>
+    el.addEventListener('click', (e) => {
+      if (e.target.closest('[data-sol-card]')) return;
+      if (sol.sel && !solTryMoveTo({ zone: 'col', col: parseInt(el.dataset.solCol, 10) }))
+        solMsg('Tableau builds down, alternating colours. Empty column = King only.');
+    }));
+  document.querySelectorAll('[data-sol-card]').forEach((el) => {
+    const [zone, colS, idxS] = el.dataset.solCard.split(':');
+    const col = parseInt(colS, 10), idx = parseInt(idxS, 10);
+    el.addEventListener('dblclick', (e) => { e.preventDefault(); solAutoFoundation(zone, col, idx); });
+    let sx = 0, sy = 0, dragging = false, pid = null, lastTap = 0;
+    el.addEventListener('pointerdown', (e) => {
+      pid = e.pointerId; sx = e.clientX; sy = e.clientY; dragging = false;
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== pid) return;
+      let dx = e.clientX - sx, dy = e.clientY - sy;
+      if (window.matchMedia && window.matchMedia('(orientation:portrait) and (max-width:900px)').matches) {
+        const t = dx; dx = dy; dy = -t;
+      }
+      if (!dragging && Math.hypot(dx, dy) > 14) {
+        dragging = true; el.style.zIndex = '60'; el.style.transition = 'none';
+        sol.sel = { zone, col, idx };
+      }
+      if (dragging) el.style.transform = `translate(calc(-50% + ${dx}px), ${dy}px)`;
+    });
+    el.addEventListener('pointerup', (e) => {
+      if (e.pointerId !== pid) return; pid = null;
+      el.style.transform = ''; el.style.transition = '';
+      if (dragging) {
+        dragging = false;
+        const els = document.elementsFromPoint ? document.elementsFromPoint(e.clientX, e.clientY) : [];
+        const target = els.find((x) => x !== el && !el.contains(x) &&
+          (x.closest('[data-sol-col]') || x.closest('[data-sol-found]')));
+        let moved = false;
+        if (target) {
+          const fc = target.closest('[data-sol-found]');
+          const cc = target.closest('[data-sol-col]');
+          if (fc) moved = solTryMoveTo({ zone: 'found', col: parseInt(fc.dataset.solFound, 10) });
+          else if (cc) moved = solTryMoveTo({ zone: 'col', col: parseInt(cc.dataset.solCol, 10) });
+        }
+        if (!moved) { sol.sel = null; renderSolitaire(); }
+        return;
+      }
+      // Tap: select, or move selected onto this card's column/foundation.
+      const now = Date.now();
+      if (now - lastTap < 350) { lastTap = 0; solAutoFoundation(zone, col, idx); return; }
+      lastTap = now;
+      const card = zone === 'col' ? sol.cols[col][idx]
+        : zone === 'waste' ? sol.waste[sol.waste.length - 1]
+        : sol.found[col][sol.found[col].length - 1];
+      if (sol.sel && !(sol.sel.zone === zone && sol.sel.col === col && sol.sel.idx === idx)) {
+        const dest = zone === 'found' ? { zone: 'found', col } : { zone: 'col', col };
+        if (zone !== 'waste' && solTryMoveTo(dest)) return;
+      }
+      if (card && card.up) {
+        // Only face-up runs in correct descending alternating order lift together.
+        sol.sel = (sol.sel && sol.sel.zone === zone && sol.sel.col === col && sol.sel.idx === idx)
+          ? null : { zone, col, idx };
+        renderSolitaire();
+      } else if (zone === 'col' && card && !card.up && idx === sol.cols[col].length - 1) {
+        solSnapshot(); card.up = true; sol.moves++; renderSolitaire();
+      }
+    });
+    el.addEventListener('pointercancel', () => { pid = null; dragging = false; el.style.transform = ''; });
+  });
+}
+function openSolitaire() {
+  closeAllPanels(); closeHomeSheet();
+  show('screen-solitaire');
+  if (!sol) solNewGame(); else renderSolitaire();
+}
+$('solBackBtn').addEventListener('click', () => show('screen-home'));
+$('solNewBtn').addEventListener('click', solNewGame);
+$('solUndoBtn').addEventListener('click', () => {
+  if (!sol || !sol.history.length) { solMsg('Nothing to undo.'); return; }
+  const prev = JSON.parse(sol.history.pop());
+  Object.assign(sol, prev); sol.sel = null; renderSolitaire();
+});
+$('solHintBtn').addEventListener('click', () => {
+  if (!sol) return;
+  // Simple honest hint: waste/col top to foundation, else tableau move, else stock.
+  const tops = [];
+  if (sol.waste.length) tops.push(sol.waste[sol.waste.length - 1]);
+  sol.cols.forEach((c) => { if (c.length && c[c.length-1].up) tops.push(c[c.length-1]); });
+  for (const card of tops) {
+    const fi = SOL_SUITS.indexOf(card.suit);
+    if (solCanFoundation(card, sol.found[fi], fi)) {
+      solMsg('Hint: ' + cardText({suit:card.suit,rank:card.rank===1?14:card.rank}) + ' to foundation ' + SUIT_SYM[card.suit]); return;
+    }
+  }
+  for (let ci = 0; ci < 7; ci++) {
+    const col = sol.cols[ci];
+    for (let idx = 0; idx < col.length; idx++) {
+      if (!col[idx].up) continue;
+      for (let di = 0; di < 7; di++) {
+        if (di === ci) continue;
+        const d = sol.cols[di];
+        if (solCanTableau(col[idx], d[d.length-1]) && !(idx === 0 && !d.length)) {
+          solMsg('Hint: move ' + cardText({suit:col[idx].suit,rank:col[idx].rank===1?14:col[idx].rank}) +
+            ' from column ' + (ci+1) + ' to column ' + (di+1)); return;
+        }
+      }
+    }
+  }
+  solMsg(sol.stock.length || sol.waste.length ? 'Hint: draw from stock.' : 'No moves found — Undo or New game.');
+});
+
 updateModeSwitcher(selectedGame);
 $('playBackBtn').addEventListener('click', () => { $('playPanel').classList.add('hidden'); refreshAnimState(); });
 $('settingsCloseBtn').addEventListener('click', () => { $('settingsSheet').classList.add('hidden'); refreshAnimState(); });
