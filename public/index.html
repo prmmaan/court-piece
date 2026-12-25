@@ -4278,9 +4278,15 @@
     #topbar #lastTrickBtn{min-height:29px;height:29px;font-size:11.5px;padding:2px 9px}
     #trumpCorner.court-hud{max-width:min(330px,64vw)}
     #trumpCorner.court-hud .tc-text b{font-size:13px}}
+  /* ===== v56 auto-rejoin: no manual Rejoin button in the dock =====
+     Dock is Shop/Mandli/Deck | Play vs AI/Private/Watch/PLAY with
+     even 7px gaps; nothing extra can squeeze or clip it. */
+  #mlStage .dock-bottom{justify-content:space-between;gap:10px}
+  #mlStage .dock-left,#mlStage .dock-right{gap:7px;align-items:stretch}
+  #mlStage .dock-right{flex:0 1 470px;justify-content:flex-end}
 </style>
 </head>
-<body class="on-home" data-version="v55">
+<body class="on-home" data-version="v56">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -4367,9 +4373,6 @@
           <button type="button" class="dock-btn" id="homeDeckBtn" aria-label="Card decks shop"><svg class="ic"><use href="#ic-cards"/></svg><span>Deck</span></button>
         </div>
         <div class="dock-right">
-          <div class="play-rejoin hidden" id="rejoinBox" hidden aria-hidden="true">
-            <button class="btn-gold" id="rejoinBtn" data-i18n="rejoinPlain">Rejoin table</button>
-          </div>
           <button type="button" class="dock-btn dock-play-opt" id="practiceBtn">
             <svg class="ic"><use href="#ic-bot"/></svg>
             <span class="ha-name">Play vs AI</span>
@@ -4586,7 +4589,7 @@
             <button type="button" class="btn-ghost" id="waitExtendBtn">Wait +60s</button>
             <button type="button" class="btn-ghost" id="waitCancelBtn">Cancel auto-start</button>
           </div>
-          <div class="wait-pen">Leaving / no-show = <b>−40 rank pts</b> (win +25 · lose −15). Host who waits: no penalty.</div>
+          <div class="wait-pen">Leaving / no-show = <b>−40 rank pts</b> (win +25 · lose −15). Disconnect: <b>30s to auto-rejoin</b>, then seat forfeits. Host who waits: no penalty.</div>
         </div>
         <div id="lobbyHostBtns">
           <button class="btn-ghost" id="fillBotsBtn" data-i18n="fillBots">Fill empty seats with bots (solo test)</button>
@@ -4889,14 +4892,12 @@ const I18N = {
   "language": "Language",
   "yourName": "Your name",
   "namePh": "e.g. Paramjit",
-  "nameHint": "Use the same name to rejoin your seat if your phone disconnects.",
+  "nameHint": "If your phone disconnects, you auto-rejoin your seat within 30 seconds — after that the seat forfeits (−40).",
   "yourPicture": "Your picture (optional)",
   "uploadPhoto": "📷 Upload photo",
   "noPicture": "No picture",
   "pictureHint": "Shown on your seat at the table. Saved on this device.",
   "backToTable": "Back to your table",
-  "rejoinTable": "Rejoin table {code}",
- "rejoinPlain": "Rejoin table",
   "createTable": "Create a table",
   "matchTarget": "Match target — first to (points)",
   "points": "{n} points",
@@ -5152,8 +5153,6 @@ const I18N = {
   "noPicture": "ਕੋਈ ਤਸਵੀਰ ਨਹੀਂ",
   "pictureHint": "ਮੇਜ਼ 'ਤੇ ਤੁਹਾਡੀ ਸੀਟ 'ਤੇ ਦਿਖੇਗੀ। ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਸੇਵ ਹੈ।",
   "backToTable": "ਆਪਣੇ ਮੇਜ਼ 'ਤੇ ਵਾਪਸ",
-  "rejoinTable": "ਮੇਜ਼ {code} 'ਤੇ ਵਾਪਸ ਜਾਓ",
- "rejoinPlain": "ਮੇਜ਼ 'ਤੇ ਵਾਪਸ ਜਾਓ",
   "createTable": "ਮੇਜ਼ ਬਣਾਓ",
   "matchTarget": "ਮੈਚ ਦਾ ਟੀਚਾ — ਪਹਿਲਾਂ (ਅੰਕ)",
   "points": "{n} ਅੰਕ",
@@ -5409,8 +5408,6 @@ const I18N = {
   "noPicture": "कोई तस्वीर नहीं",
   "pictureHint": "मेज़ पर आपकी सीट पर दिखेगी। इस डिवाइस पर सेव है।",
   "backToTable": "अपनी मेज़ पर वापस",
-  "rejoinTable": "मेज़ {code} पर वापस जाएँ",
- "rejoinPlain": "मेज़ पर वापस जाएँ",
   "createTable": "मेज़ बनाएँ",
   "matchTarget": "मैच का लक्ष्य — पहले (अंक)",
   "points": "{n} अंक",
@@ -5723,7 +5720,6 @@ function applyStaticI18n() {
   document.querySelectorAll('.suitbtn').forEach((b) => b.setAttribute('aria-label', suitName(b.dataset.suit)));
   document.querySelectorAll('.lang-btn').forEach((b) =>
     b.classList.toggle('sel', b.dataset.lang === currentLang));
-  if (lastCode) $('rejoinBtn').textContent = t('rejoinTable', { code: lastCode });
   renderAvatarPicker();
 }
 function setLanguage(lang) {
@@ -6940,7 +6936,7 @@ function renderProfile() {
       pfRankCard('Best season ever', myProfile.season.bestRankPts) + `</div>` +
       `<h3>🏅 Display Achievements</h3>` + daSelectedHTML() +
       `<h3>✏️ Your name</h3><input type="text" id="pfNameInput" maxlength="20" autocomplete="off" value="${esc(name === 'Player' ? '' : name)}" placeholder="Pick your name">` +
-      `<div class="pf-note">First name pick is set up at the start of the game (coming with accounts). Changing your name later will be charged — for now it is free on this device. Use the same name to rejoin your seat if your phone disconnects.</div>` +
+      `<div class="pf-note">First name pick is set up at the start of the game (coming with accounts). Changing your name later will be charged — for now it is free on this device. If you disconnect, you auto-rejoin within 30 seconds; after that your seat forfeits (−40).</div>` +
       `<h3>📷 Profile photo</h3><div class="avatar-row" id="pfAvatarRow"></div>` +
       `<div class="btnrow hs-picbtns"><button type="button" class="btn-ghost" id="pfUploadBtn">📷 Upload photo</button>` +
       `<button type="button" class="btn-ghost" id="pfNoneBtn">No picture</button></div>` +
@@ -6993,7 +6989,7 @@ function renderProfile() {
       `<button type="button" data-pf-connect="Facebook">📘 Facebook</button>` +
       `<button type="button" data-pf-connect="Gmail">✉️ Gmail</button></div>` +
       `<div class="pf-note" id="pfConnectMsg">Coming with accounts — not live yet, no fake login.</div>` +
-      `<h3>Why connect?</h3><div class="pf-note">When accounts launch: connecting earns a real reward, saves your rank, collection, achievements and season progress, and lets you rejoin where you left off on any phone. Until then, progress is saved on this device only.</div>`;
+      `<h3>Why connect?</h3><div class="pf-note">When accounts launch: connecting earns a real reward, saves your rank, collection, achievements and season progress, and lets you auto-rejoin where you left off on any phone. Until then, progress is saved on this device only.</div>`;
     box.querySelectorAll('[data-pf-connect]').forEach((b) =>
       b.addEventListener('click', () => {
         $('pfConnectMsg').textContent = b.dataset.pfConnect + ' connect is coming with accounts — no login or reward yet. Your progress stays saved on this device.';
@@ -8741,50 +8737,55 @@ function currentName() {
   return myName;
 }
 
-// v35: rejoin row reserves lobby space (stage shrinks hero/carousel)
-function setRejoinVisible(show) {
-  // v43: hidden unless a saved code is server-confirmed active.
-  const box = $('rejoinBox'); if (!box) return;
-  box.hidden = !show;
-  box.classList.toggle('hidden', !show);
-  box.setAttribute('aria-hidden', show ? 'false' : 'true');
-  box.style.display = show ? 'flex' : 'none';
-  $('mlStage').classList.toggle('has-rejoin', !!show);
+// v56 auto-rejoin (no manual Rejoin button): a saved room code is
+// only a reconnect ticket. On load/reconnect the server confirms the
+// seat is live and inside the 30s grace, then we rejoin straight
+// into it. Expired / finished / left / foreign: code cleared, home
+// dock stays clean (Shop/Mandli/Deck | Vs AI/Private/Watch/PLAY).
+function clearSavedRoom() {
+  try { localStorage.removeItem('cp_code'); } catch (e) {}
+  try { sessionStorage.removeItem('cp_code');
+        sessionStorage.removeItem('lastRoomCode'); } catch (e) {}
+  lastCode = '';
+}
+let autoRejoinBusy = false;
+function tryAutoRejoin() {
+  if (!lastCode || !myName || state || autoRejoinBusy || !socket.connected) return;
+  autoRejoinBusy = true;
+  const askedCode = lastCode;
+  socket.emit('checkTable', { code: askedCode, name: myName, playerId: myPlayerId() }, (res) => {
+    if (askedCode !== lastCode || state) { autoRejoinBusy = false; return; }
+    if (!res || !res.active || res.code !== askedCode) {
+      autoRejoinBusy = false;
+      clearSavedRoom(); // stale/expired/finished: never strand a button
+      return;
+    }
+    if (res.gameType && MODE_ORDER.includes(res.gameType) &&
+        res.gameType !== 'solitaire') selectGame(res.gameType);
+    socket.emit('joinTable', { code: askedCode, name: myName,
+      avatar: myAvatar || undefined, look: lookForMode(selectedGame),
+      region: myRegion, playerId: myPlayerId() }, (r2) => {
+      autoRejoinBusy = false;
+      if (r2 && r2.error) {
+        clearSavedRoom();
+        setError(t('couldNotRejoin', { error: translateServerText(r2.error) }));
+      } else flashNoticeKey('backAtTable');
+    });
+  });
 }
 
 // Prefill from URL (?code=XXXXX) and saved values
 (function initHome() {
   $('nameInput').value = myName;
   syncPlayerChip();
-  setRejoinVisible(false); // v43: never show Back/Rejoin by default
   if (typeof selectGame === 'function') selectGame(selectedGame);
   const params = new URLSearchParams(location.search);
   const code = (params.get('code') || '').toUpperCase();
   if (code) { $('codeInput').value = code; openPlayPanel('join'); }
-  if (lastCode) {
-    // v41/v43: hidden until server confirms that saved table/seat is
-    // still active. Recheck on every (re)connect while on home with no
-    // live state, so a dropped first check cannot strand or fake it.
-    setRejoinVisible(false);
-    $('rejoinBtn').textContent = t('rejoinTable', { code: lastCode });
-    const checkRejoin = () => {
-      if (!lastCode || state) return;
-      const askedCode = lastCode;
-      socket.emit('checkTable', { code: askedCode, name: myName }, (res) => {
-        if (askedCode !== lastCode || state) return; // stale answer
-        if (res && res.active && res.code === askedCode) {
-          if (res.gameType && MODE_ORDER.includes(res.gameType) &&
-              res.gameType !== 'solitaire') selectGame(res.gameType);
-          $('rejoinBtn').textContent = t('rejoinTable', { code: askedCode });
-          setRejoinVisible(true);
-        } else {
-          setRejoinVisible(false);
-          localStorage.removeItem('cp_code'); lastCode = '';
-        }
-      });
-    };
-    if (socket.connected) checkRejoin();
-    socket.on('connect', checkRejoin);
+  // An explicit invite link wins over auto-rejoin.
+  else if (lastCode) {
+    if (socket.connected) tryAutoRejoin();
+    socket.on('connect', tryAutoRejoin);
   }
 })();
 
@@ -8816,8 +8817,7 @@ socket.on('connect', () => {
   hasConnectedOnce = true;
   // Auto-rejoin after a connection drop: the reconnected socket has no seat
   // on the server until we reclaim it with the saved code + same name.
-  // (First connect on page load does not auto-join — the home screen and
-  // its Rejoin button stay in charge there.)
+  // (First connect on page load auto-rejoins via tryAutoRejoin, v56.)
   if (isReconnect && state && state.code && myName) {
     flashNoticeKey('reconnectedReclaim');
     const reconnectEvent = state.youSpectator ? 'spectateTable' : 'joinTable';
@@ -8827,9 +8827,7 @@ socket.on('connect', () => {
         // Say so plainly and go home instead of showing a frozen game.
         state = null;
         chatLog = []; lastChatKey = ''; renderChat();
-        localStorage.removeItem('cp_code');
-        lastCode = '';
-        setRejoinVisible(false);
+        clearSavedRoom(); // v56 grace over / table gone
         show('screen-home');
         setError(t('couldNotRejoin', { error: translateServerText(res.error) }));
       } else {
@@ -8906,9 +8904,9 @@ socket.on('state', (s) => {
       }
     }
   }
-  if (!s.youSpectator) { // v43: watching must not hijack Rejoin
-    localStorage.setItem('cp_code', s.code);
-    lastCode = s.code;
+  if (!s.youSpectator) { // watching never overwrites the saved seat
+    if (s.status === 'matchEnd') clearSavedRoom(); // v56 finished match
+    else { localStorage.setItem('cp_code', s.code); lastCode = s.code; }
   }
   if (Array.isArray(s.chat)) { chatLog = s.chat; renderChat(); }
   if (Array.isArray(s.voiceSeats)) voiceSeats = s.voiceSeats;
@@ -9079,13 +9077,6 @@ function refreshPublicTables() {
 $('refreshPublicBtn').addEventListener('click', refreshPublicTables);
 socket.on('connect', () => setTimeout(refreshPublicTables, 300));
 
-$('rejoinBtn').addEventListener('click', () => {
-  if (!lastCode || $('rejoinBox').hidden) return; // v43
-  const name = currentName();
-  if (!name) return setError(t('enterNameSame'));
-  socket.emit('joinTable', { code: lastCode, name, avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion, playerId: myPlayerId(), playerId: myPlayerId() }, (res) => { if (res && res.error) setError(res.error); });
-});
-
 // v41 Last Trick peek — real last completed trick from server state
 $('lastTrickBtn').addEventListener('click', () => {
   if (!state || !state.lastTrick) return;
@@ -9140,9 +9131,8 @@ function leaveTable() {
   closePlayerMenu();
   $('settingsSheet').classList.add('hidden');
   state = null;
-  localStorage.removeItem('cp_code');
-  lastCode = '';
-  setRejoinVisible(false);
+  clearSavedRoom(); // v56 explicit leave: no auto-rejoin ticket
+  autoRejoinBusy = false;
   $('resultOverlay').classList.add('hidden');
   hideShuffleShow();
   show('screen-home');
@@ -9724,7 +9714,7 @@ function renderGame() {
   const discSeat = state.seats.findIndex((x) => x && !x.connected && !x.isBot && x.graceDeadline);
   if (discSeat !== -1 && state.status !== 'lobby') {
     const left = Math.max(0, Math.ceil((state.seats[discSeat].graceDeadline - Date.now()) / 1000));
-    status = seatName(discSeat) + ' disconnected — ' + left + 's to rejoin (then −40 rank pts)';
+    status = seatName(discSeat) + ' disconnected — ' + left + 's to auto-rejoin (then seat forfeits, −40)';
     if (!window._graceTick) window._graceTick = setInterval(() => {
       if (!state || !state.seats.some((x) => x && !x.connected && !x.isBot && x.graceDeadline)) {
         clearInterval(window._graceTick); window._graceTick = null; return;
