@@ -15,7 +15,7 @@
 <meta name="twitter:title" content="Court Piece — Rang">
 <meta name="twitter:description" content="Desi card games with friends — free in your browser, no download needed.">
 <meta name="twitter:image" content="https://court-piece-qdx3.onrender.com/icon-512.png">
-<meta name="theme-color" content="#0b3d20">
+<meta name="theme-color" content="#0B0D10">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3767,9 +3767,93 @@
     #specReactBar button{width:36px;height:36px;min-height:36px;font-size:19px}
     #specReactBar .sr-label{display:none}
   }
+
+  /* ===== v49 luxury minimalist boutique (obsidian/champagne/platinum) ===== */
+  :root{--obsidian:#0B0D10;--obsidian-2:#12151A;--champagne:rgba(212,175,55,.25);--champagne-solid:#D4AF37;--platinum:#F4F6F8;--platinum-dim:rgba(244,246,248,.62)}
+  .lobby-panel,#homeSheet,#displayAchPanel{background:linear-gradient(180deg,#101318,var(--obsidian));border:1px solid var(--champagne);color:var(--platinum);box-shadow:0 24px 60px rgba(0,0,0,.65)}
+  .lobby-panel .panel-head{border-bottom:1px solid var(--champagne);padding:10px 16px}
+  .lobby-panel button{white-space:nowrap}
+  .panel-close{background:transparent;border:1px solid var(--champagne);color:var(--platinum)}
+  /* Home lobby */
+  #mlStage{background:radial-gradient(ellipse 90% 75% at 50% 42%,#1a1f27 0%,var(--obsidian) 68%)}
+  #mlStage .ml-ribbon{display:none}
+  #mlStage .perim-player,#mlStage .mode-switcher,#mlStage .rail-btn,#mlStage .perim-bottom,#mlStage .pts-pill,#mlStage .reward-btn,#mlStage .perim-icon{background:rgba(18,21,26,.92);border:1px solid var(--champagne);color:var(--platinum);box-shadow:none}
+  #mlStage .rail-btn .ha-sub,#mlStage .home-action .ha-sub{color:var(--platinum-dim)}
+  #mlStage .home-action.primary{background:linear-gradient(180deg,#e8c96a,var(--champagne-solid));border:1px solid rgba(255,243,196,.8);color:#141005;box-shadow:0 10px 28px rgba(212,175,55,.28)}
+  #mlStage .perim-tagline{color:var(--platinum-dim);letter-spacing:2.5px;text-transform:uppercase;font-size:11px}
+  #rejoinBox[hidden]{display:none!important}
+  /* Shop gallery */
+  #shopPanel{padding:14px 16px calc(14px + env(safe-area-inset-bottom));gap:10px}
+  #shopPanel .vault-bar{flex:0 0 42px;padding:0 2px;border-bottom:1px solid var(--champagne);background:transparent}
+  .vault-name{color:var(--platinum);letter-spacing:4px}
+  #shopPanel .vault-bar h2 small{color:var(--platinum-dim);letter-spacing:2px}
+  .shop-tabs{flex:0 0 40px;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:8px;padding:2px;scrollbar-width:none}
+  .shop-tabs::-webkit-scrollbar{display:none}
+  .shop-tab{flex:0 0 auto;padding:0 16px;border-radius:99px;background:transparent;border:1px solid var(--champagne);color:var(--platinum-dim);font-size:13px;letter-spacing:.4px}
+  .shop-tab.sel{background:var(--platinum);color:var(--obsidian);border-color:var(--platinum);box-shadow:none}
+  .shop-body{gap:14px}
+  .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:2px;align-content:start}
+  .shop-item{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;min-height:118px;padding:12px 8px 10px;border-radius:18px;background:var(--obsidian-2);border:1px solid var(--champagne);color:var(--platinum)}
+  .shop-item::before{display:none}
+  .shop-item.sel{transform:none;border-color:var(--champagne-solid);box-shadow:0 0 0 1px var(--champagne-solid)}
+  .shop-item .shop-prev{flex:0 0 50px;width:auto;height:50px;filter:drop-shadow(0 0 12px rgba(212,175,55,.35))}
+  .shop-item .shop-char{font-size:44px}
+  .shop-item .shop-fx{font-size:16px;color:var(--champagne-solid)}
+  .shop-item-main{flex:0 0 auto;width:100%}
+  .shop-name{font-size:15px;color:var(--platinum);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .shop-req,.shop-mini{display:none!important}
+  .shop-badge{background:transparent;border:1px solid var(--champagne);color:var(--platinum-dim);font-size:11px;padding:3px 10px}
+  .shop-badge.eq{background:transparent;color:var(--champagne-solid);border-color:var(--champagne-solid);box-shadow:none}
+  .shop-badge.own{background:transparent;color:var(--platinum);border-color:rgba(244,246,248,.4)}
+  .shop-badge.lock{background:transparent;color:var(--platinum-dim);border-color:var(--champagne);backdrop-filter:none}
+  .shop-preview{padding:0;gap:10px;background:transparent;border:0;box-shadow:none}
+  .shop-stage{flex:0 0 160px;min-height:160px;border-radius:20px;background:radial-gradient(ellipse 80% 70% at 50% 45%,#232833 0%,#0d0f13 72%);border:1px solid var(--champagne)}
+  .shop-stage::after{display:none}
+  .stage-seat{display:none}
+  .stage-replay{right:10px;top:10px;width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;font-size:17px;background:rgba(11,13,16,.72);border:1px solid var(--champagne);color:var(--platinum)}
+  .shop-pv-title{flex-direction:column;align-items:center;gap:2px;text-align:center}
+  .shop-pv-title b{font-size:20px;color:var(--platinum);letter-spacing:.6px}
+  .shop-pv-title span{font-size:11.5px;color:var(--platinum-dim);letter-spacing:1.4px;text-transform:uppercase}
+  .shop-scopes{display:flex;flex-wrap:nowrap;gap:8px}
+  .shop-scope{flex:1 1 0;min-height:36px;border-radius:99px;background:transparent;border:1px solid var(--champagne);color:var(--platinum-dim);font-size:12.5px}
+  .shop-scope.sel{background:rgba(212,175,55,.16);color:var(--champagne-solid);border-color:var(--champagne-solid)}
+  .shop-action{align-self:center;width:auto;min-width:170px;min-height:42px;padding:0 26px;border-radius:99px;background:var(--platinum);border:1px solid var(--platinum);color:var(--obsidian);font-size:14px;white-space:nowrap}
+  .shop-action.ready{background:linear-gradient(180deg,#e8c96a,var(--champagne-solid));border-color:var(--champagne-solid);color:#141005;box-shadow:none}
+  .shop-action:disabled{background:transparent;color:var(--platinum-dim);border-color:var(--champagne);opacity:1}
+  .shop-note,.vault-ribbon{display:none!important}
+  .tier-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .tier-fx i{position:absolute;font-style:normal;opacity:0}
+  .tier-classic .tier-fx i{left:12%;right:12%;top:46%;height:1px;background:linear-gradient(90deg,transparent,var(--champagne-solid),transparent);animation:v49Shimmer 1.5s ease-out 1}
+  .tier-golden .tier-fx i{top:-8%;color:#e8c96a;font-size:15px;animation:v49Coin 1.7s ease-in 1}
+  .tier-royal .tier-fx i{left:50%;top:42%;color:#c084fc;font-size:22px;animation:v49Burst 1.5s ease-out 1}
+  .tier-diamond .tier-fx i{color:#e0f2fe;font-size:16px;animation:v49Prism 1.6s ease-out 1}
+  @keyframes v49Shimmer{0%{opacity:0;transform:scaleX(.3)}35%{opacity:1}100%{opacity:0;transform:scaleX(1)}}
+  @keyframes v49Coin{0%{opacity:0;transform:translateY(0) rotate(0)}20%{opacity:1}100%{opacity:0;transform:translateY(150px) rotate(260deg)}}
+  @keyframes v49Burst{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}30%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--bx,0px)),calc(-50% + var(--by,-40px))) scale(1.25)}}
+  @keyframes v49Prism{0%{opacity:0;transform:scale(.5) rotate(0)}35%{opacity:1}100%{opacity:0;transform:scale(1.35) rotate(90deg)}}
+  body.reduced-motion .tier-fx i,body.battery-saver .tier-fx i{animation:none}
+  /* Rewards */
+  #rewardsPanel .rw-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #rewardsPanel .rw-tab{flex:1 1 0;white-space:nowrap;background:transparent;border:1px solid var(--champagne);color:var(--platinum-dim)}
+  .season-row{background:var(--obsidian-2);border:1px solid var(--champagne);color:var(--platinum)}
+  /* Waiting lobby */
+  .wait-stage{background:radial-gradient(ellipse 90% 80% at 50% 40%,#171c24,var(--obsidian) 72%);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .wait-invite-bar{display:flex;flex-wrap:nowrap;gap:8px}
+  .wait-invite-bar .wait-share{flex:1 1 0;min-width:0;height:40px;min-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wait-badge{background:transparent;border:1px solid var(--champagne);color:var(--platinum-dim)}
+  .rank-card.small{background:var(--obsidian-2);border:1px solid var(--champagne);color:var(--platinum)}
+  #lobbyHostBtns,#waitBox{padding-bottom:env(safe-area-inset-bottom)}
+  #lobbyHostBtns button,#waitBox button{white-space:nowrap}
+  @media (max-height:365px){
+    #shopPanel{padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:6px}
+    .shop-stage{flex-basis:104px;min-height:104px}
+    .shop-item{min-height:96px;padding:8px 6px}
+    .shop-item .shop-prev{flex-basis:40px;height:40px}
+    .shop-pv-title b{font-size:17px}.shop-action{min-height:36px}
+  }
 </style>
 </head>
-<body class="on-home" data-version="v48">
+<body class="on-home" data-version="v49">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -3967,7 +4051,6 @@
         <div class="shop-tabs" id="shopTabs"></div>
         <div class="shop-body"><div class="shop-grid" id="shopGrid"></div>
         <div class="shop-preview" id="shopPreview"></div></div>
-        <div class="vault-ribbon" aria-hidden="true">◆&nbsp; Unlocks automatically as you rank up — points are never deducted &nbsp;·&nbsp; Tap any treasure for live preview &nbsp;◆</div>
       </div>
       <!-- LEAGUES panel: tiers/divisions, region, real leaderboards -->
       <div id="leaguesPanel" class="lobby-panel hidden" role="dialog" aria-label="Leagues">
@@ -4057,8 +4140,7 @@
         <div class="wait-code-label" data-i18n="tableCode">Table code</div>
         <div class="bigcode" id="lobbyCode">Generating…</div>
         <div class="hint" id="shareHint">Share this code (or the invite link) with your 3 friends.</div>
-        <button class="btn-ghost wait-share hidden" id="clubInviteBtn">🎴 Invite Mandli</button>
-        <div class="wait-invite-bar"><button class="btn-gold wait-share" id="copyLinkBtn"><svg class="ic"><use href="#ic-share"/></svg><span id="copyLinkLabel" data-i18n="copyInvite">Copy invite link</span></button></div>
+        <div class="wait-invite-bar"><button class="btn-ghost wait-share hidden" id="clubInviteBtn">🎴 Invite Mandli</button><button class="btn-gold wait-share" id="copyLinkBtn"><svg class="ic"><use href="#ic-share"/></svg><span id="copyLinkLabel" data-i18n="copyInvite">Copy invite link</span></button></div>
         <div class="wait-badges"><span class="wait-badge" id="waitVoiceBadge">🎤 Voice: Open</span><span class="wait-badge" id="waitChatBadge">💬 Chat: Quick</span></div>
         <div class="hint" id="lobbyWatchers"></div>
         <div class="rank-card small" id="rankCardLobby"></div>
@@ -5836,15 +5918,40 @@ function shopPreview(cat, item) {
   if (cat === 'character') return `<div class="shop-char">${characterHTML(item.id) || '👤'}</div>`;
   return `<div class="shop-fx">${esc(item.icon || item.name)}</div>`;
 }
+function shopShortName(cat, item) {
+  const map = { 'master-black':'Master', 'diamond-ice':'Diamond', 'royal-gold':'Golden',
+    'emerald-raj':'Emerald', 'ruby-darbar':'Ruby', 'trucker':'Driver', 'business':'Business' };
+  if (map[item.id] && (cat === 'deck' || cat === 'character')) return map[item.id];
+  return item.name.replace(/ (Thulla|Seep|Ace|Rang Win)$/, '');
+}
+function shopSubtitle(cat, item) {
+  const kind = { deck:'Signature deck theme', character:'Shown at your seat',
+    thulla:'Thulla moment effect', seep:'Seep moment effect',
+    ace:'Ace moment effect', rang:'Rang win effect' }[cat];
+  return item.req ? kind + ' · ' + item.req + ' pts' : kind + ' · Free';
+}
+function shopTier(item) {
+  return !item.req ? 'classic' : item.req <= 250 ? 'golden'
+    : item.req <= 700 ? 'royal' : 'diamond';
+}
+function shopTierFX(item) {
+  const t = shopTier(item);
+  const glyph = { classic:'', golden:'●', royal:'♛', diamond:'✦' }[t];
+  const n = t === 'classic' ? 1 : 7;
+  let out = '<span class="tier-fx" aria-hidden="true">';
+  for (let i = 0; i < n; i++)
+    out += `<i style="left:${12 + i * 12}%;top:${t === 'diamond' ? 18 + (i % 3) * 24 : ''}%;--bx:${(i - 3) * 34}px;--by:${-46 + (i % 3) * 30}px;animation-delay:${i * 0.09}s">${glyph}</i>`;
+  return out + '</span>';
+}
 function shopStageHTML(cat, item) {
-  const replay = `<button type="button" class="stage-replay" id="shopReplayBtn">↻ Replay</button>`;
+  const replay = `<button type="button" class="stage-replay" id="shopReplayBtn" aria-label="Replay preview" title="Replay">↻</button>` + shopTierFX(item);
   if (cat === 'deck') return replay + `<div class="stage-cards" data-replay="${shopReplay}">` +
     cardHTML({suit:'S',rank:14}, false, item.id) + cardHTML({suit:'H',rank:13}, false, item.id) +
     cardHTML({suit:'D',rank:12}, false, item.id) + cardHTML({suit:'C',rank:11}, false, item.id) +
-    `</div><div class="stage-seat">🂠 ${esc(item.name)} deck theme</div>`;
+    `</div>`;
   if (cat === 'character') return replay +
     `<div class="shop-char" data-replay="${shopReplay}">${characterHTML(item.id) || '👤'}</div>` +
-    `<div class="stage-seat">${esc(item.name)} · shown at your seat</div>`;
+    ``;
   const parts = ['♠','♥','♣','♦','✦'].map((g, i) =>
     `<span class="stage-particle" style="left:${18 + i * 16}%;bottom:22%;--px:${(i - 2) * 22}px;animation-delay:${i * 0.09}s">${g}</span>`).join('');
   const label = { thulla:'THULLA!', seep:'SEEP!', ace:'ACE!', rang:'RANG WIN!' }[cat];
@@ -5852,7 +5959,7 @@ function shopStageHTML(cat, item) {
   return replay + parts +
     `<div class="stage-fx fx-${esc(item.id)}" data-replay="${shopReplay}">` +
     `<div class="fx-glyph">${glyph}</div><div class="fx-title">${label}</div></div>` +
-    `<div class="stage-seat">${esc(item.name)} effect · plays in ${SHOP_MODE_NAME[SHOP_HOME_MODE[cat]]}</div>`;
+    ``;
 }
 function renderShop() {
   const tabs = $('shopTabs'), grid = $('shopGrid'), pv = $('shopPreview');
@@ -5873,15 +5980,14 @@ function renderShop() {
       shopOwnedScope(shopCat, item.id) === 'all';
     const equippedModes = SHOP_MODES.filter((m) => lookForMode(m)[shopCat] === item.id);
     const eqAll = equippedModes.length === 3;
-    const badge = eqAll ? '<span class="shop-badge eq">✓ Equipped · All</span>'
-      : equippedModes.length ? `<span class="shop-badge eq">✓ Equipped · ${equippedModes.map((m) => SHOP_MODE_NAME[m]).join('/')}</span>`
+    const badge = equippedModes.length ? '<span class="shop-badge eq">Equipped</span>'
       : owned ? '<span class="shop-badge own">Equip</span>'
-      : `<span class="shop-badge lock">${SHOP_PADLOCK} ${item.req} pts</span>`;
+      : `<span class="shop-badge lock">${item.req} pts</span>`;
     const mini = (!owned && item.req)
       ? `<span class="shop-mini" style="display:block"><b style="width:${Math.min(100, Math.round(myRank.points / item.req * 100))}%"></b></span>` : '';
     return `<button type="button" class="shop-item rare-${shopRarity(item)}${item.id === sel.id ? ' sel' : ''}${owned ? '' : ' locked'}" data-shop-sel="${item.id}">` +
       `<span class="shop-prev">${shopPreview(shopCat, item)}</span>` +
-      `<span class="shop-item-main"><span class="shop-name">${esc(item.name)}</span>` +
+      `<span class="shop-item-main"><span class="shop-name">${esc(shopShortName(shopCat, item))}</span>` +
       `<span class="shop-req" style="display:block">${esc(shopOwnedText(shopCat, item))}</span>${mini}</span>${badge}</button>`;
   }).join('');
   grid.querySelectorAll('[data-shop-sel]').forEach((b) =>
@@ -5897,20 +6003,17 @@ function renderShop() {
     : lookForMode(scope)[shopCat] === sel.id;
   const canUnlock = !ownedScope && myRank.points >= price;
   const save = sel.req ? (sel.req * 3 - shopPrice(sel, 'all')) : 0;
-  const action = equippedScope
-    ? `✅ Equipped · ${SHOP_MODE_NAME[scope]}`
-    : ownedScope ? `Equip · ${SHOP_MODE_NAME[scope]}`
-    : canUnlock ? `Unlock + Equip · ${SHOP_MODE_NAME[scope]} · ${price} rank pts`
-    : `🔒 Need ${price} rank pts · ${SHOP_MODE_NAME[scope]} (you: ${myRank.points})`;
+  const action = equippedScope ? 'Equipped'
+    : ownedScope ? (scope === 'all' ? 'Equip All' : 'Equip')
+    : price + ' pts';
   pv.className = 'shop-preview rare-' + shopRarity(sel);
   pv.innerHTML =
-    `<div class="shop-stage">${shopStageHTML(shopCat, sel)}</div>` +
-    `<div class="shop-pv-title"><b>${esc(sel.name)}</b><span>${esc(shopOwnedText(shopCat, sel))}</span></div>` +
+    `<div class="shop-stage tier-${shopTier(sel)}">${shopStageHTML(shopCat, sel)}</div>` +
+    `<div class="shop-pv-title"><b>${esc(shopShortName(shopCat, sel))}</b><span>${esc(shopSubtitle(shopCat, sel))}</span></div>` +
     `<div class="shop-scopes">` + [...SHOP_MODES, 'all'].map((m) =>
       `<button type="button" class="shop-scope${scope === m ? ' sel' : ''}" data-shop-scope="${m}">` +
-      `${m === 'all' ? '🌍 All' : SHOP_MODE_NAME[m]}${sel.req ? ' · ' + shopPrice(sel, m) : ''}</button>`).join('') + `</div>` +
-    `<button type="button" class="shop-action${(ownedScope || canUnlock) && !equippedScope ? ' ready' : ''}" id="shopActionBtn" ${equippedScope || (!ownedScope && !canUnlock) ? 'disabled' : ''}>${action}</button>` +
-    `<div class="shop-note">Tap item = live preview · rank pts unlock (not spent)${save ? ' · All bundle saves ' + save + ' pts' : ''} · real money later</div>`;
+      `${m === 'all' ? 'All' : SHOP_MODE_NAME[m]}</button>`).join('') + `</div>` +
+    `<button type="button" class="shop-action${(ownedScope || canUnlock) && !equippedScope ? ' ready' : ''}" id="shopActionBtn" title="${esc(sel.name)} · ${esc(shopOwnedText(shopCat, sel))} · ${SHOP_MODE_NAME[scope]}${price ? ' · ' + price + ' rank pts (never deducted)' : ''}" ${equippedScope || (!ownedScope && !canUnlock) ? 'disabled' : ''}>${action}</button>`;
   pv.querySelectorAll('[data-shop-scope]').forEach((b) =>
     b.addEventListener('click', () => { shopScope = b.dataset.shopScope; renderShop(); }));
   const rb = $('shopReplayBtn');
