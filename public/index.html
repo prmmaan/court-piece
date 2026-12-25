@@ -4256,9 +4256,31 @@
     min-height:110px;max-height:190px}
   #clubsPanel .club-row{border-bottom:1px solid rgba(255,255,255,.07)}
   #clubsPanel .club-note{color:#b9c2cc}
+
+  /* ===== v55 in-game HUD: compact Last pill, readable Rang, hand fit ===== */
+  /* Last trick: compact corner pill INSIDE the top header flow, next to
+     Match / #hand — never a full-width bar across the felt. */
+  #lastTrickBtn{width:auto;max-width:92px;flex:0 0 auto;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;pointer-events:auto}
+  #topbar #lastTrickBtn{position:static;top:auto;right:auto;left:auto;
+    min-height:32px;height:32px;padding:3px 11px;font-size:12.5px;margin:0}
+  /* Rang caller pill: wider, suit + caller name, no R... call... squeeze */
+  #trumpCorner.court-hud{max-width:min(360px,62vw);gap:8px}
+  #trumpCorner.court-hud .tc-text{flex:1 1 auto;min-width:0}
+  #trumpCorner.court-hud .tc-text b{font-size:14.5px;letter-spacing:.4px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #trumpCorner.court-hud .tc-text small{white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
+  /* Hand fan: always inside the screen (85px total side reserve for the
+     fan rotation + dock/sort corners); JS tightens overlap to fit. */
+  #myHand{max-width:calc(100% - 85px);margin-inline:auto;box-sizing:border-box}
+  @media (max-height:365px){
+    #topbar #lastTrickBtn{min-height:29px;height:29px;font-size:11.5px;padding:2px 9px}
+    #trumpCorner.court-hud{max-width:min(330px,64vw)}
+    #trumpCorner.court-hud .tc-text b{font-size:13px}}
 </style>
 </head>
-<body class="on-home" data-version="v54">
+<body class="on-home" data-version="v55">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -4598,7 +4620,7 @@
       <button type="button" class="drawer-item danger" id="leaveGameBtn"><svg class="ic"><use href="#ic-leave"/></svg><span>Leave table</span></button>
     </div>
     <div id="topbar"></div>
-    <button type="button" id="lastTrickBtn" disabled>Last trick</button>
+    <button type="button" id="lastTrickBtn" disabled style="display:none" title="Last trick" aria-label="Last trick">🕒 Last</button>
     <div id="lastTrickPanel" class="hidden" role="dialog" aria-label="Last trick">
       <h3 id="lastTrickTitle">Last trick</h3>
       <div class="lt-cards" id="lastTrickCards"></div>
@@ -9589,6 +9611,24 @@ function seepDropTarget(clientX, clientY) {
   return null;
 }
 
+// v55 hand fan fit: fan width capped at stage width - 85px so the
+// leftmost/rightmost card (incl. fan rotation) never clips off-screen.
+// Natural overlap is kept when it fits; overlap tightens only as needed.
+function fitHandFan() {
+  const hand = $('myHand'), wrap = $('myHandWrap');
+  if (!hand || !wrap) return;
+  const cards = hand.querySelectorAll('.pcard');
+  cards.forEach((c) => { c.style.marginLeft = ''; });
+  if (cards.length < 2) return;
+  const cardW = cards[0].offsetWidth;
+  const avail = Math.max(cardW + 40, wrap.clientWidth - 85);
+  const natural = cardW + (cards.length - 1) *
+    Math.max(10, cards[1].offsetLeft - cards[0].offsetLeft);
+  if (natural <= avail) return;
+  const step = Math.max(14, (avail - cardW) / (cards.length - 1));
+  cards.forEach((c, i) => { if (i > 0) c.style.marginLeft = (step - cardW) + 'px'; });
+}
+window.addEventListener('resize', fitHandFan);
 function renderGame() {
   const spectator = !!state.youSpectator || state.you == null;
   const srb = $('specReactBar'); if (srb) srb.classList.toggle('hidden', !spectator); // v48
@@ -9641,11 +9681,11 @@ function renderGame() {
         `<b>Us <i>${state.tricksWon[myTeam]}</i> · Them <i>${state.tricksWon[1 - myTeam]}</i></b></span>`;
       tc.innerHTML = state.trumpSuit
         ? `<span class="tc-suit${isRed(state.trumpSuit) ? ' red' : ''}">${SUIT_SYM[state.trumpSuit]}</span>` +
-          `<span class="tc-text"><b>RANG · ${esc(suitName(state.trumpSuit))}</b>` +
-          `<small>called by ${esc(caller)}</small></span>` + tricks
+          `<span class="tc-text"><b>${SUIT_SYM[state.trumpSuit]} ${esc(caller)}</b>` +
+          `<small>Rang · ${esc(suitName(state.trumpSuit))} · called by ${esc(caller)}</small></span>` + tricks
         : `<span class="tc-suit">?</span>` +
-          `<span class="tc-text"><b>RANG · picking…</b>` +
-          `<small>${caller ? esc(caller) + ' to call' : 'waiting for deal'}</small></span>` + tricks;
+          `<span class="tc-text"><b>${caller ? esc(caller) + ' to call' : 'Rang · picking…'}</b>` +
+          `<small>Rang · picking…</small></span>` + tricks;
       tc.classList.add('court-hud');
       tc.classList.remove('hidden');
     } else if (state.gameType === 'bhabhi') {
@@ -9694,7 +9734,11 @@ function renderGame() {
   }
   $('statusLine').textContent = status;
   const ltb = $('lastTrickBtn');
-  if (ltb) ltb.disabled = !(state.gameType === 'court' && state.lastTrick);
+  if (ltb) { // v55 compact pill in top header next to Match / #hand
+    ltb.disabled = !(state.gameType === 'court' && state.lastTrick);
+    ltb.style.display = state.gameType === 'court' ? '' : 'none';
+    if (state.gameType === 'court') $('topbar').appendChild(ltb);
+  }
   $('noticeLine').textContent = (autoPlayFlash && Date.now() < autoPlayFlash.until)
     ? (autoPlayFlash.key ? t(autoPlayFlash.key, autoPlayFlash.params) : autoPlayFlash.text)
     : (discSeat !== -1 && state.status !== 'lobby' ? status : ''); // v41 grace visible
@@ -10070,6 +10114,7 @@ function renderGame() {
   }).join('') + Array.from({ length: backs }, (_, k) =>
     `<div class="pcard back ${deckSkinClass(prefs.deckSkin)}" style="${fanStyle(handCards.length + k)}"></div>`).join('');
   prevHandKeys = new Set(handCards.map(cardKey));
+  fitHandFan(); // v55 keep whole fan inside the screen
   const playEl = (el) => {
     selectedCard = null;
     const payload = { card: { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) } };
