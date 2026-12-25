@@ -3851,9 +3851,178 @@
     .shop-item .shop-prev{flex-basis:40px;height:40px}
     .shop-pv-title b{font-size:17px}.shop-action{min-height:36px}
   }
+
+  /* ===== v50 global mobile viewport shell (all 6 modes) =====
+     iOS Safari: 100vh runs behind the browser toolbar. The stage is
+     sized with 100dvh (rotated portrait: local box is 100dvh x 100dvw,
+     i.e. landscape 844x390 on a 390x844 phone), every screen is a
+     3-zone flex column: compact header (<=95px, overlays in game),
+     flexible centre table (flex:1;min-height:0), pinned bottom bar
+     with safe-area padding so Start/Fill/hand/Next-hand never clip.
+     No new animations or timers (battery). */
+  html,body{height:100dvh;max-height:100dvh;overflow:hidden}
+  #appRoot{height:100%;max-height:100%;overflow:hidden}
+  main{height:100%;max-height:100%;overflow:hidden}
+  #screen-home,#screen-lobby,#screen-game,#screen-solitaire{
+    height:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+  #screen-home.hidden,#screen-lobby.hidden,#screen-game.hidden,#screen-solitaire.hidden{display:none!important}
+  /* Home: header / centre / bottom rail zones */
+  #mlStage{flex:1 1 auto;min-height:0;max-height:100%;
+    padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  /* Waiting lobby: centre column = table flexes, actions pinned */
+  .wait-stage{flex:1 1 auto;min-height:0;max-height:100%;height:auto;
+    padding-top:8px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  .wait-centre{min-height:0}
+  .wait-table{flex:1 1 auto;min-height:0}
+  #waitBox,#lobbyHostBtns,#lobbyHint{flex:0 0 auto}
+  #waitBox{margin:0;padding:6px 10px 8px;border-radius:14px}
+  #waitText{font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #waitBox .wait-bar{height:4px;margin:5px 0 7px}
+  #waitBox .wait-btns{display:flex;gap:7px}
+  #waitBox .wait-btns button{flex:1 1 0;min-width:0;min-height:38px;margin:0;
+    padding:4px 6px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #waitBox .wait-pen{font-size:11px;line-height:1.25;margin-top:5px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #lobbyHostBtns button{min-height:42px}
+  #lobbyHint{min-height:0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #lobbyHint:empty{display:none}
+  /* Waiting left column compressed (share paragraph + duplicate rank
+     card removed in v50; invite link + badges carry the info) */
+  .wait-side{gap:7px;padding:10px 12px}
+  .wait-game{font-size:19px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wait-left .bigcode{font-size:36px}
+  #lobbyWatchers{font-size:12px}
+  .wait-leave{margin-top:auto;min-height:40px;flex:0 0 auto}
+  /* Centre seat counter: dead centre, pill, under seats, never on them */
+  .wait-centre-emblem{z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);
+    display:flex;flex-direction:column;align-items:center;gap:1px;pointer-events:none}
+  .wait-centre-emblem .ic{width:30px;height:30px;opacity:.5}
+  #waitFilled{display:inline-block;min-width:58px;padding:2px 12px;border-radius:999px;
+    background:rgba(6,11,28,.66);border:1px solid var(--champagne);
+    font-size:17px;line-height:1.25;white-space:nowrap}
+  /* Wider seat name labels: name gets the space, badges shrink */
+  .lobby-seat{width:150px}
+  .lobby-seat.pos-top,.lobby-seat.pos-bottom{width:172px}
+  .lobby-seat .seat-name-row{width:100%}
+  .lobby-seat .seat-name-row .nm{flex:1 1 auto;min-width:0;font-size:13.5px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lobby-seat .seat-badges{flex:0 1 auto;min-width:0;overflow:hidden}
+  /* Active game (Court/Bhabhi/Seep/Teen Patti/3-2-5): overlay header
+     <=95px, felt flexes, hand + actions pinned above the toolbar */
+  #screen-game{position:relative}
+  #tableWrap{flex:1 1 auto;min-height:0}
+  #tableArea{min-height:0}
+  #commentaryLine,#seepActions,#modeActions,#myHandWrap{flex:0 0 auto}
+  #commentaryLine{max-height:22px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  #myHandWrap{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  #voiceHint{display:none}
+  #socialBar{bottom:max(14px,env(safe-area-inset-bottom))}
+  #specReactBar{bottom:max(14px,env(safe-area-inset-bottom))}
+  #screen-game .btnrow{bottom:max(14px,env(safe-area-inset-bottom))}
+  /* Solitaire: head / board / columns, board flexes inside the stage */
+  #screen-solitaire{position:relative}
+  .sol-wrap{position:relative;inset:auto;flex:1 1 auto;min-height:0;
+    padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  .sol-head{flex:0 0 auto;max-height:48px;flex-wrap:nowrap;overflow:hidden}
+  .sol-head h2,.sol-head .sol-stat{white-space:nowrap}
+  .sol-msg{flex:0 0 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sol-top{flex:0 0 auto}
+  .sol-cols{flex:1 1 auto;min-height:0;overflow:hidden}
+  /* Modals: contained in stage, body scrolls, actions stay pinned */
+  .lobby-panel,#homeSheet,#settingsSheet,#learnSheet,#displayAchPanel{
+    max-height:calc(100% - 12px)}
+  .overlay{padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  .overlay .panel{max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+  #resultBody,#historyBody{flex:1 1 auto;min-height:0;overflow-y:auto}
+  .overlay .panel>button,.overlay .panel>.hint{flex:0 0 auto}
+  /* Short landscape phones (667x320, rotated 750x360): shrink seats
+     and headers so top+bottom seats + centre counter never overlap */
+  @media (max-height:430px),(orientation:portrait) and (max-width:430px){
+    .wait-stage{grid-template-columns:168px minmax(0,1fr) 176px;gap:8px;
+      padding:6px 9px max(14px,env(safe-area-inset-bottom))}
+    .wait-side{padding:8px 10px;gap:6px}
+    .wait-game{font-size:17px}
+    .wait-left .bigcode{font-size:31px}
+    .wait-invite-bar .wait-share{height:38px;min-height:38px}
+    .lobby-seat{width:126px;padding:3px 6px}
+    .lobby-seat.pos-top,.lobby-seat.pos-bottom{width:158px}
+    .lobby-seat .avatar{width:24px;height:24px;font-size:15px}
+    .lobby-seat .badge{font-size:8.5px;padding:1px 4px}
+    .lobby-seat .team{display:none}
+    .wait-centre-emblem .ic{display:none}
+    #waitFilled{font-size:15px;min-width:52px}
+    #waitBox .wait-pen{display:none}
+    #waitBox .wait-btns button{min-height:36px}
+    #lobbyHostBtns button{min-height:38px}
+    #commentaryLine{display:none}
+    #myHand{padding-top:8px}
+    #myHand .pcard{height:70px}
+    .sol-head{min-height:36px}
+    .sol-msg{min-height:17px;font-size:13px}
+  }
+
+  /* ===== v50 MLBB / Hitwicket lobby feel =====
+     Zero-scroll edge lobby, glass HUD, bevelled metallic buttons with
+     press spring, 3D tilt card fan. Idle motion is FINITE (2 cycles
+     then rest) and killed by reduced-motion / battery-saver. */
+  #mlStage{padding:6px 8px max(8px,env(safe-area-inset-bottom));overflow:hidden}
+  #mlStage .perim-player,#mlStage .perim-icon,#mlStage .rail-btn,
+  #mlStage .mode-switcher,#mlStage .pts-pill,#mlStage .reward-btn,
+  #mlStage .bottom-tab,#mlStage #rankCardHome{
+    background:linear-gradient(180deg,rgba(38,44,56,.72),rgba(11,13,16,.78));
+    border:1px solid var(--champagne);color:var(--platinum);
+    backdrop-filter:blur(10px) saturate(1.25);-webkit-backdrop-filter:blur(10px) saturate(1.25);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -8px 14px rgba(0,0,0,.35),0 6px 16px rgba(0,0,0,.45)}
+  /* bevelled metallic buttons + press spring (transform only) */
+  #mlStage .home-action,#mlStage .rail-btn,#mlStage .bottom-tab,
+  #lobbyHostBtns button,#waitBox .wait-btns button,.wait-share,.sol-btn,
+  .shop-action,.overlay .panel>button{
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -10px 16px rgba(0,0,0,.28),0 6px 16px rgba(0,0,0,.45);
+    transition:transform .18s cubic-bezier(.2,1.6,.4,1),box-shadow .18s ease}
+  #mlStage .home-action:active,#mlStage .rail-btn:active,#mlStage .bottom-tab:active,
+  #lobbyHostBtns button:active,#waitBox .wait-btns button:active,.wait-share:active,
+  .sol-btn:active,.shop-action:active,.overlay .panel>button:active{
+    transform:scale(.96) translateY(1px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 6px 12px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.4)}
+  #mlStage .home-action.primary{
+    background:linear-gradient(180deg,#f6dd8a 0%,#d4af37 55%,#a97f1c 100%);
+    border:1px solid rgba(255,243,196,.9);color:#141005}
+  /* 3D tilt card fan, finite idle then rest */
+  #mlStage .royal-fan{perspective:720px;transform-style:preserve-3d}
+  #mlStage .fan-card{--r:0deg;--tx:0px;will-change:auto;
+    transform:rotate(var(--r)) translate(var(--tx),0) rotateY(0deg);
+    box-shadow:0 16px 30px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.85),
+      inset 0 0 0 3px rgba(212,175,55,.38),0 0 22px rgba(245,197,66,.28);
+    animation:v50FanIdle 2.4s ease-in-out 2 alternate}
+  #mlStage .fan-card.left{--r:-13deg;--tx:14px}
+  #mlStage .fan-card.mid{--r:0deg;--tx:0px}
+  #mlStage .fan-card.right{--r:13deg;--tx:-14px}
+  @keyframes v50FanIdle{
+    from{transform:rotate(calc(var(--r) - 2deg)) translate(var(--tx),2px) rotateY(-6deg)}
+    to{transform:rotate(calc(var(--r) + 2deg)) translate(var(--tx),-3px) rotateY(6deg)}}
+  /* finite gold dust around the fan, rests at low opacity */
+  #mlStage .royal-fan::before,#mlStage .royal-fan::after{
+    content:"";position:absolute;inset:-6% -14%;pointer-events:none;opacity:.35;
+    background:
+      radial-gradient(circle 2px at 18% 30%,#ffe98a 98%,transparent),
+      radial-gradient(circle 1.6px at 82% 24%,#ffe98a 98%,transparent),
+      radial-gradient(circle 1.8px at 68% 78%,#f5c542 98%,transparent),
+      radial-gradient(circle 1.4px at 30% 82%,#f5c542 98%,transparent);
+    animation:v50Dust 2.2s ease-in-out 2 alternate}
+  #mlStage .royal-fan::after{animation-delay:.7s;transform:scaleX(-1)}
+  @keyframes v50Dust{from{opacity:.15;transform:translateY(3px)}to{opacity:.55;transform:translateY(-4px)}}
+  body.reduced-motion #mlStage .fan-card,body.battery-saver #mlStage .fan-card,
+  body.reduced-motion #mlStage .royal-fan::before,body.battery-saver #mlStage .royal-fan::before,
+  body.reduced-motion #mlStage .royal-fan::after,body.battery-saver #mlStage .royal-fan::after{animation:none}
+  /* card gloss edges everywhere */
+  .pcard{box-shadow:0 4px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.8),
+    inset 1px 0 0 rgba(255,255,255,.45),inset -1px 0 0 rgba(0,0,0,.12),inset 0 -2px 3px rgba(0,0,0,.14)}
+  /* modals stay inside the dvh stage */
+  .lobby-panel,#homeSheet,#settingsSheet,#learnSheet,#displayAchPanel,.overlay .panel{
+    max-height:calc(100% - 12px);overflow:hidden}
 </style>
 </head>
-<body class="on-home" data-version="v49">
+<body class="on-home" data-version="v50">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -4139,11 +4308,9 @@
         <h2 class="wait-game" id="lobbyGame">Court Piece</h2>
         <div class="wait-code-label" data-i18n="tableCode">Table code</div>
         <div class="bigcode" id="lobbyCode">Generating…</div>
-        <div class="hint" id="shareHint">Share this code (or the invite link) with your 3 friends.</div>
         <div class="wait-invite-bar"><button class="btn-ghost wait-share hidden" id="clubInviteBtn">🎴 Invite Mandli</button><button class="btn-gold wait-share" id="copyLinkBtn"><svg class="ic"><use href="#ic-share"/></svg><span id="copyLinkLabel" data-i18n="copyInvite">Copy invite link</span></button></div>
         <div class="wait-badges"><span class="wait-badge" id="waitVoiceBadge">🎤 Voice: Open</span><span class="wait-badge" id="waitChatBadge">💬 Chat: Quick</span></div>
         <div class="hint" id="lobbyWatchers"></div>
-        <div class="rank-card small" id="rankCardLobby"></div>
         <button class="btn-ghost wait-leave" id="leaveLobbyBtn" data-i18n="leaveTable">Leave table</button>
       </div>
       <div class="wait-centre">
@@ -4155,12 +4322,6 @@
           </div>
           <div id="seatList"></div>
         </div>
-        <div id="lobbyHostBtns">
-          <button class="btn-ghost" id="fillBotsBtn" data-i18n="fillBots">Fill empty seats with bots (solo test)</button>
-          <button class="btn-ghost" id="removeBotsBtn" data-i18n="removeBots">Remove bots</button>
-          <button class="btn-gold" id="startBtn" data-i18n="startGame">Start game</button>
-        </div>
-        <div class="hint" id="lobbyHint"></div>
         <div id="waitBox" class="hidden">
           <div id="waitText"></div>
           <div class="wait-bar"><b id="waitBarFill"></b></div>
@@ -4171,6 +4332,12 @@
           </div>
           <div class="wait-pen">Leaving / no-show = <b>−40 rank pts</b> (win +25 · lose −15). Host who waits: no penalty.</div>
         </div>
+        <div id="lobbyHostBtns">
+          <button class="btn-ghost" id="fillBotsBtn" data-i18n="fillBots">Fill empty seats with bots (solo test)</button>
+          <button class="btn-ghost" id="removeBotsBtn" data-i18n="removeBots">Remove bots</button>
+          <button class="btn-gold" id="startBtn" data-i18n="startGame">Start game</button>
+        </div>
+        <div class="hint" id="lobbyHint"></div>
       </div>
       <div class="wait-side wait-chat">
         <h2 data-i18n="tableChat">Table chat</h2>
@@ -8584,14 +8751,14 @@ function tickWaitBox() {
   const txt = $('waitText'), fill = $('waitBarFill');
   if (!txt) return;
   if (state.waitCancelled || !state.waitDeadline) {
-    txt.textContent = '⏳ Auto-start cancelled — waiting for players…';
+    txt.textContent = '⏳ Auto-start cancelled — waiting…';
     if (fill) fill.style.width = '100%';
     return;
   }
   const left = Math.max(0, state.waitDeadline - Date.now());
   if (left > waitTotalMs) waitTotalMs = left;
   const secs = Math.ceil(left / 1000);
-  txt.textContent = '⏰ Bots fill empty seats & game starts in ' + secs + 's';
+  txt.textContent = '⏰ Bots fill & start in ' + secs + 's';
   if (fill) fill.style.width = Math.max(0, Math.min(100, left / waitTotalMs * 100)) + '%';
 }
 setInterval(() => { if (!document.hidden) tickWaitBox(); }, 500);
