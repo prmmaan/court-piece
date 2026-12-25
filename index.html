@@ -3536,6 +3536,16 @@
 
   /* ===== v43 polish: hidden rejoin + persistent Court HUD ===== */
   #rejoinBox[hidden]{display:none !important}
+  /* v44 mode-specific create info */
+  .mode-info{display:grid;gap:6px;margin-top:2px}
+  .mode-info .mi-row{display:flex;justify-content:space-between;gap:10px;align-items:center;
+    padding:7px 10px;border-radius:11px;background:rgba(255,243,196,.08);
+    border:1px solid rgba(245,197,66,.35);font-size:12.5px;line-height:1.3}
+  .mode-info .mi-row b{color:var(--gold);white-space:nowrap}
+  .mode-info .mi-row span{text-align:right;opacity:.95}
+  .mode-seat-pill{display:inline-block;padding:3px 10px;border-radius:999px;
+    background:linear-gradient(180deg,#ffe98a,#f5c542);color:#231a00;
+    font-size:12px;font-weight:1000;margin:0 0 7px}
   #trumpCorner.court-hud{max-width:min(258px,48vw);gap:7px}
   #trumpCorner .tc-text{min-width:0}
   #trumpCorner .tc-text b,#trumpCorner .tc-text small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3549,7 +3559,7 @@
     #trumpCorner .tc-text small{font-size:10px}#trumpCorner .tc-tricks b{font-size:12.5px}}
 </style>
 </head>
-<body class="on-home" data-version="v43">
+<body class="on-home" data-version="v44">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -3683,6 +3693,7 @@
               <button type="button" data-dealer="loser"><span data-i18n="dealerLoser">Losing team deals</span></button>
             </div>
           </div>
+          <div id="modeInfoBox" class="mode-info hidden" aria-live="polite"></div>
           <div class="hint" id="createModeHint">Court Piece: pick target + dealer, then create your table.</div>
         </div>
         <div class="hs-col">
@@ -3698,7 +3709,8 @@
           <div class="hint">Single: collect every trick. Double: pile stays centre — same player wins 2 in a row to collect it.</div>
           </div>
           <button class="btn-gold hs-big" id="createTableBtn"><svg class="ic"><use href="#ic-users"/></svg> <span data-i18n="createBtn">Create table</span></button>
-          <div class="hint">Creates your table and opens the waiting lobby — share the code with friends.</div>
+          <div id="modeRulesBox" class="mode-info hidden" aria-live="polite"></div>
+          <div class="hint" id="createShareHint">Creates your table and opens the waiting lobby — share the code with your 3 friends.</div>
         </div>
           </div>
           <div class="private-side private-join">
@@ -3808,7 +3820,7 @@
         <h2 class="wait-game" id="lobbyGame">Court Piece</h2>
         <div class="wait-code-label" data-i18n="tableCode">Table code</div>
         <div class="bigcode" id="lobbyCode">Generating…</div>
-        <div class="hint" data-i18n="shareCode">Share this code (or the invite link) with your 3 friends.</div>
+        <div class="hint" id="shareHint">Share this code (or the invite link) with your 3 friends.</div>
         <button class="btn-gold wait-share" id="copyLinkBtn"><svg class="ic"><use href="#ic-share"/></svg><span id="copyLinkLabel" data-i18n="copyInvite">Copy invite link</span></button>
         <div class="hint" id="lobbyWatchers"></div>
         <div class="rank-card small" id="rankCardLobby"></div>
@@ -4144,7 +4156,7 @@ const I18N = {
   "codePh": "e.g. K7QX2",
   "joinBtn": "Join table",
   "soloHint": "Play Now vs AI starts instantly with bots. Private tables are for friends — the host may optionally fill empty seats with bots.",
-  "shareCode": "Share this code (or the invite link) with your 3 friends.",
+  "shareCode": "Share this code (or the invite link) with your {n} friends.",
   "copyInvite": "Copy invite link",
   "linkCopied": "Link copied!",
   "copyInvitePrompt": "Copy this invite link:",
@@ -4397,7 +4409,7 @@ const I18N = {
   "codePh": "ਜਿਵੇਂ K7QX2",
   "joinBtn": "ਮੇਜ਼ ਨਾਲ ਜੁੜੋ",
   "soloHint": "ਹੁਣੇ ਖੇਡੋ (AI) ਬੋਟਾਂ ਨਾਲ ਤੁਰੰਤ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ। ਪ੍ਰਾਈਵੇਟ ਮੇਜ਼ ਦੋਸਤਾਂ ਲਈ ਹੈ — ਮੇਜ਼ਬਾਨ ਚਾਹੇ ਤਾਂ ਖਾਲੀ ਸੀਟਾਂ ਬੋਟਾਂ ਨਾਲ ਭਰ ਸਕਦਾ ਹੈ।",
-  "shareCode": "ਇਹ ਕੋਡ (ਜਾਂ ਸੱਦਾ ਲਿੰਕ) ਆਪਣੇ 3 ਦੋਸਤਾਂ ਨਾਲ ਸਾਂਝਾ ਕਰੋ।",
+  "shareCode": "ਇਹ ਕੋਡ (ਜਾਂ ਸੱਦਾ ਲਿੰਕ) ਆਪਣੇ {n} ਦੋਸਤਾਂ ਨਾਲ ਸਾਂਝਾ ਕਰੋ।",
   "copyInvite": "ਸੱਦਾ ਲਿੰਕ ਕਾਪੀ ਕਰੋ",
   "linkCopied": "ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ!",
   "copyInvitePrompt": "ਇਹ ਸੱਦਾ ਲਿੰਕ ਕਾਪੀ ਕਰੋ:",
@@ -4650,7 +4662,7 @@ const I18N = {
   "codePh": "जैसे K7QX2",
   "joinBtn": "मेज़ से जुड़ें",
   "soloHint": "अभी खेलें (AI) बॉट के साथ तुरंत शुरू होता है। प्राइवेट मेज़ दोस्तों के लिए है — मेज़बान चाहे तो खाली सीटें बॉट से भर सकता है।",
-  "shareCode": "यह कोड (या निमंत्रण लिंक) अपने 3 दोस्तों के साथ साझा करें।",
+  "shareCode": "यह कोड (या निमंत्रण लिंक) अपने {n} दोस्तों के साथ साझा करें।",
   "copyInvite": "निमंत्रण लिंक कॉपी करें",
   "linkCopied": "लिंक कॉपी हो गया!",
   "copyInvitePrompt": "यह निमंत्रण लिंक कॉपी करें:",
@@ -5004,6 +5016,22 @@ function syncPlayerChip() {
 }
 const GAME_SUB = { court:'Rang · partners', bhabhi:'Thulla · last one loses', seep:'Houses · partners', teenpatti:'Free chips · no money', teen325:'3 players · targets 5·3·2', solitaire:'Solo · Klondike' };
 const GAME_ICON = { court:'♠', bhabhi:'♠', seep:'🏠' };
+// v44: honest seat counts — engine is fixed-seat (Bhabhi/Teen Patti
+// are 4, not variable 3-6). Solitaire solo, 3-2-5 exactly 3.
+const MODE_SEATS = { court:4, bhabhi:4, seep:4, teenpatti:4, teen325:3, solitaire:1 };
+const MODE_CREATE_INFO = {
+  bhabhi: [['Players','4 · free-for-all'],['Cards','13 each'],['Starts','Ace of Spades leads'],['Thulla','Cannot follow suit = highest card picks up'],['Loser','Last player holding cards']],
+  seep: [['Players','4 · partners opposite'],['Bid','9–13 on first 4 cards'],['Floor','4 cards · build houses 9–13'],['Score','Spades + aces · 10♦ = 6'],['Seep','Clear the floor = +50 · first to 100']],
+  teenpatti: [['Players','4 · 3 cards each'],['Chips','FREE only · 1000 start · no money'],['Boot','10 free chips'],['Chaal','Blind pays half · seen full · raise max 128'],['Best hand','Trail > Pure Sequence > Sequence']],
+  teen325: [['Players','3 only'],['Deck','30 cards · 10 each'],['Targets','5 · 3 · 2 tricks'],['Trump','Picked from first 5 cards'],['Pull','Extra tricks pull cards next hand']],
+  solitaire: [['Players','Solo'],['Game','Klondike · 7 columns'],['Goal','Foundations Ace → King by suit']],
+};
+function modeInfoHTML(g) {
+  const rows = MODE_CREATE_INFO[g] || [];
+  const seats = MODE_SEATS[g] || 4;
+  return '<span class="mode-seat-pill">' + (seats === 1 ? 'Solo' : seats + ' players') + '</span>' +
+    rows.map((r) => '<div class="mi-row"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>').join('');
+}
 function selectGame(g) {
   selectedGame = g;
   document.querySelectorAll('[data-mode-card]').forEach((c) =>
@@ -5011,8 +5039,18 @@ function selectGame(g) {
   $('courtRules').style.display = g === 'court' ? 'block' : 'none';
   // v29 all modes: same PLAY menu/profile; Court-only options hidden
   // for Bhabhi/Seep, hint names the selected game.
+  // v44: Court-only Kot/Sar/redeal hidden for other modes; each mode
+  // shows its own table info instead of an empty column.
   const hr = $('houseRulesBox'); if (hr) hr.style.display = g === 'court' ? 'block' : 'none';
-  const hrt = $('houseRulesTitle'); if (hrt) hrt.style.display = g === 'court' ? '' : 'none';
+  const hrt = $('houseRulesTitle');
+  if (hrt) { hrt.style.display = ''; hrt.textContent = g === 'court' ? 'House rules' : GAME_SHORT[g] + ' table'; }
+  const mib = $('modeInfoBox'), mrb = $('modeRulesBox');
+  if (mib) { mib.innerHTML = modeInfoHTML(g); mib.classList.toggle('hidden', g === 'court'); }
+  if (mrb) { mrb.innerHTML = ''; mrb.classList.add('hidden'); } // info lives left only, no duplicate
+  const csh = $('createShareHint');
+  if (csh) csh.textContent = g === 'solitaire'
+    ? 'Solitaire is solo — no table, no code. Tap Play Solitaire.'
+    : 'Creates your ' + (MODE_SEATS[g] || 4) + '-player table and opens the waiting lobby — share the code with your ' + ((MODE_SEATS[g] || 4) - 1) + ' friends.';
   const ch = $('createModeHint');
   if (ch) ch.textContent = g === 'court'
     ? 'Court Piece: pick target + dealer, then create your table.'
@@ -7880,6 +7918,7 @@ $('joinBtn').addEventListener('click', () => {
 });
 
 function rulesFromHome() {
+  if (selectedGame !== 'court') return {}; // v44: no Kot/Sar leakage
   return {
     matchTarget: homeTarget,
     kot: $('kotChk').checked,
@@ -8166,8 +8205,10 @@ function renderLobby() {
     (state.spectatorCount ? ' · ' + state.spectatorCount + ' watching' : '') +
     (state.youSpectator ? ' · You are watching' : '');
   renderRank();
-  const seatCount = state.seatCount || 4;
+  const seatCount = state.seatCount || MODE_SEATS[state.gameType] || 4;
   const filled = state.seats.slice(0, seatCount).filter(Boolean).length;
+  const sh = $('shareHint');
+  if (sh) sh.textContent = t('shareCode', { n: Math.max(0, seatCount - 1) });
   $('startBtn').disabled = filled < seatCount;
   renderWaitBox();
   $('lobbyHint').textContent = state.youSpectator
@@ -8183,12 +8224,12 @@ function renderLobby() {
   const posNames = ['pos-bottom', 'pos-left', 'pos-top', 'pos-right'];
   const wf = $('waitFilled'); if (wf) wf.textContent = filled + ' / ' + seatCount;
   $('seatList').innerHTML = state.seats.map((s, i) => {
-    const rel = (i - youSeat + 4) % 4;
+    if (i >= seatCount) return ''; // v44: 3-2-5 shows 3 seats only
+    const rel = seatCount === 3
+      ? [0, 1, 3][(i - youSeat + 3) % 3] // you bottom, others left/right
+      : (i - youSeat + 4) % 4;
     const team = (state.gameType==='bhabhi'||state.gameType==='teenpatti'||state.gameType==='teen325') ? 'Solo'
       : rel === 0 ? 'You' : rel === 2 ? 'Partner' : 'Rival';
-    if (i >= seatCount) return `<div class="lobby-seat empty ${posNames[rel]}" aria-hidden="true">` +
-      `<span class="avatar">♠</span><span class="nm">3-player game</span>` +
-      `<span class="team">Seat not used</span></div>`;
     if (!s) return `<button type="button" class="lobby-seat empty ${posNames[rel]}" data-invite-seat="${i}" aria-label="Invite a friend to this seat">` +
       `<span class="avatar"><svg class="ic"><use href="#ic-person"/></svg></span>` +
       `<span class="nm">Invite</span><span class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</span></button>`;
