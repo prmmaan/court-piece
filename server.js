@@ -72,7 +72,7 @@ const GIFT_CATALOG = [
 const CHAT_MAX = 50; // messages kept per table
 const CHAT_TEXT_MAX = 200;
 // Quick reactions (emoji wheel) — validated server-side like gifts.
-const REACT_EMOJIS = ['👍', '😂', '👏', '😮', '🔥', '🙏', '😢', '🎉'];
+const REACT_EMOJIS = ['👍', '😂', '👏', '😮', '🔥', '🙏', '😢', '🎉', '😱', '👑']; // v48 spectator bar 👏🔥😱👑
 
 function buildDeck() {
   const deck = [];
@@ -487,12 +487,29 @@ function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look,
     // v42 3-2-5
     targets325: [0,0,0,0], score325: [0,0,0,0], pull325: [],
     botSocial: { askedMatch: 0, thanked: {}, askTimer: null },
+    rematchVotes: new Set(), // v48 seat-lock rematch votes (human seats)
   };
   table.seats[0] = makeSeat(hostName, false, avatar, null, look, region, null, playerId);
   tables.set(code, table);
   return table;
 }
 
+// v48 seat-lock rematch: all connected human seats must vote ready
+// (bots never block; host can still start now with bots via nextHand).
+function rematchEligible(table) {
+  return table.status === 'matchEnd' ||
+    (table.status === 'handEnd' && ['bhabhi','teenpatti','teen325'].includes(table.gameType));
+}
+function rematchHumans(table) {
+  return table.seats.map((x,i)=>i).filter(i=>{const x=table.seats[i];
+    return x && !x.isBot && x.connected;});
+}
+function rematchState(table) {
+  const humans = rematchHumans(table);
+  const votes = [...(table.rematchVotes||[])].filter(i=>humans.includes(i));
+  return { votes, ready: votes.length, needed: humans.length,
+           eligible: rematchEligible(table) };
+}
 function publicState(table, forSeat) {
   const spectator = forSeat == null;
   return {
@@ -547,6 +564,7 @@ function publicState(table, forSeat) {
     lastTrick: table.lastTrick || null,
     trickNumber: table.trickNumber,
     matchNumber: table.matchNumber,
+    rematch: rematchState(table), // v48 {votes,ready,needed}
     score: table.score,
     handNumber: table.handNumber,
     // v46 security: only YOUR cards ever leave the server, and a
@@ -2520,6 +2538,10 @@ io.on('connection', (socket) => {
       table = sp.table; seat = null; spectatorName = sp.spectator.name;
     }
     const emoji = data && data.emoji;
+    const nowR = Date.now(); // v48 spectator/player reaction throttle
+    if (spectatorName && socket.data && nowR - (socket.data.lastReactAt||0) < 700)
+      return ack && ack({ error: 'Slow down a moment.' });
+    if (socket.data) socket.data.lastReactAt = nowR;
     if (!REACT_EMOJIS.includes(emoji)) return ack && ack({ error: 'Unknown reaction.' });
     // Optional target (tap-a-player emoji): still broadcast to ALL seats
     // and written to table chat — aimed, never private.
@@ -2593,37 +2615,28 @@ io.on('connection', (socket) => {
     io.to(target.socketId).emit('voiceSignal', { fromSeat: seat, data: data.data });
   });
 
-  socket.on('nextHand', (_data, ack) => {
-    const { table, seat } = seatOf(socket);
-    if (!table) return ack && ack({ error: 'Not at a table.' });
-    if (seat !== table.hostSeat) return ack && ack({ error: 'Only the host can deal the next hand.' });
+  // v48: shared next-round/rematch start. Seats/code preserved;
+  // dealer rotates on rematch (matchEnd), existing per-game dealer
+  // rules kept between hands.
+  function startNextRound(table) {
+    table.rematchVotes = new Set();
     if (table.status === 'handEnd') {
-      ack && ack({ ok: true });
       if (table.gameType === 'bhabhi') {
         table.dealerSeat = table.bhabhiSeat!=null?table.bhabhiSeat:(table.dealerSeat+1)%4;
         startBhabhi(table);
       } else if (table.gameType === 'seep') {
-        table.dealerSeat = (table.dealerSeat+1)%4;
-        startSeep(table);
+        table.dealerSeat = (table.dealerSeat+1)%4; startSeep(table);
       } else if (table.gameType === 'teenpatti') {
-        table.dealerSeat = (table.dealerSeat+1)%4;
-        startTeenPatti(table);
+        table.dealerSeat = (table.dealerSeat+1)%4; startTeenPatti(table);
       } else if (table.gameType === 'teen325') {
-        table.dealerSeat = (table.dealerSeat+1)%3;
-        start325(table);
-      } else {
-        table.dealerSeat = nextDealerSeat(table);
-        startHand(table);
-      }
-    } else if (table.status === 'matchEnd') {
-      // Rematch: same table, same code, same players — fresh match.
-      table.score = [0, 0];
-      table.handNumber = 0;
-      table.matchHistory = [];
-      table.matchNumber++;
-      table.bhabhiCount = [0,0,0,0];
-      table.dealerSeat = table.hostSeat;
-      ack && ack({ ok: true });
+        table.dealerSeat = (table.dealerSeat+1)%3; start325(table);
+      } else { table.dealerSeat = nextDealerSeat(table); startHand(table); }
+      return true;
+    }
+    if (table.status === 'matchEnd') {
+      table.score = [0, 0]; table.handNumber = 0; table.matchHistory = [];
+      table.matchNumber++; table.bhabhiCount = [0,0,0,0];
+      table.dealerSeat = (table.dealerSeat + 1) % seatCountFor(table.gameType);
       table.tpChips=[1000,1000,1000,1000]; table.score325=[0,0,0,0]; table.pull325=[];
       if (table.gameType === 'bhabhi') startBhabhi(table);
       else if (table.gameType === 'seep') startSeep(table);
@@ -2631,9 +2644,33 @@ io.on('connection', (socket) => {
       else if (table.gameType === 'teen325') start325(table);
       else startHand(table);
       scheduleBotGiftAsk(table);
-    } else {
-      ack && ack({ error: 'Hand is still in progress.' });
+      return true;
     }
+    return false;
+  }
+
+  socket.on('nextHand', (_data, ack) => {
+    const { table, seat } = seatOf(socket);
+    if (!table) return ack && ack({ error: 'Not at a table.' });
+    if (seat !== table.hostSeat) return ack && ack({ error: 'Only the host can deal the next hand.' });
+    if (!startNextRound(table)) return ack && ack({ error: 'Hand is still in progress.' });
+    ack && ack({ ok: true });
+  });
+
+  // v48 1-tap seat-lock rematch vote: tap toggles ready. When every
+  // connected human is ready the next match/round starts at once in
+  // the same room, same seats, dealer rotated. Bots never block.
+  socket.on('rematchVote', (_data, ack) => {
+    const { table, seat } = seatOf(socket);
+    if (!table || seat == null) return ack && ack({ error: 'Not at a table.' });
+    if (!rematchEligible(table)) return ack && ack({ error: 'Rematch opens when the hand ends.' });
+    if (!table.rematchVotes) table.rematchVotes = new Set();
+    if (table.rematchVotes.has(seat)) table.rematchVotes.delete(seat);
+    else table.rematchVotes.add(seat);
+    const st = rematchState(table);
+    ack && ack({ ok: true, rematch: st });
+    if (st.needed > 0 && st.ready >= st.needed) { startNextRound(table); return; }
+    broadcast(table);
   });
 
   socket.on('waitControl', (data, ack) => {

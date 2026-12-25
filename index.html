@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Court Piece — Rang</title>
+<meta name="description" content="Court Piece, Bhabhi, Seep, Teen Patti, 3-2-5 and Solitaire with friends — free in your browser, no download.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Court Piece — Rang">
+<meta property="og:title" content="Court Piece — Rang">
+<meta property="og:description" content="Join my table — Court Piece, Bhabhi, Seep, Teen Patti, 3-2-5 & Solitaire. Free in your browser, no download needed.">
+<meta property="og:url" content="https://court-piece-qdx3.onrender.com/">
+<meta property="og:image" content="https://court-piece-qdx3.onrender.com/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Court Piece — Rang">
+<meta name="twitter:description" content="Desi card games with friends — free in your browser, no download needed.">
+<meta name="twitter:image" content="https://court-piece-qdx3.onrender.com/icon-512.png">
 <meta name="theme-color" content="#0b3d20">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3732,9 +3743,33 @@
     .lobby-seat .avatar{width:30px;height:30px;font-size:17px}
     #rankCardLobby .rk-stars{display:none}
   }
+  /* ===== v48 rivalry / rematch vote / spectator reactions =====
+     Compact, landscape, no overlap, no new animations/timers. */
+  .rivalry{margin:8px auto 2px;max-width:520px;padding:7px 10px;border-radius:12px;
+    background:rgba(0,0,0,.42);border:1.5px solid rgba(245,197,66,.45);text-align:center}
+  .rivalry .rv-title{font-size:11px;font-weight:1000;letter-spacing:.8px;color:#ffe98a}
+  .rivalry .rv-row{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;margin-top:2px}
+  #suggestRematchBtn.voted{background:linear-gradient(180deg,#2e9e5b,#1c6b3c);color:#fff;
+    border-color:#7be0a3}
+  #specReactBar{position:absolute;left:50%;transform:translateX(-50%);
+    bottom:calc(8px + env(safe-area-inset-bottom));z-index:67;display:flex;gap:6px;
+    align-items:center;padding:5px 8px;border-radius:999px;
+    background:rgba(6,11,28,.72);border:1.5px solid rgba(245,197,66,.55)}
+  #specReactBar.hidden{display:none}
+  #specReactBar .sr-label{font-size:11px;font-weight:1000;color:#ffe98a;white-space:nowrap}
+  #specReactBar button{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;
+    font-size:21px;line-height:1;background:rgba(255,248,231,.12);
+    border:1.5px solid rgba(245,197,66,.5);cursor:pointer}
+  @media (max-height:365px),(orientation:portrait) and (max-width:365px){
+    .rivalry{padding:5px 8px}.rivalry .rv-row{font-size:12px}
+    #specReactBar{bottom:calc(6px + env(safe-area-inset-bottom));padding:4px 6px}
+    #specReactBar button{width:36px;height:36px;min-height:36px;font-size:19px}
+    #specReactBar .sr-label{display:none}
+  }
 </style>
 </head>
-<body class="on-home" data-version="v47">
+<body class="on-home" data-version="v48">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -4133,6 +4168,15 @@
       <button type="button" class="social-btn" id="dockGiftBtn" title="Send a gift" aria-label="Send a gift"><svg class="ic"><use href="#ic-gift"/></svg></button>
       <button type="button" class="social-btn" id="chatBtn" title="Chat, emojis and gifts" aria-label="Chat, emojis and gifts" data-i18n-title="chatBtnLabel" data-i18n-aria="chatBtnLabel"><svg class="ic"><use href="#ic-chat"/></svg><span id="chatUnread" class="hidden">0</span></button>
       <button type="button" class="social-btn" id="voiceBtn" title="Voice controls" aria-label="Voice controls" data-i18n-title="voiceBtnLabel" data-i18n-aria="voiceBtnLabel"><svg class="ic"><use href="#ic-mic"/></svg></button>
+    </div>
+
+    <!-- v48 spectator reactions: watchers cheer, never interrupt play -->
+    <div id="specReactBar" class="hidden" aria-label="Spectator reactions">
+      <span class="sr-label">👁 ਦੇਖੋ</span>
+      <button type="button" data-spec-react="👏" aria-label="Clap">👏</button>
+      <button type="button" data-spec-react="🔥" aria-label="Fire">🔥</button>
+      <button type="button" data-spec-react="😱" aria-label="Wow">😱</button>
+      <button type="button" data-spec-react="👑" aria-label="King">👑</button>
     </div>
 
     <!-- Combined panel: text chat + emojis + gifts in one place -->
@@ -5493,6 +5537,7 @@ function applyRankResult(st) {
   myRank.applied[key] = rec;
   saveRank(); renderRank();
   if (typeof recordProfileMatch === 'function') recordProfileMatch(st, won, rec);
+  if (typeof recordRivalry === 'function') recordRivalry(st, won); // v48 real humans only
   if (typeof maybeAutoSubmitScore === 'function') maybeAutoSubmitScore();
   return rec;
 }
@@ -5505,6 +5550,52 @@ function rankResultHTML(st) {
     `${rec.won ? '🏆' : '💔'} ${sign}${rec.delta} rank pts` +
     `<small>${r.tier.icon} ${r.leagueName} ${r.starText} · ${rec.points} pts` +
     `${r.next ? ` · ${r.toNext} to ${r.next.icon} ${r.next.name}` : ' · 👑 top rank'}</small></div>`;
+}
+/* ===== v48 head-to-head rivalry (device-local, real matches only) =====
+   Recorded once per completed match/round vs real human opponents
+   (never bots, never spectating, never joined-late). No accounts yet,
+   so identity is the player's table name on this device. */
+const RIVALRY_KEY = 'cp_rivalry_v48';
+function rivalryLoad() {
+  try { const r = JSON.parse(localStorage.getItem(RIVALRY_KEY) || 'null');
+    if (r && typeof r === 'object') return { vs: r.vs || {}, applied: r.applied || {} };
+  } catch (e) {}
+  return { vs: {}, applied: {} };
+}
+function rivalrySave(r) { try { localStorage.setItem(RIVALRY_KEY, JSON.stringify(r)); } catch (e) {} }
+function rivalryOpponents(st) {
+  const team = ['court','seep'].includes(st.gameType);
+  return st.seats.map((s,i)=>({s,i})).filter(({s,i}) =>
+    s && !s.isBot && i !== st.you && (!team || (i % 2) !== (st.you % 2)));
+}
+function recordRivalry(st, won) {
+  const opps = rivalryOpponents(st);
+  if (!opps.length) return; // bot-only table: nothing real to track
+  const r = rivalryLoad(), res = st.lastHandResult || {}, myTeam = st.you % 2;
+  opps.forEach(({s,i}) => {
+    const key = String(s.name || '').trim().toLowerCase();
+    if (!key) return;
+    const v = r.vs[key] || (r.vs[key] = { name:s.name, w:0, l:0, kots:0, seeps:0, thullas:0 });
+    v.name = s.name;
+    if (won) v.w++; else v.l++;
+    if (st.gameType === 'court' && res.kot && won) v.kots++;
+    if (st.gameType === 'seep') v.seeps += (res.sweeps && res.sweeps[myTeam]) || 0;
+    if (st.gameType === 'bhabhi' && res.bhabhiSeat === i) v.thullas++;
+  });
+  rivalrySave(r);
+}
+function rivalryHTML(st) {
+  if (!st || st.you == null || st.youSpectator) return '';
+  const r = rivalryLoad();
+  const rows = rivalryOpponents(st).map(({s}) => {
+    const v = r.vs[String(s.name || '').trim().toLowerCase()];
+    if (!v || (v.w + v.l) === 0) return '';
+    const extra = [v.kots ? v.kots + ' Kot' + (v.kots>1?'s':'') : '',
+      v.seeps ? v.seeps + ' Seep' + (v.seeps>1?'s':'') : '',
+      v.thullas ? v.thullas + ' Thulla' + (v.thullas>1?'s':'') : ''].filter(Boolean).join(' · ');
+    return `<div class="rv-row">⚔️ Rivalry vs ${esc(displayName(v.name))}: ${v.w}W – ${v.l}L${extra ? ' · ' + extra : ''}</div>`;
+  }).filter(Boolean).join('');
+  return rows ? `<div class="rivalry"><div class="rv-title">HEAD-TO-HEAD</div>${rows}</div>` : '';
 }
 renderRank();
 if ($('nameInput')) $('nameInput').addEventListener('input', syncPlayerChip);
@@ -8320,15 +8411,28 @@ $('lastTrickBtn').addEventListener('click', () => {
 $('lastTrickClose').addEventListener('click', () =>
   $('lastTrickPanel').classList.add('hidden'));
 
+/* v48 WhatsApp-ready invite: native share sheet on mobile,
+   clipboard fallback on desktop. Text carries code + direct link. */
+const SHARE_MODE_NAMES = { court:'Court Piece', bhabhi:'Bhabhi', seep:'Seep',
+  teenpatti:'Teen Patti', teen325:'3-2-5', solitaire:'Solitaire' };
+function inviteShareText() {
+  const link = `${location.origin}/?code=${state.code}`;
+  const mode = SHARE_MODE_NAMES[state.gameType] || 'Court Piece';
+  return { link, text: `♠ Join my ${mode} table on Court Piece — Rang! Code: ${state.code} — Tap to play directly in your browser (no download needed): ${link}` };
+}
 $('copyLinkBtn').addEventListener('click', async () => {
   if (!state) return;
-  const link = `${location.origin}/?code=${state.code}`;
+  const { text } = inviteShareText();
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Court Piece — Rang', text }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; /* fall through to copy */ }
+  }
   try {
-    await navigator.clipboard.writeText(link);
+    await navigator.clipboard.writeText(text);
     $('copyLinkLabel').textContent = t('linkCopied');
     setTimeout(() => { $('copyLinkLabel').textContent = t('copyInvite'); }, 1800);
   } catch (e) {
-    prompt(t('copyInvitePrompt'), link);
+    prompt(t('copyInvitePrompt'), text);
   }
 });
 
@@ -8445,12 +8549,28 @@ $('nextHandBtn').addEventListener('click', () => {
   });
 });
 
+/* v48 1-tap seat-lock rematch vote (server-enforced): all connected
+   humans ready -> same room/seats, dealer rotates, no new code. */
+function rematchVoteEligible() {
+  return state && !state.youSpectator && state.you != null &&
+    (state.status === 'matchEnd' ||
+     (state.status === 'handEnd' && ['bhabhi','teenpatti','teen325'].includes(state.gameType)));
+}
+function renderRematchVote() {
+  const b = $('suggestRematchBtn'); if (!b) return;
+  if (!rematchVoteEligible()) { b.style.display = 'none'; return; }
+  const rm = state.rematch || { votes: [], ready: 0, needed: 1 };
+  const mine = (rm.votes || []).includes(state.you);
+  b.style.display = 'block'; b.disabled = false;
+  b.classList.toggle('voted', mine);
+  b.textContent = mine
+    ? `✓ Ready for rematch (${rm.ready}/${rm.needed}) — tap to undo`
+    : `🔁 Rematch vote (${rm.ready}/${rm.needed} ready)`;
+}
 $('suggestRematchBtn').addEventListener('click', () => {
-  sendChat(t('rematchChat', { name: myName || t('someone') }));
-  rematchAsked = true;
-  const b = $('suggestRematchBtn');
-  b.textContent = t('askedHost');
-  b.disabled = true;
+  socket.emit('rematchVote', {}, (res) => {
+    if (res && res.error) $('resultHint').textContent = translateServerText(res.error);
+  });
 });
 
 $('historyBtn').addEventListener('click', openHistory);
@@ -8803,6 +8923,7 @@ function seepDropTarget(clientX, clientY) {
 
 function renderGame() {
   const spectator = !!state.youSpectator || state.you == null;
+  const srb = $('specReactBar'); if (srb) srb.classList.toggle('hidden', !spectator); // v48
   const you = spectator ? 0 : state.you; // seat 0 at bottom for watchers
   const myTeam = you % 2;
   // Rang is the big emblem in the middle of the table (below), not a top pill.
@@ -9460,7 +9581,7 @@ function renderResultOverlay() {
         (sd ? `<div class="tp-showdown">${sd}</div>` : '') +
         `<p style="text-align:center;font-size:19px">Pot: ${r.pot} free chips<br>` +
         state.seats.map((s,i)=>s?esc(seatName(i))+': ◆'+((r.chips||[])[i]||0):'').filter(Boolean).join(' · ') +
-        `</p><p style="text-align:center">Free chips only — no money, nothing to buy.</p>` + rankResultHTML(state);
+        `</p><p style="text-align:center">Free chips only — no money, nothing to buy.</p>` + rankResultHTML(state) + rivalryHTML(state);
       $('nextHandBtn').textContent = 'Next hand';
     } else {
       $('resultTitle').textContent = r.winnerSeat===state.you
@@ -9473,11 +9594,11 @@ function renderResultOverlay() {
           ? `<p style="text-align:center">Pull next hand: ` +
             r.pullNext.map(x=>esc(seatName(x.to))+' pulls '+x.count+' from '+esc(seatName(x.from))).join(' · ') + `</p>`
           : `<p style="text-align:center">Everyone hit target — no pull.</p>`) +
-        rankResultHTML(state);
+        rankResultHTML(state) + rivalryHTML(state);
       $('nextHandBtn').textContent = 'Next hand';
     }
     $('nextHandBtn').style.display = isHost3 ? 'block' : 'none';
-    $('suggestRematchBtn').style.display = 'none';
+    renderRematchVote();
     $('resultHint').textContent = isHost3 ? '' : t('waitingHostContinue');
     overlay.classList.remove('hidden');
     return;
@@ -9486,7 +9607,7 @@ function renderResultOverlay() {
     const isHost2 = state.you === state.hostSeat;
     if (state.gameType==='bhabhi') {
       $('resultTitle').textContent = r.bhabhiSeat===state.you ? '♠ You are Bhabhi!' : '♠ '+seatName(r.bhabhiSeat)+' is Bhabhi!';
-      $('resultBody').innerHTML = `<p style="text-align:center;font-size:19px">${state.seats.map((s,i)=>esc(seatName(i))+': ♠×'+((r.bhabhiCount||[])[i]||0)).join('<br>')}</p>` + rankResultHTML(state);
+      $('resultBody').innerHTML = `<p style="text-align:center;font-size:19px">${state.seats.map((s,i)=>esc(seatName(i))+': ♠×'+((r.bhabhiCount||[])[i]||0)).join('<br>')}</p>` + rankResultHTML(state) + rivalryHTML(state);
       $('nextHandBtn').textContent = 'Next round';
     } else {
       const weWon2 = r.winnerTeam===myTeam;
@@ -9497,11 +9618,11 @@ function renderResultOverlay() {
         `<p style="text-align:center;font-size:19px">Deal points: us ${r.tricksWon[myTeam]} · them ${r.tricksWon[1-myTeam]}<br>`+
         `Card points: ${r.cardPoints[myTeam]}–${r.cardPoints[1-myTeam]} · Seeps: ${r.sweeps[myTeam]}–${r.sweeps[1-myTeam]}</p>`+
         `<div class="scorebig">Baazi ${r.scoreAfter[myTeam]}–${r.scoreAfter[1-myTeam]}</div>`+
-        `<p style="text-align:center">First team 100 ahead wins. Under 9 card points loses the baazi.</p>` + rankResultHTML(state);
+        `<p style="text-align:center">First team 100 ahead wins. Under 9 card points loses the baazi.</p>` + rankResultHTML(state) + rivalryHTML(state);
       $('nextHandBtn').textContent = state.status==='matchEnd' ? t('rematchSame') : 'Next deal';
     }
     $('nextHandBtn').style.display = isHost2 ? 'block' : 'none';
-    $('suggestRematchBtn').style.display = 'none';
+    renderRematchVote();
     $('resultHint').textContent = isHost2 ? '' : t('waitingHostContinue');
     overlay.classList.remove('hidden');
     return;
@@ -9519,17 +9640,11 @@ function renderResultOverlay() {
     `<p>${esc(t('trumpWas', { sym: SUIT_SYM[r.trumpSuit], suit: suitName(r.trumpSuit), name: seatName(r.trumpChooserSeat) }))}</p>` +
     `<p>${t('tricksResult', { a: r.tricksWon[myTeam], b: r.tricksWon[1 - myTeam] })}</p>` +
     `<div class="scorebig">${esc(t('matchScore', { a: r.scoreAfter[myTeam], b: r.scoreAfter[1 - myTeam] }))}</div>` +
-    `<p style="text-align:center">${esc(t('firstTo', { n: state.rules.matchTarget }))}</p>` + rankResultHTML(state);
+    `<p style="text-align:center">${esc(t('firstTo', { n: state.rules.matchTarget }))}</p>` + rankResultHTML(state) + rivalryHTML(state);
   $('nextHandBtn').style.display = isHost ? 'block' : 'none';
-  // At match end, non-hosts can ask the host for a rematch (posts in chat).
-  const sug = $('suggestRematchBtn');
-  sug.style.display = (state.status === 'matchEnd' && !isHost && !state.youSpectator) ? 'block' : 'none';
-  if (state.status === 'matchEnd' && !isHost && !rematchAsked) {
-    sug.disabled = false;
-    sug.textContent = t('wantRematch');
-  }
+  renderRematchVote(); // v48 seat-lock vote for every human
   $('resultHint').textContent = isHost
-    ? (state.status === 'matchEnd' ? t('rematchHintHost') : '')
+    ? (state.status === 'matchEnd' ? 'Rematch vote starts when all humans are ready — or start now with bots.' : '')
     : t('waitingHostContinue');
   overlay.classList.remove('hidden');
 }
@@ -9760,7 +9875,9 @@ socket.on('gift', (g) => {
 
 // ---------- Quick reactions (emoji wheel) ----------
 
-const REACT_EMOJIS = ['👍', '😂', '👏', '😮', '🔥', '🙏', '😢', '🎉'];
+const REACT_EMOJIS = ['👍', '😂', '👏', '😮', '🔥', '🙏', '😢', '🎉', '😱', '👑'];
+document.querySelectorAll('[data-spec-react]').forEach((b) =>
+  b.addEventListener('click', () => socket.emit('react', { emoji: b.dataset.specReact }, ackError))); // v48
 function renderReactPicker() {
   const hint = $('reactHint');
   if (hint) {
