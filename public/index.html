@@ -4374,9 +4374,107 @@
     #playPanel .private-side .voice-seg-row{margin-top:7px}
     #playPanel #createTableBtn{min-height:44px;font-size:16px}
   }
+
+  /* ===== v58 master: window shopping, visual collection, trophies,
+     50-tier season, auto-region leagues. ALL rules scoped to their
+     panel/feature (RULES.md); locked shells not restructured. ===== */
+  /* Home showcase: fan never clipped (smaller fan + padded emblem) */
+  #mlStage .perim-emblem{height:min(132px,34dvh);padding:7px 16px;box-sizing:border-box;overflow:visible}
+  #mlStage .royal-fan{height:100%}
+  #mlStage .fan-card{height:92%}
+  #mlStage .v58-showcase{flex:0 0 auto;height:27px;max-width:94%;margin:0 auto;padding:2px 14px;
+    border-radius:999px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-size:11.5px;font-weight:1000;letter-spacing:.3px;color:#ffe98a;
+    background:rgba(11,13,16,.78);border:1px solid rgba(212,175,55,.55);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 16px rgba(0,0,0,.4)}
+  #mlStage .v58-showcase:active{transform:scale(.97)}
+  #mlStage #heroTrick[data-show-deck="diamond-ice"] .fan-card{background:linear-gradient(160deg,#f0fbff,#a5e3ff 55%,#38bdf8);border-color:#e0f2fe}
+  #mlStage #heroTrick[data-show-deck="ruby-darbar"] .fan-card{background:linear-gradient(160deg,#fff1f2,#fda4af 55%,#be123c);border-color:#fecdd3}
+  #mlStage #heroTrick[data-show-deck="peacock"] .fan-card{background:linear-gradient(160deg,#ecfeff,#5eead4 45%,#155e75);border-color:#99f6e4}
+  #mlStage #heroTrick[data-show-deck="master-black"] .fan-card{background:linear-gradient(160deg,#3f3f46,#09090b 60%);color:#f5c542;border-color:#d4af37}
+  #mlStage #heroTrick[data-show-deck="emerald-raj"] .fan-card{background:linear-gradient(160deg,#ecfdf5,#6ee7b7 50%,#065f46);border-color:#a7f3d0}
+  #mlStage #heroTrick .v58-show-glyph{position:absolute;right:2px;top:0;font-size:26px;line-height:1;
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));pointer-events:none}
+  @media (max-height:365px),(orientation:portrait) and (max-width:365px){
+    #mlStage .perim-emblem{height:min(84px,30dvh);padding:5px 12px}
+    #mlStage .v58-showcase{height:24px;font-size:10.5px;padding:1px 10px}}
+  /* Visual collection gallery */
+  #homeSheet .v58-coll-item{width:100%;margin:0;text-align:center;cursor:pointer;color:inherit;font:inherit}
+  #homeSheet .v58-coll-prev{height:66px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  #homeSheet .v58-coll-prev .pcard{width:38px;height:53px;animation:none;flex:0 0 auto}
+  #homeSheet .v58-coll-prev .pcard:nth-child(2),#homeSheet .v58-coll-prev .pcard:nth-child(3){margin-left:-15px}
+  #homeSheet .v58-coll-prev .shop-char{font-size:44px;animation:none}
+  #homeSheet .v58-coll-prev .shop-fx{font-size:19px;animation:none}
+  #homeSheet .v58-coll-act{display:block;margin-top:5px;font-size:11px;font-weight:1000;color:#ffe98a}
+  #homeSheet .v58-cosmetic{font-size:30px;line-height:1.2}
+  #homeSheet .pf-photo.v58-frame-gold{border:3px solid #f5c542;box-shadow:0 0 18px rgba(245,197,66,.75)}
+  #homeSheet .pf-photo.v58-frame-diamond{border:3px solid #7dd3fc;box-shadow:0 0 18px rgba(125,211,252,.8)}
+  #homeSheet .pf-photo.v58-frame-royal{border:3px solid #c084fc;box-shadow:0 0 18px rgba(192,132,252,.8)}
+  #homeSheet .v58-title{color:#ffe98a;font-weight:1000}
+  /* Trophies: metallic stages, long 1-2 year grind */
+  #homeSheet .v58-trophy{display:flex;align-items:center;gap:10px}
+  #homeSheet .v58-trophy-cup{flex:0 0 52px;height:52px;border-radius:16px;display:flex;align-items:center;
+    justify-content:center;font-size:30px;border:1px solid rgba(255,255,255,.25);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 16px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.4)}
+  #homeSheet .v58-metal-0{background:linear-gradient(160deg,#d99a5b,#7c4a1e)}
+  #homeSheet .v58-metal-1{background:linear-gradient(160deg,#f8fafc,#94a3b8)}
+  #homeSheet .v58-metal-2{background:linear-gradient(160deg,#fff3c4,#d4a017)}
+  #homeSheet .v58-metal-3{background:linear-gradient(160deg,#e0fbff,#38bdf8)}
+  #homeSheet .v58-metal-4{background:linear-gradient(160deg,#e9d5ff,#7c3aed);box-shadow:0 0 20px rgba(168,85,247,.65)}
+  #homeSheet .v58-metal-locked{background:linear-gradient(160deg,#475569,#1e293b);filter:grayscale(.6)}
+  #displayAchPanel .da-crest .da-shield.v58-metal-0{background:linear-gradient(160deg,#d99a5b,#7c4a1e)}
+  #displayAchPanel .da-crest .da-shield.v58-metal-1{background:linear-gradient(160deg,#f8fafc,#94a3b8);color:#17202a}
+  #displayAchPanel .da-crest .da-shield.v58-metal-2{background:linear-gradient(160deg,#fff3c4,#d4a017);color:#3a2a00}
+  #displayAchPanel .da-crest .da-shield.v58-metal-3{background:linear-gradient(160deg,#e0fbff,#38bdf8);color:#082f49}
+  #displayAchPanel .da-crest .da-shield.v58-metal-4{background:linear-gradient(160deg,#e9d5ff,#7c3aed);color:#fff}
+  .badge.crest-platinum{background:linear-gradient(180deg,#e0fbff,#38bdf8);color:#082f49}
+  /* 50-tier season dual track */
+  #rewardsPanel .v58-season-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  #rewardsPanel .v58-season-xp{flex:1 1 180px;min-width:0}
+  #rewardsPanel .v58-season-bar{height:12px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:5px}
+  #rewardsPanel .v58-season-bar b{display:block;height:100%;border-radius:99px;
+    background:linear-gradient(90deg,#38bdf8,#f5c542,#ffe98a)}
+  #rewardsPanel .v58-pass-banner{display:flex;align-items:center;gap:10px;margin:9px 0;padding:10px 12px;
+    border-radius:14px;background:linear-gradient(120deg,rgba(212,175,55,.28),rgba(88,28,135,.35));
+    border:1px solid rgba(212,175,55,.6)}
+  #rewardsPanel .v58-pass-banner .grow{flex:1;min-width:0}
+  #rewardsPanel .v58-track-head{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);
+    gap:8px;font-size:11px;font-weight:1000;letter-spacing:1px;text-transform:uppercase;opacity:.95;margin:4px 0}
+  #rewardsPanel .v58-tier{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);
+    gap:8px;align-items:stretch;margin:0 0 7px}
+  #rewardsPanel .v58-tier-no{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+    font-weight:1000;font-size:15px;line-height:1.15}
+  #rewardsPanel .v58-tier-no small{font-size:9.5px;opacity:.85;font-weight:900}
+  #rewardsPanel .v58-tier.reached .v58-tier-no{background:linear-gradient(180deg,#ffe98a,#d4af37);color:#231a00}
+  #rewardsPanel .v58-reward{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;
+    border-radius:12px;background:rgba(18,22,28,.85);border:1px solid rgba(255,255,255,.1);text-align:left}
+  #rewardsPanel .v58-reward .ic{font-size:24px;flex:0 0 auto;line-height:1}
+  #rewardsPanel .v58-reward .grow{flex:1;min-width:0}
+  #rewardsPanel .v58-reward b{display:block;font-size:13px;line-height:1.2}
+  #rewardsPanel .v58-reward small{font-size:11px;opacity:.88}
+  #rewardsPanel .v58-reward.paid{background:linear-gradient(140deg,rgba(212,175,55,.2),rgba(88,28,135,.28));
+    border-color:rgba(212,175,55,.5)}
+  #rewardsPanel .v58-reward button{width:auto;margin:0;min-height:34px;padding:5px 11px;
+    border-radius:999px;font-size:12px;font-weight:1000;flex:0 0 auto}
+  #rewardsPanel .v58-reward .v58-state{flex:0 0 auto;font-size:11px;font-weight:1000;opacity:.92}
+  /* Auto-region leagues: podium kept, your-rank pinned, weekly banner */
+  #leaguesPanel .v58-region-badge{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;
+    background:rgba(56,189,248,.16);border:1px solid rgba(125,211,252,.55);font-weight:1000}
+  #leaguesPanel .v58-region-badge small{display:block;font-weight:800;opacity:.88}
+  #leaguesPanel #regionSelect{min-height:38px;font-size:14px;margin-top:8px}
+  #leaguesPanel #locBtn{display:none}
+  #leaguesPanel .v58-weekly{flex:0 0 auto;margin-top:8px;padding:8px 11px;border-radius:12px;font-size:12.5px;
+    font-weight:800;line-height:1.35;background:linear-gradient(120deg,rgba(212,175,55,.24),rgba(88,28,135,.3));
+    border:1px solid rgba(212,175,55,.55)}
+  #leaguesPanel .v58-your-rank{flex:0 0 auto;margin-top:8px;padding:9px 12px;border-radius:12px;
+    display:flex;align-items:center;gap:10px;background:rgba(34,197,94,.18);
+    border:1.5px solid #4ade80;font-weight:1000}
+  #leaguesPanel .v58-your-rank .grow{flex:1;min-width:0}
+  #leaguesPanel .v58-your-rank small{display:block;font-weight:800;opacity:.9}
 </style>
 </head>
-<body class="on-home" data-version="v57">
+<body class="on-home" data-version="v58">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -4457,6 +4555,7 @@
           </button>
           <button type="button" class="mode-arrow" id="modeNextBtn" aria-label="Next mode">›</button>
         </div>
+        <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <button type="button" id="installHint" class="hidden">📲 Add to Home Screen — full-screen app</button>
         <div class="error" id="homeErrorTop"></div>
@@ -4582,7 +4681,7 @@
           <div class="lg-left">
             <div class="lg-card" id="lgYouCard"></div>
             <div class="lg-card">
-              <h3 id="lgRegionTitle">Your region</h3>
+              <h3 id="lgRegionTitle">Your region</h3><div class="v58-region-badge" id="v58RegionBadge"></div>
               <select id="regionSelect" aria-label="Your region"></select>
               <button type="button" class="lg-locbtn" id="locBtn">Use my location</button>
               <div class="lg-note" id="lgLocNote"></div>
@@ -4594,7 +4693,7 @@
           <div class="lg-board">
             <div class="lg-tabs" id="lgTabs"></div>
             <div id="lgPodium"></div>
-            <div class="lg-list" id="lgList"></div>
+            <div class="v58-weekly" id="v58Weekly"></div><div class="lg-list" id="lgList"></div><div class="v58-your-rank" id="v58YourRank"></div>
           </div>
         </div>
       </div>
@@ -5991,6 +6090,32 @@ let myRegion = (() => {
   const r = localStorage.getItem('cp_region') || '';
   return REGIONS.some((x) => x.id === r) ? r : '';
 })();
+// v58 auto-region: timezone + locale only, on this device. No GPS
+// prompt, no coordinates, nothing sent anywhere but the region id
+// the leaderboard already used. Player can still change it below.
+function detectRegion() {
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  const lang = String(navigator.language || '').toLowerCase();
+  const TZ = { 'America/Toronto':'ontario', 'America/Montreal':'ontario',
+    'America/Vancouver':'bc', 'America/Edmonton':'alberta', 'America/Winnipeg':'alberta',
+    'America/Halifax':'ontario', 'Asia/Kolkata':'', 'Asia/Calcutta':'',
+    'Asia/Karachi':'punjab-pk', 'Asia/Dhaka':'bangladesh', 'Asia/Kathmandu':'nepal',
+    'Europe/London':'uk', 'Asia/Dubai':'uae', 'Australia/Sydney':'australia',
+    'Australia/Melbourne':'australia', 'Australia/Perth':'australia' };
+  if (TZ[tz]) return TZ[tz];
+  if (tz === 'Asia/Kolkata' || tz === 'Asia/Calcutta' || lang.endsWith('-in'))
+    return lang.startsWith('pa') ? 'punjab' : lang.startsWith('hi') ? 'delhi' : 'punjab';
+  if (lang.startsWith('pa')) return 'punjab';
+  if (tz.startsWith('America/')) return 'usa';
+  if (tz.startsWith('Australia/')) return 'australia';
+  if (tz.startsWith('Europe/')) return 'uk';
+  return 'other';
+}
+if (!myRegion) {
+  myRegion = detectRegion();
+  try { localStorage.setItem('cp_region', myRegion);
+    localStorage.setItem('cp_region_auto', '1'); } catch (e) {}
+}
 function regionOf(id) { return REGIONS.find((x) => x.id === id) || null; }
 function regionName(id) { const r = regionOf(id); return r ? trickText(r.name) : ''; }
 function regionBadge(id) {
@@ -5999,7 +6124,8 @@ function regionBadge(id) {
 }
 function setRegion(id) {
   myRegion = REGIONS.some((x) => x.id === id) ? id : '';
-  try { localStorage.setItem('cp_region', myRegion); } catch (e) {}
+  try { localStorage.setItem('cp_region', myRegion);
+    localStorage.removeItem('cp_region_auto'); } catch (e) {}
   renderRank();
 }
 // Stable per-device id so your board row updates instead of duplicating.
@@ -6215,8 +6341,10 @@ const MASTERY = [
   ['seep', '🏠', 'Seep Master'], ['teenpatti', '◆', 'Teen Patti Shark'],
   ['teen325', '♠', '3-2-5 Tactician'],
 ];
-const MASTERY_TIERS = [[60, 'Mythic', '👑'], [25, 'Gold', '🥇'],
-  [10, 'Silver', '🥈'], [3, 'Bronze', '🥉']];
+// v58 long grind: Bronze 10 -> Silver 100 -> Gold 500 ->
+// Platinum 2,500 -> Mythic 10,000 wins per mode (1-2 year chase).
+const MASTERY_TIERS = [[10000, 'Mythic', '👑'], [2500, 'Platinum', '💠'],
+  [500, 'Gold', '🥇'], [100, 'Silver', '🥈'], [10, 'Bronze', '🥉']];
 function modeWinsLoad() {
   try { const p = JSON.parse(localStorage.getItem('cp_profile_v30') || 'null');
     if (p && p.modeWins) return p.modeWins;
@@ -6240,7 +6368,7 @@ function crestCode(mode) {
   return tier ? m + ':' + tier.name.toLowerCase() : '';
 }
 function crestBadgeHTML(code) {
-  const m = /^(court|bhabhi|seep|teenpatti|teen325):(bronze|silver|gold|mythic)$/.exec(code || '');
+  const m = /^(court|bhabhi|seep|teenpatti|teen325):(bronze|silver|gold|platinum|mythic)$/.exec(code || '');
   if (!m) return '';
   const mode = MASTERY.find((x) => x[0] === m[1]);
   const tier = MASTERY_TIERS.find((t) => t[1].toLowerCase() === m[2]);
@@ -6254,10 +6382,11 @@ function masteryHTML() {
     const label = tier ? tier.icon + ' ' + tier.name : 'No crest yet';
     const goal = next ? w + ' / ' + next + ' wins to next crest' : w + ' wins · 👑 top crest';
     const pct = next ? Math.min(100, Math.round(w / next * 100)) : 100;
-    return `<div class="mastery-row"><span class="mi">${icon}</span>` +
+    const metal = tier ? 4 - MASTERY_TIERS.findIndex((t) => t[1] === tier.name) : -1;
+    return `<div class="mastery-row v58-trophy"><span class="v58-trophy-cup ${tier ? 'v58-metal-' + metal : 'v58-metal-locked'}">${tier ? '🏆' : icon}</span>` +
       `<span class="mg"><b>${esc(title)} · ${esc(label)}</b><small>${esc(goal)}</small>` +
       `<span class="pf-bar" style="display:block"><b style="width:${pct}%"></b></span></span></div>`;
-  }).join('') + `<div class="pf-note">Real wins on this device. Crests: 🥉 3 · 🥈 10 · 🥇 25 · 👑 Mythic 60 wins per mode.</div>`;
+  }).join('') + `<div class="pf-note">Real wins on this device. Long grind: 🥉 10 · 🥈 100 · 🥇 500 · 💠 2,500 · 👑 Mythic 10,000 wins per mode.</div>`;
 }
 
 renderRank();
@@ -6632,6 +6761,11 @@ function unlockEquipShopItem(cat, id, scope) {
 }
 function equipShopItem(cat, id) { unlockEquipShopItem(cat, id, shopScope || shopDefaultScope(cat)); }
 function openShop() { closeAllPanels('shopPanel'); shopSelId = null; shopScope = null; shopReplay++; renderShop(); $('shopPanel').classList.remove('hidden'); }
+function openShopItem(cat, id) { // v58 showcase/collection deep link
+  if (!SHOP_ITEMS[cat] || !SHOP_ITEMS[cat].some((i) => i.id === id)) return openShop();
+  closeAllPanels('shopPanel'); shopCat = cat; shopSelId = id; shopScope = null;
+  shopReplay++; renderShop(); $('shopPanel').classList.remove('hidden');
+}
 
 // ===== v30 Profile: tabs, real local stats/achievements/history,
 // collection, daily + season rewards, honest account placeholder.
@@ -6657,6 +6791,9 @@ const PF_SEASON = [ // season points thresholds, free track
   { at:75, icon:'🏪', label:'Shopkeeper', item:'character:shopkeeper' },
   { at:150, icon:'✦', label:'Fire Ace', item:'ace:fire' },
   { at:300, icon:'♛', label:'Golden Rang Win', item:'rang:gold' }];
+const ACH_STAGES = { sweeps:[1,10,100,1000,5000], thullas:[1,25,250,2500,10000],
+  courtWins:[1,10,100,1000,5000], rangAces:[10,100,1000,10000,50000],
+  wins:[1,100,1000,5000,15000], likes:[10,100,1000,5000,20000] };
 const PF_ACH = [
   ['sweeps','🏠','Seep Sweeps','Clear the floor in Seep'],
   ['thullas','◆','Thullas Forced','Make an opponent pick up in Bhabhi'],
@@ -6673,6 +6810,7 @@ function pfDefault() {
     history:[], rewardOwned:[], daily:{ last:'', streak:0, claimed:0 },
     season:{ id:pfSeasonId(), pts:0, claimed:[], prevRankPts:null, bestRankPts:myRank.points },
     displayAchievements:[], winStreak:0, bestWinStreak:0, modeWins:{},
+    seasonCosmetics:{ titles:[], frames:[], emojis:[], gifts:[], title:'', frame:'' },
     challenges:{ date:'', progress:{}, claimed:[], bonusClaimed:false, streak:0, lastComplete:'', totalCompleted:0 } };
 }
 function pfLoad() {
@@ -6687,6 +6825,12 @@ function pfLoad() {
       p.displayAchievements = Array.isArray(raw.displayAchievements) ? raw.displayAchievements.slice(0, 5) : [];
       p.winStreak = raw.winStreak || 0; p.bestWinStreak = raw.bestWinStreak || 0;
       p.modeWins = (raw.modeWins && typeof raw.modeWins === 'object') ? raw.modeWins : modeWinsLoad();
+      if (raw.seasonCosmetics && typeof raw.seasonCosmetics === 'object')
+        p.seasonCosmetics = { ...p.seasonCosmetics, ...raw.seasonCosmetics,
+          titles:Array.isArray(raw.seasonCosmetics.titles) ? raw.seasonCosmetics.titles : [],
+          frames:Array.isArray(raw.seasonCosmetics.frames) ? raw.seasonCosmetics.frames : [],
+          emojis:Array.isArray(raw.seasonCosmetics.emojis) ? raw.seasonCosmetics.emojis : [],
+          gifts:Array.isArray(raw.seasonCosmetics.gifts) ? raw.seasonCosmetics.gifts : [] };
       if (raw.challenges && typeof raw.challenges === 'object')
         p.challenges = { ...p.challenges, ...raw.challenges,
           progress: (raw.challenges.progress && typeof raw.challenges.progress === 'object') ? raw.challenges.progress : {},
@@ -6715,7 +6859,7 @@ function recordProfileMatch(st, won, rec) {
       myProfile.modeWins[st.gameType] = (myProfile.modeWins[st.gameType] || 0) + 1; // v53 mastery
     myProfile.winStreak = (myProfile.winStreak || 0) + 1;
     myProfile.bestWinStreak = Math.max(myProfile.bestWinStreak || 0, myProfile.winStreak);
-  } else myProfile.winStreak = 0;
+  } else { myProfile.winStreak = 0; myProfile.season.pts += 5; } // v58 played-match XP
   myProfile.season.bestRankPts = Math.max(myProfile.season.bestRankPts || 0, myRank.points);
   myProfile.history.unshift({ date:pfToday(), game:st.gameType, won:!!won,
     delta:rec ? rec.delta : 0, points:myRank.points });
@@ -6848,23 +6992,103 @@ function pfDailyHTML(claimId) { // v45 unique id per panel, no duplicates
     `${claimedToday ? '✅ Claimed today — come back tomorrow' : 'Claim Day ' + (nextIdx + 1) + ': ' + esc(PF_DAILY[nextIdx].label)}</button>` +
     `<div class="pf-note">Streak: ${myProfile.daily.streak || 0} day(s) · claimed ${myProfile.daily.claimed || 0} total. Once per day, saved on this device.</div>`;
 }
+// ===== v58 50-tier monthly season: XP from real matches/quests.
+// Free track rewards are REAL local unlocks (shop items via
+// pfGrant, season emoji/gifts usable at the table, profile
+// titles/frames, bonus XP). Royal Pass is a PREVIEW only —
+// payments are not live, nothing to buy, no fake coins.
+const SEASON_EMOJIS = ['🦁','🦚','🪔','💎'];
+const SEASON_GIFTS = [
+  { id:'diya', emoji:'🪔', label:'Diya' }, { id:'peacock', emoji:'🦚', label:'Peacock' },
+  { id:'diamond', emoji:'💎', label:'Diamond' }, { id:'crown', emoji:'👑', label:'Crown' }];
+const SEASON_TITLES = ['Rang Rookie','Table Regular','Trick Hunter','Sar Collector',
+  'Kot Chaser','Seep Sweeper','Thulla Maker','Darbar Star','Season Ustad','Mythic Rang'];
+function seasonFreeReward(tier) {
+  const big = { 5:{icon:'🦁',label:'Lion emoji',kind:'emoji',value:'🦁'},
+    10:{icon:'🂠',label:'Emerald Raj deck',kind:'item',value:'deck:emerald-raj'},
+    15:{icon:'🪔',label:'Diya gift',kind:'gift',value:'diya'},
+    20:{icon:'🧑🏽',label:'Teacher',kind:'item',value:'character:teacher'},
+    25:{icon:'🦚',label:'Peacock emoji',kind:'emoji',value:'🦚'},
+    30:{icon:'◆',label:'Storm Thulla',kind:'item',value:'thulla:storm'},
+    35:{icon:'🦚',label:'Peacock gift',kind:'gift',value:'peacock'},
+    40:{icon:'✦',label:'Golden Seep',kind:'item',value:'seep:gold'},
+    45:{icon:'💎',label:'Diamond emoji',kind:'emoji',value:'💎'},
+    50:{icon:'♛',label:'Royal Rang Win',kind:'item',value:'rang:royal'} };
+  if (big[tier]) return big[tier];
+  if (tier % 5 === 0) return { icon:'🏅', label:SEASON_TITLES[tier/5 - 1] + ' title',
+    kind:'title', value:SEASON_TITLES[tier/5 - 1] };
+  if (tier % 7 === 0) return { icon:'🖼️', label:(tier % 14 === 0 ? 'Diamond' : 'Gold') + ' profile frame',
+    kind:'frame', value:(tier % 14 === 0 ? 'diamond' : 'gold') };
+  return { icon:'⭐', label:'+5 Season XP', kind:'xp', value:5 };
+}
+function seasonPaidPreview(tier) { // preview only, never claimable yet
+  if (tier === 50) return { icon:'👑', label:'Mythic Finisher Deck' };
+  if (tier % 10 === 0) return { icon:'💎', label:'Exclusive deck / effect' };
+  if (tier % 5 === 0) return { icon:'🎁', label:'Royal gift + emoji pack' };
+  return { icon:'✨', label:'Royal cosmetic' };
+}
+const SEASON_TIERS = Array.from({ length:50 }, (_, i) => {
+  const tier = i + 1;
+  return { tier, at:tier * 20, free:seasonFreeReward(tier), paid:seasonPaidPreview(tier) };
+});
+function seasonDaysLeft() {
+  const now = new Date();
+  const end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  return Math.max(1, Math.ceil((end - now) / 86400000));
+}
 function pfSeasonHTML() {
   const pts = myProfile.season.pts || 0;
-  const rows = PF_SEASON.map((r) => {
-    const claimed = myProfile.season.claimed.includes(r.at);
-    const ready = pts >= r.at && !claimed;
-    const pct = Math.min(100, Math.round(pts / r.at * 100));
-    const badge = claimed ? `<span class="sr-badge sr-locked">✅ Claimed</span>`
-      : ready ? `<button type="button" class="btn-gold sr-badge" data-pf-season="${r.at}">Claim</button>`
-      : `<span class="sr-badge sr-locked">🔒 Locked</span>`;
+  const tierNow = Math.min(50, Math.floor(pts / 20));
+  const pct = Math.min(100, Math.round(pts / 1000 * 100));
+  // Legacy free-track rewards (pre-v58) stay claimable, never lost.
+  const legacy = PF_SEASON.filter((r) => !myProfile.season.claimed.includes(r.at)).map((r) => {
+    const ready = pts >= r.at;
     return `<div class="season-row"><span class="sr-icon">${r.icon}</span>` +
       `<span class="sr-main"><span class="sr-title">${esc(r.label)}</span>` +
-      `<span class="sr-sub">${r.at} season pts</span></span>` +
+      `<span class="sr-sub">Earlier season reward · ${r.at} XP</span></span>` +
       `<span class="sr-right"><span class="sr-prog"><span class="sr-prog-label">${Math.min(pts, r.at)} / ${r.at} pts</span>` +
-      `<span class="sr-bar"><b style="width:${pct}%"></b></span></span>${badge}</span></div>`;
+      `<span class="sr-bar"><b style="width:${Math.min(100, Math.round(pts / r.at * 100))}%"></b></span></span>${ready
+        ? `<button type="button" class="btn-gold sr-badge" data-pf-season="${r.at}">Claim</button>`
+        : `<span class="sr-badge sr-locked">🔒 Locked</span>`}</span></div>`;
   }).join('');
-  return `<h3>🏆 Season progress — ${esc(myProfile.season.id)} · ${pts} pts</h3>` +
-    `<div class="pf-note">Win matches (+25 season pts) and claim daily rewards to move along the free season track.</div>` + rows;
+  const rows = SEASON_TIERS.map((t) => {
+    const claimed = myProfile.season.claimed.includes('t' + t.tier);
+    const ready = pts >= t.at && !claimed;
+    const freeBtn = claimed ? `<span class="v58-state">✅ Claimed</span>`
+      : ready ? `<button type="button" class="btn-gold" data-season-tier="${t.tier}">Claim</button>`
+      : `<span class="v58-state">🔒 ${t.at} XP</span>`;
+    return `<div class="v58-tier${pts >= t.at ? ' reached' : ''}">` +
+      `<span class="v58-tier-no">${t.tier}<small>${t.at} XP</small></span>` +
+      `<span class="v58-reward"><span class="ic">${t.free.icon}</span>` +
+      `<span class="grow"><b>${esc(t.free.label)}</b><small>Free track</small></span>${freeBtn}</span>` +
+      `<span class="v58-reward paid"><span class="ic">${t.paid.icon}</span>` +
+      `<span class="grow"><b>${esc(t.paid.label)}</b><small>Royal Pass preview</small></span>` +
+      `<span class="v58-state">👑 Soon</span></span></div>`;
+  }).join('');
+  return `<div class="v58-season-head"><h3 style="margin:0">🏆 Season ${esc(myProfile.season.id)} · Tier ${tierNow}/50</h3>` +
+    `<span class="v58-season-xp"><b>${pts} / 1,000 Season XP</b> · ${seasonDaysLeft()}d left` +
+    `<span class="v58-season-bar"><b style="width:${pct}%"></b></span></span></div>` +
+    `<div class="pf-note">Earn XP by playing: win +25, played match +5, daily quests and login add more. Free rewards unlock for real on this device.</div>` +
+    `<div class="v58-pass-banner"><span style="font-size:30px">👑</span><span class="grow">` +
+    `<b>Royal Pass — coming soon</b><br><small>Preview only: payments are not live, so there is nothing to buy and no fake coins. Paid rewards will be richer when it launches.</small></span>` +
+    `<button type="button" class="btn-ghost" disabled>Coming soon</button></div>` +
+    legacy +
+    `<div class="v58-track-head"><span>Tier</span><span>Free</span><span>👑 Royal Pass</span></div>` + rows;
+}
+function pfClaimSeasonTier(tier) {
+  myProfile = pfLoad();
+  const t = SEASON_TIERS.find((x) => x.tier === tier);
+  if (!t || myProfile.season.pts < t.at ||
+      myProfile.season.claimed.includes('t' + tier)) return false;
+  myProfile.season.claimed.push('t' + tier);
+  const r = t.free, c = myProfile.seasonCosmetics;
+  if (r.kind === 'item') pfGrant(r.value);
+  else if (r.kind === 'xp') myProfile.season.pts += r.value;
+  else if (r.kind === 'emoji' && !c.emojis.includes(r.value)) c.emojis.push(r.value);
+  else if (r.kind === 'gift' && !c.gifts.includes(r.value)) c.gifts.push(r.value);
+  else if (r.kind === 'title') { if (!c.titles.includes(r.value)) c.titles.push(r.value); c.title = r.value; }
+  else if (r.kind === 'frame') { if (!c.frames.includes(r.value)) c.frames.push(r.value); c.frame = r.value; }
+  pfSave(); return true;
 }
 function pfClaimDaily() {
   myProfile = pfLoad();
@@ -6892,7 +7116,8 @@ function syncRewardsUI() {
   const dailyBtn = $('dailyLoginBtn'), seasonBtn = $('seasonPassBtn');
   if (dailyBtn) dailyBtn.classList.toggle('claimable', myProfile.daily.last !== pfToday() || dcState().some((d) => d.done && !d.claimed));
   if (seasonBtn) seasonBtn.classList.toggle('claimable',
-    PF_SEASON.some((r) => myProfile.season.pts >= r.at && !myProfile.season.claimed.includes(r.at)));
+    PF_SEASON.some((r) => myProfile.season.pts >= r.at && !myProfile.season.claimed.includes(r.at)) ||
+    SEASON_TIERS.some((t) => myProfile.season.pts >= t.at && !myProfile.season.claimed.includes('t' + t.tier)));
   renderRank();
 }
 function renderRewards() {
@@ -6913,10 +7138,11 @@ function renderRewards() {
       `<div class="rw-note">Coming soon — ads are not live yet, so there is no video to watch and no reward to claim today. When it launches, watching a short video will earn a real bonus (extra daily reward / name change).</div>` +
       `<button type="button" class="btn-ghost" disabled>Coming soon</button></div>`;
   } else {
-    body.innerHTML = pfSeasonHTML() +
-      `<div class="rw-note">This is the <b>free Season Pass track</b> — real unlocks at 25 / 75 / 150 / 300 season pts. A premium pass is coming later; nothing to buy yet, no fake coins. Your gold pill shows real rank pts (${myRank.points}), earned by winning (+25) and never spent.</div>`;
+    body.innerHTML = pfSeasonHTML();
     body.querySelectorAll('[data-pf-season]').forEach((b) =>
       b.addEventListener('click', () => { pfClaimSeason(parseInt(b.dataset.pfSeason, 10)); renderRewards(); syncRewardsUI(); }));
+    body.querySelectorAll('[data-season-tier]').forEach((b) =>
+      b.addEventListener('click', () => { pfClaimSeasonTier(parseInt(b.dataset.seasonTier, 10)); renderRewards(); syncRewardsUI(); }));
   }
 }
 function openRewards(tab) {
@@ -6937,19 +7163,20 @@ function daDefs() {
   const c = myProfile.counters || {};
   const groups = [
     // [cat, icon, value, [[need,title,condition],...]]
-    ['court','♠',c.courtWins||0,[[1,'First Rang','Win 1 Court Piece match'],[10,'Court Regular','Win 10 Court Piece matches'],[100,'Court Master','Win 100 Court Piece matches']]],
-    ['court','♛',c.rangAces||0,[[10,'Rang Hunter','Win 10 tricks with Ace or Rang'],[100,'Ace Hunter','Win 100 tricks with Ace or Rang'],[1000,'Rang Legend','Win 1,000 tricks with Ace or Rang']]],
-    ['bhabhi','◆',c.thullas||0,[[1,'First Thulla','Force 1 thulla in Bhabhi'],[10,'Thulla Maker','Force 10 thullas in Bhabhi'],[100,'Thulla Legend','Force 100 thullas in Bhabhi']]],
-    ['seep','🏠',c.sweeps||0,[[1,'First Seep','Sweep the floor 1 time in Seep'],[10,'Seep Sweeper','Sweep the floor 10 times in Seep'],[100,'Seep Legend','Sweep the floor 100 times in Seep']]],
-    ['streaks','🏆',c.wins||0,[[1,'First Win','Win 1 match'],[10,'Match Champion','Win 10 matches'],[100,'Champion Legend','Win 100 matches']]],
-    ['streaks','🔥',myProfile.bestWinStreak||0,[[3,'Win Streak III','Win 3 matches in a row'],[5,'Win Streak V','Win 5 matches in a row'],[10,'Streak Legend','Win 10 matches in a row']]],
-    ['streaks','📅',(myProfile.daily&&myProfile.daily.streak)||0,[[3,'Daily Regular','Reach a 3-day daily login streak'],[7,'Daily Loyal','Reach a 7-day daily login streak'],[30,'Daily Legend','Reach a 30-day daily login streak']]],
-    ['all','👍',c.likes||0,[[10,'Well Liked','Receive 10 likes'],[100,'Crowd Favourite','Receive 100 likes']]],
-    ['all','🎁',c.gifts||0,[[10,'Gifted','Receive 10 gifts'],[100,'Gift Legend','Receive 100 gifts']]]];
+    // v58: 5 metallic stages each, scaled for a 1-2 year chase.
+    ['court','♠',c.courtWins||0,[[1,'First Rang','Win 1 Court Piece match'],[10,'Court Regular','Win 10 Court Piece matches'],[100,'Court Master','Win 100 Court Piece matches'],[1000,'Court Ustad','Win 1,000 Court Piece matches'],[5000,'Rang Mythic','Win 5,000 Court Piece matches']]],
+    ['court','♛',c.rangAces||0,[[10,'Rang Hunter','Win 10 tricks with Ace or Rang'],[100,'Ace Hunter','Win 100 tricks with Ace or Rang'],[1000,'Rang Legend','Win 1,000 tricks with Ace or Rang'],[10000,'Ace Mythic','Win 10,000 tricks with Ace or Rang'],[50000,'Rang Emperor','Win 50,000 tricks with Ace or Rang']]],
+    ['bhabhi','◆',c.thullas||0,[[1,'First Thulla','Force 1 thulla in Bhabhi'],[25,'Thulla Maker','Force 25 thullas in Bhabhi'],[250,'Thulla Legend','Force 250 thullas in Bhabhi'],[2500,'Thulla King','Force 2,500 thullas in Bhabhi'],[10000,'Thulla Mythic','Force 10,000 thullas in Bhabhi']]],
+    ['seep','🏠',c.sweeps||0,[[1,'First Seep','Sweep the floor 1 time in Seep'],[10,'Seep Sweeper','Sweep the floor 10 times in Seep'],[100,'Seep Legend','Sweep the floor 100 times in Seep'],[1000,'Seep Master','Sweep the floor 1,000 times in Seep'],[5000,'Seep Mythic','Sweep the floor 5,000 times in Seep']]],
+    ['streaks','🏆',c.wins||0,[[1,'First Win','Win 1 match'],[100,'Match Champion','Win 100 matches'],[1000,'Champion Legend','Win 1,000 matches'],[5000,'Grand Champion','Win 5,000 matches'],[15000,'Mythic Champion','Win 15,000 matches']]],
+    ['streaks','🔥',myProfile.bestWinStreak||0,[[3,'Win Streak III','Win 3 matches in a row'],[5,'Win Streak V','Win 5 matches in a row'],[10,'Streak Legend','Win 10 matches in a row'],[20,'Streak Mythic','Win 20 matches in a row'],[50,'Unstoppable','Win 50 matches in a row']]],
+    ['streaks','📅',(myProfile.daily&&myProfile.daily.streak)||0,[[3,'Daily Regular','Reach a 3-day daily login streak'],[7,'Daily Loyal','Reach a 7-day daily login streak'],[30,'Daily Legend','Reach a 30-day daily login streak'],[180,'Daily Mythic','Reach a 180-day daily login streak'],[365,'One Year Darbar','Reach a 365-day daily login streak']]],
+    ['all','👍',c.likes||0,[[10,'Well Liked','Receive 10 likes'],[100,'Crowd Favourite','Receive 100 likes'],[1000,'Table Star','Receive 1,000 likes'],[5000,'Darbar Favourite','Receive 5,000 likes'],[20000,'Beloved Mythic','Receive 20,000 likes']]],
+    ['all','🎁',c.gifts||0,[[10,'Gifted','Receive 10 gifts'],[100,'Gift Legend','Receive 100 gifts'],[1000,'Gift Magnet','Receive 1,000 gifts'],[5000,'Gift Royal','Receive 5,000 gifts'],[20000,'Gift Mythic','Receive 20,000 gifts']]]];
   const out = [];
   groups.forEach(([cat, icon, value, tiers], gi) => tiers.forEach(([need, title, cond], ti) =>
     out.push({ id:'da' + gi + '-' + ti, cat, icon, value, need, title, cond,
-      tier:['I','II','III'][ti] || String(ti + 1), unlocked:value >= need })));
+      tier:['I','II','III','IV','V'][ti] || String(ti + 1), metal:ti, unlocked:value >= need })));
   return out;
 }
 let daTab = 'all', daDraft = [];
@@ -6972,7 +7199,7 @@ function renderDisplayAch() {
   const list = defs.filter((d) => daTab === 'all' || d.cat === daTab);
   $('displayAchGrid').innerHTML = list.map((d) =>
     `<button type="button" class="da-crest${d.unlocked ? '' : ' locked'}${daDraft.includes(d.id) ? ' sel' : ''}" data-da-id="${d.id}" ${d.unlocked ? '' : 'disabled'} aria-pressed="${daDraft.includes(d.id)}">` +
-    `<span class="da-tier">${d.tier}</span><span class="da-shield">${d.unlocked ? d.icon : '🔒'}</span>` +
+    `<span class="da-tier">${d.tier}</span><span class="da-shield v58-metal-${d.metal || 0}">${d.unlocked ? '🏆' : '🔒'}</span>` +
     `<b>${esc(d.title)}</b><small>${esc(d.cond)}</small>` +
     `<span class="da-prog">${d.unlocked ? '✅ Unlocked' : Math.min(d.value, d.need).toLocaleString() + ' / ' + d.need.toLocaleString()}</span></button>`).join('');
   $('displayAchGrid').querySelectorAll('[data-da-id]').forEach((b) =>
@@ -7015,8 +7242,8 @@ function renderProfile() {
     const av = localStorage.getItem('cp_avatar') || '';
     const photo = av.startsWith('data:image/') ? `<img src="${av}" alt="">` : esc(av || '👤');
     box.innerHTML =
-      `<div class="pf-top"><div class="pf-photo">${photo}</div><div>` +
-      `<div class="pf-name">${esc(name)}</div>` +
+      `<div class="pf-top"><div class="pf-photo${myProfile.seasonCosmetics.frame ? ' v58-frame-' + esc(myProfile.seasonCosmetics.frame) : ''}">${photo}</div><div>` +
+      `<div class="pf-name">${esc(name)}${myProfile.seasonCosmetics.title ? ' <span class="v58-title">· ' + esc(myProfile.seasonCosmetics.title) + '</span>' : ''}</div>` +
       `<div class="pf-sub">${myRegion ? '📍 ' + esc(regionName(myRegion)) + ' · ' : ''}ID ${esc(myPlayerId().slice(0, 8))} · Season ${esc(myProfile.season.id)}</div>` +
       `<div class="pf-stats">` +
       `<div class="pf-stat"><b>${matches}</b><span>Matches</span></div>` +
@@ -7047,26 +7274,53 @@ function renderProfile() {
       syncPlayerChip();
     });
   } else if (pfTab === 'collection') {
-    box.innerHTML = `<div class="pf-note">Decks, people &amp; effects — owned, locked and equipped.</div>` +
-      `<div class="pf-note">Owned = free, rank-unlocked in Shop, or won from daily/season rewards. Equip in 🛍️ SHOP.</div>` +
+    const cosm = myProfile.seasonCosmetics;
+    const cosmCells = []
+      .concat(cosm.emojis.map((e) => `<div class="pf-item"><div class="v58-coll-prev"><span class="v58-cosmetic">${e}</span></div><div class="nm">Season emoji</div><div class="st">Usable in table reactions</div></div>`))
+      .concat(cosm.gifts.map((g) => { const sg = SEASON_GIFTS.find((x) => x.id === g);
+        return sg ? `<div class="pf-item"><div class="v58-coll-prev"><span class="v58-cosmetic">${sg.emoji}</span></div><div class="nm">${esc(sg.label)} gift</div><div class="st">Send it at the table</div></div>` : ''; }))
+      .concat(cosm.titles.map((t) => `<div class="pf-item"><div class="v58-coll-prev"><span class="v58-cosmetic">🏅</span></div><div class="nm">${esc(t)}</div><div class="st">${cosm.title === t ? 'Shown on profile' : 'Season title'}</div></div>`))
+      .concat(cosm.frames.map((f) => `<div class="pf-item"><div class="v58-coll-prev"><span class="v58-cosmetic">🖼️</span></div><div class="nm">${esc(f)} frame</div><div class="st">${cosm.frame === f ? 'Shown on profile' : 'Profile frame'}</div></div>`))
+      .join('');
+    box.innerHTML = `<div class="pf-note">Tap an owned item to equip it. Tap a locked item to preview it in the Royal Vault.</div>` +
+      (cosmCells ? `<h3>🏆 Season cosmetics</h3><div class="pf-grid">${cosmCells}</div>` : '') +
       SHOP_CATS.map((cat) => `<h3>${cat.icon} ${esc(trickText(cat.name))}</h3><div class="pf-grid">` +
         SHOP_ITEMS[cat.id].map((item) => {
           const owned = shopUnlocked(item, cat.id) || shopOwnedScope(cat.id, item.id) === 'all' ||
             (Array.isArray(shopOwnedScope(cat.id, item.id)) && shopOwnedScope(cat.id, item.id).length > 0);
           const eqModes = SHOP_MODES.filter((m) => lookForMode(m)[cat.id] === item.id);
           const src = shopOwnedText(cat.id, item);
-          return `<div class="pf-item${owned ? '' : ' locked'}"><div class="nm">${owned ? '✅' : '🔒'} ${esc(item.name)}</div>` +
-            `<div class="st">${eqModes.length === 3 ? 'Equipped · All Modes' : eqModes.length ? 'Equipped · ' + eqModes.map((m) => SHOP_MODE_NAME[m]).join(', ') : src}</div></div>`;
+          return `<button type="button" class="pf-item v58-coll-item${owned ? '' : ' locked'}" data-coll-cat="${cat.id}" data-coll-id="${item.id}">` +
+            `<span class="v58-coll-prev">${shopPreview(cat.id, item)}</span>` +
+            `<span class="nm">${owned ? '✅' : '🔒'} ${esc(item.name)}</span>` +
+            `<span class="st" style="display:block">${eqModes.length === 3 ? 'Equipped · All Modes' : eqModes.length ? 'Equipped · ' + eqModes.map((m) => SHOP_MODE_NAME[m]).join(', ') : src}</span>` +
+            `<span class="v58-coll-act">${owned ? (eqModes.length ? 'Equipped' : 'Tap to equip') : 'Tap to preview'}</span></button>`;
         }).join('') + `</div>`).join('');
+    box.querySelectorAll('[data-coll-cat]').forEach((b) => b.addEventListener('click', () => {
+      const cat = b.dataset.collCat, id = b.dataset.collId;
+      const item = SHOP_ITEMS[cat].find((i) => i.id === id);
+      const scope = shopOwnedScope(cat, id);
+      const owned = shopUnlocked(item, cat) || scope === 'all' ||
+        (Array.isArray(scope) && scope.length > 0);
+      if (!owned) { openShopItem(cat, id); return; }
+      unlockEquipShopItem(cat, id, scope === 'all' || !item.req || shopRewardOwned(cat, id)
+        ? 'all' : (Array.isArray(scope) && scope[0]) || shopDefaultScope(cat));
+      renderProfile();
+    }));
   } else if (pfTab === 'achievements') {
     box.innerHTML = masteryHTML() + `<h3>🏅 Display Achievements</h3>` + daSelectedHTML() +
-      `<div class="pf-note">Real counters from your games on this device. Tiers: 100 · 10,000 · 100,000.</div><div class="pf-grid">` +
+      `<div class="pf-note">Real counters from your games on this device. Trophy stages are a long chase — top stage takes a year or two of real play.</div><div class="pf-grid">` +
       PF_ACH.map(([key, icon, label, sub]) => {
         const n = myProfile.counters[key] || 0;
-        const tier = [100, 10000, 100000].find((x) => n < x) || 100000;
-        const done = n >= 100000;
-        return `<div class="pf-item"><div class="nm">${icon} ${label}</div><div class="st">${esc(sub)}</div>` +
-          `<div class="st"><b>${n.toLocaleString()}</b> / ${tier.toLocaleString()}${done ? ' · 👑 MAX' : ''}</div>` +
+        const stages = ACH_STAGES[key] || [100, 1000, 5000, 15000, 50000];
+        const stageIdx = stages.filter((x) => n >= x).length; // 0..5 earned
+        const tier = stages.find((x) => n < x) || stages[stages.length - 1];
+        const done = stageIdx >= stages.length;
+        const metal = done ? 4 : Math.max(0, stageIdx - 1);
+        return `<div class="pf-item"><div class="v58-trophy"><span class="v58-trophy-cup ${stageIdx ? 'v58-metal-' + metal : 'v58-metal-locked'}">${stageIdx ? '🏆' : icon}</span>` +
+          `<span class="grow"><div class="nm">${label} ${stageIdx ? '· Stage ' + ['I','II','III','IV','V'][stageIdx - 1] : ''}</div>` +
+          `<div class="st">${esc(sub)}</div></span></div>` +
+          `<div class="st"><b>${n.toLocaleString()}</b> / ${tier.toLocaleString()}${done ? ' · 👑 MAX' : ' to next trophy'}</div>` +
           `<div class="pf-bar"><b style="width:${Math.min(100, Math.round(n / tier * 100))}%"></b></div></div>`;
       }).join('') + `</div>`;
   } else if (pfTab === 'history') {
@@ -7094,6 +7348,8 @@ function renderProfile() {
   if (dc) dc.addEventListener('click', () => { pfClaimDaily(); renderProfile(); syncRewardsUI(); });
   box.querySelectorAll('[data-pf-season]').forEach((b) =>
     b.addEventListener('click', () => { pfClaimSeason(parseInt(b.dataset.pfSeason, 10)); renderProfile(); syncRewardsUI(); }));
+  box.querySelectorAll('[data-season-tier]').forEach((b) =>
+    b.addEventListener('click', () => { pfClaimSeasonTier(parseInt(b.dataset.seasonTier, 10)); renderProfile(); syncRewardsUI(); }));
 }
 
 // ===== v22 Leagues panel: your league/division, region picker +
@@ -7180,6 +7436,17 @@ function boardRowsForTab() {
     : boardTab === 'league' ? (boardData.leagueBoard || [])
     : (boardData.world || []);
 }
+function renderYourRank(rows) {
+  const el = $('v58YourRank'); if (!el) return;
+  const idx = (rows || []).findIndex((e) => e.you);
+  const r = rankInfo(myRank.points);
+  el.innerHTML = idx >= 0
+    ? `<span style="font-size:24px">🎯</span><span class="grow">Your Rank #${idx + 1}` +
+      `<small>${esc(boardName() || 'You')} · ${myRank.points} pts · ${esc(r.leagueName)}${myRegion ? ' · 📍 ' + esc(regionName(myRegion)) : ''}</small></span>` +
+      `<span>🏆 ${myRank.wins}</span>`
+    : `<span style="font-size:24px">🎯</span><span class="grow">Your Rank — not on this board yet` +
+      `<small>${myRank.points} pts · ${esc(r.leagueName)} · tap “Put me on the board”</small></span>`;
+}
 function renderLeagues() {
   const panel = $('leaguesPanel'); if (!panel) return;
   const r = rankInfo(myRank.points);
@@ -7192,6 +7459,15 @@ function renderLeagues() {
   const sel = $('regionSelect');
   sel.innerHTML = `<option value="">${esc(trickText(LG_TXT.pickRegion))}</option>` +
     REGIONS.map((x) => `<option value="${x.id}"${x.id === myRegion ? ' selected' : ''}>${x.icon} ${esc(regionName(x.id))}</option>`).join('');
+  const badge = $('v58RegionBadge');
+  if (badge) badge.innerHTML = `<span style="font-size:24px">📍</span><span>${esc(regionName(myRegion) || 'Other')}` +
+    `<small>${localStorage.getItem('cp_region_auto') === '1'
+      ? 'Auto-detected from timezone/locale — change below if wrong'
+      : 'Your region — change below anytime'}</small></span>`;
+  const weekly = $('v58Weekly');
+  if (weekly) weekly.innerHTML = '🏆 <b>Weekly League rewards — coming soon.</b> ' +
+    'Planned: Top 1–3 Grand Chest + Champion Crest · Top 4–10 Coin Pack + Table Gifts. ' +
+    'No payouts are granted yet — this banner is a preview, not a promise.';
   $('lgYouCard').innerHTML =
     `<div class="lg-you"><div class="lg-icon">${r.tier.icon}</div><div>` +
     `<div class="lg-name">${r.leagueName}</div>` +
@@ -7225,6 +7501,7 @@ function renderLeagues() {
     b.addEventListener('click', () => { boardTab = b.dataset.lgTab; renderLeagues(); }));
   const rows = boardRowsForTab();
   const pod = $('lgPodium'), list = $('lgList');
+  renderYourRank(rows);
   if (!rows.length) {
     pod.innerHTML = '';
     const where = boardTab === 'region'
@@ -8756,6 +9033,55 @@ function renderLobbyV18() {
 // premium rest frame (2.6s) — capped cycle, no constant motion.
 // Governor stops the cycle when hidden/idle/panel-open/not in lobby.
 let heroTrickIdx = 0, heroTimer = null, heroResting = false;
+// ===== v58 home window shopping: locked Royal Vault items cycle on
+// the centre stage (finite: 8 steps / ~40s, then rests — battery).
+// Tap the pill to open that exact item in the shop. Pauses when a
+// panel is open, tab hidden, off-home, reduced-motion/battery-saver.
+const SHOWCASE_POOL = [['deck','diamond-ice'],['deck','ruby-darbar'],
+  ['rang','gold'],['thulla','royal'],['deck','peacock'],
+  ['seep','gold'],['ace','diamond'],['character','queen']];
+let showcaseIdx = 0, showcaseSteps = 0, showcaseTimer = null;
+function showcaseItems() {
+  const locked = SHOWCASE_POOL.filter(([cat, id]) => {
+    const item = SHOP_ITEMS[cat].find((i) => i.id === id);
+    return item && !shopUnlocked(item, cat) && shopOwnedScope(cat, id) !== 'all';
+  });
+  return locked.length ? locked : [['deck', myLook.deck]];
+}
+function renderShowcase() {
+  const pill = $('v58Showcase'), wrap = $('heroTrick');
+  if (!pill || !wrap) return;
+  const items = showcaseItems();
+  const [cat, id] = items[showcaseIdx % items.length];
+  const item = SHOP_ITEMS[cat].find((i) => i.id === id);
+  pill.dataset.cat = cat; pill.dataset.id = id;
+  pill.textContent = '✨ Preview: ' + item.name +
+    (item.req ? ' · ' + item.req + ' pts' : '') + ' — View in Shop';
+  wrap.dataset.showDeck = cat === 'deck' ? id : '';
+  const glyph = $('v58ShowGlyph');
+  if (glyph) glyph.textContent = cat === 'deck' ? ''
+    : cat === 'character' ? ((CHARACTERS[id] || {}).face || '')
+    : ({ thulla:'◆', seep:'🏠', ace:'♠', rang:'♛' }[cat] || '');
+}
+function stopShowcase() { clearTimeout(showcaseTimer); showcaseTimer = null; }
+function scheduleShowcase() {
+  stopShowcase();
+  if (showcaseSteps >= 8) return; // finite cycle, then rest
+  if (document.body.classList.contains('reduced-motion') ||
+      document.body.classList.contains('battery-saver')) return;
+  showcaseTimer = setTimeout(() => {
+    showcaseTimer = null;
+    if (document.hidden || anyPanelOpen() ||
+        !document.body.classList.contains('on-home')) return; // rest, no polling
+    showcaseIdx++; showcaseSteps++;
+    renderShowcase(); scheduleShowcase();
+  }, 5000);
+}
+const _showPill = $('v58Showcase');
+if (_showPill) _showPill.addEventListener('click', () => {
+  stopShowcase();
+  openShopItem(_showPill.dataset.cat || 'deck', _showPill.dataset.id || 'diamond-ice');
+});
 function showHeroTrick() {
   // v36: centre is a static royal ace emblem (perimeter HUD, open centre,
   // zero battery). In-game shuffle/dealing animation is untouched.
@@ -8765,13 +9091,16 @@ function showHeroTrick() {
   wrap.innerHTML = '<div class="royal-fan" aria-hidden="true">' +
     '<span class="fan-card left"><span class="fan-corner">A♠</span><span class="fan-rank">A</span><span class="fan-suit">♠</span></span>' +
     '<span class="fan-card mid red"><span class="fan-corner">K♥</span><span class="fan-rank">K</span><span class="fan-suit">♥</span></span>' +
-    '<span class="fan-card right red"><span class="fan-corner">10♦</span><span class="fan-rank">10</span><span class="fan-suit">♦</span></span></div>';
+    '<span class="fan-card right red"><span class="fan-corner">10♦</span><span class="fan-rank">10</span><span class="fan-suit">♦</span></span></div>' +
+    '<span class="v58-show-glyph" id="v58ShowGlyph" aria-hidden="true"></span>';
   const lab = $('heroTrickLabel');
   if (lab) lab.textContent = GAME_SUB[selectedGame] || '';
+  renderShowcase();
 }
 function heroTrickForMode(g) {
   heroTrickIdx = 0; // v27: same centre-deck riffle for every mode
-  showHeroTrick();
+  showcaseSteps = 0; // v58: fresh finite showcase cycle per mode/home
+  showHeroTrick(); scheduleShowcase();
   stopHeroCycle(); scheduleHeroCycle(4000);
 }
 function stopHeroCycle() { clearTimeout(heroTimer); heroTimer = null; }
@@ -8791,7 +9120,7 @@ function heroStep() {
   }
   heroTrickIdx++; showHeroTrick(); scheduleHeroCycle(4000);
 }
-showHeroTrick();
+showHeroTrick(); scheduleShowcase();
 renderLobbyV18();
 refreshAnimState();
 
@@ -10641,8 +10970,12 @@ function renderGiftPicker() {
     giftToSeat = parseInt(b.dataset.seat, 10);
     renderGiftPicker();
   }));
+  const seasonGifts = SEASON_GIFTS.filter((g) =>
+    (pfLoad().seasonCosmetics.gifts || []).includes(g.id));
   $('giftList').innerHTML = GIFTS.map((g) =>
-    `<button class="btn-ghost" data-gift="${g.id}">${g.emoji} ${esc(t(g.labelKey))}</button>`).join('');
+    `<button class="btn-ghost" data-gift="${g.id}">${g.emoji} ${esc(t(g.labelKey))}</button>`).join('') +
+    seasonGifts.map((g) =>
+      `<button class="btn-ghost" data-gift="${g.id}">${g.emoji} ${esc(g.label)} · Season</button>`).join('');
   $('giftList').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
     if (giftToSeat == null) return; // pick a player first
     socket.emit('gift', { toSeat: giftToSeat, giftId: b.dataset.gift }, ackError);
@@ -10717,7 +11050,9 @@ function renderReactPicker() {
       ? t('reactFor', { name: displayName(state.seats[reactToSeat].name) })
       : t('reactHintAll');
   }
-  $('reactList').innerHTML = REACT_EMOJIS.map((e) =>
+  const seasonEmojis = (pfLoad().seasonCosmetics.emojis || [])
+    .filter((e) => SEASON_EMOJIS.includes(e) && !REACT_EMOJIS.includes(e));
+  $('reactList').innerHTML = REACT_EMOJIS.concat(seasonEmojis).map((e) =>
     `<button class="btn-ghost" data-emoji="${e}" style="font-size:26px">${e}</button>`).join('');
   $('reactList').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
     const payload = { emoji: b.dataset.emoji };
