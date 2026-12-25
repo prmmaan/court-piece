@@ -4284,9 +4284,99 @@
   #mlStage .dock-bottom{justify-content:space-between;gap:10px}
   #mlStage .dock-left,#mlStage .dock-right{gap:7px;align-items:stretch}
   #mlStage .dock-right{flex:0 1 470px;justify-content:flex-end}
+
+  /* ===== v57 Private Table modal: single-column obsidian =====
+     Scoped to #playPanel ONLY (RULES.md: feature CSS never touches
+     the locked home/table shells). Create + House rules + Voice/Chat
+     stack in one centred column, Join below in the same scroll
+     (max-height:82dvh, container-capped in rotated portrait), short
+     equal pills (target/dealer 3-across, Sar/Voice/Chat 2-across),
+     no helper sentences, Create CTA in a sticky footer that is
+     always visible. No new animations/timers (battery finite). */
+  #playPanel{background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(212,175,55,.12),transparent 60%),
+    linear-gradient(180deg,rgba(18,22,28,.92),#0B0D10);
+    border:1px solid rgba(255,255,255,.08);color:var(--platinum);
+    padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+  #playPanel .panel-head{flex:0 0 40px;padding:0 2px;border-bottom:1px solid rgba(255,255,255,.08)}
+  #playPanelTitle{font-size:19px;color:var(--platinum);letter-spacing:.4px}
+  #playPanel #playPrivateView{display:flex;flex-direction:column;gap:10px;
+    flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+    max-height:min(82dvh,100%);margin-top:10px;padding:2px 2px 10px;
+    -webkit-overflow-scrolling:touch;box-sizing:border-box}
+  #playPanel #playPrivateView.hidden{display:none}
+  #playPanel .private-side{flex:0 0 auto;width:min(560px,100%);margin-inline:auto;
+    display:flex;flex-direction:column;gap:2px;overflow:visible;
+    padding:13px 16px;border-radius:16px;box-sizing:border-box;
+    background:rgba(18,22,28,.85);border:1px solid rgba(255,255,255,.08);
+    box-shadow:0 14px 30px rgba(0,0,0,.4)}
+  #playPanel .private-create{display:flex;flex-direction:column}
+  #playPanel .private-side .hs-col{overflow:visible;padding:0;background:none;border:none;min-width:0}
+  #playPanel .private-side .hs-col + .hs-col{margin-top:8px;
+    border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
+  #playPanel .private-side h2{margin:0 0 2px;font-size:16px;color:var(--platinum);letter-spacing:.3px}
+  #playPanel .private-side .hs-label{margin:10px 0 5px;font-size:11px;font-weight:900;
+    letter-spacing:1.4px;text-transform:uppercase;color:var(--platinum-dim)}
+  #playPanel .private-side .seg{display:flex;flex-direction:row;gap:8px}
+  #playPanel .private-side .seg button{flex:1 1 0;min-width:0;width:auto;margin:0;
+    min-height:40px;padding:6px 4px;border-radius:999px;font-size:14px;font-weight:900;
+    white-space:nowrap;text-align:center;color:var(--platinum);cursor:pointer;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+  #playPanel .private-side .seg button.sel{color:#141005;border-color:transparent;
+    background:linear-gradient(180deg,#e8c96a,var(--champagne-solid));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(0,0,0,.22),0 6px 16px rgba(212,175,55,.28)}
+  #playPanel .private-side .hs-check{display:flex;align-items:center;gap:10px;
+    margin:0 0 7px;padding:9px 11px;border-radius:12px;font-size:14px;font-weight:800;
+    color:var(--platinum);background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.1)}
+  #playPanel .private-side .hs-check span:last-child{white-space:normal;line-height:1.3}
+  #playPanel .private-side .voice-seg-row{display:flex;align-items:center;gap:10px;margin:10px 0 0}
+  #playPanel .private-side .voice-seg-row .hs-label{flex:0 0 76px;margin:0}
+  #playPanel .private-side .voice-seg-row .seg{flex:1 1 auto;min-width:0}
+  #playPanel .private-side .mode-info{margin-top:8px}
+  #playPanel .private-side .mi-row{background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.09);color:var(--platinum)}
+  #playPanel .private-side .mi-row b{color:var(--champagne-solid)}
+  #playPanel .private-join{justify-content:flex-start}
+  #playPanel .private-join #codeInput{width:100%;box-sizing:border-box;margin:0;
+    padding:10px;font-size:23px;font-weight:900;letter-spacing:6px;text-align:center;
+    text-transform:uppercase;color:var(--platinum);border-radius:12px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16)}
+  #playPanel .private-join .hs-big{min-height:46px;margin-top:9px;border-radius:12px;
+    font-size:16px;font-weight:1000;color:#141005;border:1px solid rgba(255,243,196,.8);
+    background:linear-gradient(180deg,#e8c96a,var(--champagne-solid))}
+  #playPanel .private-join .hs-big2{min-height:42px;margin-top:8px;border-radius:12px;
+    font-size:14.5px;font-weight:900;color:var(--platinum);
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16)}
+  /* sticky Create CTA footer: reserved space, never clipped, never
+     overlays the pills; error line lives here so it is always seen */
+  #playPanel .private-cta{position:sticky;bottom:0;flex:0 0 auto;z-index:2;
+    width:min(560px,100%);margin:8px auto 0;padding-top:8px;box-sizing:border-box;
+    background:linear-gradient(180deg,rgba(11,13,16,.88),#0B0D10);
+    border-top:1px solid rgba(212,175,55,.25)}
+  #playPanel .private-cta.hidden{display:none}
+  #playPanel .private-cta .error{min-height:0;margin:0 0 6px;text-align:center}
+  #playPanel .private-cta .error:empty{display:none}
+  #playPanel #createTableBtn{width:100%;margin:0;min-height:48px;border-radius:14px;
+    font-size:17px;font-weight:1000;letter-spacing:.3px;color:#141005;
+    border:1px solid rgba(255,243,196,.85);
+    background:linear-gradient(180deg,#f6dd8a 0%,#d4af37 55%,#a97f1c 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -10px 16px rgba(0,0,0,.26),0 10px 24px rgba(212,175,55,.32)}
+  @media (max-height:365px),(orientation:portrait) and (max-width:365px){
+    #playPanel{padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+    #playPanel .panel-head{flex-basis:34px}
+    #playPanelTitle{font-size:17px}
+    #playPanel #playPrivateView{gap:8px;margin-top:7px}
+    #playPanel .private-side{padding:10px 13px}
+    #playPanel .private-side .hs-label{margin:7px 0 4px}
+    #playPanel .private-side .seg button{min-height:36px;font-size:13.5px}
+    #playPanel .private-side .hs-check{padding:7px 10px;margin-bottom:6px;font-size:13.5px}
+    #playPanel .private-side .voice-seg-row{margin-top:7px}
+    #playPanel #createTableBtn{min-height:44px;font-size:16px}
+  }
 </style>
 </head>
-<body class="on-home" data-version="v56">
+<body class="on-home" data-version="v57">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -4333,6 +4423,11 @@
 </header>
 <main>
   <!-- HOME -->
+  <!-- LOCKED HOME SHELL (v57, see RULES.md): #mlStage 3-zone grid
+       (top HUD / centre fan+mode / bottom dock) inside the 100dvh
+       landscape stage. Do NOT restructure, re-order zones, or add
+       dock buttons without an explicit ask + layout-gate test pass.
+       Feature CSS must be scoped to its own panel, never this shell. -->
   <section id="screen-home">
     <div class="ml-stage" id="mlStage">
       <div class="ml-ribbon r1"></div><div class="ml-ribbon r2"></div>
@@ -4393,8 +4488,11 @@
           </button>
         </div>
       </nav>
-      <!-- PRIVATE split modal: Create (left) | Enter code (right);
-           PUBLIC live tables view. Landscape, inside the stage. -->
+      <!-- /LOCKED HOME SHELL -->
+      <!-- PRIVATE modal (v57): single-column obsidian, Create +
+           House rules + Voice/Chat stacked, Join below in the same
+           scroll, Create CTA in a sticky footer. PUBLIC live tables
+           view shares the panel. Landscape, inside the stage. -->
       <div id="playPanel" class="lobby-panel hidden" role="dialog" aria-label="Private table">
         <div class="panel-head"><button type="button" class="play-back hidden" id="playBackBtn" data-v18="back">‹ Back</button>
           <h2 id="playPanelTitle">Private Table</h2>
@@ -4404,21 +4502,20 @@
         <div class="hs-col">
           <h2 data-i18n="createTable">Create a table</h2>
           <div id="courtRules">
-            <div class="hs-label" data-i18n="matchTarget">Match target — first to (points)</div>
+            <div class="hs-label" data-i18n="matchTarget">Match target</div>
             <div class="seg" id="targetSeg" role="radiogroup" aria-label="Match target">
-              <button type="button" data-target="5"><span data-i18n="points5">5 points</span></button>
-              <button type="button" data-target="7" class="sel"><span data-i18n="points7">7 points</span></button>
-              <button type="button" data-target="10"><span data-i18n="points10">10 points</span></button>
+              <button type="button" data-target="5"><span data-i18n="points5">5 pts</span></button>
+              <button type="button" data-target="7" class="sel"><span data-i18n="points7">7 pts</span></button>
+              <button type="button" data-target="10"><span data-i18n="points10">10 pts</span></button>
             </div>
-            <div class="hs-label" data-i18n="dealerNext">Dealer for next hand</div>
-            <div class="seg seg-col" id="dealerSeg" role="radiogroup" aria-label="Dealer">
-              <button type="button" data-dealer="rotate" class="sel"><span data-i18n="dealerRotate">Rotate each hand (traditional)</span></button>
-              <button type="button" data-dealer="winner"><span data-i18n="dealerWinner">Winning team deals</span></button>
-              <button type="button" data-dealer="loser"><span data-i18n="dealerLoser">Losing team deals</span></button>
+            <div class="hs-label" data-i18n="dealerNext">Dealer</div>
+            <div class="seg" id="dealerSeg" role="radiogroup" aria-label="Dealer">
+              <button type="button" data-dealer="rotate" class="sel"><span data-i18n="dealerRotate">Rotate</span></button>
+              <button type="button" data-dealer="winner"><span data-i18n="dealerWinner">Winner</span></button>
+              <button type="button" data-dealer="loser"><span data-i18n="dealerLoser">Loser</span></button>
             </div>
           </div>
           <div id="modeInfoBox" class="mode-info hidden" aria-live="polite"></div>
-          <div class="hint" id="createModeHint">Court Piece: pick target + dealer, then create your table.</div>
         </div>
         <div class="hs-col">
           <h2 id="houseRulesTitle">House rules</h2>
@@ -4430,23 +4527,17 @@
             <button type="button" data-sar="single" class="sel"><span>Single Sar</span></button>
             <button type="button" data-sar="double"><span>Double Sar</span></button>
           </div>
-          <div class="hint">Single: collect every trick. Double: pile stays centre — same player wins 2 in a row to collect it.</div>
           </div>
           <div class="voice-seg-row"><span class="hs-label">🎤 Voice</span>
             <div class="seg" id="voiceSeg" role="radiogroup" aria-label="Table voice">
-              <button type="button" data-voice="open" class="sel">Open Table</button>
-              <button type="button" data-voice="off">Off</button>
+              <button type="button" data-voice="open" class="sel" aria-label="Voice open — everyone hears everyone, no mute or private talk">Open</button>
+              <button type="button" data-voice="off" aria-label="Voice off">Off</button>
             </div></div>
-          <div class="voice-fair-note">Open = everyone hears everyone, no mute or private talk. Host picks for the table.</div>
           <div class="voice-seg-row"><span class="hs-label">💬 Chat</span>
             <div class="seg" id="chatSeg" role="radiogroup" aria-label="Table chat">
-              <button type="button" data-chat="quick" class="sel">Quick Phrases</button>
-              <button type="button" data-chat="full">Full Chat</button>
+              <button type="button" data-chat="quick" class="sel" aria-label="Quick phrases and emoji during a hand (fair default)">Quick</button>
+              <button type="button" data-chat="full" aria-label="Full free chat anytime (casual tables)">Full</button>
             </div></div>
-          <div class="voice-fair-note">Quick (fair, default): phrases + emoji during a hand, free chat in lobby &amp; after hand. Full = casual free chat anytime. Public Quick Match is always Quick.</div>
-          <button class="btn-gold hs-big" id="createTableBtn"><svg class="ic"><use href="#ic-users"/></svg> <span data-i18n="createBtn">Create table</span></button>
-          <div id="modeRulesBox" class="mode-info hidden" aria-live="polite"></div>
-          <div class="hint" id="createShareHint">Creates your table and opens the waiting lobby — share the code with your 3 friends.</div>
         </div>
           </div>
           <div class="private-side private-join">
@@ -4456,9 +4547,12 @@
           <input type="text" id="codeInput" placeholder="e.g. K7QX2" data-i18n-ph="codePh" maxlength="5" autocomplete="off" style="text-transform:uppercase">
           <button class="btn-gold hs-big" id="joinBtn" data-i18n="joinBtn">Join table</button>
           <button class="btn-ghost hs-big2" id="watchBtn"><svg class="ic"><use href="#ic-eye"/></svg> Watch this table · ਦੇਖੋ</button>
-          <div class="error" id="homeError"></div>
         </div>
           </div>
+        </div>
+        <div class="private-cta" id="privateCta">
+          <div class="error" id="homeError"></div>
+          <button class="btn-gold hs-big" id="createTableBtn"><svg class="ic"><use href="#ic-users"/></svg> <span data-i18n="createBtn">Create table</span></button>
         </div>
         <div class="play-view hidden" id="playPublicView" style="grid-template-columns:1fr">
         <div class="hs-col" id="publicCard">
@@ -4611,6 +4705,11 @@
   </section>
 
   <!-- GAME -->
+  <!-- LOCKED TABLE SHELL (v57, see RULES.md): overlay HUD (topbar /
+       Last pill / Rang corner / turn banner) + #tableWrap felt
+       (flex:1) + #myHandWrap pinned with safe-area padding.
+       Do NOT restructure seats/felt/hand or move HUD into the felt
+       without an explicit ask + layout-gate test pass. -->
   <section id="screen-game" class="hidden">
     <button type="button" id="drawerBtn" aria-label="Table menu" title="Table menu"><svg class="ic"><use href="#ic-menu"/></svg></button>
     <div id="tableDrawer" class="hidden" role="dialog" aria-label="Table menu">
@@ -4739,6 +4838,7 @@
     </div>
 
   </section>
+  <!-- /LOCKED TABLE SHELL -->
 </main>
 
       <!-- Rules per game -->
@@ -4899,12 +4999,12 @@ const I18N = {
   "pictureHint": "Shown on your seat at the table. Saved on this device.",
   "backToTable": "Back to your table",
   "createTable": "Create a table",
-  "matchTarget": "Match target — first to (points)",
+  "matchTarget": "Match target",
   "points": "{n} points",
-  "dealerNext": "Dealer for next hand",
-  "dealerRotate": "Rotate each hand (traditional)",
-  "dealerWinner": "Winning team deals",
-  "dealerLoser": "Losing team deals",
+  "dealerNext": "Dealer",
+  "dealerRotate": "Rotate",
+  "dealerWinner": "Winner",
+  "dealerLoser": "Loser",
   "kotRule": "Kot (all 13 tricks) = 2 points",
   "redealRule": "Redeal if a player gets no face cards",
   "createBtn": "Create table",
@@ -5139,9 +5239,9 @@ const I18N = {
   "srvCardNotInHand": "That card is not in your hand.",
   "srvMustFollow": "You must follow suit.",
   "srvRedealt": "Redealt — a player had no face cards.",
-  "points5": "5 points",
-  "points7": "7 points",
-  "points10": "10 points"
+  "points5": "5 pts",
+  "points7": "7 pts",
+  "points10": "10 pts"
  },
  "pa": {
   "language": "ਭਾਸ਼ਾ",
@@ -5154,12 +5254,12 @@ const I18N = {
   "pictureHint": "ਮੇਜ਼ 'ਤੇ ਤੁਹਾਡੀ ਸੀਟ 'ਤੇ ਦਿਖੇਗੀ। ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਸੇਵ ਹੈ।",
   "backToTable": "ਆਪਣੇ ਮੇਜ਼ 'ਤੇ ਵਾਪਸ",
   "createTable": "ਮੇਜ਼ ਬਣਾਓ",
-  "matchTarget": "ਮੈਚ ਦਾ ਟੀਚਾ — ਪਹਿਲਾਂ (ਅੰਕ)",
+  "matchTarget": "ਮੈਚ ਦਾ ਟੀਚਾ",
   "points": "{n} ਅੰਕ",
-  "dealerNext": "ਅਗਲੀ ਬਾਜ਼ੀ ਦਾ ਵੰਡਣ ਵਾਲਾ",
-  "dealerRotate": "ਹਰ ਬਾਜ਼ੀ ਵਾਰੀ-ਵਾਰੀ (ਰਵਾਇਤੀ)",
-  "dealerWinner": "ਜਿੱਤਣ ਵਾਲੀ ਟੀਮ ਵੰਡੇ",
-  "dealerLoser": "ਹਾਰਨ ਵਾਲੀ ਟੀਮ ਵੰਡੇ",
+  "dealerNext": "ਵੰਡਣ ਵਾਲਾ",
+  "dealerRotate": "ਵਾਰੀ-ਵਾਰੀ",
+  "dealerWinner": "ਜੇਤੂ",
+  "dealerLoser": "ਹਾਰਨ ਵਾਲਾ",
   "kotRule": "ਕੋਟ (ਸਾਰੀਆਂ 13 ਸਰਾਂ) = 2 ਅੰਕ",
   "redealRule": "ਜੇ ਕਿਸੇ ਕੋਲ ਵੱਡਾ ਪੱਤਾ ਨਾ ਹੋਵੇ ਤਾਂ ਦੁਬਾਰਾ ਵੰਡੋ",
   "createBtn": "ਮੇਜ਼ ਬਣਾਓ",
@@ -5409,12 +5509,12 @@ const I18N = {
   "pictureHint": "मेज़ पर आपकी सीट पर दिखेगी। इस डिवाइस पर सेव है।",
   "backToTable": "अपनी मेज़ पर वापस",
   "createTable": "मेज़ बनाएँ",
-  "matchTarget": "मैच का लक्ष्य — पहले (अंक)",
+  "matchTarget": "मैच का लक्ष्य",
   "points": "{n} अंक",
-  "dealerNext": "अगली बाज़ी का बाँटने वाला",
-  "dealerRotate": "हर बाज़ी बारी-बारी (पारंपरिक)",
-  "dealerWinner": "जीतने वाली टीम बाँटे",
-  "dealerLoser": "हारने वाली टीम बाँटे",
+  "dealerNext": "बाँटने वाला",
+  "dealerRotate": "बारी-बारी",
+  "dealerWinner": "विजेता",
+  "dealerLoser": "हारने वाला",
   "kotRule": "कोट (सभी 13 हाथ) = 2 अंक",
   "redealRule": "अगर किसी के पास बड़ा पत्ता न हो तो दोबारा बाँटें",
   "createBtn": "मेज़ बनाएँ",
@@ -5809,17 +5909,10 @@ function selectGame(g) {
   const hr = $('houseRulesBox'); if (hr) hr.style.display = g === 'court' ? 'block' : 'none';
   const hrt = $('houseRulesTitle');
   if (hrt) { hrt.style.display = ''; hrt.textContent = g === 'court' ? 'House rules' : GAME_SHORT[g] + ' table'; }
-  const mib = $('modeInfoBox'), mrb = $('modeRulesBox');
+  const mib = $('modeInfoBox');
   if (mib) { mib.innerHTML = modeInfoHTML(g); mib.classList.toggle('hidden', g === 'court'); }
-  if (mrb) { mrb.innerHTML = ''; mrb.classList.add('hidden'); } // info lives left only, no duplicate
-  const csh = $('createShareHint');
-  if (csh) csh.textContent = g === 'solitaire'
-    ? 'Solitaire is solo — no table, no code. Tap Play Solitaire.'
-    : 'Creates your ' + (MODE_SEATS[g] || 4) + '-player table and opens the waiting lobby — share the code with your ' + ((MODE_SEATS[g] || 4) - 1) + ' friends.';
-  const ch = $('createModeHint');
-  if (ch) ch.textContent = g === 'court'
-    ? 'Court Piece: pick target + dealer, then create your table.'
-    : (GAME_HINTS[g] || (GAME_SHORT[g] + ': own rules — tap Create table, share the code.'));
+  // v57: no helper sentences in the Private modal (compact single
+  // column); mode info rows above carry the per-mode facts.
   $('appTitle').textContent = GAME_NAMES[g];
   if ($('heroTitle')) $('heroTitle').textContent = GAME_SHORT[g];
   if (typeof updateModeSwitcher === 'function') updateModeSwitcher(g);
@@ -8629,6 +8722,7 @@ function showPlayView(view) {
   const priv = view === 'private' || view === 'create' || view === 'join' || view === 'choices' || !view;
   $('playPrivateView').classList.toggle('hidden', !priv);
   $('playPublicView').classList.toggle('hidden', priv);
+  const pcta = $('privateCta'); if (pcta) pcta.classList.toggle('hidden', !priv);
   $('playBackBtn').classList.add('hidden');
   $('playPanelTitle').textContent = priv
     ? trickText(V18.privateTable) + ' · ' + GAME_SHORT[selectedGame]
