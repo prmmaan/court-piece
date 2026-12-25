@@ -274,6 +274,11 @@ function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look,
       dealerRotation: ['rotate', 'winner', 'loser'].includes(rules && rules.dealerRotation)
         ? rules.dealerRotation : 'rotate',
       sar: (rules && rules.sar === 'double') ? 'double' : 'single', // v41 Single/Double Sar
+      voice: (rules && rules.voice === 'off') ? 'off' : 'open', // v45 host: open table | off (no per-player mute ever)
+      // v45 host chat: quick (fair default) | full (casual). Public
+      // Quick Match tables are ALWAYS quick, whatever the host asked.
+      chat: visibility === 'public' ? 'quick'
+        : ((rules && rules.chat === 'full') ? 'full' : 'quick'),
     },
     status: 'lobby', // lobby | trump | playing | handEnd | matchEnd
     seats: [null, null, null, null],
@@ -2129,9 +2134,23 @@ io.on('connection', (socket) => {
       if (!sp.table || !sp.spectator) return ack && ack({ error: 'Not at a table.' });
       table = sp.table; seat = null; spectatorName = sp.spectator.name;
     }
-    const text = String((data && data.text) || '').trim().slice(0, CHAT_TEXT_MAX);
+    // v45 Quick chat enforcement (server, not client only): during an
+    // active hand only the 8 canned phrases + quick emoji pass, so
+    // partners cannot signal in text. Lobby / hand over = free chat.
+    const QUICK_PHRASES_SRV = { wah:'Wah!', nice:'Nice play!', hurry:'Hurry up!',
+      goodgame:'Good game!', wellplayed:'Well played!', oops:'Oops!',
+      sorry:'Sorry!', thanks:'Thanks!' };
+    const QUICK_EMOJIS_SRV = ['😂', '👍', '🔥', '😱', '🙏'];
+    const phraseId = data && QUICK_PHRASES_SRV[data.phraseId] ? data.phraseId : null;
+    let text = phraseId ? QUICK_PHRASES_SRV[phraseId]
+      : String((data && data.text) || '').trim().slice(0, CHAT_TEXT_MAX);
     if (!text) return ack && ack({ error: 'Type a message first.' });
-    const msg = { code: table.code, seat, spectator: !!spectatorName,
+    const activeHand = ['dealing', 'trump', 'bid', 'playing'].includes(table.status);
+    if (table.rules.chat !== 'full' && activeHand && !phraseId &&
+        !QUICK_EMOJIS_SRV.includes(text)) {
+      return ack && ack({ error: 'Quick phrases only during the hand — free chat in the lobby and after the hand.' });
+    }
+    const msg = { code: table.code, seat, spectator: !!spectatorName, phraseId,
       name: spectatorName ? ('👁 ' + spectatorName) : table.seats[seat].name, text, ts: Date.now() };
     pushChat(table, msg);
     emitToTable(table, 'chat', msg);
@@ -2232,6 +2251,7 @@ io.on('connection', (socket) => {
   socket.on('voiceJoin', (_data, ack) => {
     const { table, seat } = seatOf(socket);
     if (!table || seat == null) return ack && ack({ error: 'Not at a table.' });
+    if (table.rules.voice === 'off') return ack && ack({ error: 'Voice is off at this table (host setting).' });
     table.voiceMembers.add(seat);
     broadcastVoiceState(table);
     ack && ack({ ok: true, seats: [...table.voiceMembers] });
@@ -2246,7 +2266,10 @@ io.on('connection', (socket) => {
   socket.on('voiceSignal', (data) => {
     const { table, seat } = seatOf(socket);
     if (!table || seat == null || !data) return;
+    if (table.rules.voice === 'off') return; // v45 host voice off: no signaling
+    if (!table.voiceMembers.has(seat)) return; // only open-table voice members signal
     const toSeat = data.toSeat;
+    if (!table.voiceMembers.has(toSeat)) return;
     if (!Number.isInteger(toSeat) || toSeat === seat) return;
     const target = table.seats[toSeat];
     if (!target || !target.socketId || target.isBot) return;

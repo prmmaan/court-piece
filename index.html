@@ -3557,9 +3557,37 @@
   @media (max-height:365px){#trumpCorner.court-hud{top:42px;padding:4px 10px 4px 8px}
     #trumpCorner .tc-suit{font-size:23px}#trumpCorner .tc-text b{font-size:12.5px}
     #trumpCorner .tc-text small{font-size:10px}#trumpCorner .tc-tricks b{font-size:12.5px}}
+
+  /* ===== v45 voice toggle + daily challenges + mobile audit ===== */
+  .voice-seg-row{display:flex;align-items:center;gap:8px;margin:8px 0 2px}
+  .voice-seg-row .hs-label{margin:0;flex:0 0 auto}
+  .voice-seg-row .seg{flex:1;min-width:0}
+  .voice-seg-row .seg button{min-height:36px;font-size:13px;white-space:nowrap}
+  .voice-fair-note{font-size:11px;line-height:1.35;opacity:.9;margin-top:4px}
+  #voiceBtn.voice-off{opacity:.45;filter:grayscale(.7)}
+  .dc-row{display:flex;align-items:center;gap:10px;padding:9px 11px;margin:7px 0;
+    border-radius:13px;background:rgba(255,243,196,.08);border:1px solid rgba(245,197,66,.4)}
+  .dc-row .grow{flex:1;min-width:0}
+  .dc-row button{width:auto;margin:0;min-height:40px;padding:7px 14px;flex:0 0 auto}
+  .phrase-row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+  .phrase-row button{width:auto;margin:0;min-height:36px;padding:6px 11px;border-radius:999px;
+    font-size:13px;font-weight:900;color:#ffe98a;background:rgba(6,11,28,.62);
+    border:1.5px solid rgba(245,197,66,.6)}
+  .chat-mode-note{font-size:11.5px;line-height:1.35;opacity:.92;margin:0 0 7px}
+  .chat-input-row input:disabled{opacity:.45}
+  .dc-mode{font-size:11px;font-weight:1000;letter-spacing:.6px;color:#ffe98a;text-transform:uppercase}
+  @media (max-height:365px),(orientation:portrait) and (max-width:365px){
+    .private-create .seg button{min-height:34px}
+    .private-create .hs-check{padding:6px 9px;margin-bottom:5px}
+    .mode-info .mi-row{padding:5px 8px;font-size:11.5px}
+    .voice-seg-row{margin:5px 0 0}.voice-seg-row .seg button{min-height:32px}
+    .voice-fair-note{display:none}
+    .rw-tab{height:36px;font-size:12.5px}
+    .dc-row{padding:7px 9px;margin:5px 0}
+  }
 </style>
 </head>
-<body class="on-home" data-version="v44">
+<body class="on-home" data-version="v45">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -3708,6 +3736,18 @@
           </div>
           <div class="hint">Single: collect every trick. Double: pile stays centre — same player wins 2 in a row to collect it.</div>
           </div>
+          <div class="voice-seg-row"><span class="hs-label">🎤 Voice</span>
+            <div class="seg" id="voiceSeg" role="radiogroup" aria-label="Table voice">
+              <button type="button" data-voice="open" class="sel">Open Table</button>
+              <button type="button" data-voice="off">Off</button>
+            </div></div>
+          <div class="voice-fair-note">Open = everyone hears everyone, no mute or private talk. Host picks for the table.</div>
+          <div class="voice-seg-row"><span class="hs-label">💬 Chat</span>
+            <div class="seg" id="chatSeg" role="radiogroup" aria-label="Table chat">
+              <button type="button" data-chat="quick" class="sel">Quick Phrases</button>
+              <button type="button" data-chat="full">Full Chat</button>
+            </div></div>
+          <div class="voice-fair-note">Quick (fair, default): phrases + emoji during a hand, free chat in lobby &amp; after hand. Full = casual free chat anytime. Public Quick Match is always Quick.</div>
           <button class="btn-gold hs-big" id="createTableBtn"><svg class="ic"><use href="#ic-users"/></svg> <span data-i18n="createBtn">Create table</span></button>
           <div id="modeRulesBox" class="mode-info hidden" aria-live="polite"></div>
           <div class="hint" id="createShareHint">Creates your table and opens the waiting lobby — share the code with your 3 friends.</div>
@@ -3777,6 +3817,7 @@
         <div class="rw-tabs" role="tablist">
           <button type="button" class="rw-tab" data-rw-tab="season">Season Pass</button>
           <button type="button" class="rw-tab" data-rw-tab="daily">Daily Login</button>
+          <button type="button" class="rw-tab" data-rw-tab="challenges">Challenges</button>
           <button type="button" class="rw-tab" data-rw-tab="video">Rewarded Video</button>
         </div>
         <div class="rw-body" id="rewardsBody"></div>
@@ -3942,6 +3983,8 @@
       </div>
       <div class="panel-tab-body" id="tabText">
         <div id="chatMessages"></div>
+        <div class="chat-mode-note" id="chatModeNote"></div>
+        <div class="phrase-row" id="phraseRow"></div>
         <div class="emoji-row" id="emojiRow"></div>
         <div class="chat-input-row">
           <input type="text" id="chatInput" placeholder="Type a message…" data-i18n-ph="typeMessagePh" maxlength="200" autocomplete="off">
@@ -3965,7 +4008,7 @@
     <div id="voiceSheet" class="hidden">
       <div class="sheet-head"><span><svg class="ic ic-gold"><use href="#ic-mic"/></svg> <span data-i18n="voiceTitle">Voice</span></span><button type="button" class="sheet-close" id="voiceCloseBtn" aria-label="Close voice controls" data-i18n-aria="closeVoice">✕</button></div>
       <div id="voiceRows"></div>
-      <div class="hint" data-i18n="voiceFairHint">Everyone at the table can hear everyone. No private talk — that's how it stays fair.</div>
+      <div class="hint" data-i18n="voiceFairHint">Open table audio only — everyone hears everyone, with no mute or private talk, just like real-life card tables so partners can't signal.</div>
     </div>
 
     <!-- Tap a player: chat / emoji / gift options pop up for them.
@@ -4185,7 +4228,7 @@ const I18N = {
   "sendGiftTo": "Send a gift to:",
   "pickGift": "Pick a gift:",
   "voiceTitle": "Voice",
-  "voiceFairHint": "Everyone at the table can hear everyone. No private talk — that's how it stays fair.",
+  "voiceFairHint": "Open table audio only — everyone hears everyone, with no mute or private talk, just like real-life card tables so partners can't signal.",
   "player": "Player",
   "pmHint": "Chat and emoji are seen by everyone at the table.",
   "handHistory": "Hand history",
@@ -4438,7 +4481,7 @@ const I18N = {
   "sendGiftTo": "ਤੋਹਫ਼ਾ ਭੇਜੋ:",
   "pickGift": "ਤੋਹਫ਼ਾ ਚੁਣੋ:",
   "voiceTitle": "ਆਵਾਜ਼",
-  "voiceFairHint": "ਮੇਜ਼ 'ਤੇ ਸਾਰੇ ਇੱਕ-ਦੂਜੇ ਨੂੰ ਸੁਣ ਸਕਦੇ ਹਨ। ਕੋਈ ਨਿੱਜੀ ਗੱਲ ਨਹੀਂ — ਇਸੇ ਨਾਲ ਖੇਡ ਸਾਫ਼ ਰਹਿੰਦੀ ਹੈ।",
+  "voiceFairHint": "ਸਿਰਫ਼ ਖੁੱਲ੍ਹੀ ਮੇਜ਼ ਆਵਾਜ਼ — ਸਾਰੇ ਸਾਰਿਆਂ ਨੂੰ ਸੁਣਦੇ ਹਨ, ਕੋਈ ਮਿਊਟ ਜਾਂ ਨਿੱਜੀ ਗੱਲ ਨਹੀਂ, ਅਸਲ ਮੇਜ਼ ਵਾਂਗ ਤਾਂ ਜੋ ਸਾਥੀ ਇਸ਼ਾਰੇ ਨਾ ਕਰ ਸਕਣ।",
   "player": "ਖਿਡਾਰੀ",
   "pmHint": "ਗੱਲਬਾਤ ਅਤੇ ਇਮੋਜੀ ਮੇਜ਼ 'ਤੇ ਸਾਰੇ ਦੇਖਦੇ ਹਨ।",
   "handHistory": "ਬਾਜ਼ੀ ਦਾ ਇਤਿਹਾਸ",
@@ -4691,7 +4734,7 @@ const I18N = {
   "sendGiftTo": "तोहफ़ा भेजें:",
   "pickGift": "तोहफ़ा चुनें:",
   "voiceTitle": "आवाज़",
-  "voiceFairHint": "मेज़ पर सभी एक-दूसरे को सुन सकते हैं। कोई निजी बात नहीं — इसी से खेल साफ़ रहता है।",
+  "voiceFairHint": "सिर्फ़ खुली मेज़ आवाज़ — सभी सभी को सुनते हैं, कोई म्यूट या निजी बात नहीं, असली मेज़ की तरह ताकि साथी इशारे न कर सकें।",
   "player": "खिलाड़ी",
   "pmHint": "बातचीत और इमोजी मेज़ पर सभी देखते हैं।",
   "handHistory": "बाज़ी का इतिहास",
@@ -5689,7 +5732,8 @@ function pfDefault() {
   return { counters:{ sweeps:0, thullas:0, courtWins:0, rangAces:0, wins:0, likes:0, gifts:0 },
     history:[], rewardOwned:[], daily:{ last:'', streak:0, claimed:0 },
     season:{ id:pfSeasonId(), pts:0, claimed:[], prevRankPts:null, bestRankPts:myRank.points },
-    displayAchievements:[], winStreak:0, bestWinStreak:0 };
+    displayAchievements:[], winStreak:0, bestWinStreak:0,
+    challenges:{ date:'', progress:{}, claimed:[], bonusClaimed:false, streak:0, lastComplete:'', totalCompleted:0 } };
 }
 function pfLoad() {
   let p = pfDefault();
@@ -5702,6 +5746,10 @@ function pfLoad() {
       p.season = { ...p.season, ...(raw.season || {}) };
       p.displayAchievements = Array.isArray(raw.displayAchievements) ? raw.displayAchievements.slice(0, 5) : [];
       p.winStreak = raw.winStreak || 0; p.bestWinStreak = raw.bestWinStreak || 0;
+      if (raw.challenges && typeof raw.challenges === 'object')
+        p.challenges = { ...p.challenges, ...raw.challenges,
+          progress: (raw.challenges.progress && typeof raw.challenges.progress === 'object') ? raw.challenges.progress : {},
+          claimed: Array.isArray(raw.challenges.claimed) ? raw.challenges.claimed : [] };
     } } catch (e) {}
   // Season rollover: archive previous season rank, reset season pts.
   if (p.season.id !== pfSeasonId()) {
@@ -5729,6 +5777,8 @@ function recordProfileMatch(st, won, rec) {
   myProfile.history.unshift({ date:pfToday(), game:st.gameType, won:!!won,
     delta:rec ? rec.delta : 0, points:myRank.points });
   myProfile.history = myProfile.history.slice(0, 50);
+  dcBump('play:any'); dcBump('play:' + st.gameType);
+  if (won) { dcBump('win:any'); dcBump('win:' + st.gameType); }
   pfSave();
 }
 function recordImpactAchievement(impact) {
@@ -5736,14 +5786,16 @@ function recordImpactAchievement(impact) {
   myProfile = pfLoad();
   if (impact.kind === 'seep' && impact.seat === state.you) myProfile.counters.sweeps++;
   // Thulla picker is the victim; count when an opponent picks up.
-  if (impact.kind === 'thulla' && impact.seat != null && (impact.seat % 2) !== (state.you % 2))
-    myProfile.counters.thullas++;
+  if (impact.kind === 'thulla' && impact.seat != null && (impact.seat % 2) !== (state.you % 2)) {
+    myProfile.counters.thullas++; dcBump('thulla');
+  }
+  if (impact.kind === 'seep' && impact.seat === state.you) dcBump('sweep');
   pfSave();
 }
 function recordTrickAchievement(cur, winnerSeat, card, trump) {
   if (!cur || cur.you == null || cur.youSpectator || winnerSeat !== cur.you || !card) return;
   if (card.rank === 14 || (trump && card.suit === trump)) {
-    myProfile = pfLoad(); myProfile.counters.rangAces++; pfSave();
+    myProfile = pfLoad(); myProfile.counters.rangAces++; dcBump('rangAce'); pfSave();
   }
 }
 function recordProfileSocial(kind) {
@@ -5762,7 +5814,85 @@ function pfItemName(key) {
   const it = (SHOP_ITEMS[cat] || []).find((i) => i.id === id);
   return it ? it.name : key;
 }
-function pfDailyHTML() {
+
+// ===== v45 Daily Challenges: 3 real challenges/day across 6 modes.
+// Progress is REAL local play only (match results, impacts, tricks,
+// solitaire foundations). Rewards = season pts (free track), claimed
+// once, saved on this device. No fake progress, no coins, no ads.
+const DC_POOL = [
+  { id:'court-win', mode:'Court Piece', metric:'win:court', target:1, pts:10, label:'Win 1 Court Piece match' },
+  { id:'bhabhi-win', mode:'Bhabhi', metric:'win:bhabhi', target:1, pts:10, label:'Finish a Bhabhi hand not-last' },
+  { id:'seep-sweep', mode:'Seep', metric:'sweep', target:1, pts:10, label:'Sweep the floor 1 time in Seep' },
+  { id:'tp-win', mode:'Teen Patti', metric:'win:teenpatti', target:1, pts:10, label:'Win 1 Teen Patti hand (free chips)' },
+  { id:'p325-win', mode:'3-2-5', metric:'win:teen325', target:1, pts:10, label:'Win 1 hand of 3-2-5' },
+  { id:'sol-found', mode:'Solitaire', metric:'solFound', target:13, pts:10, label:'Reach 13 foundation cards in Solitaire' },
+  { id:'any-win2', mode:'Any mode', metric:'win:any', target:2, pts:15, label:'Win 2 matches/hands in any modes' },
+  { id:'rang-ace3', mode:'Court Piece', metric:'rangAce', target:3, pts:10, label:'Win 3 tricks with Ace or Rang' },
+  { id:'thulla2', mode:'Bhabhi', metric:'thulla', target:2, pts:10, label:'Force 2 thullas in Bhabhi' },
+  { id:'play3', mode:'Any mode', metric:'play:any', target:3, pts:10, label:'Finish 3 matches/hands in any modes' },
+  { id:'seep-play', mode:'Seep', metric:'play:seep', target:1, pts:10, label:'Finish 1 Seep match (baazi)' },
+  { id:'sol-win', mode:'Solitaire', metric:'win:solitaire', target:1, pts:20, label:'Win a full Solitaire game (52 foundations)' },
+];
+function dcTodayChallenges(dateStr) {
+  const d = dateStr || pfToday();
+  let h = 2166136261; for (const ch of d) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const idx = DC_POOL.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { h = (Math.imul(h, 1103515245) + 12345) >>> 0;
+    const j = h % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  // First pick from the 6 mode-specific wins/sweeps, then any two others.
+  const first = idx.find((i) => i < 6);
+  const rest = idx.filter((i) => i !== first).slice(0, 2);
+  return [DC_POOL[first], ...rest.map((i) => DC_POOL[i])];
+}
+function dcEnsure() {
+  if (!myProfile.challenges || typeof myProfile.challenges !== 'object')
+    myProfile.challenges = { date:'', progress:{}, claimed:[], bonusClaimed:false, streak:0, lastComplete:'', totalCompleted:0 };
+  const c = myProfile.challenges;
+  if (c.date !== pfToday()) { c.date = pfToday(); c.progress = {}; c.claimed = []; c.bonusClaimed = false; }
+  if (!c.progress || typeof c.progress !== 'object') c.progress = {};
+  if (!Array.isArray(c.claimed)) c.claimed = [];
+  return c;
+}
+// Bump real progress on the CURRENT myProfile; caller pfSave()s.
+function dcBump(metric, n) {
+  const c = dcEnsure();
+  if (metric === 'solFound') c.progress[metric] = Math.max(c.progress[metric] || 0, n || 0);
+  else c.progress[metric] = (c.progress[metric] || 0) + (n == null ? 1 : n);
+}
+function dcState() {
+  const c = dcEnsure();
+  return dcTodayChallenges(c.date).map((d) => ({ ...d,
+    progress: Math.min(d.target, c.progress[d.metric] || 0),
+    done: (c.progress[d.metric] || 0) >= d.target,
+    claimed: c.claimed.includes(d.id) }));
+}
+function dcClaim(id) {
+  myProfile = pfLoad(); const c = dcEnsure();
+  const d = dcState().find((x) => x.id === id);
+  if (!d || !d.done || d.claimed) return false;
+  c.claimed.push(id); myProfile.season.pts += d.pts;
+  // All 3 claimed today = streak day + bonus, once.
+  if (!c.bonusClaimed && dcState().every((x) => x.claimed)) {
+    c.bonusClaimed = true; myProfile.season.pts += 15; c.totalCompleted = (c.totalCompleted || 0) + 1;
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    const yStr = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0');
+    c.streak = c.lastComplete === yStr ? (c.streak || 0) + 1 : 1;
+    c.lastComplete = pfToday();
+  }
+  pfSave(); return true;
+}
+function dcHTML() {
+  myProfile = pfLoad(); const c = dcEnsure(); pfSave();
+  const rows = dcState().map((d) =>
+    `<div class="dc-row"><span class="grow"><span class="dc-mode">${esc(d.mode)}</span><br>` +
+    `<b>${esc(d.label)}</b><br><small>${d.progress} / ${d.target} · +${d.pts} season pts</small>` +
+    `<span class="pf-bar"><b style="width:${Math.round(d.progress / d.target * 100)}%"></b></span></span>` +
+    `<button type="button" class="${d.done && !d.claimed ? 'btn-gold' : 'btn-ghost'}" data-dc-claim="${d.id}" ${d.done && !d.claimed ? '' : 'disabled'}>` +
+    `${d.claimed ? '✅ Claimed' : d.done ? 'Claim +' + d.pts : 'Play'}</button></div>`).join('');
+  return `<h3>🎯 Daily Challenges — ${esc(c.date)}</h3>` +
+    `<div class="pf-note">3 real challenges today across the 6 modes. Progress counts only games you actually play on this device. Claim all 3 for +15 bonus season pts. Challenge streak: <b>${c.streak || 0} day(s)</b> · completed ${c.totalCompleted || 0} day(s) total.</div>` + rows;
+}
+function pfDailyHTML(claimId) { // v45 unique id per panel, no duplicates
   const today = pfToday();
   const claimedToday = myProfile.daily.last === today;
   const nextIdx = myProfile.daily.claimed % 7;
@@ -5771,7 +5901,7 @@ function pfDailyHTML() {
     return `<div class="pf-day${done ? ' done' : ''}">Day ${i + 1}<span class="ic">${d.icon}</span>${esc(d.label)}${done ? '<br>✅ Claimed' : i === nextIdx && !claimedToday ? '<br>▶ Today' : ''}</div>`;
   }).join('');
   return `<h3>Daily login reward</h3><div class="pf-days">${cells}</div>` +
-    `<button type="button" class="btn-gold pf-claim" id="pfDailyClaim" ${claimedToday ? 'disabled' : ''}>` +
+    `<button type="button" class="btn-gold pf-claim" id="${claimId || 'pfDailyClaim'}" ${claimedToday ? 'disabled' : ''}>` +
     `${claimedToday ? '✅ Claimed today — come back tomorrow' : 'Claim Day ' + (nextIdx + 1) + ': ' + esc(PF_DAILY[nextIdx].label)}</button>` +
     `<div class="pf-note">Streak: ${myProfile.daily.streak || 0} day(s) · claimed ${myProfile.daily.claimed || 0} total. Once per day, saved on this device.</div>`;
 }
@@ -5812,7 +5942,7 @@ let rwTab = 'season';
 function syncRewardsUI() {
   myProfile = pfLoad();
   const dailyBtn = $('dailyLoginBtn'), seasonBtn = $('seasonPassBtn');
-  if (dailyBtn) dailyBtn.classList.toggle('claimable', myProfile.daily.last !== pfToday());
+  if (dailyBtn) dailyBtn.classList.toggle('claimable', myProfile.daily.last !== pfToday() || dcState().some((d) => d.done && !d.claimed));
   if (seasonBtn) seasonBtn.classList.toggle('claimable',
     PF_SEASON.some((r) => myProfile.season.pts >= r.at && !myProfile.season.claimed.includes(r.at)));
   renderRank();
@@ -5822,8 +5952,12 @@ function renderRewards() {
   myProfile = pfLoad(); pfSave();
   document.querySelectorAll('[data-rw-tab]').forEach((b) =>
     b.classList.toggle('sel', b.dataset.rwTab === rwTab));
-  if (rwTab === 'daily') {
-    body.innerHTML = pfDailyHTML().replace('id="pfDailyClaim"', 'id="rwDailyClaim"');
+  if (rwTab === 'challenges') {
+    body.innerHTML = dcHTML();
+    body.querySelectorAll('[data-dc-claim]').forEach((b) =>
+      b.addEventListener('click', () => { dcClaim(b.dataset.dcClaim); renderRewards(); syncRewardsUI(); }));
+  } else if (rwTab === 'daily') {
+    body.innerHTML = pfDailyHTML('rwDailyClaim');
     const dc = $('rwDailyClaim');
     if (dc) dc.addEventListener('click', () => { pfClaimDaily(); renderRewards(); syncRewardsUI(); });
   } else if (rwTab === 'video') {
@@ -7829,6 +7963,9 @@ socket.on('state', (s) => {
   }
   if (Array.isArray(s.chat)) { chatLog = s.chat; renderChat(); }
   if (Array.isArray(s.voiceSeats)) voiceSeats = s.voiceSeats;
+  if (s.rules && s.rules.voice === 'off' && voiceOn) leaveVoice();
+  updateVoiceBtn();
+  if (typeof syncChatMode === 'function') syncChatMode();
   if (s.autoPlayNotice && s.autoPlayNotice.ts !== lastAutoPlayTs) {
     lastAutoPlayTs = s.autoPlayNotice.ts;
     const a = s.autoPlayNotice;
@@ -7917,9 +8054,12 @@ $('joinBtn').addEventListener('click', () => {
   socket.emit('joinTable', { code, name, avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion }, (res) => { if (res && res.error) setError(res.error); });
 });
 
+let homeVoice = 'open'; // v45 host table voice: open | off
+let homeChat = 'quick'; // v45 host table chat: quick (fair default) | full (casual)
 function rulesFromHome() {
-  if (selectedGame !== 'court') return {}; // v44: no Kot/Sar leakage
+  if (selectedGame !== 'court') return { voice: homeVoice, chat: homeChat }; // v44 no Kot/Sar leakage; v45 voice all modes
   return {
+    voice: homeVoice, chat: homeChat,
     matchTarget: homeTarget,
     kot: $('kotChk').checked,
     redeal: $('redealChk').checked,
@@ -7927,6 +8067,14 @@ function rulesFromHome() {
     sar: homeSar,
   };
 }
+document.querySelectorAll('#chatSeg button').forEach((b) =>
+  b.addEventListener('click', () => { homeChat = b.dataset.chat;
+    document.querySelectorAll('#chatSeg button').forEach((x) =>
+      x.classList.toggle('sel', x === b)); }));
+document.querySelectorAll('#voiceSeg button').forEach((b) =>
+  b.addEventListener('click', () => { homeVoice = b.dataset.voice;
+    document.querySelectorAll('#voiceSeg button').forEach((x) =>
+      x.classList.toggle('sel', x === b)); }));
 $('findMatchBtn').addEventListener('click', () => {
   if (selectedGame === 'solitaire') { setError('Solitaire is solo — tap Play Solitaire.'); return; }
   const name = currentName();
@@ -8202,6 +8350,8 @@ function renderLobby() {
   $('lobbyHostBtns').style.display = isHost ? 'flex' : 'none';
   $('lobbyWatchers').textContent =
     (state.visibility === 'public' ? 'Public table' : 'Private table') +
+    (state.rules && state.rules.voice === 'off' ? ' · 🎤 Voice OFF (host)' : ' · 🎤 Voice open table') +
+    (state.rules && state.rules.chat === 'full' ? ' · 💬 Full chat' : ' · 💬 Quick phrases') +
     (state.spectatorCount ? ' · ' + state.spectatorCount + ' watching' : '') +
     (state.youSpectator ? ' · You are watching' : '');
   renderRank();
@@ -9221,7 +9371,7 @@ function renderChat() {
   // Same messages in the in-game chat sheet AND the lobby chat panel.
   const html = chatLog.length ? chatLog.map((m) => (m.system
     ? `<div class="chat-msg system">${esc(translateSystemChat(m.text))}</div>`
-    : `<div class="chat-msg"><span class="who">${esc(displayName(m.name))}:</span> ${esc(m.text)}</div>`
+    : `<div class="chat-msg"><span class="who">${esc(displayName(m.name))}:</span> ${esc(m.phraseId ? phraseText(m.phraseId) : m.text)}</div>`
   )).join('') : `<div class="chat-msg system">${esc(t('noMessages'))}</div>`;
   $('chatMessages').innerHTML = html;
   $('chatMessages').scrollTop = $('chatMessages').scrollHeight;
@@ -9248,9 +9398,51 @@ socket.on('chat', (msg) => {
   renderChat();
 });
 
+// v45 Quick Phrases: 8 canned phrases EN/ਪੰਜਾਬੀ/हिन्दी. In Quick mode
+// (fair default, always in public Quick Match) free text is disabled
+// during an active hand — phrases + emoji only, so partners cannot
+// signal. Free chat opens in the waiting lobby and after the hand.
+// Server enforces the same rule; client disabling is only UX.
+const QUICK_PHRASES = [
+  { id:'wah', en:'Wah!', pa:'ਵਾਹ!', hi:'वाह!' },
+  { id:'nice', en:'Nice play!', pa:'ਵਧੀਆ ਖੇਡ!', hi:'बढ़िया खेल!' },
+  { id:'hurry', en:'Hurry up!', pa:'ਜਲਦੀ ਕਰੋ!', hi:'जल्दी करो!' },
+  { id:'goodgame', en:'Good game!', pa:'ਵਧੀਆ ਮੈਚ!', hi:'अच्छा खेल!' },
+  { id:'wellplayed', en:'Well played!', pa:'ਬਹੁਤ ਵਧੀਆ!', hi:'बहुत बढ़िया!' },
+  { id:'oops', en:'Oops!', pa:'ਉਫ਼!', hi:'अरे!' },
+  { id:'sorry', en:'Sorry!', pa:'ਮਾਫ਼ ਕਰਨਾ!', hi:'माफ़ करना!' },
+  { id:'thanks', en:'Thanks!', pa:'ਧੰਨਵਾਦ!', hi:'धन्यवाद!' },
+];
+function phraseText(id) { const q = QUICK_PHRASES.find((x) => x.id === id);
+  return q ? (q[currentLang] || q.en) : id; }
+function chatQuickActive() {
+  return !!(state && (!state.rules || state.rules.chat !== 'full') &&
+    ['dealing', 'trump', 'bid', 'playing'].includes(state.status));
+}
+function syncChatMode() {
+  const quick = chatQuickActive();
+  const inp = $('chatInput'), btn = $('chatSendBtn'), note = $('chatModeNote');
+  if (inp) { inp.disabled = quick;
+    inp.placeholder = quick ? 'Quick phrases only during hand…' : t('typeMessagePh'); }
+  if (btn) btn.disabled = quick;
+  if (note) note.textContent = !state ? ''
+    : quick ? '💬 Quick phrases + emoji only during the hand (fair — no signaling). Free chat in lobby & after the hand.'
+    : (state.rules && state.rules.chat === 'full'
+        ? '💬 Full chat (casual table) — everyone at the table sees it.'
+        : '💬 Free chat open now — quick phrases + emoji only once the hand starts.');
+  const row = $('phraseRow');
+  if (row) row.innerHTML = QUICK_PHRASES.map((q) =>
+    `<button type="button" data-phrase="${q.id}">${esc(q[currentLang] || q.en)}</button>`).join('');
+  if (row) row.querySelectorAll('[data-phrase]').forEach((b) =>
+    b.addEventListener('click', () => socket.emit('chat', { phraseId: b.dataset.phrase }, ackError)));
+}
 function sendChat(text) {
   const t = String(text || '').trim();
   if (!t) return;
+  if (chatQuickActive() && !QUICK_EMOJIS.includes(t)) {
+    flashNotice('💬 Quick phrases only during the hand — free chat after the hand.');
+    return;
+  }
   socket.emit('chat', { text: t }, ackError);
 }
 
@@ -9277,6 +9469,7 @@ $('emojiRow').querySelectorAll('button').forEach((b) => {
 
 function setChatOpen(open) {
   chatOpen = open;
+  if (open) syncChatMode();
   $('chatSheet').classList.toggle('hidden', !open);
   if (open) {
     $('voiceSheet').classList.add('hidden');
@@ -9668,6 +9861,9 @@ function solRemoveSel() {
 function solAfterMove() {
   sol.moves++; sol.sel = null;
   const total = sol.found.reduce((a, p) => a + p.length, 0);
+  if (typeof dcBump === 'function') { myProfile = pfLoad(); dcBump('solFound', total);
+    if (total === 52 && !sol.dcWon) { sol.dcWon = true; dcBump('win:solitaire'); dcBump('win:any'); dcBump('play:any'); dcBump('play:solitaire'); }
+    pfSave(); }
   if (total === 52) solMsg('🏆 YOU WIN! All 52 on foundations in ' + sol.moves + ' moves!');
   renderSolitaire();
 }
@@ -9860,8 +10056,10 @@ let voiceSeats = []; // seats in voice, from the server
 const peers = new Map(); // seat -> RTCPeerConnection
 const analysers = new Map(); // seat -> {an, data} for the speaking highlight
 
+function tableVoiceOff() { return !!(state && state.rules && state.rules.voice === 'off'); }
 function updateVoiceBtn() {
   const b = $('voiceBtn');
+  b.classList.toggle('voice-off', tableVoiceOff());
   b.classList.toggle('on', voiceOn);
   const label = voiceOn ? t('voiceBtnOn') : t('voiceBtnOff');
   b.title = label;
@@ -9872,6 +10070,10 @@ function updateVoiceBtn() {
 // Voice sheet: your own mic on/off only, plus the all-hear rule.
 function renderVoiceSheet() {
   const box = $('voiceRows');
+  if (tableVoiceOff()) {
+    box.innerHTML = '<div class="hint">🎤 Voice is OFF at this table (host setting). When voice is on it is open table only — everyone hears everyone, with no mute or private talk.</div>';
+    return;
+  }
   if (!box) return;
   const inVoice = state
     ? state.seats.map((pl, seat) => (pl && voiceSeats.includes(seat) ? displayName(pl.name) : null)).filter(Boolean)
@@ -9967,6 +10169,7 @@ function leaveVoice() {
 
 async function toggleVoice() {
   if (voiceOn) { leaveVoice(); return; }
+  if (tableVoiceOff()) { setVoiceHint('Voice is off at this table (host setting).'); return; }
   // Create/resume AudioContext inside the tap (user gesture) — required on iOS Safari.
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -9992,6 +10195,7 @@ async function toggleVoice() {
 }
 $('voiceBtn').addEventListener('click', () => {
   if (state && state.youSpectator) { flashNotice('👁 Watchers: chat only, no voice.'); return; }
+  if (tableVoiceOff()) { flashNotice('🎤 Voice is OFF at this table (host setting).'); renderVoiceSheet(); $('voiceSheet').classList.remove('hidden'); return; }
   const sheet = $('voiceSheet');
   const opening = sheet.classList.contains('hidden');
   sheet.classList.toggle('hidden', !opening);
