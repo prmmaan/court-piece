@@ -10,7 +10,10 @@
  *  - Match target selectable at creation: first to 5 / 7 / 10 points (default 7).
  *  - House rules: kot on/off, redeal on/off, dealer rotation rotate/winner/loser.
  *  - Server-side shuffle. Full hand history (every trick) shown after each hand.
- *  - Reconnect-and-resume: rejoin with table code + same name to reclaim your seat.
+ *  - v56 auto-rejoin: saved code + same name/device reclaims the seat
+ *    automatically within the 30s disconnect grace; after that the
+ *    seat forfeits to a bot (-40, except a finished match) and the
+ *    client clears the saved code. No manual Rejoin button.
  *  - Public matchmaking: findMatch joins a real public lobby (same game,
  *    most-filled first) or creates a public table for others to find.
  *    No fake players: public tables wait for real humans (host may still
@@ -544,7 +547,7 @@ function publicState(table, forSeat) {
             ace: (s.look&&s.look.ace)||'classic', rang: (s.look&&s.look.rang)||'classic' },
       connected: s.connected,
       graceDeadline: (!s.connected && !s.isBot && s.disconnectedAt)
-        ? s.disconnectedAt + WAIT_MS : null, // v41 visible reconnect grace
+        ? s.disconnectedAt + RECONNECT_GRACE_MS : null, // v56 30s auto-rejoin grace
       cardCount: Math.min(s.revealed || 0, s.hand.length),
       team: teamOf(i),
     } : null)),
@@ -556,6 +559,7 @@ function publicState(table, forSeat) {
     turnSeat: table.turnSeat,
     turnDeadline: table.turnDeadline || null,
     waitDeadline: table.waitDeadline || null,
+    reconnectGraceMs: RECONNECT_GRACE_MS, // v56
     waitCancelled: !!table.waitCancelled,
     trumpDeadline: table.trumpDeadline || null,
     autoTrumpNotice: table.autoTrumpNotice || null,
@@ -622,6 +626,10 @@ function publicState(table, forSeat) {
 // Host who waits is never punished; leaver/no-show is.
 const WAIT_MS = Math.max(1000, Math.min(600000,
   parseInt(process.env.LOBBY_WAIT_MS || '60000', 10) || 60000));
+// v56: disconnect grace is 30s (separate from the 60s lobby wait).
+// Inside it the client auto-rejoins; after it the seat forfeits.
+const RECONNECT_GRACE_MS = Math.max(250, Math.min(300000,
+  parseInt(process.env.RECONNECT_GRACE_MS || '30000', 10) || 30000));
 const ABANDON_PENALTY = -40;
 const pendingPenalties = new Map(); // nameLower -> [{id,delta,reason,ts}]
 let penaltySeq = 0;
@@ -730,6 +738,59 @@ function broadcast(table) {
     const specState = publicState(table, null);
     table.spectators.forEach((sp) => io.to(sp.socketId).emit('state', specState));
   }
+}
+
+// ===== v56 disconnect grace: 30s to auto-rejoin, then forfeit =====
+// Lobby: seat vacated (penalty only if they had waited past the 10s
+// leave grace, same as leaveTable). Started table: a clearly-labelled
+// bot takes the seat with the same hand so the match never stalls,
+// and the leaver gets the usual -40. Finished match (matchEnd): bot
+// fills the seat for a possible rematch, no penalty.
+function forfeitSeat(table, seatIdx, opts) {
+  const s = table.seats[seatIdx];
+  if (!s || s.isBot) return false;
+  const penalize = !(opts && opts.noPenalty) && table.status !== 'matchEnd' &&
+    (table.status !== 'lobby' || Date.now() - (table.joinedAt[seatIdx] || 0) > 10000);
+  if (penalize) queuePenalty(s.name,
+    table.status === 'lobby' ? 'left waiting lobby' : 'abandoned match');
+  if (table.voiceMembers.delete(seatIdx)) broadcastVoiceState(table);
+  if (table.rematchVotes) table.rematchVotes.delete(seatIdx);
+  if (table.status === 'lobby') {
+    table.seats[seatIdx] = null;
+  } else {
+    const used = new Set(table.seats.filter((x) => x && x.botChar).map((x) => x.botChar));
+    const ch = BOT_CHARACTERS.find((c) => !used.has(c.id)) || BOT_CHARACTERS[seatIdx % BOT_CHARACTERS.length];
+    const bot = makeSeat(ch.name + ' 🤖 Bot', true, null, table.botLevel,
+      ch.look, null, ch.id);
+    bot.connected = true;
+    bot.hand = s.hand; bot.revealed = s.revealed; // same cards, match continues
+    table.seats[seatIdx] = bot;
+    table.notice = '⏰ ' + s.name + ' did not auto-rejoin in ' +
+      Math.round(RECONNECT_GRACE_MS / 1000) + 's — seat forfeited to ' + bot.name + '.';
+  }
+  promoteHostIfNeeded(table);
+  broadcast(table);
+  armTurnTimer(table); armTrumpTimer(table); maybeBotAct(table);
+  return true;
+}
+function armReconnectGrace(table, seatIdx) {
+  const s = table.seats[seatIdx];
+  if (!s || s.isBot || !s.disconnectedAt) return;
+  if (s.graceTimer) clearTimeout(s.graceTimer);
+  const stamp = s.disconnectedAt, code = table.code;
+  s.graceTimer = setTimeout(() => {
+    const tb = tables.get(code);
+    const cur = tb && tb.seats[seatIdx];
+    // Only forfeit the exact disconnect that armed this timer; a
+    // reconnect (or a newer disconnect) makes it stale.
+    if (cur && !cur.isBot && !cur.connected && cur.disconnectedAt === stamp)
+      forfeitSeat(tb, seatIdx);
+  }, RECONNECT_GRACE_MS);
+  if (s.graceTimer.unref) s.graceTimer.unref();
+}
+function seatWithinGrace(s) {
+  return !!s && (s.connected || !s.disconnectedAt ||
+    Date.now() - s.disconnectedAt <= RECONNECT_GRACE_MS);
 }
 
 // Emit one event to every connected human at the table (chat, gifts, voice).
@@ -2032,7 +2093,7 @@ function promoteHostIfNeeded(table) {
 // the socket stops receiving that table's state/chat, and host is promoted
 // if needed. Used by leaveTable and before create/join so a socket is
 // never seated at two tables at once.
-function leaveCurrentSeat(socket) {
+function leaveCurrentSeat(socket, opts) {
   leaveSpectating(socket);
   const { table, seat } = seatOf(socket);
   socket.data.code = null;
@@ -2040,12 +2101,22 @@ function leaveCurrentSeat(socket) {
   if (!table || seat == null) return;
   const s = table.seats[seat];
   if (s && s.socketId === socket.id) {
+    if (opts && opts.immediateForfeit) {
+      // v56 explicit Leave: seat forfeits now (penalty queued by the
+      // leaveTable handler), no saved-code rejoin afterwards.
+      s.connected = false; s.socketId = null;
+      forfeitSeat(table, seat, { noPenalty: true });
+      return;
+    }
     if (table.status === 'lobby') {
+      // Intentional switch (create/join/findMatch): vacate now. Only a
+      // real socket disconnect holds the lobby seat for auto-rejoin.
       table.seats[seat] = null;
     } else {
       s.connected = false;
-      s.disconnectedAt = Date.now(); // v41 grace countdown starts
+      s.disconnectedAt = Date.now(); // v56 30s auto-rejoin grace starts
       s.socketId = null;
+      armReconnectGrace(table, seat);
     }
     if (table.voiceMembers.delete(seat)) broadcastVoiceState(table);
     promoteHostIfNeeded(table);
@@ -2070,19 +2141,29 @@ io.on('connection', (socket) => {
     broadcast(table);
   });
 
-  // v41/v43: home Rejoin shows only if the saved table/seat still
-  // exists AND the table is still live (not matchEnd/finished).
+  // v56: client auto-rejoins on load/reconnect iff the saved seat is
+  // still live AND inside the 30s disconnect grace (or still connected
+  // on the old socket, e.g. a refresh). Finished/expired/foreign seats
+  // answer inactive so the client clears its saved code. No button.
   socket.on('checkTable', (data, ack) => {
     const code = String((data && data.code) || '').toUpperCase().trim();
     const name = cleanName(data && data.name);
+    const playerId = cleanPlayerId(data && data.playerId);
     const table = tables.get(code);
     const live = table && ['lobby', 'dealing', 'trump', 'bid', 'playing', 'handEnd']
       .includes(table.status);
-    const active = !!(live && name && table.seats.some(
-      (s) => s && !s.isBot && s.name.toLowerCase() === name.toLowerCase()));
+    const seatIdx = (live && name) ? table.seats.findIndex(
+      (s) => s && !s.isBot && s.name.toLowerCase() === name.toLowerCase()) : -1;
+    const seat = seatIdx >= 0 ? table.seats[seatIdx] : null;
+    const deviceOk = !seat || !seat.playerId || !playerId ||
+      seat.playerId === playerId;
+    const active = !!(seat && deviceOk && seatWithinGrace(seat));
     ack && ack({ ok: true, active, code: table ? table.code : code,
       gameType: table ? table.gameType : null,
-      status: table ? table.status : null });
+      status: table ? table.status : null,
+      reconnectGraceMs: RECONNECT_GRACE_MS,
+      graceDeadline: (seat && !seat.connected && seat.disconnectedAt)
+        ? seat.disconnectedAt + RECONNECT_GRACE_MS : null });
   });
 
   socket.on('joinTable', (data, ack) => {
@@ -2092,7 +2173,8 @@ io.on('connection', (socket) => {
     const table = tables.get(code);
     if (!table) return ack && ack({ error: 'Table not found. Check the code.' });
     if (!name) return ack && ack({ error: 'Enter your name.' });
-    deliverPenalties(socket, name); // no-show/abandon -40 lands on return
+    // v56: penalties delivered only on a successful seat (below), so a
+    // rejected late rejoin cannot swallow the -40.
 
     // Rejoin: same name reclaims the seat (reconnect-and-resume).
     const findExisting = () => table.seats.findIndex(
@@ -2100,6 +2182,17 @@ io.on('connection', (socket) => {
     );
     let existing = findExisting();
 
+    // v56: a disconnected seat past the 30s grace has forfeited; the
+    // grace timer normally converts it first, this covers the race.
+    if (existing !== -1 && !seatWithinGrace(table.seats[existing])) {
+      if (table.status === 'lobby') {
+        forfeitSeat(table, existing); // vacate; fresh lobby join below
+        existing = -1;
+      } else {
+        forfeitSeat(table, existing);
+        return ack && ack({ error: 'Reconnect window ended — your seat was forfeited after 30 seconds.' });
+      }
+    }
     // Validate before leaving any current table, so a failed join never
     // costs the player the seat they already have.
     if (existing === -1 && table.status !== 'lobby') {
@@ -2138,6 +2231,7 @@ io.on('connection', (socket) => {
       s.socketId = socket.id;
       s.connected = true;
       s.disconnectedAt = null;
+      if (s.graceTimer) { clearTimeout(s.graceTimer); s.graceTimer = null; } // v56
       const av = cleanAvatar(data && data.avatar);
       if (av) s.avatar = av;
       if (data && data.look) s.look = cleanLook(data.look);
@@ -2712,11 +2806,11 @@ io.on('connection', (socket) => {
       const waited = Date.now() - (table.joinedAt[seat] || 0);
       // Abandon: leaving a started match, or a waiting lobby after
       // 10s grace, = -40. Host who waits out the timer: no penalty.
-      if (s && !s.isBot && (table.status !== 'lobby' || waited > 10000)) {
+      if (s && !s.isBot && table.status !== 'matchEnd' && (table.status !== 'lobby' || waited > 10000)) { // v56 finished match: leaving is free
         queuePenalty(s.name, table.status === 'lobby' ? 'left waiting lobby' : 'left match', socket.id);
       }
     }
-    leaveCurrentSeat(socket);
+    leaveCurrentSeat(socket, { immediateForfeit: true }); // v56
   });
 
   socket.on('disconnect', () => {
@@ -2727,21 +2821,12 @@ io.on('connection', (socket) => {
     const s = table.seats[seat];
     if (s && s.socketId === socket.id) {
       s.connected = false;
-      s.disconnectedAt = Date.now(); // v41 grace countdown starts
+      s.disconnectedAt = Date.now(); // v56 30s auto-rejoin grace starts
       s.socketId = null;
+      armReconnectGrace(table, seat); // expiry: forfeit seat (-40)
       if (table.voiceMembers.delete(seat)) broadcastVoiceState(table);
       promoteHostIfNeeded(table); // match never waits on a disconnected host
-      broadcast(table); // others see "disconnected — waiting"; seat is kept for rejoin
-      if (table.status !== 'lobby') {
-        const nm = s.name, code = table.code;
-        setTimeout(() => {
-          const tb = tables.get(code);
-          const cur = tb && tb.seats[seat];
-          if (cur && !cur.isBot && !cur.connected && cur.name === nm) {
-            queuePenalty(nm, 'abandoned match');
-          }
-        }, WAIT_MS).unref?.();
-      }
+      broadcast(table); // others see the 30s auto-rejoin countdown
     }
   });
 });
