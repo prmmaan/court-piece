@@ -71,11 +71,16 @@ const GIFT_CATALOG = [
   { id: 'trophy', emoji: '🏆', label: 'Trophy' },
   { id: 'bouquet', emoji: '💐', label: 'Bouquet' },
   { id: 'cake', emoji: '🎂', label: 'Cake' },
+  // v58 season gifts (unlocked on device via season track; cosmetic)
+  { id: 'diya', emoji: '🪔', label: 'Diya' },
+  { id: 'peacock', emoji: '🦚', label: 'Peacock' },
+  { id: 'diamond', emoji: '💎', label: 'Diamond' },
+  { id: 'crown', emoji: '👑', label: 'Crown' },
 ];
 const CHAT_MAX = 50; // messages kept per table
 const CHAT_TEXT_MAX = 200;
 // Quick reactions (emoji wheel) — validated server-side like gifts.
-const REACT_EMOJIS = ['👍', '😂', '👏', '😮', '🔥', '🙏', '😢', '🎉', '😱', '👑']; // v48 spectator bar 👏🔥😱👑
+const REACT_EMOJIS = ['👍', '😂', '👏', '😮', '🔥', '🙏', '😢', '🎉', '😱', '👑', '🦁', '🦚', '🪔', '💎']; // v48 spectator bar + v58 season emoji
 
 function buildDeck() {
   const deck = [];
@@ -136,7 +141,7 @@ function cleanLook(look) {
   }
   // v53 mastery crest: device-earned mode tier, strict whitelist.
   const crest = look && typeof look.crest === 'string' ? look.crest : '';
-  out.crest = /^(court|bhabhi|seep|teenpatti|teen325):(bronze|silver|gold|mythic)$/.test(crest) ? crest : '';
+  out.crest = /^(court|bhabhi|seep|teenpatti|teen325):(bronze|silver|gold|platinum|mythic)$/.test(crest) ? crest : '';
   return out;
 }
 // v22 Regions: player picks one (or browser location, region-level
