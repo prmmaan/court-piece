@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Court Piece — Rang</title>
 <meta name="theme-color" content="#0b3d20">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3643,9 +3643,98 @@
     .club-card{padding:7px 9px}.club-row{font-size:12px;padding:4px 2px}
     #clubsPanel .panel-head{flex-basis:34px}
   }
+
+  /* ===== v47 Rewards + Waiting Lobby layout fixes =====
+     Rewards: tabs one nowrap row, pinned head/tabs, scroll body,
+     compact 52px season rows. Waiting: slim rank strip, single-line
+     invite bar + badges, inline seat badges, safe-area bottom bar.
+     No new animations/timers (battery). */
+  #rewardsPanel{display:flex;flex-direction:column;overflow:hidden;
+    padding-bottom:env(safe-area-inset-bottom)}
+  #rewardsPanel .panel-head{flex:0 0 auto;position:sticky;top:0;z-index:3;
+    padding:6px 14px 4px;background:inherit}
+  #rewardsPanel .rw-tabs{display:flex;flex-wrap:nowrap;gap:6px;flex:0 0 auto;
+    position:sticky;top:0;z-index:3;padding:4px 14px 8px;background:inherit}
+  #rewardsPanel .rw-tab{flex:1 1 0;min-width:0;height:38px;padding:4px 6px;
+    font-size:12px;line-height:1.1;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;border-radius:10px}
+  #rewardsPanel .rw-body{flex:1 1 auto;min-height:0;max-height:65vh;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 14px 12px}
+  /* compact season tier rows: icon+title left, progress+badge right */
+  .season-row{display:flex;align-items:center;gap:10px;height:52px;min-height:52px;
+    max-height:52px;padding:6px 10px;margin-top:6px;border-radius:12px;
+    background:rgba(0,0,0,.42);border:1.5px solid rgba(245,197,66,.4);box-sizing:border-box}
+  .season-row .sr-icon{flex:0 0 auto;font-size:24px;line-height:1}
+  .season-row .sr-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .season-row .sr-title{font-weight:900;font-size:14px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .season-row .sr-sub{font-size:11px;opacity:.85;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .season-row .sr-right{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-width:0}
+  .season-row .sr-prog{display:flex;flex-direction:column;gap:3px;width:92px;min-width:0}
+  .season-row .sr-prog-label{font-size:11px;font-weight:900;text-align:right;white-space:nowrap}
+  .season-row .sr-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+  .season-row .sr-bar b{display:block;height:100%;border-radius:99px;
+    background:linear-gradient(90deg,#f5c542,#ffe98a)}
+  .season-row .sr-badge{flex:0 0 auto;min-width:64px;text-align:center}
+  .season-row button.sr-badge{width:auto;margin:0;min-height:34px;padding:5px 10px;
+    border-radius:10px;font-size:12px;font-weight:1000;white-space:nowrap}
+  .season-row .sr-locked{display:inline-flex;align-items:center;justify-content:center;
+    min-height:34px;padding:5px 10px;border-radius:10px;font-size:12px;font-weight:1000;
+    color:#ffe98a;background:rgba(6,11,28,.62);border:1.5px solid rgba(245,197,66,.45);
+    white-space:nowrap;box-sizing:border-box}
+  /* Waiting lobby: slim rank strip, pts/% never collide */
+  .wait-left #rankCardLobby{padding:6px 10px;border-radius:12px}
+  #rankCardLobby .rk-top{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;min-width:0}
+  #rankCardLobby .rk-icon{font-size:22px;flex:0 0 auto}
+  #rankCardLobby .rk-name{font-size:16px;white-space:nowrap}
+  #rankCardLobby .rk-stars{font-size:12px;letter-spacing:1px;white-space:nowrap}
+  #rankCardLobby .rk-pts{margin-left:auto;flex:0 0 auto;font-size:13px;white-space:nowrap;text-align:right}
+  #rankCardLobby .rk-pts small{display:none}
+  #rankCardLobby .rk-bar{height:7px;margin-top:5px}
+  #rankCardLobby .rk-sub{display:flex;align-items:center;justify-content:space-between;
+    gap:8px;margin-top:4px;font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden}
+  #rankCardLobby .rk-sub .rk-next{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #rankCardLobby .rk-sub .rk-pct{flex:0 0 auto}
+  /* single-line invite bar: code + copy + voice/chat badges */
+  .wait-invite-bar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
+  .wait-invite-bar .wait-share{flex:1 1 auto;min-width:0;height:40px;min-height:40px;
+    padding:0 10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wait-invite-bar .wait-share .ic{flex:0 0 auto;width:16px;height:16px}
+  .wait-badges{display:flex;gap:5px;flex-wrap:nowrap;min-width:0}
+  .wait-badge{flex:1 1 0;min-width:0;text-align:center;font-size:11px;font-weight:900;
+    padding:5px 6px;border-radius:999px;color:#ffe98a;background:rgba(6,11,28,.62);
+    border:1.5px solid rgba(245,197,66,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #lobbyWatchers{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* compact seat cards: HOST/YOU inline beside name */
+  .lobby-seat{width:132px;padding:5px 6px;box-sizing:border-box}
+  .lobby-seat .avatar{width:36px;height:36px;font-size:20px}
+  .lobby-seat .seat-name-row{display:flex;align-items:center;justify-content:center;
+    gap:4px;flex-wrap:nowrap;min-width:0;margin-top:2px}
+  .lobby-seat .seat-name-row .nm{margin:0;min-width:0;flex:0 1 auto}
+  .lobby-seat .seat-badges{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto}
+  .lobby-seat .badge{font-size:9px;padding:1px 5px;margin:0;white-space:nowrap}
+  .lobby-seat .team{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* bottom actions unclipped above browser bar / safe area */
+  .wait-stage{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .wait-centre{padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box}
+  #lobbyHostBtns,#waitBox{flex:0 0 auto}
+  #lobbyHostBtns button{min-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wait-btns button{min-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-height:365px),(orientation:portrait) and (max-width:365px){
+    #rewardsPanel .rw-tab{height:34px;font-size:11.5px;padding:3px 4px}
+    #rewardsPanel .rw-body{max-height:62vh;padding:6px 10px 10px}
+    .season-row{height:52px;min-height:52px;padding:5px 8px;gap:7px}
+    .season-row .sr-prog{width:70px}
+    .season-row .sr-title{font-size:13px}
+    .wait-stage{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+    .lobby-seat{width:116px}
+    .lobby-seat .avatar{width:30px;height:30px;font-size:17px}
+    #rankCardLobby .rk-stars{display:none}
+  }
 </style>
 </head>
-<body class="on-home" data-version="v46">
+<body class="on-home" data-version="v47">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -3875,10 +3964,10 @@
           <span class="pts-pill" style="display:flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;font-size:13px;font-weight:1000;color:#231a00;background:linear-gradient(180deg,#ffe98a,#f5c542);border:1.5px solid #fff3c4"><span id="rankPtsText2">0 rank pts</span></span>
           <button type="button" class="panel-close" data-close-panel="rewardsPanel" aria-label="Close">✕</button></div>
         <div class="rw-tabs" role="tablist">
-          <button type="button" class="rw-tab" data-rw-tab="season">Season Pass</button>
-          <button type="button" class="rw-tab" data-rw-tab="daily">Daily Login</button>
-          <button type="button" class="rw-tab" data-rw-tab="challenges">Challenges</button>
-          <button type="button" class="rw-tab" data-rw-tab="video">Rewarded Video</button>
+          <button type="button" class="rw-tab" data-rw-tab="season">Season</button>
+          <button type="button" class="rw-tab" data-rw-tab="daily">Daily</button>
+          <button type="button" class="rw-tab" data-rw-tab="challenges">Quests</button>
+          <button type="button" class="rw-tab" data-rw-tab="video">Video</button>
         </div>
         <div class="rw-body" id="rewardsBody"></div>
       </div>
@@ -3934,7 +4023,8 @@
         <div class="bigcode" id="lobbyCode">Generating…</div>
         <div class="hint" id="shareHint">Share this code (or the invite link) with your 3 friends.</div>
         <button class="btn-ghost wait-share hidden" id="clubInviteBtn">🎴 Invite Mandli</button>
-        <button class="btn-gold wait-share" id="copyLinkBtn"><svg class="ic"><use href="#ic-share"/></svg><span id="copyLinkLabel" data-i18n="copyInvite">Copy invite link</span></button>
+        <div class="wait-invite-bar"><button class="btn-gold wait-share" id="copyLinkBtn"><svg class="ic"><use href="#ic-share"/></svg><span id="copyLinkLabel" data-i18n="copyInvite">Copy invite link</span></button></div>
+        <div class="wait-badges"><span class="wait-badge" id="waitVoiceBadge">🎤 Voice: Open</span><span class="wait-badge" id="waitChatBadge">💬 Chat: Quick</span></div>
         <div class="hint" id="lobbyWatchers"></div>
         <div class="rank-card small" id="rankCardLobby"></div>
         <button class="btn-ghost wait-leave" id="leaveLobbyBtn" data-i18n="leaveTable">Leave table</button>
@@ -5337,9 +5427,10 @@ function rankCardHTML(small) {
     `<span><span class="rk-name">${r.leagueName}</span> <span class="rk-stars">${r.starText}</span></span>` +
     `<span class="rk-pts">${myRank.points} pts<small>🏆 ${myRank.wins} · 💔 ${myRank.losses}</small></span></div>` +
     `<div class="rk-bar"><b style="width:${Math.round(r.prog * 100)}%"></b></div>` +
-    `<div class="rk-sub">${r.next
-      ? `${r.toNextDiv} pts to next division · ${r.toNext} to ${r.next.icon} ${r.next.name} · Win +${RANK_WIN} · Lose ${RANK_LOSE}`
-      : `👑 Top rank! · Win +${RANK_WIN} · Lose ${RANK_LOSE} · 🤖 bots match your rank`}</div>`;
+    `<div class="rk-sub"><span class="rk-next">${r.next
+      ? `${r.toNextDiv} pts to next division · ${r.toNext} to ${r.next.icon} ${r.next.name}`
+      : `👑 Top rank! · Win +${RANK_WIN} · Lose ${RANK_LOSE}`}</span>` +
+    `<span class="rk-pct">${Math.round(r.prog * 100)}%</span></div>`;
 }
 function renderRank() {
   const home = $('rankCardHome');
@@ -5983,10 +6074,15 @@ function pfSeasonHTML() {
   const rows = PF_SEASON.map((r) => {
     const claimed = myProfile.season.claimed.includes(r.at);
     const ready = pts >= r.at && !claimed;
-    return `<div class="pf-row"><span style="font-size:26px">${r.icon}</span>` +
-      `<span class="grow"><b>${esc(r.label)}</b><br><small>${r.at} season pts (you: ${pts})</small>` +
-      `<span class="pf-bar"><b style="width:${Math.min(100, Math.round(pts / r.at * 100))}%"></b></span></span>` +
-      `<button type="button" class="${ready ? 'btn-gold' : 'btn-ghost'}" data-pf-season="${r.at}" ${ready ? '' : 'disabled'}>${claimed ? '✅ Claimed' : ready ? 'Claim' : '🔒'}</button></div>`;
+    const pct = Math.min(100, Math.round(pts / r.at * 100));
+    const badge = claimed ? `<span class="sr-badge sr-locked">✅ Claimed</span>`
+      : ready ? `<button type="button" class="btn-gold sr-badge" data-pf-season="${r.at}">Claim</button>`
+      : `<span class="sr-badge sr-locked">🔒 Locked</span>`;
+    return `<div class="season-row"><span class="sr-icon">${r.icon}</span>` +
+      `<span class="sr-main"><span class="sr-title">${esc(r.label)}</span>` +
+      `<span class="sr-sub">${r.at} season pts</span></span>` +
+      `<span class="sr-right"><span class="sr-prog"><span class="sr-prog-label">${Math.min(pts, r.at)} / ${r.at} pts</span>` +
+      `<span class="sr-bar"><b style="width:${pct}%"></b></span></span>${badge}</span></div>`;
   }).join('');
   return `<h3>🏆 Season progress — ${esc(myProfile.season.id)} · ${pts} pts</h3>` +
     `<div class="pf-note">Win matches (+25 season pts) and claim daily rewards to move along the free season track.</div>` + rows;
@@ -8421,10 +8517,11 @@ function renderLobby() {
   $('appTitle').textContent = GAME_NAMES[state.gameType||'court'];
   const isHost = state.you === state.hostSeat;
   $('lobbyHostBtns').style.display = isHost ? 'flex' : 'none';
+  const wvb = $('waitVoiceBadge'), wcb = $('waitChatBadge');
+  if (wvb) wvb.textContent = state.rules && state.rules.voice === 'off' ? '🎤 Voice: Off' : '🎤 Voice: Open';
+  if (wcb) wcb.textContent = state.rules && state.rules.chat === 'full' ? '💬 Chat: Full' : '💬 Chat: Quick';
   $('lobbyWatchers').textContent =
     (state.visibility === 'public' ? 'Public table' : 'Private table') +
-    (state.rules && state.rules.voice === 'off' ? ' · 🎤 Voice OFF (host)' : ' · 🎤 Voice open table') +
-    (state.rules && state.rules.chat === 'full' ? ' · 💬 Full chat' : ' · 💬 Quick phrases') +
     (state.spectatorCount ? ' · ' + state.spectatorCount + ' watching' : '') +
     (state.youSpectator ? ' · You are watching' : '');
   renderRank();
@@ -8456,8 +8553,8 @@ function renderLobby() {
     if (!s) return `<button type="button" class="lobby-seat empty ${posNames[rel]}" data-invite-seat="${i}" aria-label="Invite a friend to this seat">` +
       `<span class="avatar"><svg class="ic"><use href="#ic-person"/></svg></span>` +
       `<span class="nm">Invite</span><span class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</span></button>`;
-    let badges = '';
-    if (i === state.hostSeat) badges += `<span class="badge">${esc(t('hostBadge'))}</span>`;
+    let badges = '', nameBadges = '';
+    if (i === state.hostSeat) nameBadges += `<span class="badge">${esc(t('hostBadge'))}</span>`;
     if (s.isBot) badges += `<span class="badge bot">${esc(t('botBadge'))}</span>`;
     if (state.gameType === 'court' && seat === state.trumpChooserSeat && state.trumpSuit)
       badges += `<span class="badge rang-caller">👑 RANG</span>`;
@@ -8465,12 +8562,14 @@ function renderLobby() {
       const gl = s.graceDeadline ? Math.max(0, Math.ceil((s.graceDeadline - Date.now()) / 1000)) : null;
       badges += `<span class="badge off">${esc(t('offlineBadge'))}${gl != null ? ' ' + gl + 's' : ''}</span>`;
     }
-    if (i === state.you) badges += `<span class="badge">${esc(t('youBadge'))}</span>` +
-      `<span class="badge rank">${myRank.points} pts</span>`;
+    if (i === state.you) { nameBadges += `<span class="badge">${esc(t('youBadge'))}</span>`;
+      badges += `<span class="badge rank">${myRank.points} pts</span>`; }
     if (s.clubTag) badges += `<span class="badge club">[${esc(s.clubTag)}]</span>`;
     if (s.region) badges += regionBadge(s.region);
     return `<div class="lobby-seat ${posNames[rel]}"><div class="avatar">${avatarHTML(s)}</div>` +
-      `<div class="nm">${esc(displayName(s.name))}</div><div>${badges}</div>` +
+      `<div class="seat-name-row"><span class="nm">${esc(displayName(s.name))}</span>` +
+      (nameBadges ? `<span class="seat-badges">${nameBadges}</span>` : '') + `</div>` +
+      (badges ? `<div class="seat-badges">${badges}</div>` : '') +
       `<div class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</div></div>`;
   }).join('');
   $('seatList').querySelectorAll('[data-invite-seat]').forEach((b) =>

@@ -1,8 +1,8 @@
-/* Court Piece service worker v46.
+/* Court Piece service worker v47.
    Game page + sockets are NETWORK-FIRST / never cached, so a new
    version is never masked by a stale cache. Only PWA shell assets
    (manifest + icons) are cached. Bump CACHE on shell changes. */
-const CACHE = 'court-piece-shell-v46';
+const CACHE = 'court-piece-shell-v47';
 const SHELL = ['/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
