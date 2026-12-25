@@ -3533,9 +3533,23 @@
     .sol-slot{min-height:52px}
     .sol-head h2{font-size:17px}
   }
+
+  /* ===== v43 polish: hidden rejoin + persistent Court HUD ===== */
+  #rejoinBox[hidden]{display:none !important}
+  #trumpCorner.court-hud{max-width:min(258px,48vw);gap:7px}
+  #trumpCorner .tc-text{min-width:0}
+  #trumpCorner .tc-text b,#trumpCorner .tc-text small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #trumpCorner .tc-tricks{display:flex;flex-direction:column;align-items:center;line-height:1.08;
+    border-left:1px solid rgba(245,197,66,.45);padding-left:8px;flex:0 0 auto}
+  #trumpCorner .tc-tricks small{font-size:9px;font-weight:1000;letter-spacing:1.6px;color:#ffe98a}
+  #trumpCorner .tc-tricks b{font-size:14px;font-weight:1000;white-space:nowrap}
+  #trumpCorner .tc-tricks b i{font-style:normal;color:#ffe98a}
+  @media (max-height:365px){#trumpCorner.court-hud{top:42px;padding:4px 10px 4px 8px}
+    #trumpCorner .tc-suit{font-size:23px}#trumpCorner .tc-text b{font-size:12.5px}
+    #trumpCorner .tc-text small{font-size:10px}#trumpCorner .tc-tricks b{font-size:12.5px}}
 </style>
 </head>
-<body class="on-home" data-version="v42">
+<body class="on-home" data-version="v43">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -3620,14 +3634,14 @@
         <div class="error" id="homeErrorTop"></div>
       </div>
       <div class="perim-right">
-        <div class="play-rejoin" id="rejoinBox" style="display:none">
+        <div class="play-rejoin hidden" id="rejoinBox" hidden aria-hidden="true">
           <span data-i18n="backToTable">Back to your table</span>
           <button class="btn-gold" id="rejoinBtn" data-i18n="rejoinPlain">Rejoin table</button>
         </div>
         <div class="mode-switcher" role="group" aria-label="Choose game mode">
           <button type="button" class="mode-arrow" id="modePrevBtn" aria-label="Previous mode">‹</button>
           <button type="button" class="mode-current" id="modeCurrentBtn" aria-label="Change game mode">
-            <small>MODE</small>
+            <small>MODE <span id="modePos">1/6</span></small>
             <span class="mode-name-row"><span class="mode-ic" id="modeSwitchIcon"><svg class="ic"><use href="#ic-spade"/></svg></span><span class="mode-name" id="modeSwitchName">Court Piece</span></span>
           </button>
           <button type="button" class="mode-arrow" id="modeNextBtn" aria-label="Next mode">›</button>
@@ -3669,10 +3683,10 @@
               <button type="button" data-dealer="loser"><span data-i18n="dealerLoser">Losing team deals</span></button>
             </div>
           </div>
-          <div class="hint" id="createModeHint">Rules apply to Court Piece. Bhabhi / Seep use their own rules.</div>
+          <div class="hint" id="createModeHint">Court Piece: pick target + dealer, then create your table.</div>
         </div>
         <div class="hs-col">
-          <h2>House rules</h2>
+          <h2 id="houseRulesTitle">House rules</h2>
           <div id="houseRulesBox">
           <label class="hs-check"><input type="checkbox" id="kotChk" checked><span class="hs-box" aria-hidden="true"></span><span data-i18n="kotRule">Kot (all 13 tricks) = 2 points</span></label>
           <label class="hs-check"><input type="checkbox" id="redealChk"><span class="hs-box" aria-hidden="true"></span><span data-i18n="redealRule">Redeal if a player gets no face cards</span></label>
@@ -4998,10 +5012,11 @@ function selectGame(g) {
   // v29 all modes: same PLAY menu/profile; Court-only options hidden
   // for Bhabhi/Seep, hint names the selected game.
   const hr = $('houseRulesBox'); if (hr) hr.style.display = g === 'court' ? 'block' : 'none';
+  const hrt = $('houseRulesTitle'); if (hrt) hrt.style.display = g === 'court' ? '' : 'none';
   const ch = $('createModeHint');
   if (ch) ch.textContent = g === 'court'
     ? 'Court Piece: pick target + dealer, then create your table.'
-    : GAME_SHORT[g] + ': own rules — tap Create table, share the code.';
+    : (GAME_HINTS[g] || (GAME_SHORT[g] + ': own rules — tap Create table, share the code.'));
   $('appTitle').textContent = GAME_NAMES[g];
   if ($('heroTitle')) $('heroTitle').textContent = GAME_SHORT[g];
   if (typeof updateModeSwitcher === 'function') updateModeSwitcher(g);
@@ -5025,6 +5040,11 @@ const MODE_ICON = { court: 'ic-spade', bhabhi: 'ic-diamond', seep: 'ic-house', t
 function updateModeSwitcher(g) {
   const name = $('modeSwitchName'), ic = $('modeSwitchIcon');
   if (name) name.textContent = GAME_SHORT[g] || g;
+  const pos = $('modePos');
+  if (pos) pos.textContent = (MODE_ORDER.indexOf(g) + 1) + '/' + MODE_ORDER.length;
+  const cur = $('modeCurrentBtn');
+  if (cur) cur.setAttribute('aria-label',
+    'Change game mode, current ' + (GAME_SHORT[g] || g));
   if (ic) ic.innerHTML = '<svg class="ic"><use href="#' + (MODE_ICON[g] || 'ic-spade') + '"/></svg>';
   const lab = $('heroTrickLabel');
   if (lab) lab.textContent = GAME_SUB[g] || '';
@@ -7607,7 +7627,12 @@ function currentName() {
 
 // v35: rejoin row reserves lobby space (stage shrinks hero/carousel)
 function setRejoinVisible(show) {
-  $('rejoinBox').style.display = show ? 'flex' : 'none';
+  // v43: hidden unless a saved code is server-confirmed active.
+  const box = $('rejoinBox'); if (!box) return;
+  box.hidden = !show;
+  box.classList.toggle('hidden', !show);
+  box.setAttribute('aria-hidden', show ? 'false' : 'true');
+  box.style.display = show ? 'flex' : 'none';
   $('mlStage').classList.toggle('has-rejoin', !!show);
 }
 
@@ -7615,19 +7640,35 @@ function setRejoinVisible(show) {
 (function initHome() {
   $('nameInput').value = myName;
   syncPlayerChip();
+  setRejoinVisible(false); // v43: never show Back/Rejoin by default
+  if (typeof selectGame === 'function') selectGame(selectedGame);
   const params = new URLSearchParams(location.search);
   const code = (params.get('code') || '').toUpperCase();
   if (code) { $('codeInput').value = code; openPlayPanel('join'); }
   if (lastCode) {
-    // v41: hidden until server confirms that table/seat still exists
+    // v41/v43: hidden until server confirms that saved table/seat is
+    // still active. Recheck on every (re)connect while on home with no
+    // live state, so a dropped first check cannot strand or fake it.
     setRejoinVisible(false);
     $('rejoinBtn').textContent = t('rejoinTable', { code: lastCode });
-    const checkRejoin = () => socket.emit('checkTable',
-      { code: lastCode, name: myName }, (res) => {
-        if (res && res.active) setRejoinVisible(true);
-        else { setRejoinVisible(false); localStorage.removeItem('cp_code'); lastCode = ''; }
+    const checkRejoin = () => {
+      if (!lastCode || state) return;
+      const askedCode = lastCode;
+      socket.emit('checkTable', { code: askedCode, name: myName }, (res) => {
+        if (askedCode !== lastCode || state) return; // stale answer
+        if (res && res.active && res.code === askedCode) {
+          if (res.gameType && MODE_ORDER.includes(res.gameType) &&
+              res.gameType !== 'solitaire') selectGame(res.gameType);
+          $('rejoinBtn').textContent = t('rejoinTable', { code: askedCode });
+          setRejoinVisible(true);
+        } else {
+          setRejoinVisible(false);
+          localStorage.removeItem('cp_code'); lastCode = '';
+        }
       });
-    if (socket.connected) checkRejoin(); else socket.once('connect', checkRejoin);
+    };
+    if (socket.connected) checkRejoin();
+    socket.on('connect', checkRejoin);
   }
 })();
 
@@ -7744,8 +7785,10 @@ socket.on('state', (s) => {
       }
     }
   }
-  localStorage.setItem('cp_code', s.code);
-  lastCode = s.code;
+  if (!s.youSpectator) { // v43: watching must not hijack Rejoin
+    localStorage.setItem('cp_code', s.code);
+    lastCode = s.code;
+  }
   if (Array.isArray(s.chat)) { chatLog = s.chat; renderChat(); }
   if (Array.isArray(s.voiceSeats)) voiceSeats = s.voiceSeats;
   if (s.autoPlayNotice && s.autoPlayNotice.ts !== lastAutoPlayTs) {
@@ -7901,6 +7944,7 @@ $('refreshPublicBtn').addEventListener('click', refreshPublicTables);
 socket.on('connect', () => setTimeout(refreshPublicTables, 300));
 
 $('rejoinBtn').addEventListener('click', () => {
+  if (!lastCode || $('rejoinBox').hidden) return; // v43
   const name = currentName();
   if (!name) return setError(t('enterNameSame'));
   socket.emit('joinTable', { code: lastCode, name, avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion }, (res) => { if (res && res.error) setError(res.error); });
@@ -8424,17 +8468,32 @@ function renderGame() {
       `<span class="sc meta"><b>${state.score[myTeam]}–${state.score[1-myTeam]}</b><small>ਬਾਜ਼ੀ</small></span>` +
       `<span class="sc meta"><b>${state.bidValue?('📣 '+state.bidValue):'📣 …'}</b><small>9–13</small></span></div>`;
   } else {
+  // v43: Us/Them tricks live in the persistent Rang HUD pill (right),
+  // so the top-left bar only carries match score + hand and never clips.
   $('topbar').innerHTML =
-    `<span class="pill score-pill"><svg class="ic"><use href="#ic-trophy"/></svg> Us ${state.tricksWon[myTeam]} · Them ${state.tricksWon[1 - myTeam]}${state.rules && state.rules.sar === 'double' ? ' · Pile ' + (state.sarPile || 0) : ''}</span>` +
-    `<span class="pill score-pill">${state.score[myTeam]}–${state.score[1 - myTeam]}/${state.rules.matchTarget}</span>` +
+    `<span class="pill score-pill"><svg class="ic"><use href="#ic-trophy"/></svg> Match ${state.score[myTeam]}–${state.score[1 - myTeam]}/${state.rules.matchTarget}</span>` +
     `<span class="pill score-pill">#${state.handNumber}</span>`;
   }
   // Trump / mode corner (top-right, under the turn banner)
   const tc = $('trumpCorner');
   if (tc) {
-    if (state.gameType === 'court' && state.trumpSuit) {
-      tc.innerHTML = `<span class="tc-suit${isRed(state.trumpSuit) ? ' red' : ''}">${SUIT_SYM[state.trumpSuit]}</span>` +
-        `<span class="tc-text"><b>RANG · ${esc(suitName(state.trumpSuit))}</b><small>called by ${esc(seatName(state.trumpChooserSeat))}</small></span>`;
+    if (state.gameType !== 'court') tc.classList.remove('court-hud');
+    if (state.gameType === 'court') {
+      // v43 persistent HUD pill, no menu needed: Rang suit + caller +
+      // live Us/Them trick score. Shown before the pick too, so the
+      // caller is visible while choosing.
+      const caller = state.trumpChooserSeat != null
+        ? seatName(state.trumpChooserSeat) : '';
+      const tricks = `<span class="tc-tricks"><small>TRICKS</small>` +
+        `<b>Us <i>${state.tricksWon[myTeam]}</i> · Them <i>${state.tricksWon[1 - myTeam]}</i></b></span>`;
+      tc.innerHTML = state.trumpSuit
+        ? `<span class="tc-suit${isRed(state.trumpSuit) ? ' red' : ''}">${SUIT_SYM[state.trumpSuit]}</span>` +
+          `<span class="tc-text"><b>RANG · ${esc(suitName(state.trumpSuit))}</b>` +
+          `<small>called by ${esc(caller)}</small></span>` + tricks
+        : `<span class="tc-suit">?</span>` +
+          `<span class="tc-text"><b>RANG · picking…</b>` +
+          `<small>${caller ? esc(caller) + ' to call' : 'waiting for deal'}</small></span>` + tricks;
+      tc.classList.add('court-hud');
       tc.classList.remove('hidden');
     } else if (state.gameType === 'bhabhi') {
       tc.innerHTML = `<span class="tc-suit">♠</span><span class="tc-text"><b>THULLA</b><small>last one loses</small></span>`;

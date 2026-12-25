@@ -1867,14 +1867,19 @@ io.on('connection', (socket) => {
     broadcast(table);
   });
 
-  // v41: home Rejoin shows only if the saved table/seat still exists.
+  // v41/v43: home Rejoin shows only if the saved table/seat still
+  // exists AND the table is still live (not matchEnd/finished).
   socket.on('checkTable', (data, ack) => {
     const code = String((data && data.code) || '').toUpperCase().trim();
     const name = cleanName(data && data.name);
     const table = tables.get(code);
-    const active = !!(table && name && table.seats.some(
+    const live = table && ['lobby', 'dealing', 'trump', 'bid', 'playing', 'handEnd']
+      .includes(table.status);
+    const active = !!(live && name && table.seats.some(
       (s) => s && !s.isBot && s.name.toLowerCase() === name.toLowerCase()));
-    ack && ack({ ok: true, active, status: table ? table.status : null });
+    ack && ack({ ok: true, active, code: table ? table.code : code,
+      gameType: table ? table.gameType : null,
+      status: table ? table.status : null });
   });
 
   socket.on('joinTable', (data, ack) => {
