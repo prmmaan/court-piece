@@ -4176,9 +4176,42 @@
     #mlStage.has-rejoin .dock-btn{flex-basis:56px}
     #mlStage.has-rejoin .dock-play{flex-basis:128px;min-width:112px}
   }
+
+  /* ===== v53 mastery crests, deck finishers, table vibes ===== */
+  .badge.crest{font-weight:900;letter-spacing:.3px}
+  .badge.crest-bronze{background:linear-gradient(180deg,#b87333,#7c4a1e);color:#fff2df}
+  .badge.crest-silver{background:linear-gradient(180deg,#e8edf2,#9aa7b4);color:#17202a}
+  .badge.crest-gold{background:linear-gradient(180deg,#ffe98a,#d4a017);color:#3a2a00}
+  .badge.crest-mythic{background:linear-gradient(180deg,#c084fc,#6d28d9);color:#fff;box-shadow:0 0 10px rgba(168,85,247,.65)}
+  #mlCrest .badge{margin-left:5px;vertical-align:1px}
+  .mastery-row{display:flex;align-items:center;gap:8px;padding:6px 2px}
+  .mastery-row .mi{font-size:20px;flex:0 0 auto}
+  .mastery-row .mg{flex:1;min-width:0}
+  .mastery-row .mg b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mastery-row .mg small{opacity:.85}
+  .finisher{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:6;overflow:hidden}
+  .finisher .fin-core{font-size:clamp(54px,12vw,92px);line-height:1;animation:finCore 1.35s cubic-bezier(.16,1.4,.3,1) 1 forwards}
+  .finisher i{position:absolute;top:-8%;font-style:normal;animation:finFall 1.3s ease-in 1 forwards}
+  .finisher.fin-seal .fin-core{color:#e11d48;text-shadow:0 0 34px rgba(225,29,72,.8),0 4px 0 rgba(0,0,0,.4)}
+  .finisher.fin-coins .fin-core{color:#ffd75e;text-shadow:0 0 34px rgba(245,197,66,.85)}
+  .finisher.fin-coins i{color:#ffd75e}
+  .finisher.fin-crown .fin-core{color:#e9d5ff;text-shadow:0 0 36px rgba(168,85,247,.9),0 0 12px rgba(245,197,66,.8)}
+  .finisher.fin-crown i{color:#f5c542}
+  .finisher.fin-prism .fin-core{color:#e0f2fe;text-shadow:0 0 38px rgba(125,211,252,.95)}
+  .finisher.fin-prism i{color:#bae6fd}
+  .finisher.fin-classic .fin-core{color:#ffe98a;text-shadow:0 0 24px rgba(245,197,66,.7)}
+  @keyframes finCore{0%{transform:scale(2.6) rotate(-8deg);opacity:0}22%{transform:scale(1) rotate(0);opacity:1}72%{transform:scale(1.06);opacity:1}100%{transform:scale(1.14);opacity:0}}
+  @keyframes finFall{0%{transform:translateY(0) rotate(0);opacity:0}14%{opacity:1}100%{transform:translateY(46vh) rotate(300deg);opacity:0}}
+  body.reduced-motion .finisher,body.battery-saver .finisher{display:none}
+  /* Table vibes (this device only, fair play untouched) */
+  body.vibe-cyber{--felt:#14181f;--felt-dark:#05070a;--gold:#ffd75e;--sheet:#0b0d10}
+  body.vibe-cyber #screen-game{background:radial-gradient(ellipse at 50% 42%,rgba(255,215,94,.14),transparent 55%),#05070a}
+  body.vibe-pind{--felt:#5b3a1e;--felt-dark:#2e1c0e;--gold:#ffcf87;--sheet:#3a2413}
+  body.vibe-pind #screen-game{background:radial-gradient(circle at 12% 8%,rgba(255,190,90,.35) 0 3px,transparent 7px),radial-gradient(circle at 32% 5%,rgba(255,190,90,.3) 0 3px,transparent 7px),radial-gradient(circle at 55% 8%,rgba(255,190,90,.35) 0 3px,transparent 7px),radial-gradient(circle at 78% 5%,rgba(255,190,90,.3) 0 3px,transparent 7px),radial-gradient(circle at 93% 9%,rgba(255,190,90,.35) 0 3px,transparent 7px),linear-gradient(180deg,#241407,#120a04)}
+  body.vibe-royal #screen-game{background:radial-gradient(ellipse at 50% 40%,rgba(245,197,66,.13),transparent 60%)}
 </style>
 </head>
-<body class="on-home" data-version="v52">
+<body class="on-home" data-version="v53">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -4231,7 +4264,7 @@
       <button type="button" class="ml-player perim-player" id="mlPlayer" aria-label="Profile" title="Profile · Achievements · ਪ੍ਰੋਫ਼ਾਈਲ · प्रोफ़ाइल">
         <span class="ml-ava" id="mlAva"><svg class="ic"><use href="#ic-person"/></svg></span>
         <span class="hud-ptext"><span class="ml-pname" id="mlPname">Player</span>
-        <span class="ml-lv"><span id="rankChipText">Bronze · 0 pts</span><i><b id="rankChipBar"></b></i><span id="regionChip"></span></span></span>
+        <span class="ml-lv"><span id="rankChipText">Bronze · 0 pts</span><i><b id="rankChipBar"></b></i><span id="regionChip"></span><span id="mlCrest"></span></span></span>
         <span class="ml-edit" aria-hidden="true"><svg class="ic"><use href="#ic-edit"/></svg></span>
       </button>
       <div class="perim-icons">
@@ -4878,6 +4911,10 @@ const I18N = {
   "handFan": "Fan-shaped",
   "handStraight": "Straight row",
   "prefTheme": "Table theme",
+  "prefVibe": "Table vibe",
+  "vibeRoyal": "👑 Royal Darbar",
+  "vibeCyber": "⚡ Cyber Rang",
+  "vibePind": "🏡 Pind Rooftop",
   "themeEmerald": "Emerald & gold",
   "themeBlack": "Black & gold",
   "themeFelt": "Classic green felt",
@@ -5131,6 +5168,10 @@ const I18N = {
   "handFan": "ਪੱਖੇ ਵਰਗਾ",
   "handStraight": "ਸਿੱਧੀ ਕਤਾਰ",
   "prefTheme": "ਮੇਜ਼ ਦਾ ਥੀਮ",
+  "prefVibe": "ਮੇਜ਼ ਦਾ ਮਾਹੌਲ",
+  "vibeRoyal": "👑 ਰਾਇਲ ਦਰਬਾਰ",
+  "vibeCyber": "⚡ ਸਾਈਬਰ ਰੰਗ",
+  "vibePind": "🏡 ਪਿੰਡ ਦੀ ਛੱਤ",
   "themeEmerald": "ਪੰਨਾ ਤੇ ਸੋਨਾ",
   "themeBlack": "ਕਾਲਾ ਤੇ ਸੋਨਾ",
   "themeFelt": "ਕਲਾਸਿਕ ਹਰਾ ਫੈਲਟ",
@@ -5384,6 +5425,10 @@ const I18N = {
   "handFan": "पंखे जैसा",
   "handStraight": "सीधी कतार",
   "prefTheme": "मेज़ की थीम",
+  "prefVibe": "मेज़ का माहौल",
+  "vibeRoyal": "👑 रॉयल दरबार",
+  "vibeCyber": "⚡ साइबर रंग",
+  "vibePind": "🏡 पिंड की छत",
   "themeEmerald": "पन्ना और सोना",
   "themeBlack": "काला और सोना",
   "themeFelt": "क्लासिक हरा फेल्ट",
@@ -5656,6 +5701,7 @@ function syncPlayerChip() {
   const nameEl = $('nameInput');
   const nm = (nameEl && nameEl.value.trim()) || localStorage.getItem('cp_name') || 'Player';
   if ($('mlPname')) $('mlPname').textContent = nm;
+  if ($('mlCrest') && typeof myCrestBadge === 'function') $('mlCrest').innerHTML = myCrestBadge(selectedGame);
   const av = localStorage.getItem('cp_avatar') || '';
   const avaEl = $('mlAva');
   if (avaEl) {
@@ -6000,6 +6046,61 @@ function rivalryHTML(st) {
   }).filter(Boolean).join('');
   return rows ? `<div class="rivalry"><div class="rv-title">HEAD-TO-HEAD</div>${rows}</div>` : '';
 }
+/* ===== v53 mode mastery crests (real local wins per mode) =====
+   Wins counted once per completed match in recordProfileMatch (same
+   gate as rank: played, not spectating, not joined-late). Seeded once
+   from real local match history. Crest code rides in the shop look so
+   every seat sees it; bots never get one (no fake stats). */
+const MASTERY = [
+  ['court', '♠', 'Court Piece Ustad'], ['bhabhi', '◆', 'Bhabhi Survivor'],
+  ['seep', '🏠', 'Seep Master'], ['teenpatti', '◆', 'Teen Patti Shark'],
+  ['teen325', '♠', '3-2-5 Tactician'],
+];
+const MASTERY_TIERS = [[60, 'Mythic', '👑'], [25, 'Gold', '🥇'],
+  [10, 'Silver', '🥈'], [3, 'Bronze', '🥉']];
+function modeWinsLoad() {
+  try { const p = JSON.parse(localStorage.getItem('cp_profile_v30') || 'null');
+    if (p && p.modeWins) return p.modeWins;
+    const seed = {}; // one-time seed from real recorded history
+    ((p && p.history) || []).forEach((x) => { if (x.won) seed[x.game] = (seed[x.game] || 0) + 1; });
+    return seed;
+  } catch (e) { return {}; }
+}
+function masteryTier(wins) {
+  for (const [at, name, icon] of MASTERY_TIERS)
+    if (wins >= at) return { at, name, icon };
+  return null;
+}
+function masteryNext(wins) {
+  const up = MASTERY_TIERS.map((t) => t[0]).filter((at) => wins < at);
+  return up.length ? Math.min(...up) : null;
+}
+function crestCode(mode) {
+  const m = MASTERY.some((x) => x[0] === mode) ? mode : 'court';
+  const tier = masteryTier(modeWinsLoad()[m] || 0);
+  return tier ? m + ':' + tier.name.toLowerCase() : '';
+}
+function crestBadgeHTML(code) {
+  const m = /^(court|bhabhi|seep|teenpatti|teen325):(bronze|silver|gold|mythic)$/.exec(code || '');
+  if (!m) return '';
+  const mode = MASTERY.find((x) => x[0] === m[1]);
+  const tier = MASTERY_TIERS.find((t) => t[1].toLowerCase() === m[2]);
+  return `<span class="badge crest crest-${m[2]}" title="${esc(tier[1] + ' ' + mode[2])}">${tier[2]} ${esc(mode[2].split(' ').pop())}</span>`;
+}
+function myCrestBadge(mode) { return crestBadgeHTML(crestCode(mode)); }
+function masteryHTML() {
+  const wins = modeWinsLoad();
+  return `<h3>🎖️ Mode Mastery</h3>` + MASTERY.map(([id, icon, title]) => {
+    const w = wins[id] || 0, tier = masteryTier(w), next = masteryNext(w);
+    const label = tier ? tier.icon + ' ' + tier.name : 'No crest yet';
+    const goal = next ? w + ' / ' + next + ' wins to next crest' : w + ' wins · 👑 top crest';
+    const pct = next ? Math.min(100, Math.round(w / next * 100)) : 100;
+    return `<div class="mastery-row"><span class="mi">${icon}</span>` +
+      `<span class="mg"><b>${esc(title)} · ${esc(label)}</b><small>${esc(goal)}</small>` +
+      `<span class="pf-bar" style="display:block"><b style="width:${pct}%"></b></span></span></div>`;
+  }).join('') + `<div class="pf-note">Real wins on this device. Crests: 🥉 3 · 🥈 10 · 🥇 25 · 👑 Mythic 60 wins per mode.</div>`;
+}
+
 renderRank();
 if ($('nameInput')) $('nameInput').addEventListener('input', syncPlayerChip);
 syncPlayerChip();
@@ -6194,6 +6295,7 @@ function lookForMode(mode) {
   const m = SHOP_MODES.includes(mode) ? mode : selectedGame;
   const out = { ...SHOP_DEFAULT, ...(shopState.equipped.all || {}),
     ...(shopState.equipped[m] || {}) };
+  out.crest = crestCode(m); // v53 mastery crest broadcast with look
   for (const cat of Object.keys(SHOP_ITEMS)) {
     const item = SHOP_ITEMS[cat].find((i) => i.id === out[cat]);
     if (!item || !shopUnlocked(item, cat, m)) out[cat] = SHOP_DEFAULT[cat];
@@ -6411,7 +6513,7 @@ function pfDefault() {
   return { counters:{ sweeps:0, thullas:0, courtWins:0, rangAces:0, wins:0, likes:0, gifts:0 },
     history:[], rewardOwned:[], daily:{ last:'', streak:0, claimed:0 },
     season:{ id:pfSeasonId(), pts:0, claimed:[], prevRankPts:null, bestRankPts:myRank.points },
-    displayAchievements:[], winStreak:0, bestWinStreak:0,
+    displayAchievements:[], winStreak:0, bestWinStreak:0, modeWins:{},
     challenges:{ date:'', progress:{}, claimed:[], bonusClaimed:false, streak:0, lastComplete:'', totalCompleted:0 } };
 }
 function pfLoad() {
@@ -6425,6 +6527,7 @@ function pfLoad() {
       p.season = { ...p.season, ...(raw.season || {}) };
       p.displayAchievements = Array.isArray(raw.displayAchievements) ? raw.displayAchievements.slice(0, 5) : [];
       p.winStreak = raw.winStreak || 0; p.bestWinStreak = raw.bestWinStreak || 0;
+      p.modeWins = (raw.modeWins && typeof raw.modeWins === 'object') ? raw.modeWins : modeWinsLoad();
       if (raw.challenges && typeof raw.challenges === 'object')
         p.challenges = { ...p.challenges, ...raw.challenges,
           progress: (raw.challenges.progress && typeof raw.challenges.progress === 'object') ? raw.challenges.progress : {},
@@ -6449,6 +6552,8 @@ function recordProfileMatch(st, won, rec) {
   myProfile = pfLoad();
   if (won) { myProfile.counters.wins++; myProfile.season.pts += 25;
     if (st.gameType === 'court') myProfile.counters.courtWins++;
+    if (MASTERY.some((x) => x[0] === st.gameType))
+      myProfile.modeWins[st.gameType] = (myProfile.modeWins[st.gameType] || 0) + 1; // v53 mastery
     myProfile.winStreak = (myProfile.winStreak || 0) + 1;
     myProfile.bestWinStreak = Math.max(myProfile.bestWinStreak || 0, myProfile.winStreak);
   } else myProfile.winStreak = 0;
@@ -6795,7 +6900,7 @@ function renderProfile() {
             `<div class="st">${eqModes.length === 3 ? 'Equipped · All Modes' : eqModes.length ? 'Equipped · ' + eqModes.map((m) => SHOP_MODE_NAME[m]).join(', ') : src}</div></div>`;
         }).join('') + `</div>`).join('');
   } else if (pfTab === 'achievements') {
-    box.innerHTML = `<h3>🏅 Display Achievements</h3>` + daSelectedHTML() +
+    box.innerHTML = masteryHTML() + `<h3>🏅 Display Achievements</h3>` + daSelectedHTML() +
       `<div class="pf-note">Real counters from your games on this device. Tiers: 100 · 10,000 · 100,000.</div><div class="pf-grid">` +
       PF_ACH.map(([key, icon, label, sub]) => {
         const n = myProfile.counters[key] || 0;
@@ -7030,6 +7135,8 @@ const PREF_DEFS = [
   { key: 'tableTheme', labelKey: 'prefTheme', ls: 'cp_tableTheme', options: [
     ['emerald', 'themeEmerald'], ['black', 'themeBlack'], ['felt', 'themeFelt'],
     ['royal-blue', 'themeRoyalBlue'], ['maroon', 'themeMaroon'], ['midnight', 'themeMidnight'], ['golden', 'themeGolden'] ] },
+  { key: 'tableVibe', labelKey: 'prefVibe', ls: 'cp_tableVibe', options: [
+    ['royal', 'vibeRoyal'], ['cyber', 'vibeCyber'], ['pind', 'vibePind'] ] },
   { key: 'soundFx', labelKey: 'prefSoundFx', ls: 'cp_soundFx', options: [
     ['on', 'on'], ['off', 'off'] ] },
   { key: 'music', labelKey: 'prefMusic', ls: 'cp_music', options: [
@@ -7045,9 +7152,11 @@ function applyPrefs() {
     'card-realistic', 'card-classic', 'card-modern',
     'hand-fan', 'hand-straight',
     'theme-emerald', 'theme-black', 'theme-felt',
-    'theme-royal-blue', 'theme-maroon', 'theme-midnight', 'theme-golden');
+    'theme-royal-blue', 'theme-maroon', 'theme-midnight', 'theme-golden',
+    'vibe-royal', 'vibe-cyber', 'vibe-pind');
   document.body.classList.add(
-    'card-' + prefs.cardStyle, 'hand-' + prefs.handLayout, 'theme-' + prefs.tableTheme);
+    'card-' + prefs.cardStyle, 'hand-' + prefs.handLayout, 'theme-' + prefs.tableTheme,
+    'vibe-' + (prefs.tableVibe || 'royal')); // v53 table vibe, this device only
 }
 prefs.deckSkin = myLook.deck;
 applyPrefs();
@@ -7674,6 +7783,7 @@ function showImpact(impact) {
     requestAnimationFrame(() => flash.classList.add('go'));
     setTimeout(() => flash.remove(), 800);
   }
+  playFinisher(kind, picker); // v53 deck finisher
   const banner = $('impactBanner');
   if (banner) {
     const bFx = state.seats[picker] && state.seats[picker].fx && state.seats[picker].fx[kind];
@@ -7794,6 +7904,33 @@ function showJuiceBanner(title, sub) {
 function juiceStill() {
   return reducedMotion() || document.body.classList.contains('battery-saver') ||
     document.body.classList.contains('anim-paused');
+}
+
+/* ===== v53 signature deck finishers (finite, battery-safe) =====
+   Full-table burst tied to the acting player's equipped deck:
+   Ruby = crimson seal, Golden/Emerald = raining coins, Peacock =
+   purple-gold crown, Diamond/Master = prism shatter, Classic =
+   small gold burst. Fires on Kot, Thulla, Seep clear and Trail.
+   One 1.35s run, removed after; reduced-motion/battery-saver skip. */
+const FINISHER_BY_DECK = { 'ruby-darbar':'seal', 'royal-gold':'coins',
+  'emerald-raj':'coins', 'peacock':'crown', 'diamond-ice':'prism',
+  'master-black':'prism' };
+function playFinisher(kind, seat) {
+  const layer = $('giftLayer');
+  if (!layer || juiceStill() || !state || !state.seats[seat]) return;
+  const style = FINISHER_BY_DECK[state.seats[seat].deckSkin] || 'classic';
+  const core = { seal:'⬢', coins:'🪙', crown:'♛', prism:'◆', classic:'✦' }[style];
+  const drop = { seal:'', coins:'🪙', crown:'✦', prism:'✦', classic:'' }[style];
+  const old = layer.querySelector('.finisher'); if (old) old.remove();
+  const el = document.createElement('div');
+  el.className = 'finisher fin-' + style;
+  el.setAttribute('aria-hidden', 'true');
+  let drops = '';
+  if (drop) for (let i = 0; i < 14; i++)
+    drops += `<i style="left:${4 + i * 7}%;font-size:${15 + (i % 4) * 5}px;animation-delay:${(i % 7) * 0.07}s">${drop}</i>`;
+  el.innerHTML = drops + `<div class="fin-core">${core}</div>`;
+  layer.appendChild(el);
+  setTimeout(() => el.remove(), 1450);
 }
 function trickCentreXY(seat) {
   const layer = $('giftLayer'); if (!layer) return null;
@@ -8633,8 +8770,13 @@ socket.on('state', (s) => {
       const r = s.lastHandResult, myTeam = s.you % 2;
       const won = s.gameType === 'bhabhi' ? r.bhabhiSeat !== s.you : r.winnerTeam === myTeam;
       if (s.gameType === 'court' && r.kot) {
+        playFinisher('kot', r.winnerTeam); // v53 winner-team deck
         if (won) playWinFanfare();
         showJuiceBanner('KOT SWEEP!', won ? 'All 13 tricks · 2 points' : 'Other team took all 13');
+      } else if (s.gameType === 'teenpatti' && r.winnerSeat != null &&
+          (r.showdown || []).some((x) => x.seat === r.winnerSeat && x.name === 'Trail')) {
+        playFinisher('trail', r.winnerSeat); // v53 Trail finisher
+        if (r.winnerSeat === s.you) playWinFanfare();
       } else if (won) {
         playWinFanfare();
         if (s.status === 'matchEnd') showJuiceBanner('YOU WIN!', s.gameType === 'seep' ? 'Baazi won' : 'Match won');
@@ -9109,6 +9251,7 @@ function renderLobby() {
     if (i === state.you) { nameBadges += `<span class="badge">${esc(t('youBadge'))}</span>`;
       badges += `<span class="badge rank">${myRank.points} pts</span>`; }
     if (s.clubTag) badges += `<span class="badge club">[${esc(s.clubTag)}]</span>`;
+    if (s.crest) badges += crestBadgeHTML(s.crest); // v53
     if (s.region) badges += regionBadge(s.region);
     return `<div class="lobby-seat ${posNames[rel]}"><div class="avatar">${avatarHTML(s)}</div>` +
       `<div class="seat-name-row"><span class="nm">${esc(displayName(s.name))}</span>` +
@@ -9525,6 +9668,7 @@ function renderGame() {
     if (voiceSeats.includes(seat)) badges += '<span class="badge">🎤</span>';
     if (!spectator && seat === you) badges += `<span class="badge rank">${rankInfo(myRank.points).tier.icon} ${myRank.points}</span>`;
     if (s.region) badges += regionBadge(s.region);
+    if (s.crest) badges += crestBadgeHTML(s.crest); // v53
     const tricks = state.tricksWonBySeat ? state.tricksWonBySeat[seat] : 0;
     const countLabel = state.gameType==='bhabhi'
       ? ((state.safeSeats||[]).includes(seat) ? '✅' : '♠×'+((state.bhabhiCount||[])[seat]||0))
