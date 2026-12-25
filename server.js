@@ -268,6 +268,7 @@ function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look,
       redeal: !!(rules && rules.redeal),
       dealerRotation: ['rotate', 'winner', 'loser'].includes(rules && rules.dealerRotation)
         ? rules.dealerRotation : 'rotate',
+      sar: (rules && rules.sar === 'double') ? 'double' : 'single', // v41 Single/Double Sar
     },
     status: 'lobby', // lobby | trump | playing | handEnd | matchEnd
     seats: [null, null, null, null],
@@ -279,6 +280,7 @@ function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look,
     currentTrick: [], // [{seat, card}]
     tricksWon: [0, 0],
     tricksWonBySeat: [0, 0, 0, 0], // tricks won by each seat this hand
+    sarPile: 0, sarStreakSeat: null, lastTrick: null, // v41 Double Sar pile + last-trick peek
     trickNumber: 0,
     matchNumber: 1, // increments on every rematch, so clients can tell matches apart
     score: [0, 0],
@@ -340,6 +342,8 @@ function publicState(table, forSeat) {
       fx: { thulla: (s.look&&s.look.thulla)||'classic', seep: (s.look&&s.look.seep)||'classic',
             ace: (s.look&&s.look.ace)||'classic', rang: (s.look&&s.look.rang)||'classic' },
       connected: s.connected,
+      graceDeadline: (!s.connected && !s.isBot && s.disconnectedAt)
+        ? s.disconnectedAt + WAIT_MS : null, // v41 visible reconnect grace
       cardCount: Math.min(s.revealed || 0, s.hand.length),
       team: teamOf(i),
     } : null)),
@@ -359,6 +363,8 @@ function publicState(table, forSeat) {
     currentTrick: table.currentTrick,
     tricksWon: table.tricksWon,
     tricksWonBySeat: table.tricksWonBySeat.slice(),
+    sarPile: table.sarPile || 0, sarStreakSeat: table.sarStreakSeat,
+    lastTrick: table.lastTrick || null,
     trickNumber: table.trickNumber,
     matchNumber: table.matchNumber,
     score: table.score,
@@ -757,6 +763,7 @@ function startHand(table) {
   table.currentHandTricks = [];
   table.tricksWon = [0, 0];
   table.tricksWonBySeat = [0, 0, 0, 0];
+  table.sarPile = 0; table.sarStreakSeat = null; table.lastTrick = null;
   table.trickNumber = 0;
   table.lastHandResult = null;
   // Round 1: 5 cards to each player in turn, starting with the trump
@@ -862,13 +869,32 @@ function doPlayCard(table, seat, card, sel) {
 function finishTrick(table) {
   if (table.currentTrick.length !== 4) return;
   const winner = trickWinnerSeat(table.currentTrick, table.trumpSuit);
-  table.tricksWon[teamOf(winner)]++;
   table.tricksWonBySeat[winner]++;
-  table.currentHandTricks.push({
+  // v41 Sar: Single = collect every trick at once. Double = pile stays
+  // centre; same player winning two in a row collects the whole pile
+  // (never before trick 3); last trick sweeps whatever remains.
+  // tricksWon = collected sars, so 7+ / Kot scoring is unchanged.
+  if (table.rules.sar === 'double') {
+    table.sarPile = (table.sarPile || 0) + 1;
+    const trickNo = table.trickNumber + 1;
+    if (trickNo >= 13) {
+      table.tricksWon[teamOf(winner)] += table.sarPile;
+      table.sarPile = 0; table.sarStreakSeat = null;
+    } else if (trickNo >= 3 && table.sarStreakSeat === winner) {
+      table.tricksWon[teamOf(winner)] += table.sarPile;
+      table.sarPile = 0; table.sarStreakSeat = null;
+    } else {
+      table.sarStreakSeat = winner;
+    }
+  } else {
+    table.tricksWon[teamOf(winner)]++;
+  }
+  table.lastTrick = {
     trick: table.trickNumber + 1,
     plays: table.currentTrick.map((p) => ({ seat: p.seat, card: p.card })),
     winnerSeat: winner,
-  });
+  };
+  table.currentHandTricks.push(table.lastTrick);
   table.currentTrick = [];
   table.trickNumber++;
   if (table.trickNumber >= 13) {
@@ -937,6 +963,7 @@ function resetCommon(table){
   table.autoPlayNotice=null; table.autoTrumpNotice=null;
   table.trumpSuit=null; table.trumpChooserSeat=null; table.currentTrick=[];
   table.currentHandTricks=[]; table.tricksWon=[0,0]; table.tricksWonBySeat=[0,0,0,0];
+  table.sarPile=0; table.sarStreakSeat=null; table.lastTrick=null;
   table.trickNumber=0; table.lastHandResult=null; table.notice=null; table.impact=null;
 }
 function startBhabhi(table){
@@ -1476,6 +1503,7 @@ function leaveCurrentSeat(socket) {
       table.seats[seat] = null;
     } else {
       s.connected = false;
+      s.disconnectedAt = Date.now(); // v41 grace countdown starts
       s.socketId = null;
     }
     if (table.voiceMembers.delete(seat)) broadcastVoiceState(table);
@@ -1498,6 +1526,16 @@ io.on('connection', (socket) => {
     socket.data.seat = 0;
     ack && ack({ ok: true, code: table.code, seat: 0, gameType: table.gameType, visibility: table.visibility });
     broadcast(table);
+  });
+
+  // v41: home Rejoin shows only if the saved table/seat still exists.
+  socket.on('checkTable', (data, ack) => {
+    const code = String((data && data.code) || '').toUpperCase().trim();
+    const name = cleanName(data && data.name);
+    const table = tables.get(code);
+    const active = !!(table && name && table.seats.some(
+      (s) => s && !s.isBot && s.name.toLowerCase() === name.toLowerCase()));
+    ack && ack({ ok: true, active, status: table ? table.status : null });
   });
 
   socket.on('joinTable', (data, ack) => {
@@ -1538,6 +1576,7 @@ io.on('connection', (socket) => {
       }
       s.socketId = socket.id;
       s.connected = true;
+      s.disconnectedAt = null;
       const av = cleanAvatar(data && data.avatar);
       if (av) s.avatar = av;
       if (data && data.look) s.look = cleanLook(data.look);
@@ -1946,6 +1985,7 @@ io.on('connection', (socket) => {
     const s = table.seats[seat];
     if (s && s.socketId === socket.id) {
       s.connected = false;
+      s.disconnectedAt = Date.now(); // v41 grace countdown starts
       s.socketId = null;
       if (table.voiceMembers.delete(seat)) broadcastVoiceState(table);
       promoteHostIfNeeded(table); // match never waits on a disconnected host

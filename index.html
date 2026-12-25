@@ -3463,9 +3463,34 @@
     #mlStage .perim-title{letter-spacing:1.8px}
   }
 
+  /* ===== v41 cleanup: primary play, last-trick peek, grace ===== */
+  #mlStage .rail-btn.practice .ic{width:46px;height:46px;flex-basis:46px;
+    border-color:#ffe98a;box-shadow:0 0 0 2px rgba(245,197,66,.45),0 8px 18px rgba(0,0,0,.55)}
+  #mlStage .rail-btn.practice .ha-name{font-size:11px;color:#ffe98a}
+  #mlStage .perim-icons .reward-btn{border-radius:999px}
+  #lastTrickBtn{position:absolute;top:92px;right:7px;z-index:71;min-height:34px;
+    padding:5px 11px;border-radius:999px;font-size:12px;font-weight:1000;color:#ffe98a;
+    background:var(--glass);border:1.5px solid var(--glass-line);cursor:pointer;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  #lastTrickBtn:disabled{opacity:.38;cursor:default}
+  #lastTrickPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    z-index:95;width:min(430px,92%);padding:12px 14px;border-radius:18px;text-align:center;
+    background:rgba(11,18,38,.96);border:1.5px solid rgba(245,197,66,.6);
+    box-shadow:0 18px 44px rgba(0,0,0,.7)}
+  #lastTrickPanel.hidden{display:none}
+  #lastTrickPanel h3{margin:0 0 8px;color:#ffe98a;font-size:16px}
+  .lt-cards{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .lt-card{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:900;max-width:92px}
+  .lt-card .pcard{position:static !important;transform:none !important}
+  .lt-card.win{color:#ffe98a}
+  #lastTrickClose{margin-top:10px;min-height:38px;padding:6px 18px}
+  .badge.rang-caller{background:linear-gradient(180deg,#ffe98a,#f5c542);color:#231a00}
+  #noticeLine{left:56px !important;top:42px;max-width:42% !important}
+  @media (max-height:365px){#mlStage .rail-btn.practice .ic{width:40px;height:40px;flex-basis:40px}
+    #lastTrickBtn{top:88px;min-height:30px;font-size:11px}}
 </style>
 </head>
-<body class="on-home">
+<body class="on-home" data-version="v41">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -3522,7 +3547,7 @@
         <span class="ml-edit" aria-hidden="true"><svg class="ic"><use href="#ic-edit"/></svg></span>
       </button>
       <div class="perim-icons">
-        <span class="pts-pill" id="rankPtsPill" title="Your real rank points — unlocks, never spent"><svg class="ic"><use href="#ic-trophy"/></svg><span id="rankPtsText">0 pts</span></span>
+        <span class="pts-pill" id="rankPtsPill" title="Your real rank points — unlocks automatically as you rank up, points never deducted"><svg class="ic"><use href="#ic-trophy"/></svg><span id="rankPtsText">0 rank pts</span></span>
         <button type="button" class="reward-btn" id="dailyLoginBtn" aria-label="Daily Login" title="Daily Login"><svg class="ic"><use href="#ic-gift"/></svg><span class="rw-label">Daily</span><span class="rw-dot" aria-hidden="true"></span></button>
         <button type="button" class="reward-btn" id="seasonPassBtn" aria-label="Season Pass" title="Season Pass"><svg class="ic"><use href="#ic-medal"/></svg><span class="rw-label">Season</span><span class="rw-dot" aria-hidden="true"></span></button>
         <button type="button" class="reward-btn" id="rewardedVideoBtn" aria-label="Rewarded Video — coming soon" title="Rewarded Video — coming soon"><svg class="ic"><use href="#ic-eye"/></svg><span class="rw-label">Video</span></button>
@@ -3532,7 +3557,7 @@
       <nav class="perim-left" aria-label="Play options">
         <button type="button" class="rail-btn practice" id="practiceBtn">
           <svg class="ic"><use href="#ic-bot"/></svg>
-          <span class="ha-name" data-v18="practice">Practice vs AI</span>
+          <span class="ha-name" data-v18="practice">Play Now vs AI</span>
           <span class="ha-sub" data-v18="practiceSub">You + 3 bots · starts now</span>
         </button>
         <button type="button" class="rail-btn private" id="friendsBtn">
@@ -3545,9 +3570,7 @@
         </button>
       </nav>
       <div class="perim-centre">
-        <div class="perim-title">COURT PIECE • RANG</div>
         <div class="perim-emblem" id="heroTrick" aria-hidden="true"></div>
-        <div class="perim-mode-name" id="heroTitle">Court Piece</div>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
       </div>
@@ -3566,7 +3589,7 @@
         </div>
         <button type="button" class="home-action primary" id="findMatchBtn">
           <svg class="ic"><use href="#ic-globe"/></svg>
-          <span class="ha-text"><span class="ha-name" data-v18="findMatch">Find Match</span>
+          <span class="ha-text"><span class="ha-name" data-v18="findMatch">Quick Match</span>
           <span class="ha-sub">Public · live tables</span></span>
         </button>
       </div>
@@ -3608,6 +3631,12 @@
           <div id="houseRulesBox">
           <label class="hs-check"><input type="checkbox" id="kotChk" checked><span class="hs-box" aria-hidden="true"></span><span data-i18n="kotRule">Kot (all 13 tricks) = 2 points</span></label>
           <label class="hs-check"><input type="checkbox" id="redealChk"><span class="hs-box" aria-hidden="true"></span><span data-i18n="redealRule">Redeal if a player gets no face cards</span></label>
+          <div class="hs-label">Sar — trick pile</div>
+          <div class="seg" id="sarSeg" role="radiogroup" aria-label="Sar rule">
+            <button type="button" data-sar="single" class="sel"><span>Single Sar</span></button>
+            <button type="button" data-sar="double"><span>Double Sar</span></button>
+          </div>
+          <div class="hint">Single: collect every trick. Double: pile stays centre — same player wins 2 in a row to collect it.</div>
           </div>
           <button class="btn-gold hs-big" id="createTableBtn"><svg class="ic"><use href="#ic-users"/></svg> <span data-i18n="createBtn">Create table</span></button>
           <div class="hint">Creates your table and opens the waiting lobby — share the code with friends.</div>
@@ -3629,7 +3658,7 @@
           <h2><svg class="ic ic-gold"><use href="#ic-globe"/></svg> Public tables · Watch live</h2>
           <div id="publicList"><div class="hint">Tap refresh — real tables waiting / playing now.</div></div>
           <button class="btn-ghost hs-big2" id="refreshPublicBtn">Refresh public tables</button>
-          <div class="hint" data-i18n="soloHint">Practice alone? Tap Practice vs AI on the home screen. Bots are only for practice — never in a real friend table.</div>
+          <div class="hint" data-i18n="soloHint">Play Now vs AI starts instantly with bots. Private tables are for friends — the host may optionally fill empty seats with bots.</div>
         </div>
         </div>
       </div>
@@ -3643,7 +3672,7 @@
         <div class="shop-tabs" id="shopTabs"></div>
         <div class="shop-body"><div class="shop-grid" id="shopGrid"></div>
         <div class="shop-preview" id="shopPreview"></div></div>
-        <div class="vault-ribbon" aria-hidden="true">◆&nbsp; Rank pts unlock — never spent &nbsp;·&nbsp; All Modes bundle saves &nbsp;·&nbsp; Tap any treasure for live preview &nbsp;·&nbsp; Real money later &nbsp;◆</div>
+        <div class="vault-ribbon" aria-hidden="true">◆&nbsp; Unlocks automatically as you rank up — points are never deducted &nbsp;·&nbsp; Tap any treasure for live preview &nbsp;◆</div>
       </div>
       <!-- LEAGUES panel: tiers/divisions, region, real leaderboards -->
       <div id="leaguesPanel" class="lobby-panel hidden" role="dialog" aria-label="Leagues">
@@ -3672,7 +3701,7 @@
       <!-- REWARDS: Season Pass / Daily Login / Rewarded Video -->
       <div id="rewardsPanel" class="lobby-panel hidden" role="dialog" aria-label="Rewards">
         <div class="panel-head"><h2><svg class="ic ic-gold"><use href="#ic-gift"/></svg> Rewards</h2>
-          <span class="pts-pill" style="display:flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;font-size:13px;font-weight:1000;color:#231a00;background:linear-gradient(180deg,#ffe98a,#f5c542);border:1.5px solid #fff3c4"><span id="rankPtsText2">0 pts</span></span>
+          <span class="pts-pill" style="display:flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;font-size:13px;font-weight:1000;color:#231a00;background:linear-gradient(180deg,#ffe98a,#f5c542);border:1.5px solid #fff3c4"><span id="rankPtsText2">0 rank pts</span></span>
           <button type="button" class="panel-close" data-close-panel="rewardsPanel" aria-label="Close">✕</button></div>
         <div class="rw-tabs" role="tablist">
           <button type="button" class="rw-tab" data-rw-tab="season">Season Pass</button>
@@ -3719,7 +3748,7 @@
       <div class="wait-side wait-left">
         <h2 class="wait-game" id="lobbyGame">Court Piece</h2>
         <div class="wait-code-label" data-i18n="tableCode">Table code</div>
-        <div class="bigcode" id="lobbyCode">-----</div>
+        <div class="bigcode" id="lobbyCode">Generating…</div>
         <div class="hint" data-i18n="shareCode">Share this code (or the invite link) with your 3 friends.</div>
         <button class="btn-gold wait-share" id="copyLinkBtn"><svg class="ic"><use href="#ic-share"/></svg><span id="copyLinkLabel" data-i18n="copyInvite">Copy invite link</span></button>
         <div class="hint" id="lobbyWatchers"></div>
@@ -3777,6 +3806,12 @@
       <button type="button" class="drawer-item danger" id="leaveGameBtn"><svg class="ic"><use href="#ic-leave"/></svg><span>Leave table</span></button>
     </div>
     <div id="topbar"></div>
+    <button type="button" id="lastTrickBtn" disabled>Last trick</button>
+    <div id="lastTrickPanel" class="hidden" role="dialog" aria-label="Last trick">
+      <h3 id="lastTrickTitle">Last trick</h3>
+      <div class="lt-cards" id="lastTrickCards"></div>
+      <button type="button" class="btn-gold" id="lastTrickClose">Close</button>
+    </div>
     <div id="trumpCorner" aria-live="polite"></div>
     <div id="turnBanner"></div>
     <div id="statusLine"></div>
@@ -3879,7 +3914,6 @@
       <!-- Rules per game -->
       <div id="rulesPanel" class="lobby-panel hidden" role="dialog" aria-label="Rules">
         <div class="panel-head"><h2 id="rulesTitle">Rules</h2>
-          <button type="button" class="rules-learn" id="rulesLearnBtn"><svg class="ic"><use href="#ic-wand"/></svg><span data-v18="learn">Learn tricks</span></button>
           <button type="button" class="panel-close" data-close-panel="rulesPanel" aria-label="Close">✕</button></div>
         <div class="rules-body" id="rulesBody"></div>
       </div>
@@ -4029,7 +4063,7 @@ const I18N = {
   "tableCode": "Table code",
   "codePh": "e.g. K7QX2",
   "joinBtn": "Join table",
-  "soloHint": "Practice alone? Tap Practice vs AI on the home screen. Bots are only for practice — never in a real friend table.",
+  "soloHint": "Play Now vs AI starts instantly with bots. Private tables are for friends — the host may optionally fill empty seats with bots.",
   "shareCode": "Share this code (or the invite link) with your 3 friends.",
   "copyInvite": "Copy invite link",
   "linkCopied": "Link copied!",
@@ -4282,7 +4316,7 @@ const I18N = {
   "tableCode": "ਮੇਜ਼ ਦਾ ਕੋਡ",
   "codePh": "ਜਿਵੇਂ K7QX2",
   "joinBtn": "ਮੇਜ਼ ਨਾਲ ਜੁੜੋ",
-  "soloHint": "ਇਕੱਲੇ ਟੈਸਟ ਕਰਨਾ ਹੈ? ਮੇਜ਼ ਬਣਾਓ, ਫਿਰ ਲਾਬੀ ਵਿੱਚ \"ਖਾਲੀ ਸੀਟਾਂ ਬੋਟਾਂ ਨਾਲ ਭਰੋ\" ਦਬਾਓ। ਬੋਟ ਸਿਰਫ਼ ਇਕੱਲੇ ਟੈਸਟ ਲਈ ਹਨ — ਅਸਲੀ ਦੋਸਤਾਂ ਵਾਲੇ ਮੇਜ਼ ਵਿੱਚ ਕਦੇ ਨਹੀਂ।",
+  "soloHint": "ਹੁਣੇ ਖੇਡੋ (AI) ਬੋਟਾਂ ਨਾਲ ਤੁਰੰਤ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ। ਪ੍ਰਾਈਵੇਟ ਮੇਜ਼ ਦੋਸਤਾਂ ਲਈ ਹੈ — ਮੇਜ਼ਬਾਨ ਚਾਹੇ ਤਾਂ ਖਾਲੀ ਸੀਟਾਂ ਬੋਟਾਂ ਨਾਲ ਭਰ ਸਕਦਾ ਹੈ।",
   "shareCode": "ਇਹ ਕੋਡ (ਜਾਂ ਸੱਦਾ ਲਿੰਕ) ਆਪਣੇ 3 ਦੋਸਤਾਂ ਨਾਲ ਸਾਂਝਾ ਕਰੋ।",
   "copyInvite": "ਸੱਦਾ ਲਿੰਕ ਕਾਪੀ ਕਰੋ",
   "linkCopied": "ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ!",
@@ -4535,7 +4569,7 @@ const I18N = {
   "tableCode": "मेज़ का कोड",
   "codePh": "जैसे K7QX2",
   "joinBtn": "मेज़ से जुड़ें",
-  "soloHint": "अकेले टेस्ट करना है? मेज़ बनाएँ, फिर लॉबी में \"खाली सीटें बॉट से भरें\" दबाएँ। बॉट सिर्फ़ अकेले टेस्ट के लिए हैं — असली दोस्तों वाली मेज़ में कभी नहीं।",
+  "soloHint": "अभी खेलें (AI) बॉट के साथ तुरंत शुरू होता है। प्राइवेट मेज़ दोस्तों के लिए है — मेज़बान चाहे तो खाली सीटें बॉट से भर सकता है।",
   "shareCode": "यह कोड (या निमंत्रण लिंक) अपने 3 दोस्तों के साथ साझा करें।",
   "copyInvite": "निमंत्रण लिंक कॉपी करें",
   "linkCopied": "लिंक कॉपी हो गया!",
@@ -5069,7 +5103,7 @@ function renderRank() {
   const chip = $('rankChipText');
   if (chip) chip.textContent = `${r.leagueName} · ${myRank.points} pts`;
   const bar = $('rankChipBar'); if (bar) bar.style.width = Math.round(r.prog * 100) + '%';
-  const pill = $('rankPtsText'); if (pill) pill.textContent = myRank.points + ' pts';
+  const pill = $('rankPtsText'); if (pill) pill.textContent = myRank.points + ' rank pts';
   const pill2 = $('rankPtsText2'); if (pill2) pill2.textContent = myRank.points + ' rank pts';
 }
 // Matches we actually played in this session (joining at matchEnd or
@@ -7247,7 +7281,7 @@ $('learnReplay').addEventListener('click', () => renderLearn(true));
 const V18 = {
   mode: { en:'MODE', pa:'ਮੋਡ', hi:'मोड' },
   play: { en:'Play', pa:'ਖੇਡੋ', hi:'खेलें' },
-  practice: { en:'Practice vs AI', pa:'AI ਨਾਲ ਅਭਿਆਸ', hi:'AI से अभ्यास' },
+  practice: { en:'Play Now vs AI', pa:'AI ਨਾਲ ਅਭਿਆਸ', hi:'AI से अभ्यास' },
   practiceSub: { en:'You + 3 bots · starts now', pa:'ਤੁਸੀਂ + 3 ਬੋਟ · ਹੁਣੇ ਸ਼ੁਰੂ', hi:'आप + 3 बॉट · अभी शुरू' },
   friends: { en:'Play with Friends', pa:'ਦੋਸਤਾਂ ਨਾਲ ਖੇਡੋ', hi:'दोस्तों के साथ खेलें' },
   createFriends: { en:'Create Table', pa:'ਮੇਜ਼ ਬਣਾਓ', hi:'मेज़ बनाएँ' },
@@ -7261,7 +7295,7 @@ const V18 = {
   tableRulesSub: { en:'How to play', pa:'ਕਿਵੇਂ ਖੇਡਣਾ', hi:'कैसे खेलें' },
   back: { en:'‹ Back', pa:'‹ ਵਾਪਸ', hi:'‹ वापस' },
   privateTable: { en:'Private Table', pa:'ਪ੍ਰਾਈਵੇਟ ਮੇਜ਼', hi:'प्राइवेट मेज़' },
-  findMatch: { en:'Find Match', pa:'ਮੈਚ ਲੱਭੋ', hi:'मैच खोजें' },
+  findMatch: { en:'Quick Match', pa:'ਮੈਚ ਲੱਭੋ', hi:'मैच खोजें' },
   findMatchSub: { en:'Public · real players', pa:'ਪਬਲਿਕ · ਅਸਲੀ ਖਿਡਾਰੀ', hi:'पब्लिक · असली खिलाड़ी' },
   rules: { en:'Rules', pa:'ਨਿਯਮ', hi:'नियम' },
   learn: { en:'Learn tricks', pa:'ਟ੍ਰਿਕ ਸਿੱਖੋ', hi:'ट्रिक सीखें' },
@@ -7272,17 +7306,20 @@ const GAME_RULES = {
          'First 5 cards dealt — player next to dealer picks Rang (trump) from them, then 4 + 4 more.',
          'Follow the led suit if you can. Highest card of the led suit wins the trick — unless a Rang card is played, then highest Rang wins.',
          'Ace is highest. Win tricks to score: 7+ tricks = 1 point, all 13 (Kot) = 2 points.',
-         'First team to the match target (5 / 7 / 10 points) wins the match.'],
+         'First team to the match target (5 / 7 / 10 points) wins the match.',
+         'Sar option: Single Sar collects every trick. Double Sar leaves tricks in a centre pile — the same player must win 2 tricks in a row to collect the pile (not before trick 3); last trick sweeps the rest.'],
     pa: ['4 ਖਿਡਾਰੀ, ਸਾਥੀ ਆਹਮਣੇ-ਸਾਹਮਣੇ। ਹਰੇਕ ਨੂੰ 13 ਪੱਤੇ।',
          'ਪਹਿਲੇ 5 ਪੱਤੇ ਮਿਲਦੇ ਹਨ — ਡੀਲਰ ਦੇ ਨਾਲ ਵਾਲਾ ਖਿਡਾਰੀ ਉਨ੍ਹਾਂ ਵਿੱਚੋਂ ਰੰਗ ਚੁਣਦਾ ਹੈ, ਫਿਰ 4 + 4 ਹੋਰ।',
          'ਜੇ ਹੋ ਸਕੇ ਤਾਂ ਚੱਲੀ ਸੂਟ ਹੀ ਪਾਓ। ਚੱਲੀ ਸੂਟ ਦਾ ਸਭ ਤੋਂ ਵੱਡਾ ਪੱਤਾ ਸਰ ਜਿੱਤਦਾ ਹੈ — ਜੇ ਰੰਗ ਪੈ ਜਾਵੇ ਤਾਂ ਸਭ ਤੋਂ ਵੱਡਾ ਰੰਗ।',
          'ਇੱਕਾ ਸਭ ਤੋਂ ਵੱਡਾ। 7+ ਸਰ = 1 ਅੰਕ, ਸਾਰੇ 13 (ਕੋਟ) = 2 ਅੰਕ।',
-         'ਜਿਹੜੀ ਟੀਮ ਪਹਿਲਾਂ ਟੀਚੇ (5 / 7 / 10 ਅੰਕ) ਤੱਕ ਪਹੁੰਚੇ, ਉਹ ਮੈਚ ਜਿੱਤਦੀ ਹੈ।'],
+         'ਜਿਹੜੀ ਟੀਮ ਪਹਿਲਾਂ ਟੀਚੇ (5 / 7 / 10 ਅੰਕ) ਤੱਕ ਪਹੁੰਚੇ, ਉਹ ਮੈਚ ਜਿੱਤਦੀ ਹੈ।',
+         'ਸਰ ਚੋਣ: ਸਿੰਗਲ ਸਰ ਵਿੱਚ ਹਰ ਸਰ ਤੁਰੰਤ ਮਿਲਦਾ ਹੈ। ਡਬਲ ਸਰ ਵਿੱਚ ਸਰ ਵਿਚਕਾਰ ਢੇਰੀ ਵਿੱਚ ਰਹਿੰਦੇ ਹਨ — ਇੱਕੋ ਖਿਡਾਰੀ ਲਗਾਤਾਰ 2 ਸਰ ਜਿੱਤੇ ਤਾਂ ਢੇਰੀ ਮਿਲਦੀ ਹੈ (ਤੀਜੇ ਸਰ ਤੋਂ ਪਹਿਲਾਂ ਨਹੀਂ); ਆਖਰੀ ਸਰ ਬਾਕੀ ਸਭ ਚੁੱਕਦਾ ਹੈ।'],
     hi: ['4 खिलाड़ी, साथी आमने-सामने। हर एक को 13 पत्ते।',
          'पहले 5 पत्ते मिलते हैं — डीलर के साथ वाला खिलाड़ी उनमें से रंग चुनता है, फिर 4 + 4 और।',
          'हो सके तो चली हुई सूट ही डालें। चली सूट का सबसे बड़ा पत्ता सर जीतता है — रंग पड़ जाए तो सबसे बड़ा रंग।',
          'इक्का सबसे बड़ा। 7+ सर = 1 अंक, सभी 13 (कोट) = 2 अंक।',
-         'जो टीम पहले लक्ष्य (5 / 7 / 10 अंक) तक पहुँचे, वह मैच जीतती है।'],
+         'जो टीम पहले लक्ष्य (5 / 7 / 10 अंक) तक पहुँचे, वह मैच जीतती है।',
+         'सर विकल्प: सिंगल सर में हर सर तुरंत मिलता है। डबल सर में सर बीच में ढेर में रहते हैं — एक ही खिलाड़ी लगातार 2 सर जीते तो ढेर मिलता है (तीसरे सर से पहले नहीं); आख़िरी सर बाकी सब उठाता है।'],
   },
   bhabhi: {
     en: ['4 players, 13 cards each. Holder of Ace of Spades leads it first.',
@@ -7408,7 +7445,7 @@ refreshAnimState();
 
 // v29: homeSheet = Profile only (language/name/picture), opened by
 // tapping the lion/rank/name chip. Create/Join/Public live in PLAY.
-let homeTarget = 7, homeDealer = 'rotate';
+let homeTarget = 7, homeDealer = 'rotate', homeSar = 'single'; // v41
 function openHomeSheet(targetId) {
   if (targetId === 'joinCard') return openPlayPanel('join');
   if (targetId === 'publicCard') return openPlayPanel('public');
@@ -7455,8 +7492,15 @@ function setRejoinVisible(show) {
   const code = (params.get('code') || '').toUpperCase();
   if (code) { $('codeInput').value = code; openPlayPanel('join'); }
   if (lastCode) {
-    setRejoinVisible(true);
+    // v41: hidden until server confirms that table/seat still exists
+    setRejoinVisible(false);
     $('rejoinBtn').textContent = t('rejoinTable', { code: lastCode });
+    const checkRejoin = () => socket.emit('checkTable',
+      { code: lastCode, name: myName }, (res) => {
+        if (res && res.active) setRejoinVisible(true);
+        else { setRejoinVisible(false); localStorage.removeItem('cp_code'); lastCode = ''; }
+      });
+    if (socket.connected) checkRejoin(); else socket.once('connect', checkRejoin);
   }
 })();
 
@@ -7669,6 +7713,7 @@ function rulesFromHome() {
     kot: $('kotChk').checked,
     redeal: $('redealChk').checked,
     dealerRotation: homeDealer,
+    sar: homeSar,
   };
 }
 $('findMatchBtn').addEventListener('click', () => {
@@ -7730,6 +7775,20 @@ $('rejoinBtn').addEventListener('click', () => {
   if (!name) return setError(t('enterNameSame'));
   socket.emit('joinTable', { code: lastCode, name, avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion }, (res) => { if (res && res.error) setError(res.error); });
 });
+
+// v41 Last Trick peek — real last completed trick from server state
+$('lastTrickBtn').addEventListener('click', () => {
+  if (!state || !state.lastTrick) return;
+  const lt = state.lastTrick;
+  $('lastTrickTitle').textContent = 'Trick ' + lt.trick + ' — won by ' + seatName(lt.winnerSeat);
+  $('lastTrickCards').innerHTML = lt.plays.map((pl) =>
+    `<div class="lt-card${pl.seat === lt.winnerSeat ? ' win' : ''}">` +
+    cardHTML(pl.card, true, state.seats[pl.seat] && state.seats[pl.seat].deckSkin) +
+    `<span>${esc(seatName(pl.seat))}${pl.seat === lt.winnerSeat ? ' 🏆' : ''}</span></div>`).join('');
+  $('lastTrickPanel').classList.remove('hidden');
+});
+$('lastTrickClose').addEventListener('click', () =>
+  $('lastTrickPanel').classList.add('hidden'));
 
 $('copyLinkBtn').addEventListener('click', async () => {
   if (!state) return;
@@ -7957,7 +8016,12 @@ function renderLobby() {
     let badges = '';
     if (i === state.hostSeat) badges += `<span class="badge">${esc(t('hostBadge'))}</span>`;
     if (s.isBot) badges += `<span class="badge bot">${esc(t('botBadge'))}</span>`;
-    if (!s.connected && !s.isBot) badges += `<span class="badge off">${esc(t('offlineBadge'))}</span>`;
+    if (state.gameType === 'court' && seat === state.trumpChooserSeat && state.trumpSuit)
+      badges += `<span class="badge rang-caller">👑 RANG</span>`;
+    if (!s.connected && !s.isBot) {
+      const gl = s.graceDeadline ? Math.max(0, Math.ceil((s.graceDeadline - Date.now()) / 1000)) : null;
+      badges += `<span class="badge off">${esc(t('offlineBadge'))}${gl != null ? ' ' + gl + 's' : ''}</span>`;
+    }
     if (i === state.you) badges += `<span class="badge">${esc(t('youBadge'))}</span>` +
       `<span class="badge rank">${myRank.points} pts</span>`;
     if (s.region) badges += regionBadge(s.region);
@@ -8214,7 +8278,7 @@ function renderGame() {
       `<span class="sc meta"><b>${state.bidValue?('📣 '+state.bidValue):'📣 …'}</b><small>9–13</small></span></div>`;
   } else {
   $('topbar').innerHTML =
-    `<span class="pill score-pill"><svg class="ic"><use href="#ic-trophy"/></svg> ${state.tricksWon[myTeam]}–${state.tricksWon[1 - myTeam]}</span>` +
+    `<span class="pill score-pill"><svg class="ic"><use href="#ic-trophy"/></svg> Us ${state.tricksWon[myTeam]} · Them ${state.tricksWon[1 - myTeam]}${state.rules && state.rules.sar === 'double' ? ' · Pile ' + (state.sarPile || 0) : ''}</span>` +
     `<span class="pill score-pill">${state.score[myTeam]}–${state.score[1 - myTeam]}/${state.rules.matchTarget}</span>` +
     `<span class="pill score-pill">#${state.handNumber}</span>`;
   }
@@ -8223,7 +8287,7 @@ function renderGame() {
   if (tc) {
     if (state.gameType === 'court' && state.trumpSuit) {
       tc.innerHTML = `<span class="tc-suit${isRed(state.trumpSuit) ? ' red' : ''}">${SUIT_SYM[state.trumpSuit]}</span>` +
-        `<span class="tc-text"><b>RANG</b><small>${esc(suitName(state.trumpSuit))}</small></span>`;
+        `<span class="tc-text"><b>RANG · ${esc(suitName(state.trumpSuit))}</b><small>called by ${esc(seatName(state.trumpChooserSeat))}</small></span>`;
       tc.classList.remove('hidden');
     } else if (state.gameType === 'bhabhi') {
       tc.innerHTML = `<span class="tc-suit">♠</span><span class="tc-text"><b>THULLA</b><small>last one loses</small></span>`;
@@ -8247,10 +8311,24 @@ function renderGame() {
       if (s && !s.connected && !s.isBot) status = t('disconnectedWaiting', { name: displayName(s.name) });
     }
   }
+  // v41 visible reconnect grace: seconds left before -40 penalty
+  const discSeat = state.seats.findIndex((x) => x && !x.connected && !x.isBot && x.graceDeadline);
+  if (discSeat !== -1 && state.status !== 'lobby') {
+    const left = Math.max(0, Math.ceil((state.seats[discSeat].graceDeadline - Date.now()) / 1000));
+    status = seatName(discSeat) + ' disconnected — ' + left + 's to rejoin (then −40 rank pts)';
+    if (!window._graceTick) window._graceTick = setInterval(() => {
+      if (!state || !state.seats.some((x) => x && !x.connected && !x.isBot && x.graceDeadline)) {
+        clearInterval(window._graceTick); window._graceTick = null; return;
+      }
+      if (!$('screen-game').classList.contains('hidden')) renderGame();
+    }, 1000);
+  }
   $('statusLine').textContent = status;
+  const ltb = $('lastTrickBtn');
+  if (ltb) ltb.disabled = !(state.gameType === 'court' && state.lastTrick);
   $('noticeLine').textContent = (autoPlayFlash && Date.now() < autoPlayFlash.until)
     ? (autoPlayFlash.key ? t(autoPlayFlash.key, autoPlayFlash.params) : autoPlayFlash.text)
-    : '';
+    : (discSeat !== -1 && state.status !== 'lobby' ? status : ''); // v41 grace visible
 
   // Turn banner — clear whose turn it is. No seconds here any more: the
   // countdown lives as a ring around the current player's seat box (see the
@@ -8306,7 +8384,12 @@ function renderGame() {
     let badges = '';
     if (seat === state.dealerSeat) badges += `<span class="badge" title="Dealer">🎴</span>`;
     if (s.isBot) badges += `<span class="badge bot">🤖 ${esc(t('botBadge'))}</span>`;
-    if (!s.connected && !s.isBot) badges += `<span class="badge off">${esc(t('offlineBadge'))}</span>`;
+    if (state.gameType === 'court' && seat === state.trumpChooserSeat && state.trumpSuit)
+      badges += `<span class="badge rang-caller">👑 RANG</span>`;
+    if (!s.connected && !s.isBot) {
+      const gl = s.graceDeadline ? Math.max(0, Math.ceil((s.graceDeadline - Date.now()) / 1000)) : null;
+      badges += `<span class="badge off">${esc(t('offlineBadge'))}${gl != null ? ' ' + gl + 's' : ''}</span>`;
+    }
     if (voiceSeats.includes(seat)) badges += '<span class="badge">🎤</span>';
     if (!spectator && seat === you) badges += `<span class="badge rank">${rankInfo(myRank.points).tier.icon} ${myRank.points}</span>`;
     if (s.region) badges += regionBadge(s.region);
@@ -9150,6 +9233,12 @@ document.querySelectorAll('#dealerSeg button').forEach((b) =>
   b.addEventListener('click', () => {
     homeDealer = b.dataset.dealer;
     document.querySelectorAll('#dealerSeg button').forEach((x) =>
+      x.classList.toggle('sel', x === b));
+  }));
+document.querySelectorAll('#sarSeg button').forEach((b) =>
+  b.addEventListener('click', () => {
+    homeSar = b.dataset.sar;
+    document.querySelectorAll('#sarSeg button').forEach((x) =>
       x.classList.toggle('sel', x === b));
   }));
 $('createTableBtn').addEventListener('click', createFriendsTable);
