@@ -4130,9 +4130,55 @@
     #mlStage.has-rejoin .dock-play{flex-basis:128px;width:128px}
     #mlStage.has-rejoin .dock-btn .ha-name{font-size:9.5px}
   }
+
+  /* ===== v52 desktop wide dock fix =====
+     Wide desktop: the uncapped stage stretched edge to edge, so
+     space-between pinned SHOP to the far-left edge and PLAY to the
+     far-right edge (clipped-looking / cut by the window edge).
+     Cap the home stage, centre it, give the dock breathing room,
+     and let dock buttons shrink (min-width:0) instead of forcing
+     fixed widths. v51 layout/rules otherwise preserved. No new
+     animations or timers (battery finite). */
+  #screen-home{background:radial-gradient(ellipse 90% 75% at 50% 42%,#1a1f27 0%,var(--obsidian) 72%)}
+  #mlStage{width:min(1180px,100%);max-width:1180px;margin-inline:auto;align-self:center}
+  #mlStage .dock-bottom{width:100%;max-width:1120px;margin-inline:auto;min-width:0}
+  #mlStage .dock-left{flex:0 1 300px;justify-content:flex-start}
+  #mlStage .dock-right{flex:0 1 470px;justify-content:flex-end}
+  #mlStage.has-rejoin .dock-right{flex-basis:560px}
+  #mlStage .dock-btn{flex:1 1 82px;min-width:0;max-width:92px;width:auto}
+  #mlStage .dock-btn > span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  #mlStage .dock-play{flex:0 0.25 184px;min-width:136px;width:auto}
+  #mlStage .dock-play .ha-text{min-width:0}
+  #mlStage .dock-right .play-rejoin{flex:0 0.5 138px;min-width:0}
+  #mlStage .dock-right #rejoinBtn{width:100%;min-width:0}
+  #mlStage.has-rejoin .dock-btn{flex-basis:68px;width:auto}
+  #mlStage.has-rejoin .dock-play{flex-basis:150px;width:auto;min-width:128px}
+  /* wide landscape desktop only (not rotated portrait phones):
+     inset the dock from the stage edges + hairline stage frame */
+  @media (orientation:landscape) and (min-width:1024px){
+    #mlStage{padding-inline:24px;border-inline:1px solid var(--champagne);
+      box-shadow:0 0 60px rgba(0,0,0,.55)}
+    #mlStage .dock-bottom{padding-inline:4px}
+  }
+  /* re-apply v51 phone sizes after the shrinkable bases above */
+  @media (max-height:365px),(orientation:portrait) and (max-width:365px){
+    #mlStage .dock-btn{flex-basis:70px}
+    #mlStage .dock-play{flex-basis:156px;min-width:124px}
+    #mlStage .dock-right .play-rejoin{flex-basis:118px}
+    #mlStage.has-rejoin .dock-btn{flex-basis:62px}
+    #mlStage.has-rejoin .dock-play{flex-basis:140px;min-width:118px}
+  }
+  @media (orientation:landscape) and (max-width:820px),
+         (orientation:portrait) and (max-height:820px){
+    #mlStage .dock-btn{flex-basis:64px}
+    #mlStage .dock-play{flex-basis:140px;min-width:118px}
+    #mlStage .dock-right .play-rejoin{flex-basis:104px}
+    #mlStage.has-rejoin .dock-btn{flex-basis:56px}
+    #mlStage.has-rejoin .dock-play{flex-basis:128px;min-width:112px}
+  }
 </style>
 </head>
-<body class="on-home" data-version="v51">
+<body class="on-home" data-version="v52">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
