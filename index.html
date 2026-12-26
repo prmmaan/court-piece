@@ -4666,6 +4666,89 @@
     padding:9px 11px;margin-bottom:9px;background:linear-gradient(135deg,rgba(245,197,66,.16),rgba(255,255,255,.04));
     font-size:13px;line-height:1.45}
 
+
+  /* ===== v64 dynamic hero fan (explicit locked-home-shell exception) =====
+     Centre 3-card fan morphs per mode: signature hand + accent glow,
+     one finite flip on mode change, then rests (battery). Scoped to
+     #mlStage #heroTrick only; shell zones/dock untouched. Window
+     Shopping deck preview (data-show-deck, v58) still skins the fan. */
+  #mlStage #heroTrick .royal-fan{perspective:720px}
+  #mlStage #heroTrick .fan-card{--ty:0px;--s:1;
+    transform:rotate(var(--r)) translate(var(--tx),var(--ty)) scale(var(--s))}
+  #mlStage #heroTrick.hero-flip .fan-card{animation:v64HeroFlip .45s ease 1 both}
+  #mlStage #heroTrick.hero-flip .fan-card.mid{animation-delay:.06s}
+  #mlStage #heroTrick.hero-flip .fan-card.right{animation-delay:.12s}
+  @keyframes v64HeroFlip{
+    from{transform:rotate(var(--r)) translate(var(--tx),var(--ty)) rotateY(-88deg) scale(.92);opacity:.25}
+    to{transform:rotate(var(--r)) translate(var(--tx),var(--ty)) rotateY(0deg) scale(var(--s));opacity:1}}
+  body.reduced-motion #mlStage #heroTrick.hero-flip .fan-card,
+  body.battery-saver #mlStage #heroTrick.hero-flip .fan-card{animation:none}
+  #mlStage #heroTrick .hero-badge{position:absolute;left:2px;top:0;z-index:3;
+    font-size:12px;font-weight:1000;line-height:1;padding:3px 7px;border-radius:999px;
+    color:#ffe98a;background:rgba(11,13,16,.72);border:1px solid rgba(212,175,55,.6);
+    pointer-events:none}
+  /* per-mode accent glow (spotlight + card rim) */
+  #mlStage #heroTrick[data-hero-mode="court"]::before{background:radial-gradient(ellipse at center,rgba(52,211,153,.38),rgba(245,197,66,.14) 48%,transparent 72%)}
+  #mlStage #heroTrick[data-hero-mode="court"] .fan-card{box-shadow:0 16px 30px rgba(0,0,0,.65),inset 0 0 0 3px rgba(212,175,55,.38),0 0 24px rgba(52,211,153,.45)}
+  #mlStage #heroTrick[data-hero-mode="bhabhi"]::before{background:radial-gradient(ellipse at center,rgba(251,146,60,.42),rgba(220,38,38,.14) 48%,transparent 72%)}
+  #mlStage #heroTrick[data-hero-mode="bhabhi"] .fan-card{box-shadow:0 16px 30px rgba(0,0,0,.65),inset 0 0 0 3px rgba(251,146,60,.45),0 0 24px rgba(251,146,60,.5)}
+  #mlStage #heroTrick[data-hero-mode="bhabhi"] .fan-card.mid{--s:1.09;z-index:3}
+  #mlStage #heroTrick[data-hero-mode="seep"]::before{background:radial-gradient(ellipse at center,rgba(56,189,248,.4),rgba(245,197,66,.14) 48%,transparent 72%)}
+  #mlStage #heroTrick[data-hero-mode="seep"] .fan-card{box-shadow:0 16px 30px rgba(0,0,0,.65),inset 0 0 0 3px rgba(56,189,248,.4),0 0 24px rgba(56,189,248,.5)}
+  #mlStage #heroTrick[data-hero-mode="teenpatti"]::before{background:radial-gradient(ellipse at center,rgba(255,233,138,.55),rgba(245,197,66,.22) 48%,transparent 74%)}
+  #mlStage #heroTrick[data-hero-mode="teenpatti"] .fan-card{box-shadow:0 16px 30px rgba(0,0,0,.65),inset 0 0 0 3px rgba(245,197,66,.65),0 0 30px rgba(245,197,66,.75)}
+  #mlStage #heroTrick[data-hero-mode="teen325"]::before{background:radial-gradient(ellipse at center,rgba(167,139,250,.4),rgba(245,197,66,.12) 48%,transparent 72%)}
+  #mlStage #heroTrick[data-hero-mode="teen325"] .fan-card{box-shadow:0 16px 30px rgba(0,0,0,.65),inset 0 0 0 3px rgba(167,139,250,.4),0 0 22px rgba(167,139,250,.45)}
+  #mlStage #heroTrick[data-hero-mode="teen325"] .fan-card.seven{border-color:#f5c542;box-shadow:0 16px 30px rgba(0,0,0,.65),inset 0 0 0 3px rgba(245,197,66,.7),0 0 28px rgba(245,197,66,.8)}
+  #mlStage #heroTrick[data-hero-mode="solitaire"]::before{background:radial-gradient(ellipse at center,rgba(45,212,191,.36),rgba(245,197,66,.12) 48%,transparent 72%)}
+  #mlStage #heroTrick[data-hero-mode="solitaire"] .fan-card{box-shadow:0 16px 30px rgba(0,0,0,.65),inset 0 0 0 3px rgba(45,212,191,.4),0 0 22px rgba(45,212,191,.45)}
+  /* solitaire stepped cascade K-Q-J instead of a fan */
+  #mlStage #heroTrick[data-hero-mode="solitaire"] .fan-card.left{--r:-5deg;--tx:16px;--ty:-8px}
+  #mlStage #heroTrick[data-hero-mode="solitaire"] .fan-card.mid{--r:0deg;--tx:0px;--ty:0px}
+  #mlStage #heroTrick[data-hero-mode="solitaire"] .fan-card.right{--r:5deg;--tx:-16px;--ty:8px}
+  /* window-shopping deck preview: remaining deck skins (v58 had 5) */
+  #mlStage #heroTrick[data-show-deck="classic"] .fan-card{background:linear-gradient(160deg,#ffffff,#eef2f7 70%,#dbe4ef);border-color:#cbd5e1}
+  #mlStage #heroTrick[data-show-deck="royal-gold"] .fan-card{background:linear-gradient(160deg,#fffbe8,#f6dd8a 55%,#d4af37);border-color:#fff3c4}
+  #mlStage #heroTrick[data-show-deck="midnight"] .fan-card{background:linear-gradient(160deg,#1e293b,#0b1226 60%,#020617);color:#e2e8f0;border-color:#475569}
+  #mlStage #heroTrick[data-show-deck="midnight"] .fan-card.red{color:#fda4af}
+  #mlStage #heroTrick[data-show-deck="peacock"] .fan-card.red{color:#fda4af}
+  #mlStage #heroTrick[data-show-deck="master-black"] .fan-card.red{color:#fb7185}
+
+
+  /* v64 trophies/achievements: trophy always visible, locked dimmed
+     to .65 with tiny 16px lock badge, static sheen, unlocked glow.
+     Achievement cards min-height:116px, concise 1-line subtitles. */
+  #displayAchPanel .da-crest{min-height:116px;overflow:hidden}
+  #displayAchPanel .da-crest::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.10) 46%,transparent 60%)}
+  #displayAchPanel .da-crest.locked{opacity:.65}
+  #displayAchPanel .da-crest:not(.locked){border-color:rgba(255,233,138,.85);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 18px rgba(0,0,0,.4),0 0 18px rgba(245,197,66,.45)}
+  #displayAchPanel .da-crest .da-shield{background-image:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 47%,transparent 62%)}
+  #displayAchPanel .da-crest:not(.locked) .da-shield{filter:drop-shadow(0 0 9px rgba(245,197,66,.8))}
+  #displayAchPanel .da-crest.locked .da-shield{color:#231a00}
+  #displayAchPanel .da-lock{position:absolute;top:5px;right:5px;z-index:2;width:16px;height:16px;
+    display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1;
+    border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,233,138,.65)}
+  #displayAchPanel .da-crest b{white-space:nowrap;overflow:hidden}
+  #displayAchPanel .da-crest small{white-space:nowrap;overflow:hidden;font-size:10px}
+  #displayAchPanel .da-crest .da-prog{white-space:nowrap;overflow:hidden}
+  @media (max-height:365px),(orientation:portrait) and (max-width:365px){
+    #displayAchPanel .da-crest{min-height:116px}}
+  #homeSheet .pf-item{min-height:116px;box-sizing:border-box}
+  #homeSheet .pf-item.locked{opacity:.65}
+  #homeSheet .pf-item:not(.locked){box-shadow:0 0 14px rgba(245,197,66,.35)}
+  #homeSheet .mastery-row.locked{opacity:.65}
+  #homeSheet .v58-trophy-cup{position:relative;
+    background-image:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.4) 47%,transparent 62%)}
+  #homeSheet .v58-trophy-cup:not(.v58-metal-locked){
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 16px rgba(0,0,0,.35),0 0 16px rgba(245,197,66,.6)}
+  #homeSheet .trophy-lock{position:absolute;top:-4px;right:-4px;width:16px;height:16px;
+    display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1;
+    border-radius:50%;background:rgba(0,0,0,.65);border:1px solid rgba(255,233,138,.65)}
+  #homeSheet .pf-item .ach-sub{white-space:nowrap;overflow:hidden;font-size:11.5px}
+  #homeSheet .mastery-row .mg small{white-space:nowrap;overflow:hidden;display:block}
+
   /* ===== v63 table symmetry (explicit locked-shell exception) =====
      Social split 2 left (Emoji/Gift) / 2 right (Chat/Voice grouped
      with own badge + Sort), hand centred between, top pills matched.
@@ -4699,7 +4782,7 @@
     #screen-game #handBar{bottom:18px}}
 </style>
 </head>
-<body class="on-home" data-version="v63">
+<body class="on-home" data-version="v64">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -6612,7 +6695,7 @@ function masteryHTML() {
     const goal = next ? w + ' / ' + next + ' wins to next crest' : w + ' wins · 👑 top crest';
     const pct = next ? Math.min(100, Math.round(w / next * 100)) : 100;
     const metal = tier ? 4 - MASTERY_TIERS.findIndex((t) => t[1] === tier.name) : -1;
-    return `<div class="mastery-row v58-trophy"><span class="v58-trophy-cup ${tier ? 'v58-metal-' + metal : 'v58-metal-locked'}">${tier ? '🏆' : icon}</span>` +
+    return `<div class="mastery-row v58-trophy${tier ? '' : ' locked'}"><span class="v58-trophy-cup ${tier ? 'v58-metal-' + metal : 'v58-metal-locked'}">🏆${tier ? '' : '<span class="trophy-lock" aria-hidden="true">🔒</span>'}</span>` +
       `<span class="mg"><b>${esc(title)} · ${esc(label)}</b><small>${esc(goal)}</small>` +
       `<span class="pf-bar" style="display:block"><b style="width:${pct}%"></b></span></span></div>`;
   }).join('') + `<div class="pf-note">Real wins on this device. Long grind: 🥉 10 · 🥈 100 · 🥇 500 · 💠 2,500 · 👑 Mythic 10,000 wins per mode.</div>`;
@@ -7024,12 +7107,12 @@ const ACH_STAGES = { sweeps:[1,10,100,1000,5000], thullas:[1,25,250,2500,10000],
   courtWins:[1,10,100,1000,5000], rangAces:[10,100,1000,10000,50000],
   wins:[1,100,1000,5000,15000], likes:[10,100,1000,5000,20000] };
 const PF_ACH = [
-  ['sweeps','🏠','Seep Sweeps','Clear the floor in Seep'],
-  ['thullas','◆','Thullas Forced','Make an opponent pick up in Bhabhi'],
-  ['courtWins','♠','Court Wins','Win Court Piece matches'],
-  ['rangAces','♛','Rang / Ace Tricks','Win a trick with Ace or Rang'],
+  ['sweeps','🏠','Seep Sweeps','Clear the Seep floor'],
+  ['thullas','◆','Thullas Forced','Opponent picks up'],
+  ['courtWins','♠','Court Wins','Win Court matches'],
+  ['rangAces','♛','Rang / Ace Tricks','Ace/Rang trick wins'],
   ['wins','🏆','Match Wins','Win any match'],
-  ['likes','👍','Likes Received','👍👏🔥🎉 reactions aimed at you · girl bots gift back 👍']];
+  ['likes','👍','Likes Received','Reactions aimed at you']];
 function pfSeasonId(d) { const x = d || new Date();
   return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); }
 function pfToday() { const x = new Date();
@@ -7136,9 +7219,9 @@ function pfItemName(key) {
 // solitaire foundations). Rewards = season pts (free track), claimed
 // once, saved on this device. No fake progress, no coins, no ads.
 const DC_POOL = [
-  { id:'court-win', mode:'Court Piece', metric:'win:court', target:1, pts:10, label:'Win 1 Court Piece match' },
+  { id:'court-win', mode:'Court Piece', metric:'win:court', target:1, pts:10, label:'1 Court win' },
   { id:'bhabhi-win', mode:'Bhabhi', metric:'win:bhabhi', target:1, pts:10, label:'Finish a Bhabhi hand not-last' },
-  { id:'seep-sweep', mode:'Seep', metric:'sweep', target:1, pts:10, label:'Sweep the floor 1 time in Seep' },
+  { id:'seep-sweep', mode:'Seep', metric:'sweep', target:1, pts:10, label:'Sweep floor once' },
   { id:'tp-win', mode:'Teen Patti', metric:'win:teenpatti', target:1, pts:10, label:'Win 1 Teen Patti hand (free chips)' },
   { id:'p325-win', mode:'3-2-5', metric:'win:teen325', target:1, pts:10, label:'Win 1 hand of 3-2-5' },
   { id:'sol-found', mode:'Solitaire', metric:'solFound', target:13, pts:10, label:'Reach 13 foundation cards in Solitaire' },
@@ -7393,15 +7476,15 @@ function daDefs() {
   const groups = [
     // [cat, icon, value, [[need,title,condition],...]]
     // v58: 5 metallic stages each, scaled for a 1-2 year chase.
-    ['court','♠',c.courtWins||0,[[1,'First Rang','Win 1 Court Piece match'],[10,'Court Regular','Win 10 Court Piece matches'],[100,'Court Master','Win 100 Court Piece matches'],[1000,'Court Ustad','Win 1,000 Court Piece matches'],[5000,'Rang Mythic','Win 5,000 Court Piece matches']]],
-    ['court','♛',c.rangAces||0,[[10,'Rang Hunter','Win 10 tricks with Ace or Rang'],[100,'Ace Hunter','Win 100 tricks with Ace or Rang'],[1000,'Rang Legend','Win 1,000 tricks with Ace or Rang'],[10000,'Ace Mythic','Win 10,000 tricks with Ace or Rang'],[50000,'Rang Emperor','Win 50,000 tricks with Ace or Rang']]],
-    ['bhabhi','◆',c.thullas||0,[[1,'First Thulla','Force 1 thulla in Bhabhi'],[25,'Thulla Maker','Force 25 thullas in Bhabhi'],[250,'Thulla Legend','Force 250 thullas in Bhabhi'],[2500,'Thulla King','Force 2,500 thullas in Bhabhi'],[10000,'Thulla Mythic','Force 10,000 thullas in Bhabhi']]],
-    ['seep','🏠',c.sweeps||0,[[1,'First Seep','Sweep the floor 1 time in Seep'],[10,'Seep Sweeper','Sweep the floor 10 times in Seep'],[100,'Seep Legend','Sweep the floor 100 times in Seep'],[1000,'Seep Master','Sweep the floor 1,000 times in Seep'],[5000,'Seep Mythic','Sweep the floor 5,000 times in Seep']]],
+    ['court','♠',c.courtWins||0,[[1,'First Rang','1 Court win'],[10,'Court Regular','10 Court wins'],[100,'Court Master','100 Court wins'],[1000,'Court Ustad','1,000 Court wins'],[5000,'Rang Mythic','5,000 Court wins']]],
+    ['court','♛',c.rangAces||0,[[10,'Rang Hunter','10 Ace/Rang tricks'],[100,'Ace Hunter','100 Ace/Rang tricks'],[1000,'Rang Legend','1k Ace/Rang tricks'],[10000,'Ace Mythic','10k Ace/Rang tricks'],[50000,'Rang Emperor','50k Ace/Rang tricks']]],
+    ['bhabhi','◆',c.thullas||0,[[1,'First Thulla','1 thulla forced'],[25,'Thulla Maker','25 thullas forced'],[250,'Thulla Legend','250 thullas forced'],[2500,'Thulla King','2,500 thullas forced'],[10000,'Thulla Mythic','10k thullas forced']]],
+    ['seep','🏠',c.sweeps||0,[[1,'First Seep','Sweep floor once'],[10,'Seep Sweeper','10 floor sweeps'],[100,'Seep Legend','100 floor sweeps'],[1000,'Seep Master','1,000 floor sweeps'],[5000,'Seep Mythic','5,000 floor sweeps']]],
     ['streaks','🏆',c.wins||0,[[1,'First Win','Win 1 match'],[100,'Match Champion','Win 100 matches'],[1000,'Champion Legend','Win 1,000 matches'],[5000,'Grand Champion','Win 5,000 matches'],[15000,'Mythic Champion','Win 15,000 matches']]],
-    ['streaks','🔥',myProfile.bestWinStreak||0,[[3,'Win Streak III','Win 3 matches in a row'],[5,'Win Streak V','Win 5 matches in a row'],[10,'Streak Legend','Win 10 matches in a row'],[20,'Streak Mythic','Win 20 matches in a row'],[50,'Unstoppable','Win 50 matches in a row']]],
-    ['streaks','📅',(myProfile.daily&&myProfile.daily.streak)||0,[[3,'Daily Regular','Reach a 3-day daily login streak'],[7,'Daily Loyal','Reach a 7-day daily login streak'],[30,'Daily Legend','Reach a 30-day daily login streak'],[180,'Daily Mythic','Reach a 180-day daily login streak'],[365,'One Year Darbar','Reach a 365-day daily login streak']]],
-    ['all','👍',c.likes||0,[[10,'Well Liked','Receive 10 likes'],[100,'Crowd Favourite','Receive 100 likes'],[1000,'Table Star','Receive 1,000 likes'],[5000,'Darbar Favourite','Receive 5,000 likes'],[20000,'Beloved Mythic','Receive 20,000 likes']]],
-    ['all','🎁',c.gifts||0,[[10,'Gifted','Receive 10 gifts'],[100,'Gift Legend','Receive 100 gifts'],[1000,'Gift Magnet','Receive 1,000 gifts'],[5000,'Gift Royal','Receive 5,000 gifts'],[20000,'Gift Mythic','Receive 20,000 gifts']]]];
+    ['streaks','🔥',myProfile.bestWinStreak||0,[[3,'Win Streak III','3 wins in a row'],[5,'Win Streak V','5 wins in a row'],[10,'Streak Legend','10 wins in a row'],[20,'Streak Mythic','20 wins in a row'],[50,'Unstoppable','50 wins in a row']]],
+    ['streaks','📅',(myProfile.daily&&myProfile.daily.streak)||0,[[3,'Daily Regular','3-day login streak'],[7,'Daily Loyal','7-day login streak'],[30,'Daily Legend','30-day login streak'],[180,'Daily Mythic','180-day login streak'],[365,'One Year Darbar','365-day login streak']]],
+    ['all','👍',c.likes||0,[[10,'Well Liked','10 likes received'],[100,'Crowd Favourite','100 likes received'],[1000,'Table Star','1,000 likes received'],[5000,'Darbar Favourite','5,000 likes received'],[20000,'Beloved Mythic','20k likes received']]],
+    ['all','🎁',c.gifts||0,[[10,'Gifted','10 gifts received'],[100,'Gift Legend','100 gifts received'],[1000,'Gift Magnet','1,000 gifts received'],[5000,'Gift Royal','5,000 gifts received'],[20000,'Gift Mythic','20k gifts received']]]];
   const out = [];
   groups.forEach(([cat, icon, value, tiers], gi) => tiers.forEach(([need, title, cond], ti) =>
     out.push({ id:'da' + gi + '-' + ti, cat, icon, value, need, title, cond,
@@ -7428,7 +7511,7 @@ function renderDisplayAch() {
   const list = defs.filter((d) => daTab === 'all' || d.cat === daTab);
   $('displayAchGrid').innerHTML = list.map((d) =>
     `<button type="button" class="da-crest${d.unlocked ? '' : ' locked'}${daDraft.includes(d.id) ? ' sel' : ''}" data-da-id="${d.id}" ${d.unlocked ? '' : 'disabled'} aria-pressed="${daDraft.includes(d.id)}">` +
-    `<span class="da-tier">${d.tier}</span><span class="da-shield v58-metal-${d.metal || 0}">${d.unlocked ? '🏆' : '🔒'}</span>` +
+    `<span class="da-tier">${d.tier}</span>${d.unlocked ? '' : '<span class="da-lock" aria-hidden="true">🔒</span>'}<span class="da-shield v58-metal-${d.metal || 0}">🏆</span>` +
     `<b>${esc(d.title)}</b><small>${esc(d.cond)}</small>` +
     `<span class="da-prog">${d.unlocked ? '✅ Unlocked' : Math.min(d.value, d.need).toLocaleString() + ' / ' + d.need.toLocaleString()}</span></button>`).join('');
   $('displayAchGrid').querySelectorAll('[data-da-id]').forEach((b) =>
@@ -7546,9 +7629,9 @@ function renderProfile() {
         const tier = stages.find((x) => n < x) || stages[stages.length - 1];
         const done = stageIdx >= stages.length;
         const metal = done ? 4 : Math.max(0, stageIdx - 1);
-        return `<div class="pf-item"><div class="v58-trophy"><span class="v58-trophy-cup ${stageIdx ? 'v58-metal-' + metal : 'v58-metal-locked'}">${stageIdx ? '🏆' : icon}</span>` +
+        return `<div class="pf-item${stageIdx ? '' : ' locked'}"><div class="v58-trophy"><span class="v58-trophy-cup ${stageIdx ? 'v58-metal-' + metal : 'v58-metal-locked'}">🏆${stageIdx ? '' : '<span class="trophy-lock" aria-hidden="true">🔒</span>'}</span>` +
           `<span class="grow"><div class="nm">${label} ${stageIdx ? '· Stage ' + ['I','II','III','IV','V'][stageIdx - 1] : ''}</div>` +
-          `<div class="st">${esc(sub)}</div></span></div>` +
+          `<div class="st ach-sub">${esc(sub)}</div></span></div>` +
           `<div class="st"><b>${n.toLocaleString()}</b> / ${tier.toLocaleString()}${done ? ' · 👑 MAX' : ' to next trophy'}</div>` +
           `<div class="pf-bar"><b style="width:${Math.min(100, Math.round(n / tier * 100))}%"></b></div></div>`;
       }).join('') + `</div>`;
@@ -9330,20 +9413,47 @@ if (_showPill) _showPill.addEventListener('click', () => {
   stopShowcase();
   openShopItem(_showPill.dataset.cat || 'deck', _showPill.dataset.id || 'diamond-ice');
 });
+// v64: signature hero hand per mode — centre fan morphs on mode switch.
+const HERO_FANS = {
+  court:     { cards: [['A','♠'],['K','♥'],['10','♦']], badge: '👑' },
+  bhabhi:    { cards: [['2','♣'],['A','♠'],['Q','♥']], badge: '' },
+  seep:      { cards: [['9','♠'],['K','♣'],['10','♦']], badge: '+50 ✨' },
+  teenpatti: { cards: [['A','♠'],['A','♥'],['A','♦']], badge: '✦ TRAIL' },
+  teen325:   { cards: [['7','♠'],['A','♦'],['7','♥']], badge: '' },
+  solitaire: { cards: [['K','♠'],['Q','♥'],['J','♣']], badge: '' },
+};
+let heroFanMode = '';
 function showHeroTrick() {
-  // v36: centre is a static royal ace emblem (perimeter HUD, open centre,
-  // zero battery). In-game shuffle/dealing animation is untouched.
+  // v36/v64: centre fan, finite flip on mode change then rest
+  // (zero battery at rest). In-game shuffle/dealing untouched.
   const wrap = $('heroTrick'); if (!wrap) return;
   wrap.classList.remove('resting'); heroResting = false;
-  // v40: 3-card royal fan A♠ K♥ 10♦, gold foil, spotlight behind.
+  const fan = HERO_FANS[selectedGame] || HERO_FANS.court;
+  const pos = ['left','mid','right'];
+  wrap.dataset.heroMode = HERO_FANS[selectedGame] ? selectedGame : 'court';
   wrap.innerHTML = '<div class="royal-fan" aria-hidden="true">' +
-    '<span class="fan-card left"><span class="fan-corner">A♠</span><span class="fan-rank">A</span><span class="fan-suit">♠</span></span>' +
-    '<span class="fan-card mid red"><span class="fan-corner">K♥</span><span class="fan-rank">K</span><span class="fan-suit">♥</span></span>' +
-    '<span class="fan-card right red"><span class="fan-corner">10♦</span><span class="fan-rank">10</span><span class="fan-suit">♦</span></span></div>' +
+    fan.cards.map(([rank, suit], i) =>
+      '<span class="fan-card ' + pos[i] +
+      ((suit === '♥' || suit === '♦') ? ' red' : '') +
+      (rank === '7' ? ' seven' : '') +
+      '"><span class="fan-corner">' + rank + suit + '</span>' +
+      '<span class="fan-rank">' + rank + '</span>' +
+      '<span class="fan-suit">' + suit + '</span></span>').join('') +
+    '</div>' +
+    (fan.badge ? '<span class="hero-badge" aria-hidden="true">' + fan.badge + '</span>' : '') +
     '<span class="v58-show-glyph" id="v58ShowGlyph" aria-hidden="true"></span>';
+  // one finite flip when the mode actually changed (not on re-select)
+  wrap.classList.remove('hero-flip');
+  if (heroFanMode !== selectedGame &&
+      !document.body.classList.contains('reduced-motion') &&
+      !document.body.classList.contains('battery-saver')) {
+    void wrap.offsetWidth; // restart the one-shot flip
+    wrap.classList.add('hero-flip');
+  }
+  heroFanMode = selectedGame;
   const lab = $('heroTrickLabel');
   if (lab) lab.textContent = GAME_SUB[selectedGame] || '';
-  renderShowcase();
+  renderShowcase(); // v58 window-shopping deck skin stays on the fan
 }
 function heroTrickForMode(g) {
   heroTrickIdx = 0; // v27: same centre-deck riffle for every mode
