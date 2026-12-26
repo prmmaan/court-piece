@@ -4651,9 +4651,23 @@
     #screen-game .seatbox .avatar{width:36px;height:36px;font-size:20px}
     #screen-game .seatbox.pos-bottom{bottom:64px}
     #screen-game #handBar{bottom:28px}}
+
+  /* ===== v62 live felt: turn spotlight + drag shadow (scoped) =====
+     Finite/no new animations: spotlight is a static warm glow on the
+     active seat, other seats dim slightly so the eye finds the turn. */
+  #screen-game .seatbox.dim-turn{opacity:.58;filter:saturate(.65)}
+  #screen-game .seatbox.turn{opacity:1;filter:none;z-index:6}
+  #screen-game .seatbox.turn .avatar{box-shadow:0 0 0 3px rgba(245,197,66,.95),0 0 26px 8px rgba(245,197,66,.55),0 10px 22px rgba(0,0,0,.5)}
+  #screen-game .seatbox.turn .nm{border-color:#f5c542;background:rgba(60,42,0,.82);color:#ffe98a}
+  #screen-game #myHand .pcard.dragging{box-shadow:0 22px 30px rgba(0,0,0,.65),0 4px 10px rgba(0,0,0,.5)}
+  #screen-game #myHand .pcard.flicking{box-shadow:0 26px 34px rgba(0,0,0,.7)}
+  #resultOverlay #posterBtn{margin-top:8px}
+  #clubsPanel .mandli-wars{border:1px solid rgba(245,197,66,.6);border-radius:12px;
+    padding:9px 11px;margin-bottom:9px;background:linear-gradient(135deg,rgba(245,197,66,.16),rgba(255,255,255,.04));
+    font-size:13px;line-height:1.45}
 </style>
 </head>
-<body class="on-home" data-version="v61">
+<body class="on-home" data-version="v62">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -5173,6 +5187,7 @@
   <div class="panel">
     <h2 id="resultTitle" data-i18n="handOver">Hand over</h2>
     <div id="resultBody"></div>
+    <button class="btn-ghost hidden" id="posterBtn">📸 Share win poster</button>
     <button class="btn-ghost" id="resultHistoryBtn" data-i18n="seeEveryCard">See every card played</button>
     <button class="btn-gold" id="nextHandBtn" data-i18n="nextHand">Next hand</button>
     <button class="btn-ghost" id="suggestRematchBtn" data-i18n="wantRematch">Want a rematch?</button>
@@ -8426,9 +8441,28 @@ function playImpactSound(kind) { // v54 layered impact SFX
     }
   } catch (e) { /* ignore */ }
 }
+// v62 card-slam haptics: Android vibrates; iOS has no vibrate API so
+// the layered bass/snap sound below is the slam there.
+function hapticSlam(kind) {
+  try {
+    if (!navigator.vibrate) return;
+    navigator.vibrate(kind === 'kot' ? [80, 40, 80, 40, 220]
+      : kind === 'thulla' ? [120, 50, 180]
+      : kind === 'seep' ? [80, 40, 80, 40, 200]
+      : [35, 30, 75]); // rang
+  } catch (e) { /* unsupported (iOS) */ }
+}
+function playRangSlam() { // trump card lands: bass thump + bright snap
+  if (prefs.soundFx !== 'on' || !audioReady()) return;
+  try {
+    const t = audioCtx.currentTime;
+    bassThump(t, 175, 48, 0.5, 0.32);
+    noiseBurst(t, 0.14, 0.24, 2600, 500, 'bandpass');
+  } catch (e) {}
+}
 function vibrateImpact(kind) {
   try {
-    if (navigator.vibrate) navigator.vibrate(kind === 'seep' ? [80, 40, 80, 40, 200] : [120, 50, 180]);
+    hapticSlam(kind);
   } catch (e) { /* unsupported (iOS) */ }
 }
 function showImpact(impact) {
@@ -9465,6 +9499,9 @@ socket.on('state', (s) => {
     }
     flyPlayedCard(landedPlay);
     playCardSnap(decisive);
+    // v62 Rang slam: any trump card landing thumps + vibrates (Android).
+    if (s.trumpSuit && landedPlay.card.suit === s.trumpSuit &&
+        ['court','teen325'].includes(s.gameType)) { playRangSlam(); hapticSlam('rang'); }
     announceRank(landedPlay.card);
   }
   // Trick just won (a seat's trick count went up): flash/pop-up.
@@ -9494,7 +9531,7 @@ socket.on('state', (s) => {
       const won = s.gameType === 'bhabhi' ? r.bhabhiSeat !== s.you : r.winnerTeam === myTeam;
       if (s.gameType === 'court' && r.kot) {
         playFinisher('kot', r.winnerTeam); // v53 winner-team deck
-        playKotFanfare(); // v54 royal brass for the whole table
+        playKotFanfare(); hapticSlam('kot'); // v54 brass + v62 haptics
         showJuiceBanner('KOT SWEEP!', won ? 'All 13 tricks · 2 points' : 'Other team took all 13');
       } else if (s.gameType === 'teenpatti' && r.winnerSeat != null &&
           (r.showdown || []).some((x) => x.seat === r.winnerSeat && x.name === 'Trail')) {
@@ -9824,6 +9861,7 @@ document.querySelectorAll('.suitbtn').forEach((btn) => {
   btn.addEventListener('click', () => chooseTrump(btn.dataset.suit));
 });
 
+$('posterBtn').addEventListener('click', shareWinPoster); // v62
 $('nextHandBtn').addEventListener('click', () => {
   socket.emit('nextHand', {}, (res) => {
     if (res && res.error) $('resultHint').textContent = translateServerText(res.error);
@@ -10412,7 +10450,7 @@ function renderGame() {
     const isDealing = state.status === 'dealing' && state.dealingSeat === seat;
     const isTrickWinner = trickWinFlash.seat === seat && Date.now() < trickWinFlash.until;
     const isImpactPicker = impactSeatFlash.seat === seat && Date.now() < impactSeatFlash.until;
-    html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''}${isDealing ? ' dealing' : ''}${isTrickWinner ? ' trick-winner' : ''}${isImpactPicker ? ' impact-picker impact-' + impactSeatFlash.kind : ''} ${teamCls}${(spectator || seat !== you) ? ' tappable' : ''}" data-seat="${seat}"${(spectator || seat !== you) ? ` title="${esc(t('tapPlayerTitle'))}"` : ''}>` +
+    html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ((state.turnSeat != null || state.status === 'trump') && ['playing','bid','trump'].includes(state.status) ? ' dim-turn' : '')}${isDealing ? ' dealing' : ''}${isTrickWinner ? ' trick-winner' : ''}${isImpactPicker ? ' impact-picker impact-' + impactSeatFlash.kind : ''} ${teamCls}${(spectator || seat !== you) ? ' tappable' : ''}" data-seat="${seat}"${(spectator || seat !== you) ? ` title="${esc(t('tapPlayerTitle'))}"` : ''}>` +
       `<div class="avatar">${avatarHTML(s)}${isTurn ? `<span class="seat-count"></span>` : ''}</div>` +
       `<div class="nm"><span>${esc(seatLabel)}</span><span class="seat-rank">${rankIcon}</span></div>` +
       (status ? `<div><span class="seat-status">${status}</span></div>` : '') + `</div>`;
@@ -10716,13 +10754,14 @@ function renderGame() {
     const playable = el.classList.contains('playable');
     const choosable = el.classList.contains('choosable');
     let startX = 0, startY = 0, dx = 0, dy = 0, mode = null; // mode: 'reorder' | 'play'
+    let dragSamples = []; // v62 flick velocity (local axes, px/ms)
     let activePointerId = null; // only the first finger on this card drives it;
     // a second touch resetting startX made dx jump and flung the card
     // far right / off-screen until release (Dec 22 fan-scatter bug).
     el.addEventListener('pointerdown', (e) => {
       if (activePointerId !== null) return;
       activePointerId = e.pointerId;
-      startX = e.clientX; startY = e.clientY; dx = 0; dy = 0; mode = null;
+      startX = e.clientX; startY = e.clientY; dx = 0; dy = 0; mode = null; dragSamples = [];
       el.setPointerCapture(e.pointerId);
       el.style.transition = 'none';
     });
@@ -10737,6 +10776,8 @@ function renderGame() {
           document.body.classList.contains('in-game')) {
         const sx = dx; dx = dy; dy = -sx;
       }
+      dragSamples.push({ x: dx, y: dy, t: performance.now() });
+      if (dragSamples.length > 6) dragSamples.shift();
       // Keep a sideways drag inside the fan: the card can travel at most
       // to the first/last slot, never stranded past the edge of the hand.
       if (mode === 'reorder' || (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy))) {
@@ -10758,11 +10799,14 @@ function renderGame() {
         el.classList.add('dragging');
         el.style.transform = `translate(${dx}px, -18px)`;
       } else if (mode === 'play') {
-        el.style.transform = (prefs.handLayout === 'straight' ? '' : 'var(--fan, none) ') +
-          `translateY(${Math.min(0, dy)}px)`;
+        // v62 drag-to-throw: card follows finger up, tilts with sideways
+        // travel + flick velocity, lifted felt shadow via .dragging.
+        el.classList.add('dragging');
+        const rot = Math.max(-16, Math.min(16, dx * 0.09));
+        el.style.transform = `translate(${dx * 0.55}px, ${Math.min(0, dy)}px) rotate(${rot.toFixed(1)}deg) scale(1.07)`;
       } else if (mode === 'seepdrag') {
         // Card follows the finger onto the table; highlight + name the drop.
-        el.style.transform = `translate(${dx}px, ${dy}px) scale(1.05)`;
+        el.style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.max(-14, Math.min(14, dx * 0.07)).toFixed(1)}deg) scale(1.06)`; // v62 tilt
         clearDragOver();
         const card = { suit: el.dataset.suit, rank: parseInt(el.dataset.rank, 10) };
         const t = seepDropTarget(e.clientX, e.clientY);
@@ -10827,7 +10871,14 @@ function renderGame() {
         return;
       }
       if (mode === 'play') {
-        if (dy < -36) playEl(el); // dragged up far enough — play it
+        // v62: slow drag up past -36 plays; a fast upward flick plays
+        // from -16 (velocity from last samples). Tap path untouched.
+        let vy = 0;
+        if (dragSamples.length > 1) {
+          const a = dragSamples[0], b = dragSamples[dragSamples.length - 1];
+          if (b.t > a.t) vy = (b.y - a.y) / (b.t - a.t);
+        }
+        if (dy < -36 || (dy < -16 && vy < -0.55)) playEl(el);
         else renderGame(); // snapped back
         return;
       }
@@ -10856,6 +10907,80 @@ function renderGame() {
   renderResultOverlay();
 }
 
+
+/* ===== v62 shareable Kot/win poster (canvas, no server, no fake) =====
+   1080x1920 Story/WhatsApp-Status size. Real names/score/table code
+   only. Native share sheet (WhatsApp etc.) when files can be shared,
+   else PNG download. */
+function posterEligible() {
+  if (!state || !state.lastHandResult || state.you == null || state.youSpectator) return false;
+  if (!['handEnd','matchEnd'].includes(state.status)) return false;
+  const r = state.lastHandResult, myTeam = state.you % 2;
+  if (state.gameType === 'court') return !!(r.kot && r.winnerTeam === myTeam) || (state.status === 'matchEnd' && r.winnerTeam === myTeam);
+  if (state.gameType === 'seep') return state.status === 'matchEnd' && r.winnerTeam === myTeam;
+  if (state.gameType === 'teenpatti' || state.gameType === 'teen325') return r.winnerSeat === state.you;
+  if (state.gameType === 'bhabhi') return r.bhabhiSeat !== state.you && state.status === 'matchEnd';
+  return false;
+}
+function syncPosterBtn() {
+  const b = $('posterBtn'); if (!b) return;
+  const ok = posterEligible();
+  b.classList.toggle('hidden', !ok);
+  if (ok) b.textContent = (state.gameType === 'court' && state.lastHandResult.kot)
+    ? '📸 Share KOT poster' : '📸 Share win poster';
+}
+async function shareWinPoster() {
+  if (!posterEligible()) return;
+  const r = state.lastHandResult, myTeam = state.you % 2;
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
+  const x = cv.getContext('2d');
+  const g = x.createRadialGradient(540, 760, 120, 540, 960, 1150);
+  g.addColorStop(0, '#166534'); g.addColorStop(.65, '#0b3d20'); g.addColorStop(1, '#04150b');
+  x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  x.strokeStyle = '#d4af37'; x.lineWidth = 10; x.strokeRect(36, 36, 1008, 1848);
+  x.strokeStyle = 'rgba(212,175,55,.45)'; x.lineWidth = 3; x.strokeRect(58, 58, 964, 1804);
+  x.textAlign = 'center'; x.fillStyle = '#f5c542';
+  x.font = '900 54px system-ui, sans-serif';
+  x.fillText('♠ COURT PIECE — RANG', 540, 210);
+  const kot = state.gameType === 'court' && r.kot;
+  x.fillStyle = '#fff7d6'; x.font = '1000 190px system-ui, sans-serif';
+  x.fillText(kot ? 'KOT!' : 'WE WIN!', 540, 470);
+  x.fillStyle = '#f5c542'; x.font = '900 76px system-ui, sans-serif';
+  x.fillText(kot ? '13 – 0 · ALL TRICKS' : (state.gameType === 'court' || state.gameType === 'seep')
+    ? ((r.tricksWon ? r.tricksWon[myTeam] + ' – ' + r.tricksWon[1 - myTeam] : '') + ' · MATCH ' + (r.scoreAfter ? r.scoreAfter[myTeam] + '–' + r.scoreAfter[1 - myTeam] : ''))
+    : 'WINNER', 540, 590);
+  // big ace cards
+  [['A','♠','#111827',300],['K','♥','#b91c1c',540],['Q','♦','#b91c1c',780]].forEach(([rk, sym, col, cx], i) => {
+    x.save(); x.translate(cx, 920); x.rotate((i - 1) * 0.16);
+    x.fillStyle = '#fffdf4'; x.strokeStyle = '#d4af37'; x.lineWidth = 6;
+    x.beginPath(); if (x.roundRect) x.roundRect(-130, -190, 260, 380, 28); else x.rect(-130, -190, 260, 380); x.fill(); x.stroke();
+    x.fillStyle = col; x.font = '1000 120px system-ui, sans-serif'; x.fillText(rk, 0, -40);
+    x.font = '1000 150px system-ui, sans-serif'; x.fillText(sym, 0, 130); x.restore();
+  });
+  const names = state.seats.map((s, i) => s && (['court','seep'].includes(state.gameType) ? i % 2 === myTeam : i === state.you)
+    ? displayName(s.name) : null).filter(Boolean);
+  x.fillStyle = '#ffffff'; x.font = '900 64px system-ui, sans-serif';
+  names.slice(0, 2).forEach((n, i) => x.fillText(String(n).slice(0, 24), 540, 1330 + i * 88));
+  x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '700 44px system-ui, sans-serif';
+  x.fillText('Table ' + state.code + ' · come play with us', 540, 1600);
+  x.fillStyle = '#f5c542'; x.font = '800 42px system-ui, sans-serif';
+  x.fillText('court-piece-qdx3.onrender.com', 540, 1760);
+  const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+  if (!blob) return;
+  const file = new File([blob], kot ? 'kot-poster.png' : 'win-poster.png', { type: 'image/png' });
+  const text = (kot ? 'KOT! 13-0 👑 ' : 'We win! 🏆 ') + 'Court Piece — Rang · table ' + state.code +
+    ' · https://court-piece-qdx3.onrender.com/?v=62';
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Court Piece — Rang', text }); return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  flashNotice('📸 Poster saved — share it on WhatsApp Status!');
+}
+
 let rematchAsked = false; // this player already asked the host for a rematch
 function renderResultOverlay() {
   const overlay = $('resultOverlay');
@@ -10865,6 +10990,7 @@ function renderResultOverlay() {
     return;
   }
   const r = state.lastHandResult;
+  syncPosterBtn(); // v62
   const myTeam = (state.you == null ? 0 : state.you) % 2;
   if (state.gameType==='teenpatti' || state.gameType==='teen325') {
     const isHost3 = state.you === state.hostSeat;
@@ -11900,7 +12026,14 @@ function clubBoardHTML() {
   if (!clubBoardData.length)
     return '<div class="club-card"><h3>🏆 Weekly Club Board</h3>' +
       '<div class="club-note">No clubs yet — create the first Mandli!</div></div>';
-  return '<div class="club-card"><h3>🏆 Weekly Club Board</h3>' +
+  const top = clubBoardData[0];
+  const wars = top && top.weeklyPoints > 0
+    ? '<div class="mandli-wars">⚔️ <b>Mandli Wars — this week:</b> 👑 [' + esc(top.tag) + '] ' +
+      esc(top.name) + ' leads with <b>' + top.weeklyPoints + ' pts</b>. Ranked wins by members ' +
+      'add weekly pts · resets Monday · friendly bragging rights, no prizes yet.</div>'
+    : '<div class="mandli-wars">⚔️ <b>Mandli Wars:</b> ranked wins by members add weekly pts ' +
+      'to your Mandli · resets Monday · friendly bragging rights, no prizes yet.</div>';
+  return wars + '<div class="club-card"><h3>🏆 Weekly Club Board</h3>' +
     clubBoardData.map((c, i) =>
       `<div class="club-row"><span>${i === 0 ? '👑' : '#' + (i + 1)}</span>` +
       `<span class="club-tag">[${esc(c.tag)}]</span>` +

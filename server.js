@@ -45,7 +45,14 @@ const io = new Server(server);
 app.use(express.static(path.join(__dirname, 'public')));
 
 const PORT = process.env.PORT || 3000;
-const BOT_DELAY_MS = parseInt(process.env.BOT_DELAY_MS || '1900', 10); // slow, human pace (Dec 22)
+// v62 bot pacing: human-like 0.7-1.2s think time (random per move).
+// BOT_DELAY_MS env still pins an exact delay (tests use tiny values).
+const BOT_DELAY_PINNED = process.env.BOT_DELAY_MS != null
+  ? Math.max(0, parseInt(process.env.BOT_DELAY_MS, 10) || 0) : null;
+function botDelayMs() {
+  return BOT_DELAY_PINNED != null ? BOT_DELAY_PINNED
+    : 700 + Math.floor(Math.random() * 501); // 700..1200 inclusive
+}
 // Seep opening: 4 floor cards are dealt face-up before the bid. A bot
 // bidder must pause on the bid AND on its first play so humans actually
 // see those 4 floor cards before they are captured/built on (Dec 22 bug:
@@ -570,7 +577,9 @@ function publicState(table, forSeat) {
     autoTrumpNotice: table.autoTrumpNotice || null,
     autoPlayNotice: table.autoPlayNotice || null,
     trickLeader: table.trickLeader,
-    currentTrick: table.currentTrick,
+    // v62 zero-leak: played cards only, copied — never a reference
+    // into server state, never unplayed hands/deck/captured cards.
+    currentTrick: table.currentTrick.map((p) => ({ seat: p.seat, card: { suit: p.card.suit, rank: p.card.rank } })),
     tricksWon: table.tricksWon,
     tricksWonBySeat: table.tricksWonBySeat.slice(),
     sarPile: table.sarPile || 0, sarStreakSeat: table.sarStreakSeat,
@@ -589,7 +598,9 @@ function publicState(table, forSeat) {
       ? sortHand(table.seats[forSeat].hand.slice(0, table.seats[forSeat].revealed || 0)) : [],
     yourCardCount: (forSeat != null && table.seats[forSeat])
       ? Math.min(table.seats[forSeat].revealed || 0, table.seats[forSeat].hand.length) : 0,
-    lastHandResult: table.lastHandResult,
+    // v62: current result only at hand/match end; history = past
+    // hands' already-played tricks (public), nothing unplayed.
+    lastHandResult: ['handEnd','matchEnd'].includes(table.status) ? table.lastHandResult : null,
     matchHistory: table.matchHistory,
     notice: table.notice,
     chat: table.chat,
@@ -598,8 +609,8 @@ function publicState(table, forSeat) {
     bhabhiSeat: table.bhabhiSeat,
     bhabhiCount: table.bhabhiCount.slice(),
     wasteCount: table.wasteCount,
-    floor: table.floor,
-    houses: table.houses,
+    floor: table.floor.map((c) => ({ suit: c.suit, rank: c.rank })), // public floor only; seepDeck never sent
+    houses: table.houses.map((h) => ({ value: h.value, cemented: !!h.cemented, ownerSeat: h.ownerSeat, cards: h.cards.map((c) => ({ suit: c.suit, rank: c.rank })) })),
     capturedCounts: table.captured.map(c=>c.length),
     capturedPoints: table.captured.map(c=>c.reduce((a,x)=>a+seepPoints(x),0)),
     bidValue: table.bidValue,
@@ -615,7 +626,8 @@ function publicState(table, forSeat) {
       folded: table.tp.folded.slice(), seen: table.tp.seen.slice(),
       active: table.tp.active.slice(), lastAction: table.tp.lastAction,
       sideshow: table.tp.sideshow, winnerSeat: table.tp.winnerSeat,
-      showdown: table.tp.showdown, freeChips: true,
+      // v62: showdown cards are public ONLY once the hand is over.
+      showdown: ['handEnd','matchEnd'].includes(table.status) ? table.tp.showdown : null, freeChips: true,
     } : null,
     targets325: table.targets325.slice(),
     score325: table.score325.slice(),
@@ -1643,7 +1655,11 @@ function botChooseBhabhiCard(table,seat,level){
   const led=table.currentTrick[0].card.suit;
   const follow=legal.filter(c=>c.suit===led).sort(byRank);
   if(!follow.length){
+    // v62 suit dump: shed a singleton first (creates a void to thulla
+    // back with), highest singleton wins; else highest card overall.
     const suitCount={}; legal.forEach(c=>suitCount[c.suit]=(suitCount[c.suit]||0)+1);
+    const singles=legal.filter(c=>suitCount[c.suit]===1);
+    if(singles.length) return singles.slice().sort((a,b)=>b.rank-a.rank)[0];
     return legal.slice().sort((a,b)=>(b.rank-a.rank)||(suitCount[a.suit]-suitCount[b.suit]))[0];
   }
   const activeCount=[0,1,2,3].filter(i=>table.seats[i].hand.length>0||
@@ -1958,6 +1974,31 @@ function botChooseTrump(hand, level) {
   return best;
 }
 
+
+// v62 bot memory from PUBLIC played cards only (currentHandTricks +
+// current trick — exactly what a human at the table has seen). Bots
+// never peek at other hands/deck to decide.
+function botPublicMemory(table) {
+  const played = [];
+  const voids = {}; // seat -> Set of suits they failed to follow (void)
+  const tricks = (table.currentHandTricks || []).slice();
+  for (const t of tricks) {
+    const plays = t.plays || [];
+    if (plays.length) {
+      const led = plays[0].card.suit;
+      for (const p of plays) {
+        played.push(p.card);
+        if (p.card.suit !== led) (voids[p.seat] = voids[p.seat] || new Set()).add(led);
+      }
+    }
+  }
+  for (const p of table.currentTrick || []) played.push(p.card);
+  const trumpPlayed = table.trumpSuit
+    ? played.filter((c) => c.suit === table.trumpSuit).length : 0;
+  return { played, voids, trumpPlayed,
+    isPlayed: (suit, rank) => played.some((c) => c.suit === suit && c.rank === rank) };
+}
+
 function botChooseCard(table, seat, level) {
   const legal = legalCards(table, seat);
   const sorted = legal.slice().sort((x, y) => x.rank - y.rank);
@@ -1977,11 +2018,27 @@ function botChooseCard(table, seat, level) {
     const nonTrump = sorted.filter((c) => c.suit !== trump);
     const ace = nonTrump.find((c) => c.rank === 14);
     if (ace) return ace; // cash a side ace
+    // v62 trump counting + void memory (public cards only):
+    const mem = botPublicMemory(table);
+    const myTrump = sorted.filter((c) => c.suit === trump);
+    const trumpOut = 13 - mem.trumpPlayed - myTrump.length; // in other hands
+    const oppVoid = (suit) => [0,1,2,3].some((i) => teamOf(i) !== teamOf(seat) &&
+      mem.voids[i] && mem.voids[i].has(suit));
+    // Draw trump when long + strong and opponents still hold trump.
+    if (myTrump.length >= 4 && trumpOut > 0 && myTrump[myTrump.length - 1].rank >= 13)
+      return myTrump[myTrump.length - 1];
+    // King is boss once its ace has been played — cash it.
+    const bossKing = nonTrump.find((c) => c.rank === 13 && mem.isPlayed(c.suit, 14));
+    if (bossKing && !oppVoid(bossKing.suit)) return bossKing;
     if (nonTrump.length) {
       // Lead low from the longest side suit, keep honours back.
       const suitCount = {};
       nonTrump.forEach((c) => { suitCount[c.suit] = (suitCount[c.suit] || 0) + 1; });
-      return nonTrump.slice().sort((a, b) =>
+      // v62: don't lead a suit an opponent is void in (they trump it)
+      // while trump is still out — prefer safe suits first.
+      const safe = nonTrump.filter((c) => !(oppVoid(c.suit) && trumpOut > 0));
+      const pool = safe.length ? safe : nonTrump;
+      return pool.slice().sort((a, b) =>
         (suitCount[b.suit] - suitCount[a.suit]) || (a.rank - b.rank))[0];
     }
     return sorted[0]; // only trump left: lead low trump
@@ -2021,7 +2078,7 @@ function maybeBotAct(table) {
   // 4 dealt floor cards stay visible before the bot touches them.
   const isSeepOpening = table.gameType === 'seep' &&
     (table.status === 'bid' || (table.status === 'playing' && table.seepFirstPlay));
-  const delay = isSeepOpening ? Math.max(BOT_DELAY_MS, SEEP_OPENING_DELAY_MS) : BOT_DELAY_MS;
+  const delay = isSeepOpening ? Math.max(botDelayMs(), SEEP_OPENING_DELAY_MS) : botDelayMs(); // v62
   table.botTimer = setTimeout(() => {
     const level = cleanBotLevel(table.botLevel);
     if (table.status === 'trump' && table.trumpChooserSeat === actor) {
