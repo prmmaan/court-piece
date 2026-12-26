@@ -4665,9 +4665,41 @@
   #clubsPanel .mandli-wars{border:1px solid rgba(245,197,66,.6);border-radius:12px;
     padding:9px 11px;margin-bottom:9px;background:linear-gradient(135deg,rgba(245,197,66,.16),rgba(255,255,255,.04));
     font-size:13px;line-height:1.45}
+
+  /* ===== v63 table symmetry (explicit locked-shell exception) =====
+     Social split 2 left (Emoji/Gift) / 2 right (Chat/Voice grouped
+     with own badge + Sort), hand centred between, top pills matched.
+     Scoped to #screen-game only. No new animations/timers. */
+  #screen-game #socialBar{left:12px;right:auto;bottom:12px;z-index:68;padding:5px;gap:6px}
+  #screen-game #socialBarRight{position:absolute;right:12px;bottom:12px;z-index:68;
+    display:flex;flex-direction:row;gap:6px;padding:5px;border-radius:999px;
+    background:var(--glass);border:1.5px solid var(--glass-line);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 8px 20px rgba(0,0,0,.45)}
+  #screen-game #chatSheet,#screen-game #voiceSheet{left:auto;right:8px;bottom:64px}
+  #screen-game .seatbox.pos-bottom{left:auto;right:12px;bottom:64px;transform:none}
+  #screen-game #handBar{position:absolute;left:auto;right:112px;bottom:20px;z-index:66;
+    pointer-events:auto}
+  #screen-game #sortBtn{padding:4px 6px}
+  #screen-game #myHand{max-width:calc(100% - 296px);margin-left:112px;margin-right:184px}
+  #screen-game #collectCorner{left:12px;right:auto;bottom:64px;width:72px}
+  /* top corners identical: one shared pill spec both sides */
+  #screen-game #topbar .pill,#screen-game #trumpCorner .tc-pill,
+  #screen-game #trumpCorner:not(.court-hud){height:26px;min-height:26px;
+    padding:0 9px;border-radius:999px;font-size:11px;font-weight:1000;
+    font-variant-numeric:tabular-nums;letter-spacing:.2px;line-height:1;
+    box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;
+    white-space:nowrap}
+  #screen-game #topbar .pill .ic{width:13px;height:13px}
+  #screen-game #trumpCorner .tc-pill b{font-size:11px;font-variant-numeric:tabular-nums}
+  #screen-game #trumpCorner .tc-pill .tc-suit{font-size:13px;line-height:1}
+  @media (max-height:365px){
+    #screen-game .seatbox.pos-right{top:44%}
+    #screen-game .seatbox.pos-bottom{bottom:62px}
+    #screen-game #handBar{bottom:18px}}
 </style>
 </head>
-<body class="on-home" data-version="v62">
+<body class="on-home" data-version="v63">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -5063,9 +5095,12 @@
 
     <!-- Two buttons only: ONE combined text/emoji/gift panel, mic separate.
          Settings is the small gear in the top corner only. -->
-    <div id="socialBar" aria-label="Social">
+    <!-- v63 split: Emoji/Gift bottom-left, Chat/Voice bottom-right -->
+    <div id="socialBar" aria-label="Reactions and gifts">
       <button type="button" class="social-btn" id="dockReactBtn" title="Reactions" aria-label="Reactions"><svg class="ic"><use href="#ic-smile"/></svg></button>
       <button type="button" class="social-btn" id="dockGiftBtn" title="Send a gift" aria-label="Send a gift"><svg class="ic"><use href="#ic-gift"/></svg></button>
+    </div>
+    <div id="socialBarRight" aria-label="Chat and voice">
       <button type="button" class="social-btn" id="chatBtn" title="Chat, emojis and gifts" aria-label="Chat, emojis and gifts" data-i18n-title="chatBtnLabel" data-i18n-aria="chatBtnLabel"><svg class="ic"><use href="#ic-chat"/></svg><span id="chatUnread" class="hidden">0</span></button>
       <button type="button" class="social-btn" id="voiceBtn" title="Voice controls" aria-label="Voice controls" data-i18n-title="voiceBtnLabel" data-i18n-aria="voiceBtnLabel"><svg class="ic"><use href="#ic-mic"/></svg></button>
     </div>
