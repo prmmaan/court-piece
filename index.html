@@ -4558,9 +4558,102 @@
     #screen-game #trumpCorner.court-hud{top:36px;height:27px;min-height:27px}
     #screen-game #socialBar{bottom:max(8px,env(safe-area-inset-bottom))}
     #screen-game #handBar{bottom:36px}}
+
+  /* ===== v61 table screenshot fixes (explicit locked-shell exception) =====
+     Felt inset:4px edge-to-edge, hand fan INSIDE bottom felt, social
+     inside bottom-left, Sort beside hand, clean seat badges (avatar +
+     full name + one rank icon, no stats/region strip), Rang/Tricks
+     split into two 26px pills. Scoped to #screen-game only.
+     No new animations/timers. */
+  #screen-game{position:relative;height:100%;overflow:hidden;padding:0}
+  #screen-game #tableWrap{position:absolute;inset:4px;z-index:1;padding:0;box-sizing:border-box}
+  #screen-game #tableArea{width:100%;height:100%;margin:0;border-width:5px;
+    border-radius:26px;box-sizing:border-box;overflow:hidden}
+  #screen-game #drawerBtn{top:8px;left:8px;width:38px;height:38px;z-index:72}
+  #screen-game #topbar{position:absolute;top:8px;left:52px;z-index:70;margin:0;
+    display:flex;gap:6px;flex-wrap:nowrap;pointer-events:none;max-width:calc(100% - 330px)}
+  #screen-game #topbar .pill{min-height:26px;height:26px;padding:1px 9px;
+    display:inline-flex;align-items:center;font-size:12px;box-sizing:border-box;white-space:nowrap}
+  #screen-game #turnBanner{position:absolute;top:8px;right:8px;z-index:71;margin:0;
+    min-height:26px;padding:2px 12px;font-size:13px;white-space:nowrap;box-sizing:border-box}
+  #screen-game #noticeLine{position:absolute;top:42px;left:52px;z-index:71;max-width:34%}
+  #screen-game #lastTrickBtn{top:76px;right:8px;min-height:26px;height:26px;
+    padding:1px 9px;font-size:11px;box-sizing:border-box}
+  /* split Rang / Tricks: two tiny 26px pills, same height as Match */
+  #screen-game #trumpCorner{top:42px;right:8px;z-index:70;min-height:26px;
+    padding:1px 10px;gap:5px;border-radius:999px;box-sizing:border-box;white-space:nowrap}
+  #screen-game #trumpCorner .tc-suit{font-size:16px}
+  #screen-game #trumpCorner .tc-text{flex-direction:row;align-items:center;gap:4px}
+  #screen-game #trumpCorner .tc-text b{font-size:12px;letter-spacing:.2px;white-space:nowrap}
+  #screen-game #trumpCorner .tc-text small{display:none}
+  #screen-game #trumpCorner.court-hud{top:42px;right:8px;height:26px;min-height:26px;
+    max-width:none;padding:0;gap:6px;background:none;border:none;box-shadow:none;
+    backdrop-filter:none;-webkit-backdrop-filter:none;display:flex;align-items:center}
+  #screen-game #trumpCorner .tc-pill{height:26px;min-height:26px;display:inline-flex;
+    align-items:center;gap:4px;padding:0 9px;border-radius:999px;box-sizing:border-box;
+    background:var(--glass);border:1.5px solid var(--glass-line);color:var(--ivory);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 6px 16px rgba(0,0,0,.45);font-size:12px;font-weight:1000;white-space:nowrap}
+  #screen-game #trumpCorner .tc-pill .tc-suit{font-size:15px}
+  #screen-game #trumpCorner .tc-pill b{font-size:12px;white-space:nowrap}
+  #screen-game #trumpCorner .tc-pill i{font-style:normal;color:#ffe98a}
+  /* clean seats: avatar + full-name pill + one rank icon only */
+  #screen-game .seatbox{width:124px;z-index:4}
+  #screen-game .seatbox::before,#screen-game .seatbox::after{display:none}
+  #screen-game .seatbox .avatar{width:40px;height:40px;font-size:22px;border-width:3px;margin:0 auto}
+  #screen-game .seatbox .nm{display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    max-width:124px;margin-top:2px;padding:2px 8px;border-radius:14px;box-sizing:border-box;
+    font-size:12.5px;font-weight:900;line-height:1.15;white-space:normal;overflow:visible;
+    text-overflow:clip;overflow-wrap:break-word;background:rgba(0,0,0,.62);
+    border:1px solid rgba(245,197,66,.55)}
+  #screen-game .seatbox .seat-rank{font-size:11px;line-height:1;flex:0 0 auto}
+  #screen-game .seatbox .counts{display:none}
+  #screen-game .seatbox .seat-status{display:inline-block;margin-top:2px;padding:0 7px;
+    border-radius:999px;font-size:9.5px;font-weight:1000;line-height:1.5;
+    background:rgba(0,0,0,.66);border:1px solid rgba(255,255,255,.35);white-space:nowrap}
+  #screen-game .seatbox.pos-top{top:10px;left:50%;transform:translateX(-50%)}
+  #screen-game .seatbox.pos-left{left:10px;top:50%;transform:translateY(-50%)}
+  #screen-game .seatbox.pos-right{right:10px;top:50%;transform:translateY(-50%)}
+  #screen-game .seatbox.pos-bottom{left:12px;right:auto;bottom:68px;transform:none}
+  /* trick cards clear seats + hand strip inside the felt */
+  #screen-game .tc-top{top:max(78px,calc(50% - 92px))}
+  #screen-game .tc-bottom{bottom:max(118px,calc(50% - 92px))}
+  #screen-game .tc-left{left:max(140px,calc(50% - 96px))}
+  #screen-game .tc-right{right:max(140px,calc(50% - 96px))}
+  #screen-game .seep-centre{width:min(560px,calc(100% - 268px));max-height:calc(100% - 196px)}
+  #screen-game #collectCorner{right:12px;bottom:70px;width:72px}
+  /* hand fan inside bottom felt, between social dock and Sort */
+  #screen-game #myHandWrap{position:absolute;left:0;right:0;bottom:10px;z-index:65;
+    margin:0;padding:0;pointer-events:none}
+  #screen-game #myHand{max-width:calc(100% - 296px);margin-left:200px;margin-right:96px}
+  #screen-game #myHand{padding:16px 0 14px;justify-content:center;pointer-events:none}
+  #screen-game #myHand .pcard{pointer-events:auto}
+  #screen-game #socialBar{left:12px;right:auto;bottom:12px;z-index:68;
+    padding:5px;gap:6px}
+  #screen-game .social-btn{width:38px;height:38px;flex:0 0 38px}
+  #screen-game #chatSheet,#screen-game #voiceSheet{left:8px;right:auto;bottom:64px}
+  #screen-game #playerMenu{bottom:118px}
+  #screen-game #handBar{position:absolute;left:auto;right:12px;bottom:30px;z-index:66;
+    pointer-events:auto}
+  #screen-game #myHandLabel{display:none}
+  #screen-game #sortBtn{min-width:0;min-height:32px;height:32px;width:auto;
+    padding:4px 10px;font-size:11px;font-weight:900;gap:4px;border-radius:999px;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+    color:var(--platinum);box-shadow:none;white-space:nowrap}
+  #screen-game #sortBtn .ic{width:14px;height:14px}
+  #screen-game #seepActions,#screen-game #modeActions{position:absolute;left:50%;
+    transform:translateX(-50%);bottom:114px;z-index:75;margin:0;
+    width:min(560px,calc(100% - 280px));text-align:center}
+  #screen-game #trumpPick,#screen-game #bidPick{bottom:114px;z-index:76;width:min(520px,calc(100% - 280px))}
+  #screen-game #specReactBar{bottom:12px;z-index:68}
+  @media (max-height:365px){
+    #screen-game #myHand{padding-top:12px}
+    #screen-game .seatbox .avatar{width:36px;height:36px;font-size:20px}
+    #screen-game .seatbox.pos-bottom{bottom:64px}
+    #screen-game #handBar{bottom:28px}}
 </style>
 </head>
-<body class="on-home" data-version="v60">
+<body class="on-home" data-version="v61">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -10110,7 +10203,7 @@ function seepDropTarget(clientX, clientY) {
   return null;
 }
 
-// v55/v60 hand fan fit: fan capped stage-285px (dock+sort corners) so the
+// v55/v61 hand fan fit: fan capped stage-296px (dock+sort corners) so the
 // leftmost/rightmost card (incl. fan rotation) never clips off-screen.
 // Natural overlap is kept when it fits; overlap tightens only as needed.
 function fitHandFan() {
@@ -10120,7 +10213,7 @@ function fitHandFan() {
   cards.forEach((c) => { c.style.marginLeft = ''; });
   if (cards.length < 2) return;
   const cardW = cards[0].offsetWidth;
-  const avail = Math.max(cardW + 40, wrap.clientWidth - 285);
+  const avail = Math.max(cardW + 40, wrap.clientWidth - 296);
   const natural = cardW + (cards.length - 1) *
     Math.max(10, cards[1].offsetLeft - cards[0].offsetLeft);
   if (natural <= avail) return;
@@ -10176,15 +10269,14 @@ function renderGame() {
       // caller is visible while choosing.
       const caller = state.trumpChooserSeat != null
         ? seatName(state.trumpChooserSeat) : '';
-      const tricks = `<span class="tc-tricks"><small>TRICKS</small>` +
-        `<b>Us <i>${state.tricksWon[myTeam]}</i> · Them <i>${state.tricksWon[1 - myTeam]}</i></b></span>`;
+      // v61: two tiny 26px pills — [suit Rang caller] [Us n · Them n]
+      const callerFirst = caller ? caller.split(' ')[0] : '';
+      const tricks = `<span class="tc-pill tc-tricks-pill"><b>Us <i>${state.tricksWon[myTeam]}</i> · Them <i>${state.tricksWon[1 - myTeam]}</i></b></span>`;
       tc.innerHTML = state.trumpSuit
-        ? `<span class="tc-suit${isRed(state.trumpSuit) ? ' red' : ''}">${SUIT_SYM[state.trumpSuit]}</span>` +
-          `<span class="tc-text"><b>${SUIT_SYM[state.trumpSuit]} ${esc(caller)}</b>` +
-          `<small>Rang · ${esc(suitName(state.trumpSuit))} · called by ${esc(caller)}</small></span>` + tricks
-        : `<span class="tc-suit">?</span>` +
-          `<span class="tc-text"><b>${caller ? esc(caller) + ' to call' : 'Rang · picking…'}</b>` +
-          `<small>Rang · picking…</small></span>` + tricks;
+        ? `<span class="tc-pill tc-rang-pill"><span class="tc-suit${isRed(state.trumpSuit) ? ' red' : ''}">${SUIT_SYM[state.trumpSuit]}</span>` +
+          `<b>Rang${callerFirst ? ' · ' + esc(callerFirst) : ''}</b></span>` + tricks
+        : `<span class="tc-pill tc-rang-pill"><span class="tc-suit">?</span>` +
+          `<b>${callerFirst ? esc(callerFirst) + ' · Rang' : 'Rang'}</b></span>` + tricks;
       tc.classList.add('court-hud');
       tc.classList.remove('hidden');
     } else if (state.gameType === 'bhabhi') {
@@ -10296,33 +10388,25 @@ function renderGame() {
     const rel = state.gameType === 'teen325'
       ? [0,1,3][(seat - you + 3) % 3] : (seat - you + 4) % 4;
     const isTurn = state.turnSeat === seat || (state.status === 'trump' && state.trumpChooserSeat === seat);
-    let badges = '';
-    if (seat === state.dealerSeat) badges += `<span class="badge" title="Dealer">🎴</span>`;
-    if (s.isBot) badges += `<span class="badge bot">🤖 ${esc(t('botBadge'))}</span>`;
+    // v61 clean seat: avatar + full name + ONE rank icon only.
+    // No card/trick counts, region, club or crest text strip on table.
+    // Conditional status (offline / TP packed-blind / Rang caller) is
+    // gameplay state, shown as one tiny line only when it applies.
+    let status = '';
     if (state.gameType === 'court' && seat === state.trumpChooserSeat && state.trumpSuit)
-      badges += `<span class="badge rang-caller">👑 RANG</span>`;
-    if (state.gameType === 'teenpatti' && state.tp) {
-      if (state.tp.folded[seat]) badges += `<span class="badge off">PACKED</span>`;
-      else badges += `<span class="badge">${state.tp.seen[seat] ? '👁 SEEN' : '🙈 BLIND'}</span>`;
-    }
+      status = '👑 RANG';
+    if (state.gameType === 'teenpatti' && state.tp)
+      status = state.tp.folded[seat] ? 'PACKED' : (state.tp.seen[seat] ? '👁 SEEN' : '🙈 BLIND');
     if (!s.connected && !s.isBot) {
       const gl = s.graceDeadline ? Math.max(0, Math.ceil((s.graceDeadline - Date.now()) / 1000)) : null;
-      badges += `<span class="badge off">${esc(t('offlineBadge'))}${gl != null ? ' ' + gl + 's' : ''}</span>`;
+      status = esc(t('offlineBadge')) + (gl != null ? ' ' + gl + 's' : '');
     }
-    if (voiceSeats.includes(seat)) badges += '<span class="badge">🎤</span>';
-    if (!spectator && seat === you) badges += `<span class="badge rank">${rankInfo(myRank.points).tier.icon} ${myRank.points}</span>`;
-    if (s.region) badges += regionBadge(s.region);
-    if (s.crest) badges += crestBadgeHTML(s.crest); // v53
-    const tricks = state.tricksWonBySeat ? state.tricksWonBySeat[seat] : 0;
-    const countLabel = state.gameType==='bhabhi'
-      ? ((state.safeSeats||[]).includes(seat) ? '✅' : '♠×'+((state.bhabhiCount||[])[seat]||0))
-      : state.gameType==='seep'
-      ? ('🏠'+(state.capturedCounts?state.capturedCounts[seat%2]:0))
-      : state.gameType==='teenpatti'
-      ? ('◆'+(state.tp && state.tp.chips ? state.tp.chips[seat] : 0))
-      : state.gameType==='teen325'
-      ? ('🏆 '+tricks+'/'+((state.targets325||[])[seat]||0))
-      : ('🏆 '+tricks);
+    const crestIcon = (() => { const m = /^(court|bhabhi|seep|teenpatti|teen325):(bronze|silver|gold|platinum|mythic)$/.exec(s.crest || '');
+      const tier = m && MASTERY_TIERS.find((x) => x[1].toLowerCase() === m[2]); return tier ? tier[2] : ''; })();
+    const rankIcon = (!spectator && seat === you) ? rankInfo(myRank.points).tier.icon
+      : (crestIcon || '🏆');
+    let seatLabel = displayName(s.name);
+    if (s.isBot && !/bot/i.test(seatLabel)) seatLabel += ' Bot'; // bots stay labelled
     const teamCls = (spectator || ['bhabhi','teenpatti','teen325'].includes(state.gameType))
       ? '' : (s.team === myTeam ? 'team-us' : 'team-them');
     const isDealing = state.status === 'dealing' && state.dealingSeat === seat;
@@ -10330,8 +10414,8 @@ function renderGame() {
     const isImpactPicker = impactSeatFlash.seat === seat && Date.now() < impactSeatFlash.until;
     html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ''}${isDealing ? ' dealing' : ''}${isTrickWinner ? ' trick-winner' : ''}${isImpactPicker ? ' impact-picker impact-' + impactSeatFlash.kind : ''} ${teamCls}${(spectator || seat !== you) ? ' tappable' : ''}" data-seat="${seat}"${(spectator || seat !== you) ? ` title="${esc(t('tapPlayerTitle'))}"` : ''}>` +
       `<div class="avatar">${avatarHTML(s)}${isTurn ? `<span class="seat-count"></span>` : ''}</div>` +
-      `<div class="nm">${esc(displayName(s.name))}${(!spectator && seat === you) ? esc(t('youSuffix')) : ''}</div>` +
-      `<div class="counts">🂠${s.cardCount} ${countLabel}${badges}</div></div>`;
+      `<div class="nm"><span>${esc(seatLabel)}</span><span class="seat-rank">${rankIcon}</span></div>` +
+      (status ? `<div><span class="seat-status">${status}</span></div>` : '') + `</div>`;
   }
   // Seep: floor cards + houses in the centre of the oval table.
   if (state.gameType==='seep') {
@@ -10596,7 +10680,7 @@ function renderGame() {
     ? Math.max(0, 10 - handCards.length) : 0;
   const total = handCards.length + backs;
   const mid = (total - 1) / 2;
-  const fanStyle = (i) => `--fan: rotate(${((i - mid) * 3.1).toFixed(1)}deg) translateY(${(Math.pow(Math.abs(i - mid), 1.35) * 2.1).toFixed(1)}px)`;
+  const fanStyle = (i) => `--fan: rotate(${((i - mid) * 3.1).toFixed(1)}deg) translateY(${(Math.pow(Math.abs(i - mid), 1.35) * 1.1).toFixed(1)}px)`;
   // Cards that just arrived this deal step animate in one by one.
   const handKey = `${state.matchNumber || 0}:${state.handNumber}`;
   if (handKey !== prevHandKey) { prevHandKey = handKey; prevHandKeys = new Set(); manualOrder = null; }
