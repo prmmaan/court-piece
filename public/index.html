@@ -3646,10 +3646,13 @@
   .club-note{font-size:11px;color:#cfe8d4;line-height:1.4}
   .club-err{color:#ffb4b4;font-size:12.5px;font-weight:800;min-height:16px}
   .badge.club{background:linear-gradient(180deg,#ffe98a,#f5c542);color:#231a00;font-weight:1000}
-  #installHint{align-self:center;background:rgba(0,0,0,.45);color:#ffe98a;
-    border:1px solid rgba(245,197,66,.65);border-radius:999px;padding:4px 12px;
-    font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap}
-  #installHint.hidden{display:none}
+  /* v65: install lives in Settings only — no lobby banner */
+  #settingsSheet .v65-install{flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid rgba(245,197,66,.25)}
+  #settingsSheet #installHint{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.45);color:#ffe98a;
+    border:1px solid rgba(245,197,66,.65);border-radius:999px;padding:8px 14px;min-height:40px;
+    font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+  #settingsSheet #installHint:disabled{opacity:.65;cursor:default}
+  #settingsSheet .v65-install-note{font-size:11.5px;color:#cfe8d4;line-height:1.4;flex:1;min-width:180px}
   @media (max-height:365px),(orientation:portrait) and (max-width:365px){
     .club-card{padding:7px 9px}.club-row{font-size:12px;padding:4px 2px}
     #clubsPanel .panel-head{flex-basis:34px}
@@ -4782,7 +4785,7 @@
     #screen-game #handBar{bottom:18px}}
 </style>
 </head>
-<body class="on-home" data-version="v64">
+<body class="on-home" data-version="v65">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -4865,7 +4868,6 @@
         </div>
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
-        <button type="button" id="installHint" class="hidden">📲 Add to Home Screen — full-screen app</button>
         <div class="error" id="homeErrorTop"></div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
@@ -5278,6 +5280,11 @@
   <div class="hint" style="margin-top:0" data-i18n="settingsHint">Your look only — other players keep their own. Saved on this device for next time.</div>
   <div id="settingsPreview"></div>
   <div id="settingsBody"></div>
+  <div class="v65-install">
+    <div class="set-group-label">📲 Install app</div>
+    <button type="button" id="installHint">📲 Add to Home Screen</button>
+    <div class="v65-install-note" id="installNote">iPhone: tap Share ⎋ → Add to Home Screen. Opens full-screen like an app.</div>
+  </div>
 </div>
 
 
@@ -12337,14 +12344,19 @@ function isStandaloneApp() {
   return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ||
     navigator.standalone === true;
 }
-function syncInstallHint() {
+function syncInstallHint() { // v65: Settings only, never lobby
   const hint = $('installHint'); if (!hint) return;
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
-  const show = !isStandaloneApp() && (!!deferredInstall || ios);
-  hint.classList.toggle('hidden', !show);
-  hint.textContent = deferredInstall
-    ? '📲 Install app — full screen'
-    : '📲 Add to Home Screen: Share → Add to Home Screen';
+  const note = $('installNote');
+  if (isStandaloneApp()) {
+    hint.textContent = '✓ Installed — full-screen app'; hint.disabled = true;
+    if (note) note.textContent = 'You are already playing from the installed app.';
+  } else if (deferredInstall) {
+    hint.textContent = '📲 Install app — full screen'; hint.disabled = false;
+    if (note) note.textContent = 'Installs to your home screen, opens full-screen.';
+  } else {
+    hint.textContent = '📲 Add to Home Screen'; hint.disabled = false;
+    if (note) note.textContent = 'iPhone: tap Share ⎋ → Add to Home Screen. Opens full-screen like an app.';
+  }
 }
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault(); deferredInstall = e; syncInstallHint();
@@ -12356,7 +12368,7 @@ $('installHint').addEventListener('click', async () => {
     try { await deferredInstall.userChoice; } catch (e) {}
     deferredInstall = null; syncInstallHint();
   } else {
-    setError('Tap Share ⎋ then “Add to Home Screen” — game opens full-screen like an app.');
+    const n=$('installNote'); if(n) n.textContent='Tap Share ⎋ at the bottom of Safari, then “Add to Home Screen”.';
   }
 });
 syncInstallHint();
