@@ -5287,9 +5287,70 @@
     z-index:-1;animation:thullaPulse .8s ease-out 2;pointer-events:none}
   @keyframes thullaPulse{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.35);opacity:0}}
   @media (prefers-reduced-motion:reduce){#impactBanner.thulla-pulse::after{display:none}}
+
+  /* ===== v75 lobby chat top modal (above keyboard) =====
+     Rotated portrait: local LEFT = physical TOP, so anchoring the
+     modal top-left locally keeps it in the physical upper half,
+     clear of the portrait iOS keyboard (physical bottom = local
+     right). Width capped at 50% local width for the same reason.
+     True landscape: top anchor + capped height clears that
+     keyboard too. Lobby-scoped; stage rules untouched. */
+  #screen-lobby{position:relative}
+  #screen-lobby .wait-bottom{align-items:center}
+  #screen-lobby .lobby-chat-btn{flex:0 1 auto;min-width:0;width:auto;margin:0;
+    display:inline-flex;align-items:center;gap:7px;min-height:44px;
+    padding:7px 16px;border-radius:999px;cursor:pointer;
+    background:rgba(10,25,20,.92);border:1.5px solid rgba(245,197,66,.75);
+    color:#fff;font:inherit;font-weight:900;white-space:nowrap}
+  #screen-lobby #lobbyChatUnread{flex:0 0 auto;min-width:20px;height:20px;
+    padding:0 5px;border-radius:999px;display:inline-grid;place-items:center;
+    background:#e63946;color:#fff;font-size:11.5px;font-weight:1000}
+  #screen-lobby #lobbyChatUnread.hidden{display:none}
+  #screen-lobby #lobbyChatPreview{flex:0 1 auto;min-width:0;max-width:190px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:12.5px;font-weight:700;opacity:.8}
+  #screen-lobby .wait-actions{flex:1 1 auto}
+  #lobbyChatModal{position:absolute;z-index:120;top:10px;
+    left:max(10px,env(safe-area-inset-top));
+    width:min(460px,50%);max-height:calc(100% - 20px);box-sizing:border-box;
+    display:flex;flex-direction:column;gap:7px;padding:10px 12px;
+    border-radius:16px;background:rgba(11,36,25,.97);
+    border:2px solid #f5c542;box-shadow:0 12px 30px rgba(0,0,0,.75)}
+  #lobbyChatModal.hidden{display:none}
+  #lobbyChatModal .lc-head{display:flex;align-items:center;gap:8px;
+    font-weight:1000;color:#ffe98a;font-size:15px}
+  #lobbyChatModal .lc-head span{flex:1 1 auto;min-width:0;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  #lobbyChatModal #lobbyChatClose{flex:0 0 auto;width:32px;height:32px;
+    min-height:32px;margin:0;padding:0;border-radius:50%;cursor:pointer;
+    background:rgba(255,255,255,.08);border:1px solid rgba(245,197,66,.5);
+    color:#fff;font-size:15px;font-weight:900;line-height:1}
+  #lobbyChatModal .lobby-chat{flex:1 1 auto;min-height:44px;max-height:none;
+    overflow-y:auto;font-size:13.5px;line-height:1.35}
+  #lobbyChatModal .lc-chips{display:flex;flex-wrap:wrap;gap:6px}
+  #lobbyChatModal .lc-chips button{flex:0 0 auto;width:auto;margin:0;
+    min-height:34px;padding:5px 13px;border-radius:999px;cursor:pointer;
+    background:rgba(245,197,66,.14);border:1px solid rgba(245,197,66,.55);
+    color:#ffe98a;font:inherit;font-size:13px;font-weight:900;white-space:nowrap}
+  #lobbyChatModal .chat-input-row{display:flex;gap:6px}
+  #lobbyChatModal .chat-input-row input{flex:1 1 auto;min-width:0;margin:0;
+    min-height:42px;padding:8px 14px;border-radius:999px;
+    border:1px solid #f5c542;background:#06160f;color:#fff;
+    font-size:16px} /* 16px stops iOS Safari focus auto-zoom */
+  #lobbyChatModal .chat-input-row button{flex:0 0 auto;width:auto;margin:0;
+    min-height:42px;padding:6px 18px;border-radius:999px;font-weight:1000}
+  @media (orientation:landscape) and (max-height:500px){
+    /* physical landscape keyboard eats the bottom ~half */
+    #lobbyChatModal{max-height:56%}
+    #lobbyChatModal .lobby-chat{min-height:0}
+    #lobbyChatModal .lc-chips{flex-wrap:nowrap;overflow-x:auto;
+      scrollbar-width:none}
+    #lobbyChatModal .lc-chips::-webkit-scrollbar{display:none}}
+  @media (max-width:700px){
+    #screen-lobby #lobbyChatPreview{display:none}}
 </style>
 </head>
-<body class="on-home" data-version="v74">
+<body class="on-home" data-version="v75">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5385,7 +5446,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 74">Build 74</div>
+        <div id="buildTag" aria-label="Build 75">Build 75</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -5604,13 +5665,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
       </div>
       <div id="seatList" aria-label="Players"></div>
       <div class="wait-bottom">
-        <div class="wait-chat">
-          <div id="lobbyChatMessages" class="lobby-chat"></div>
-          <div class="chat-input-row">
-            <input type="text" id="lobbyChatInput" placeholder="Say hi…" data-i18n-ph="sayHelloPh" maxlength="200" autocomplete="off">
-            <button class="btn-gold" id="lobbyChatSendBtn" data-i18n="send">Send</button>
-          </div>
-        </div>
+        <button type="button" id="lobbyChatBtn" class="lobby-chat-btn" aria-haspopup="dialog" aria-expanded="false">💬 Chat<span id="lobbyChatUnread" class="hidden">0</span><span id="lobbyChatPreview"></span></button>
         <div class="wait-actions">
           <div id="waitBox" class="hidden">
             <div class="wait-start-row"><div id="waitText">Waiting for players…</div>
@@ -5624,6 +5679,22 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
           </div>
           <div class="hint" id="lobbyHint"></div>
         </div>
+      </div>
+    </div>
+    <!-- v75: chat modal anchored in the keyboard-safe zone -->
+    <div id="lobbyChatModal" class="hidden" role="dialog" aria-label="Table chat">
+      <div class="lc-head"><span>💬 Table chat</span>
+        <button type="button" id="lobbyChatClose" aria-label="Close chat">✕</button></div>
+      <div id="lobbyChatMessages" class="lobby-chat"></div>
+      <div class="lc-chips">
+        <button type="button" data-lobby-chip="Ready!">Ready!</button>
+        <button type="button" data-lobby-chip="Start game">Start game</button>
+        <button type="button" data-lobby-chip="Wait 1 min">Wait 1 min</button>
+        <button type="button" data-lobby-chip="Full lobby">Full lobby</button>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="lobbyChatInput" placeholder="Say hi…" data-i18n-ph="sayHelloPh" maxlength="200" autocomplete="off">
+        <button class="btn-gold" id="lobbyChatSendBtn" data-i18n="send">Send</button>
       </div>
     </div>
   </section>
@@ -10010,6 +10081,7 @@ function closeAllPanels(exceptId) {
     const el = $(id); if (el) el.classList.add('hidden');
   });
   try { if (exceptId !== 'chatSheet' && typeof chatOpen !== 'undefined' && chatOpen) chatOpen = false; } catch (e) {}
+  try { if (typeof lobbyChatOpen !== 'undefined' && lobbyChatOpen) setLobbyChatOpen(false); } catch (e) {}
   try { if (exceptId !== 'playerMenu' && typeof playerMenuSeat !== 'undefined') playerMenuSeat = null; } catch (e) {}
   refreshAnimState();
 }
@@ -12027,6 +12099,13 @@ function renderChat() {
     lobbyEl.innerHTML = html;
     lobbyEl.scrollTop = lobbyEl.scrollHeight;
   }
+  const prev = $('lobbyChatPreview');
+  if (prev) {
+    const lastMsg = [...chatLog].reverse().find((m) => !m.system);
+    prev.textContent = lastMsg
+      ? displayName(lastMsg.name) + ': ' + (lastMsg.phraseId ? phraseText(lastMsg.phraseId) : lastMsg.text)
+      : '';
+  }
 }
 
 function updateChatHeader() {
@@ -12074,7 +12153,10 @@ socket.on('chat', (msg) => {
   if (chatLog.length > 50) chatLog.splice(0, chatLog.length - 50);
   // No unread badge while sitting in the lobby — the messages are right there.
   const inLobby = !$('screen-lobby').classList.contains('hidden');
-  if (!chatOpen && !inLobby) { chatUnread++; updateChatHeader(); }
+  if (inLobby && !lobbyChatOpen && !msg.system &&
+      !(state && msg.seat != null && msg.seat === state.you)) {
+    lobbyChatUnread++; updateLobbyChatBadge();
+  } else if (!chatOpen && !inLobby) { chatUnread++; updateChatHeader(); }
   renderChat();
 });
 
@@ -12141,6 +12223,36 @@ function sendLobbyChat() {
 }
 $('lobbyChatSendBtn').addEventListener('click', sendLobbyChat);
 $('lobbyChatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendLobbyChat(); });
+
+// v75 lobby chat modal: compact button opens it in the keyboard-safe
+// zone; quick chips send without opening the keyboard at all.
+let lobbyChatOpen = false;
+let lobbyChatUnread = 0;
+function updateLobbyChatBadge() {
+  const el = $('lobbyChatUnread');
+  if (!el) return;
+  el.textContent = lobbyChatUnread;
+  el.classList.toggle('hidden', lobbyChatUnread === 0);
+}
+function setLobbyChatOpen(open) {
+  lobbyChatOpen = !!open;
+  const modal = $('lobbyChatModal');
+  if (modal) modal.classList.toggle('hidden', !lobbyChatOpen);
+  const btn = $('lobbyChatBtn');
+  if (btn) btn.setAttribute('aria-expanded', String(lobbyChatOpen));
+  if (lobbyChatOpen) {
+    lobbyChatUnread = 0; updateLobbyChatBadge();
+    const el = $('lobbyChatMessages');
+    if (el) el.scrollTop = el.scrollHeight;
+  }
+}
+$('lobbyChatBtn').addEventListener('click', () => setLobbyChatOpen(!lobbyChatOpen));
+$('lobbyChatClose').addEventListener('click', () => setLobbyChatOpen(false));
+document.querySelectorAll('[data-lobby-chip]').forEach((b) =>
+  b.addEventListener('click', () => sendChat(b.dataset.lobbyChip)));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && lobbyChatOpen) setLobbyChatOpen(false);
+});
 
 $('emojiRow').innerHTML = QUICK_EMOJIS.map((e) => `<button type="button">${e}</button>`).join('');
 $('emojiRow').querySelectorAll('button').forEach((b) => {
