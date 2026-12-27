@@ -5251,9 +5251,45 @@
   #screen-lobby #waitFillBtn{flex:0 0 auto;width:auto;margin:0;min-height:42px;
     padding:6px 22px;border-radius:999px;font-size:15px;font-weight:1000;white-space:nowrap}
   #screen-lobby .badge.rename-me{cursor:pointer;font:inherit}
+
+  /* ===== v74 Bhabhi 3-8 + clean bottom HUD + Thulla pulse =====
+     Scoped: lobby selector/grid, game seat ring, own-seat HUD.
+     Chat/Voice/Sort stay grouped bottom-right (v63); own profile
+     badge moves bottom-left above Emoji/Gift — no corner clash. */
+  #screen-game .seatbox.pos-bottom{left:12px;right:auto;bottom:64px;transform:none;max-width:150px}
+  #screen-game .seatbox.ring-seat{position:absolute;transform:translate(-50%,-50%);width:88px;max-width:96px}
+  #screen-game .seatbox.ring-seat .avatar{width:34px;height:34px;font-size:19px}
+  #screen-game .trickcard.ring-card{transform:translate(-50%,-50%)}
+  #screen-lobby .seat-count-ctl{display:none;align-items:center;gap:6px;flex:0 0 auto;
+    padding:4px 8px;border-radius:999px;border:1px solid rgba(212,175,55,.45);
+    background:rgba(10,25,20,.72);color:#ffe98a;font-size:12.5px;font-weight:1000;white-space:nowrap}
+  #screen-lobby .seat-count-ctl.show{display:inline-flex}
+  #screen-lobby .seat-count-ctl button{width:28px;height:28px;min-height:28px;margin:0;padding:0;
+    border-radius:50%;border:1px solid rgba(212,175,55,.6);background:rgba(245,197,66,.16);
+    color:#ffe98a;font-size:17px;font-weight:1000;line-height:1;cursor:pointer}
+  #screen-lobby .seat-count-ctl button:disabled{opacity:.35;cursor:default}
+  #screen-lobby #seatList.many{gap:7px}
+  #screen-lobby #seatList.many .lobby-seat{padding:6px 5px;gap:2px}
+  #screen-lobby #seatList.many .lobby-seat .avatar{width:38px;height:38px;font-size:21px}
+  #screen-lobby #seatList.many .lobby-seat .nm{font-size:13.5px}
+  #screen-lobby #seatList.many .lobby-seat .team{display:none}
+  #bhabhiSeatRow{display:none;align-items:center;gap:8px;margin:8px 0}
+  #bhabhiSeatRow.show{display:flex}
+  #bhabhiSeatRow .hs-label{margin:0}
+  #bhabhiSeatRow button{width:34px;height:34px;min-height:34px;margin:0;padding:0;border-radius:50%;
+    border:1.5px solid rgba(212,175,55,.65);background:rgba(245,197,66,.16);color:#ffe98a;
+    font-size:19px;font-weight:1000;line-height:1;cursor:pointer}
+  #bhabhiSeatRow button:disabled{opacity:.35;cursor:default}
+  #bhabhiSeatVal{font-weight:1000;color:#ffe98a;min-width:74px;text-align:center;white-space:nowrap}
+  /* Thulla: red/gold centre pulse behind the slam banner (finite) */
+  #impactBanner.thulla-pulse::after{content:'';position:absolute;inset:-46px;border-radius:50%;
+    background:radial-gradient(circle,rgba(239,68,68,.55),rgba(245,197,66,.28) 55%,transparent 72%);
+    z-index:-1;animation:thullaPulse .8s ease-out 2;pointer-events:none}
+  @keyframes thullaPulse{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.35);opacity:0}}
+  @media (prefers-reduced-motion:reduce){#impactBanner.thulla-pulse::after{display:none}}
 </style>
 </head>
-<body class="on-home" data-version="v73">
+<body class="on-home" data-version="v74">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5349,7 +5385,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 73">Build 73</div>
+        <div id="buildTag" aria-label="Build 74">Build 74</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -5406,6 +5442,12 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
             </div>
           </div>
           <div id="modeInfoBox" class="mode-info hidden" aria-live="polite"></div>
+          <div id="bhabhiSeatRow" aria-label="Bhabhi player count">
+            <span class="hs-label">Players</span>
+            <button type="button" id="bhabhiSeatDec" aria-label="Fewer players">−</button>
+            <span id="bhabhiSeatVal">4 Players</span>
+            <button type="button" id="bhabhiSeatInc" aria-label="More players">+</button>
+          </div>
         </div>
         <div class="hs-col">
           <h2 id="houseRulesTitle">House rules</h2>
@@ -5552,7 +5594,8 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button class="btn-ghost wait-leave" id="leaveLobbyBtn" data-i18n="leaveTable">Leave table</button>
         <div class="wait-title"><h2 class="wait-game" id="lobbyGame">Court Piece</h2>
           <span class="wait-pill" id="lobbyWatchers"></span>
-          <span class="wait-pill gold" id="waitFilled">1 / 4</span></div>
+          <span class="wait-pill gold" id="waitFilled">1 / 4</span>
+          <span class="seat-count-ctl" id="seatCountCtl"><button type="button" id="seatDecBtn" aria-label="Fewer players">−</button><span id="seatCountVal">4 Players</span><button type="button" id="seatIncBtn" aria-label="More players">+</button></span></div>
         <div class="wait-code"><span class="wait-code-label" data-i18n="tableCode">Table code</span>
           <span class="bigcode" id="lobbyCode">Generating…</span></div>
         <button class="btn-ghost wait-share hidden" id="clubInviteBtn">🎴 Invite Mandli</button>
@@ -6772,11 +6815,12 @@ function syncPlayerChip() {
 }
 const GAME_SUB = { court:'Rang · partners', bhabhi:'Thulla · last one loses', seep:'Houses · partners', teenpatti:'Free chips · no money', teen325:'3 players · targets 5·3·2', solitaire:'Solo · Klondike' };
 const GAME_ICON = { court:'♠', bhabhi:'♠', seep:'🏠' };
-// v44: honest seat counts — engine is fixed-seat (Bhabhi/Teen Patti
-// are 4, not variable 3-6). Solitaire solo, 3-2-5 exactly 3.
+// v74: Bhabhi host picks 3-8; Court/Seep fixed 4, Teen Patti 4,
+// 3-2-5 exactly 3, Solitaire solo. MODE_SEATS = default only.
 const MODE_SEATS = { court:4, bhabhi:4, seep:4, teenpatti:4, teen325:3, solitaire:1 };
+let homeBhabhiPlayers = 4; // v74 host pick 3-8
 const MODE_CREATE_INFO = {
-  bhabhi: [['Players','4 · free-for-all'],['Cards','13 each'],['Starts','Ace of Spades leads'],['Thulla','Cannot follow suit = highest card picks up'],['Loser','Last player holding cards']],
+  bhabhi: [['Players','3–8 · free-for-all'],['Cards','52 dealt round-robin'],['Starts','Ace of Spades leads'],['Thulla','Cannot follow suit = highest card picks up'],['Loser','Last player holding cards']],
   seep: [['Players','4 · partners opposite'],['Bid','9–13 on first 4 cards'],['Floor','4 cards · build houses 9–13'],['Score','Spades + aces · 10♦ = 6'],['Seep','Clear the floor = +50 · first to 100']],
   teenpatti: [['Players','4 · 3 cards each'],['Chips','FREE only · 1000 start · no money'],['Boot','10 free chips'],['Chaal','Blind pays half · seen full · raise max 128'],['Best hand','Trail > Pure Sequence > Sequence']],
   teen325: [['Players','3 only'],['Deck','30 cards · 10 each'],['Targets','5 · 3 · 2 tricks'],['Trump','Picked from first 5 cards'],['Pull','Extra tricks pull cards next hand']],
@@ -6785,7 +6829,7 @@ const MODE_CREATE_INFO = {
 function modeInfoHTML(g) {
   const rows = MODE_CREATE_INFO[g] || [];
   const seats = MODE_SEATS[g] || 4;
-  return '<span class="mode-seat-pill">' + (seats === 1 ? 'Solo' : seats + ' players') + '</span>' +
+  return '<span class="mode-seat-pill">' + (seats === 1 ? 'Solo' : g === 'bhabhi' ? '3–8 players' : seats + ' players') + '</span>' +
     rows.map((r) => '<div class="mi-row"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>').join('');
 }
 function selectGame(g) {
@@ -6800,6 +6844,7 @@ function selectGame(g) {
   const hr = $('houseRulesBox'); if (hr) hr.style.display = g === 'court' ? 'block' : 'none';
   const hrt = $('houseRulesTitle');
   if (hrt) { hrt.style.display = ''; hrt.textContent = g === 'court' ? 'House rules' : GAME_SHORT[g] + ' table'; }
+  const bsr = $('bhabhiSeatRow'); if (bsr) bsr.classList.toggle('show', g === 'bhabhi');
   const mib = $('modeInfoBox');
   if (mib) { mib.innerHTML = modeInfoHTML(g); mib.classList.toggle('hidden', g === 'court'); }
   // v57: no helper sentences in the Private modal (compact single
@@ -6816,7 +6861,7 @@ function selectGame(g) {
     const nm = pb.querySelector('.ha-name'), sub = pb.querySelector('.ha-sub');
     if (nm) nm.textContent = solo ? 'Play Solitaire' : 'Play vs AI';
     if (sub) sub.textContent = solo ? 'Solo · starts now'
-      : (g === 'teen325' ? 'You + 2 bots · starts now' : 'You + 3 bots · starts now');
+      : (g === 'teen325' ? 'You + 2 bots · starts now' : g === 'bhabhi' ? 'You + ' + (homeBhabhiPlayers - 1) + ' bots · starts now' : 'You + 3 bots · starts now');
   }
   const fb = $('findMatchBtn'), fr = $('friendsBtn');
   if (fb) fb.style.opacity = solo ? '.45' : '';
@@ -9250,10 +9295,10 @@ function showImpact(impact) {
   const banner = $('impactBanner');
   if (banner) {
     const bFx = state.seats[picker] && state.seats[picker].fx && state.seats[picker].fx[kind];
-    banner.className = (kind === 'seep' ? 'seep' : '') + (bFx && bFx !== 'classic' ? ' fx-' + bFx : '');
+    banner.className = (kind === 'seep' ? 'seep' : 'thulla-pulse') + (bFx && bFx !== 'classic' ? ' fx-' + bFx : '');
     banner.innerHTML = kind === 'seep'
       ? `<div class="ib-title"><span class="ib-glyph">${bFx === 'garden' ? '❦' : bFx === 'gold' ? '✦' : bFx === 'rainbow' ? '◆' : '♠'}</span> SEEP!</div><div class="ib-sub">${esc(name)} cleared the floor · +${impact.points || 50}</div>`
-      : `<div class="ib-title"><span class="ib-glyph">${bFx === 'fire' ? '✦' : bFx === 'storm' ? '⚡' : bFx === 'royal' ? '♛' : '◆'}</span> THULLA!</div><div class="ib-sub">${esc(name)} picks up ${cards.length} cards</div>`;
+      : `<div class="ib-title"><span class="ib-glyph">${bFx === 'fire' ? '✦' : bFx === 'storm' ? '⚡' : bFx === 'royal' ? '♛' : '◆'}</span> THULLA!</div><div class="ib-sub">THULLA ON ${esc(name.toUpperCase())} · picks up ${cards.length} cards</div>`;
     void banner.offsetWidth; // restart slam animation
     banner.classList.add('slam');
   }
@@ -10496,7 +10541,18 @@ $('resultRenameBtn').addEventListener('click', renameMe);
 
 let homeVoice = 'open'; // v45 host table voice: open | off
 let homeChat = 'quick'; // v45 host table chat: quick (fair default) | full (casual)
+// v74 Bhabhi seat stepper (private panel; lobby selector too)
+function syncBhabhiSeatRow() {
+  const v = $('bhabhiSeatVal'); if (v) v.textContent = homeBhabhiPlayers + ' Players';
+  const d = $('bhabhiSeatDec'), i = $('bhabhiSeatInc');
+  if (d) d.disabled = homeBhabhiPlayers <= 3;
+  if (i) i.disabled = homeBhabhiPlayers >= 8;
+}
+$('bhabhiSeatDec').addEventListener('click', () => { homeBhabhiPlayers = Math.max(3, homeBhabhiPlayers - 1); syncBhabhiSeatRow(); selectGame(selectedGame); });
+$('bhabhiSeatInc').addEventListener('click', () => { homeBhabhiPlayers = Math.min(8, homeBhabhiPlayers + 1); syncBhabhiSeatRow(); selectGame(selectedGame); });
+syncBhabhiSeatRow();
 function rulesFromHome() {
+  if (selectedGame === 'bhabhi') return { voice: homeVoice, chat: homeChat, maxPlayers: homeBhabhiPlayers };
   if (selectedGame !== 'court') return { voice: homeVoice, chat: homeChat }; // v44 no Kot/Sar leakage; v45 voice all modes
   return {
     voice: homeVoice, chat: homeChat,
@@ -10610,6 +10666,14 @@ $('copyLinkBtn').addEventListener('click', async () => {
 });
 
 $('fillBotsBtn').addEventListener('click', () => socket.emit('fillBots', { botLevel: botLevelForRank() }, ackError));
+// v74 Bhabhi host seat selector (lobby, private + public)
+function setLobbySeatCount(n) {
+  socket.emit('setMaxPlayers', { maxPlayers: n }, (res) => {
+    if (res && res.error) $('lobbyHint').textContent = res.error;
+  });
+}
+$('seatDecBtn').addEventListener('click', () => { if (state) setLobbySeatCount(Math.max(3, (state.seatCount || 4) - 1)); });
+$('seatIncBtn').addEventListener('click', () => { if (state) setLobbySeatCount(Math.min(8, (state.seatCount || 4) + 1)); });
 $('removeBotsBtn').addEventListener('click', () => socket.emit('removeBots', {}, ackError));
 $('startBtn').addEventListener('click', () => socket.emit('startGame', {}, (res) => {
   if (res && res.error) $('lobbyHint').textContent = translateServerText(res.error);
@@ -10824,15 +10888,22 @@ function renderLobby() {
   const youSeat = state.you == null ? 0 : state.you;
   const posNames = ['pos-bottom', 'pos-left', 'pos-top', 'pos-right'];
   const wf = $('waitFilled'); if (wf) wf.textContent = filled + ' / ' + seatCount;
-  $('seatList').style.gridTemplateColumns = 'repeat(' + seatCount + ',minmax(0,1fr))';
+  const scc = $('seatCountCtl');
+  if (scc) { const showCtl = state.gameType === 'bhabhi' && isHost && !state.youSpectator;
+    scc.classList.toggle('show', showCtl);
+    $('seatCountVal').textContent = seatCount + ' Players';
+    $('seatDecBtn').disabled = seatCount <= 3;
+    $('seatIncBtn').disabled = seatCount >= 8; }
+  $('seatList').classList.toggle('many', seatCount > 4);
+  $('seatList').style.gridTemplateColumns = 'repeat(' + Math.min(seatCount, 4) + ',minmax(0,1fr))';
   $('seatList').innerHTML = state.seats.map((s, i) => {
     if (i >= seatCount) return ''; // v44: 3-2-5 shows 3 seats only
-    const rel = seatCount === 3
+    const rel = seatCount === 3 && state.gameType === 'teen325'
       ? [0, 1, 3][(i - youSeat + 3) % 3] // you bottom, others left/right
-      : (i - youSeat + 4) % 4;
+      : (i - youSeat + seatCount) % seatCount;
     const team = (state.gameType==='bhabhi'||state.gameType==='teenpatti'||state.gameType==='teen325') ? 'Solo'
       : rel === 0 ? 'You' : rel === 2 ? 'Partner' : 'Rival';
-    if (!s) return `<button type="button" class="lobby-seat empty ${posNames[rel]}" data-invite-seat="${i}" aria-label="Invite a friend to this seat">` +
+    if (!s) return `<button type="button" class="lobby-seat empty ${posNames[rel] || ''}" data-invite-seat="${i}" aria-label="Invite a friend to this seat">` +
       `<span class="avatar"><svg class="ic"><use href="#ic-person"/></svg></span>` +
       `<span class="nm">+ Invite</span><span class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</span></button>`;
     let badges = '', nameBadges = '';
@@ -10850,7 +10921,7 @@ function renderLobby() {
     if (s.clubTag) badges += `<span class="badge club">[${esc(s.clubTag)}]</span>`;
     if (s.crest) badges += crestBadgeHTML(s.crest); // v53
     if (s.region) badges += regionBadge(s.region);
-    return `<div class="lobby-seat ${posNames[rel]}"><div class="avatar">${avatarHTML(s)}</div>` +
+    return `<div class="lobby-seat ${posNames[rel] || ''}"><div class="avatar">${avatarHTML(s)}</div>` +
       `<div class="seat-name-row"><span class="nm" title="${esc(displayName(s.name))}">${esc(displayName(s.name))}</span></div>` +
       ((nameBadges || badges) ? `<div class="seat-badges">${nameBadges}${badges}</div>` : '') +
       `<div class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</div></div>`;
@@ -11104,6 +11175,22 @@ function fitHandFan() {
   cards.forEach((c, i) => { if (i > 0) c.style.marginLeft = (step - cardW) + 'px'; });
 }
 window.addEventListener('resize', fitHandFan);
+// v74 Bhabhi 3-8 (not 4): seats on an ellipse, you bottom-left HUD
+// (rel 0), others clockwise around the top arc — no overlap at
+// 667x320: seat box 104px, arc x 8%..92%, y 16%..58%.
+function ringSeatStyle(rel, n) {
+  if (rel === 0) return 'left:74px;top:calc(100% - 118px)';
+  const u = n === 3 ? (rel - 1) : (rel - 1) / (n - 2); // 0 left .. 1 right
+  const x = n === 3 ? (rel === 1 ? 18 : 82) : 8 + 84 * u;
+  const y = 34 - 19 * Math.sin(Math.PI * u);
+  return 'left:' + x.toFixed(1) + '%;top:' + Math.max(15, y).toFixed(1) + '%';
+}
+function ringCardStyle(rel, n) {
+  const t = rel / n;
+  const x = 50 + 20 * Math.sin(Math.PI * 2 * t) * -1;
+  const y = 46 + 17 * Math.cos(Math.PI * 2 * t);
+  return 'left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%';
+}
 function renderGame() {
   const spectator = !!state.youSpectator || state.you == null;
   const srb = $('specReactBar'); if (srb) srb.classList.toggle('hidden', !spectator); // v48
@@ -11114,7 +11201,7 @@ function renderGame() {
   if (state.gameType === 'bhabhi') {
     $('topbar').innerHTML =
       `<span class="pill">♠ ×${(state.bhabhiCount||[])[you]||0}</span>` +
-      `<span class="pill">✅ ${(state.safeSeats||[]).length}/3</span>` +
+      `<span class="pill">✅ ${(state.safeSeats||[]).length}/${Math.max(0,(state.seatCount||4)-1)}</span>` +
       `<span class="pill">#${state.handNumber}</span>`;
   } else if (state.gameType === 'teenpatti') {
     const tp = state.tp || {};
@@ -11265,11 +11352,12 @@ function renderGame() {
       ['tl','tr','bl','br'].map((c) =>
         `<div class="rang-corner ${c}${isRed(state.trumpSuit) ? ' red' : ''}"><span class="rc-suit">${SUIT_SYM[state.trumpSuit]}</span>${esc(suitName(state.trumpSuit))}</div>`).join('')
     : emblemHTML('♠', 'RANG', 'none');
-  for (let seat = 0; seat < 4; seat++) {
+  const seatTotal = state.seatCount || state.seats.length || 4;
+  for (let seat = 0; seat < seatTotal; seat++) {
     const s = state.seats[seat];
     if (!s) continue;
     const rel = state.gameType === 'teen325'
-      ? [0,1,3][(seat - you + 3) % 3] : (seat - you + 4) % 4;
+      ? [0,1,3][(seat - you + 3) % 3] : (seat - you + seatTotal) % seatTotal;
     const isTurn = state.turnSeat === seat || (state.status === 'trump' && state.trumpChooserSeat === seat);
     // v61 clean seat: avatar + full name + ONE rank icon only.
     // No card/trick counts, region, club or crest text strip on table.
@@ -11295,7 +11383,7 @@ function renderGame() {
     const isDealing = state.status === 'dealing' && state.dealingSeat === seat;
     const isTrickWinner = trickWinFlash.seat === seat && Date.now() < trickWinFlash.until;
     const isImpactPicker = impactSeatFlash.seat === seat && Date.now() < impactSeatFlash.until;
-    html += `<div class="seatbox ${posClass[rel]}${isTurn ? ' turn' : ((state.turnSeat != null || state.status === 'trump') && ['playing','bid','trump'].includes(state.status) ? ' dim-turn' : '')}${isDealing ? ' dealing' : ''}${isTrickWinner ? ' trick-winner' : ''}${isImpactPicker ? ' impact-picker impact-' + impactSeatFlash.kind : ''} ${teamCls}${(spectator || seat !== you) ? ' tappable' : ''}" data-seat="${seat}"${(spectator || seat !== you) ? ` title="${esc(t('tapPlayerTitle'))}"` : ''}>` +
+    html += `<div class="seatbox ${seatTotal === 4 || state.gameType === 'teen325' ? posClass[rel] : 'ring-seat'}${isTurn ? ' turn' : ((state.turnSeat != null || state.status === 'trump') && ['playing','bid','trump'].includes(state.status) ? ' dim-turn' : '')}${isDealing ? ' dealing' : ''}${isTrickWinner ? ' trick-winner' : ''}${isImpactPicker ? ' impact-picker impact-' + impactSeatFlash.kind : ''} ${teamCls}${(spectator || seat !== you) ? ' tappable' : ''}" data-seat="${seat}"${seatTotal !== 4 && state.gameType !== 'teen325' ? ` style="${ringSeatStyle(rel, seatTotal)}"` : ''}${(spectator || seat !== you) ? ` title="${esc(t('tapPlayerTitle'))}"` : ''}>` +
       `<div class="avatar">${avatarHTML(s)}${isTurn ? `<span class="seat-count"></span>` : ''}</div>` +
       `<div class="nm"><span>${esc(seatLabel)}</span><span class="seat-rank">${rankIcon}</span></div>` +
       (status ? `<div><span class="seat-status">${status}</span></div>` : '') + `</div>`;
@@ -11319,8 +11407,9 @@ function renderGame() {
   const winSeat = currentTrickWinnerSeat();
   for (const p of state.currentTrick) {
     const rel = state.gameType === 'teen325'
-      ? [0,1,3][(p.seat - you + 3) % 3] : (p.seat - you + 4) % 4;
-    html += `<div class="trickcard ${tcClass[rel]}${p.seat === winSeat ? ' winning' : ''}">${cardHTML(p.card, true, state.seats[p.seat] && state.seats[p.seat].deckSkin)}</div>`;
+      ? [0,1,3][(p.seat - you + 3) % 3] : (p.seat - you + seatTotal) % seatTotal;
+    const ring = seatTotal !== 4 && state.gameType !== 'teen325';
+    html += `<div class="trickcard ${ring ? 'ring-card' : tcClass[rel]}${p.seat === winSeat ? ' winning' : ''}"${ring ? ` style="${ringCardStyle(rel, seatTotal)}"` : ''}>${cardHTML(p.card, true, state.seats[p.seat] && state.seats[p.seat].deckSkin)}</div>`;
   }
   if (state.status === 'dealing' && state.dealingSeat != null) {
     const rel = (state.dealingSeat - you + 4) % 4;

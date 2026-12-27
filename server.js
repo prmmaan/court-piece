@@ -425,8 +425,20 @@ const BOT_LEVELS = ['beginner', 'advanced'];
 // v42 modes. Solitaire is solo client-side; these are server tables.
 const GAME_TYPES = ['court','bhabhi','seep','teenpatti','teen325'];
 function cleanGameType(g){ return GAME_TYPES.includes(g) ? g : 'court'; }
-function seatCountFor(gameType){ return gameType==='teen325' ? 3 : 4; }
-function activeSeatIdx(table){ return [0,1,2,3].slice(0, seatCountFor(table.gameType)); }
+// v74: Bhabhi host picks 3-8 players (private + public); Court/Seep
+// fixed 4, Teen Patti 4, 3-2-5 exactly 3.
+function cleanMaxPlayers(gameType, v){
+  if (gameType !== 'bhabhi') return seatCountFor(gameType);
+  const n = parseInt(v, 10);
+  return Number.isInteger(n) ? Math.min(8, Math.max(3, n)) : 4;
+}
+function seatCountFor(gameType, maxPlayers){
+  if (gameType === 'teen325') return 3;
+  if (gameType === 'bhabhi') return cleanMaxPlayers(gameType, maxPlayers);
+  return 4;
+}
+function tableSeatCount(table){ return seatCountFor(table.gameType, table.maxPlayers); }
+function activeSeatIdx(table){ return Array.from({length: tableSeatCount(table)}, (_, i) => i); }
 function cleanBotLevel(v, fallback) {
   return BOT_LEVELS.includes(v) ? v : (fallback || 'beginner');
 }
@@ -439,11 +451,12 @@ function makeSeat(name, isBot, avatar, botLevel, look, region, botChar, playerId
 
 const tables = new Map();
 
-function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look, region, playerId) {
+function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look, region, playerId, maxPlayers) {
   const code = makeCode();
   const table = {
     code,
     gameType: cleanGameType(gameType),
+    maxPlayers: cleanMaxPlayers(cleanGameType(gameType), maxPlayers != null ? maxPlayers : (rules && rules.maxPlayers)), // v74 Bhabhi 3-8
     botLevel: cleanBotLevel(botLevel || (rules && rules.botLevel)), // beginner | advanced (all bots at table)
     visibility: visibility === 'public' ? 'public' : 'private',
     spectators: new Map(), // socketId -> {name, avatar, socketId} (watch-only, no hidden cards)
@@ -464,7 +477,7 @@ function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look,
         : ((rules && rules.chat === 'full') ? 'full' : 'quick'),
     },
     status: 'lobby', // lobby | trump | playing | handEnd | matchEnd
-    seats: [null, null, null, null],
+    seats: [null, null, null, null], // resized to maxPlayers below (v74)
     dealerSeat: 0,
     trumpChooserSeat: null,
     trumpSuit: null,
@@ -507,6 +520,11 @@ function newTable(hostName, rules, avatar, gameType, botLevel, visibility, look,
     botSocial: { askedMatch: 0, thanked: {}, askTimer: null },
     rematchVotes: new Set(), // v48 seat-lock rematch votes (human seats)
   };
+  { const n = tableSeatCount(table);
+    table.seats = Array(n).fill(null);
+    table.joinedAt = Array(n).fill(0);
+    table.bhabhiCount = Array(n).fill(0);
+    table.tricksWonBySeat = Array(n).fill(0); }
   table.seats[0] = makeSeat(hostName, false, avatar, null, look, region, null, playerId);
   tables.set(code, table);
   return table;
@@ -619,7 +637,7 @@ function publicState(table, forSeat) {
     seepSweeps: table.seepSweeps.slice(),
     impact: table.impact || null,
     seepDealPoints: table.seepDealPoints.slice(),
-    seatCount: seatCountFor(table.gameType),
+    seatCount: tableSeatCount(table), maxPlayers: tableSeatCount(table),
     tp: table.tp ? {
       pot: table.tp.pot, stake: table.tp.stake, boot: table.tp.boot,
       chips: table.tpChips.slice(), bets: table.tp.bets.slice(),
@@ -673,7 +691,7 @@ function fillBotsInto(table) {
   const used = new Set(table.seats.filter((x) => x && x.botChar).map((x) => x.botChar));
   let offset = [...String(table.code || '')].reduce((a, c) => a + c.charCodeAt(0), 0);
   table.seats.forEach((seat, i) => {
-    if (i >= seatCountFor(table.gameType)) return; // 3-2-5: seat 4 unused
+    if (i >= tableSeatCount(table)) return; // beyond table size unused
     if (!seat) {
       let ch = null;
       for (let k = 0; k < BOT_CHARACTERS.length; k++) {
@@ -694,7 +712,7 @@ function botCharacterOf(seat) {
 }
 function startTable(table) {
   clearWait(table);
-  table.score = [0, 0]; table.bhabhiCount = [0,0,0,0];
+  table.score = [0, 0]; table.bhabhiCount = Array(tableSeatCount(table)).fill(0);
   table.handNumber = 0; table.matchHistory = []; table.matchNumber = 1;
   table.dealerSeat = table.hostSeat;
   table.tpChips = [1000,1000,1000,1000]; table.score325 = [0,0,0,0]; table.pull325 = [];
@@ -832,8 +850,8 @@ function publicTableList(gameType) {
       filled, humans, botLevel: table.botLevel,
       players: table.seats.map((x) => (x ? x.name : null)),
       spectatorCount: table.spectators ? table.spectators.size : 0,
-      joinable: table.status === 'lobby' && filled < seatCountFor(table.gameType),
-      seatCount: seatCountFor(table.gameType),
+      joinable: table.status === 'lobby' && filled < tableSeatCount(table),
+      seatCount: tableSeatCount(table), maxPlayers: tableSeatCount(table),
       spectatable: true,
       createdAt: table.createdAt,
     });
@@ -1170,9 +1188,9 @@ function doPlayCard(table, seat, card, sel) {
   const bhabhiThulla = table.gameType==='bhabhi' && !table.firstTrick &&
     card.suit !== table.currentTrick[0].card.suit;
   const trickDone = table.gameType==='bhabhi'
-    ? (bhabhiThulla || table.currentTrick.length >= Math.min(4,
-        [0,1,2,3].filter(i=>table.seats[i].hand.length>0||table.currentTrick.some(p=>p.seat===i)).length))
-    : table.currentTrick.length === seatCountFor(table.gameType);
+    ? (bhabhiThulla || table.currentTrick.length >= Math.min(tableSeatCount(table),
+        activeSeatIdx(table).filter(i=>table.seats[i].hand.length>0||table.currentTrick.some(p=>p.seat===i)).length))
+    : table.currentTrick.length === tableSeatCount(table);
   if (trickDone) {
     table.turnSeat = null;
     armTurnTimer(table); // clears the deadline — trick is complete
@@ -1180,7 +1198,7 @@ function doPlayCard(table, seat, card, sel) {
     clearTimeout(table.trickTimer);
     table.trickTimer = setTimeout(() => table.gameType==='bhabhi'?finishBhabhiTrick(table):table.gameType==='teen325'?finish325Trick(table):finishTrick(table), TRICK_DELAY_MS);
   } else {
-    table.turnSeat = table.gameType==='bhabhi' ? nextActiveSeat(table, seat) : (seat + 1) % seatCountFor(table.gameType);
+    table.turnSeat = table.gameType==='bhabhi' ? nextActiveSeat(table, seat) : (seat + 1) % tableSeatCount(table);
     armTurnTimer(table);
     broadcast(table);
     maybeBotAct(table);
@@ -1284,24 +1302,26 @@ function resetCommon(table){
   if(table.dealTimers) table.dealTimers.forEach(clearTimeout); table.dealTimers=[];
   table.autoPlayNotice=null; table.autoTrumpNotice=null;
   table.trumpSuit=null; table.trumpChooserSeat=null; table.currentTrick=[];
-  table.currentHandTricks=[]; table.tricksWon=[0,0]; table.tricksWonBySeat=[0,0,0,0];
+  table.currentHandTricks=[]; table.tricksWon=[0,0]; table.tricksWonBySeat=Array(tableSeatCount(table)).fill(0);
   table.sarPile=0; table.sarStreakSeat=null; table.lastTrick=null;
   table.trickNumber=0; table.lastHandResult=null; table.notice=null; table.impact=null;
 }
 function startBhabhi(table){
   table.handNumber++; resetCommon(table);
   const deck=shuffle(buildDeck());
-  table.seats.forEach(s=>{s.hand=[];s.revealed=13;});
-  for(let i=0;i<52;i++) table.seats[i%4].hand.push(deck[i]);
+  const n=tableSeatCount(table);
+  table.seats.forEach(s=>{s.hand=[];s.revealed=0;});
+  for(let i=0;i<52;i++) table.seats[i%n].hand.push(deck[i]);
+  table.seats.forEach(s=>{s.revealed=s.hand.length;});
   table.safeSeats=[]; table.bhabhiSeat=null; table.firstTrick=true; table.wasteCount=0;
   const leader=table.seats.findIndex(s=>s.hand.some(c=>c.suit==='S'&&c.rank===14));
   table.trickLeader=leader; table.turnSeat=leader; table.status='playing';
   table.notice='Ace of Spades leads. Follow suit — thulla makes the highest card pick up.';
   armTurnTimer(table); broadcast(table); maybeBotAct(table);
 }
-function bhabhiActive(table){ return [0,1,2,3].filter(i=>table.seats[i].hand.length>0); }
+function bhabhiActive(table){ return activeSeatIdx(table).filter(i=>table.seats[i].hand.length>0); }
 function nextActiveSeat(table, from){
-  for(let k=1;k<=4;k++){ const i=(from+k)%4; if(table.seats[i].hand.length>0) return i; }
+  const n=tableSeatCount(table); for(let k=1;k<=n;k++){ const i=(from+k)%n; if(table.seats[i].hand.length>0) return i; }
   return null;
 }
 function setImpact(table,kind,seat,cards,points){
@@ -1328,7 +1348,7 @@ function finishBhabhiTrick(table){
   }
   table.currentHandTricks.push({trick:table.trickNumber+1,plays:trick.map(p=>({seat:p.seat,card:p.card})),winnerSeat:highest.seat});
   table.currentTrick=[]; table.trickNumber++; table.firstTrick=false;
-  table.safeSeats=[0,1,2,3].filter(i=>table.seats[i].hand.length===0);
+  table.safeSeats=activeSeatIdx(table).filter(i=>table.seats[i].hand.length===0);
   const active=bhabhiActive(table);
   if(active.length<=1){
     table.bhabhiSeat=active.length?active[0]:leader;
@@ -1662,7 +1682,7 @@ function botChooseBhabhiCard(table,seat,level){
     if(singles.length) return singles.slice().sort((a,b)=>b.rank-a.rank)[0];
     return legal.slice().sort((a,b)=>(b.rank-a.rank)||(suitCount[a.suit]-suitCount[b.suit]))[0];
   }
-  const activeCount=[0,1,2,3].filter(i=>table.seats[i].hand.length>0||
+  const activeCount=activeSeatIdx(table).filter(i=>table.seats[i].hand.length>0||
     table.currentTrick.some(p=>p.seat===i)).length;
   const lastToPlay=table.currentTrick.length>=activeCount-1;
   if(lastToPlay) return follow[follow.length-1]; // saaf for sure: shed high
@@ -2142,8 +2162,9 @@ function leaveSpectating(socket) {
 function promoteHostIfNeeded(table) {
   const host = table.seats[table.hostSeat];
   if (host && !host.isBot && host.connected) return;
-  for (let step = 1; step <= 4; step++) {
-    const i = (table.hostSeat + step) % 4;
+  const n = tableSeatCount(table);
+  for (let step = 1; step <= n; step++) {
+    const i = (table.hostSeat + step) % n;
     const s = table.seats[i];
     if (s && !s.isBot && s.connected) { table.hostSeat = i; return; }
   }
@@ -2192,14 +2213,14 @@ io.on('connection', (socket) => {
     if (!name) return ack && ack({ error: 'Enter your name.' });
     leaveCurrentSeat(socket); // never seated at two tables at once
     markOnline(socket, data && data.playerId);
-    const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar), data && data.gameType, data && data.botLevel, data && data.visibility, data && data.look, data && data.region, data && data.playerId);
+    const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar), data && data.gameType, data && data.botLevel, data && data.visibility, data && data.look, data && data.region, data && data.playerId, data && (data.maxPlayers != null ? data.maxPlayers : (data.rules && data.rules.maxPlayers)));
     table.seats[0].socketId = socket.id;
     table.seats[0].connected = true;
     table.joinedAt[0] = Date.now();
     deliverPenalties(socket, name);
     socket.data.code = table.code;
     socket.data.seat = 0;
-    ack && ack({ ok: true, code: table.code, seat: 0, gameType: table.gameType, visibility: table.visibility });
+    ack && ack({ ok: true, code: table.code, seat: 0, gameType: table.gameType, visibility: table.visibility, seatCount: tableSeatCount(table), maxPlayers: tableSeatCount(table) });
     broadcast(table);
   });
 
@@ -2395,7 +2416,7 @@ io.on('connection', (socket) => {
       return;
     }
     const table = newTable(name, data && data.rules, cleanAvatar(data && data.avatar),
-      gameType, data && data.botLevel, 'public', data && data.look, data && data.region, playerId);
+      gameType, data && data.botLevel, 'public', data && data.look, data && data.region, playerId, data && (data.maxPlayers != null ? data.maxPlayers : (data.rules && data.rules.maxPlayers)));
     table.seats[0].socketId = socket.id;
     table.seats[0].connected = true;
     table.joinedAt[0] = Date.now();
@@ -2583,6 +2604,31 @@ io.on('connection', (socket) => {
     ack && ack({ ok: true });
   });
 
+  // v74: Bhabhi host seat selector 3-8 (private + public lobby).
+  // Court/Seep fixed 4 — rejected here, never silently resized.
+  socket.on('setMaxPlayers', (data, ack) => {
+    const { table, seat } = seatOf(socket);
+    if (!table) return ack && ack({ error: 'Not at a table.' });
+    if (seat !== table.hostSeat) return ack && ack({ error: 'Only the host can change player count.' });
+    if (table.status !== 'lobby') return ack && ack({ error: 'Player count can only change in the lobby.' });
+    if (table.gameType !== 'bhabhi') return ack && ack({ error: 'Player count is fixed for this game.' });
+    const n = cleanMaxPlayers('bhabhi', data && data.maxPlayers);
+    if (table.seats.slice(n).some((x) => x && !x.isBot))
+      return ack && ack({ error: 'A player is seated there — pick a bigger table or ask them to leave.' });
+    table.maxPlayers = n;
+    table.seats.length = n;
+    for (let i = 0; i < n; i++) if (!(i in table.seats)) table.seats[i] = null;
+    table.joinedAt.length = n; table.bhabhiCount.length = n;
+    table.tricksWonBySeat.length = n;
+    for (let i = 0; i < n; i++) {
+      if (table.joinedAt[i] == null) table.joinedAt[i] = 0;
+      if (table.bhabhiCount[i] == null) table.bhabhiCount[i] = 0;
+      if (table.tricksWonBySeat[i] == null) table.tricksWonBySeat[i] = 0;
+    }
+    ack && ack({ ok: true, maxPlayers: n, seatCount: n });
+    broadcast(table);
+  });
+
   socket.on('fillBots', (data, ack) => {
     const { table, seat } = seatOf(socket);
     if (!table) return ack && ack({ error: 'Not at a table.' });
@@ -2624,7 +2670,7 @@ io.on('connection', (socket) => {
     if (!table) return ack && ack({ error: 'Not at a table.' });
     if (seat !== table.hostSeat) return ack && ack({ error: 'Only the host can start the game.' });
     if (table.status !== 'lobby') return ack && ack({ error: 'Game already started.' });
-    if (activeSeatIdx(table).some((i) => !table.seats[i])) return ack && ack({ error: 'Need ' + seatCountFor(table.gameType) + ' players (or fill empty seats with bots for a solo test).' });
+    if (activeSeatIdx(table).some((i) => !table.seats[i])) return ack && ack({ error: 'Need ' + tableSeatCount(table) + ' players (or fill empty seats with bots for a solo test).' });
     ack && ack({ ok: true });
     startTable(table);
   });
@@ -2701,7 +2747,7 @@ io.on('connection', (socket) => {
     const gift = GIFT_CATALOG.find((g) => g.id === (data && data.giftId));
     if (!gift) return ack && ack({ error: 'Unknown gift.' });
     const toSeat = data && data.toSeat;
-    if (!Number.isInteger(toSeat) || toSeat < 0 || toSeat > 3 || toSeat === seat || !table.seats[toSeat]) {
+    if (!Number.isInteger(toSeat) || toSeat < 0 || toSeat >= tableSeatCount(table) || toSeat === seat || !table.seats[toSeat]) {
       return ack && ack({ error: 'Pick another player at the table.' });
     }
     const payload = {
@@ -2745,7 +2791,7 @@ io.on('connection', (socket) => {
     // and written to table chat — aimed, never private.
     let toSeat = null;
     if (data && data.toSeat != null) {
-      if (!Number.isInteger(data.toSeat) || data.toSeat < 0 || data.toSeat > 3 ||
+      if (!Number.isInteger(data.toSeat) || data.toSeat < 0 || data.toSeat >= tableSeatCount(table) ||
           data.toSeat === seat || !table.seats[data.toSeat]) {
         return ack && ack({ error: 'Pick another player at the table.' });
       }
@@ -2820,7 +2866,7 @@ io.on('connection', (socket) => {
     table.rematchVotes = new Set();
     if (table.status === 'handEnd') {
       if (table.gameType === 'bhabhi') {
-        table.dealerSeat = table.bhabhiSeat!=null?table.bhabhiSeat:(table.dealerSeat+1)%4;
+        table.dealerSeat = table.bhabhiSeat!=null?table.bhabhiSeat:(table.dealerSeat+1)%tableSeatCount(table);
         startBhabhi(table);
       } else if (table.gameType === 'seep') {
         table.dealerSeat = (table.dealerSeat+1)%4; startSeep(table);
@@ -2833,8 +2879,8 @@ io.on('connection', (socket) => {
     }
     if (table.status === 'matchEnd') {
       table.score = [0, 0]; table.handNumber = 0; table.matchHistory = [];
-      table.matchNumber++; table.bhabhiCount = [0,0,0,0];
-      table.dealerSeat = (table.dealerSeat + 1) % seatCountFor(table.gameType);
+      table.matchNumber++; table.bhabhiCount = Array(tableSeatCount(table)).fill(0);
+      table.dealerSeat = (table.dealerSeat + 1) % tableSeatCount(table);
       table.tpChips=[1000,1000,1000,1000]; table.score325=[0,0,0,0]; table.pull325=[];
       if (table.gameType === 'bhabhi') startBhabhi(table);
       else if (table.gameType === 'seep') startSeep(table);
@@ -2967,4 +3013,4 @@ if (require.main === module) server.listen(PORT, '0.0.0.0', () => {
     console.log(`  Same Wi-Fi:     http://${ip}:${PORT}`);
   }
 });
-module.exports = { tpEval, build325Deck, seatCountFor, GAME_TYPES, weekKeyOf, clubSeatConflict };
+module.exports = { tpEval, build325Deck, seatCountFor, cleanMaxPlayers, GAME_TYPES, weekKeyOf, clubSeatConflict };
