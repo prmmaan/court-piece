@@ -5040,9 +5040,74 @@
     #rewardsPanel{width:min(calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px),920px)}}
   @media (orientation:portrait) and (max-width:365px){
     #mlStage .perim-emblem{height:min(84px,30dvw)}}
+
+  /* ===== v69 in-app portrait stage fill (screenshot fix) =====
+     ROOT CAUSE: v50 `#appRoot{height:100%}` (line ~3867) comes AFTER
+     the v38 rotated-portrait rule `#appRoot{width:100dvh;height:100dvw}`
+     at equal specificity, so height:100% (= body 100dvh, the LONG
+     side) won. Stage was a 100dvh x 100dvh SQUARE rotated in a
+     portrait webview: local top/bottom (HOST seat, Voice/Chat
+     badges) clipped off both physical sides, side columns looked
+     like empty dark-blue letterbox bands. v68 audited safe-areas
+     but never re-checked this cascade.
+     FIX: JS measures the real visible viewport (visualViewport,
+     so in-app browser chrome is excluded) into --vpw/--vph;
+     dvw/dvh remain the no-JS fallback. This final block reasserts
+     the rotated stage AFTER every older rule, and every screen /
+     sheet sizes to 100% of the local stage box, never dvh (the
+     long side in rotated portrait). No timers; resize/orientation
+     listeners only. */
+  :root{--vpw:100dvw;--vph:100dvh}
+  html{background:#0B0D10}
+  html,body{width:var(--vpw);height:var(--vph);
+    max-width:var(--vpw);max-height:var(--vph);overflow:hidden}
+  #appRoot{width:100%;height:100%;max-width:none;max-height:none}
+  @media (orientation:portrait) and (max-width:900px){
+    #appRoot{position:fixed;left:50%;top:50%;
+      width:var(--vph);height:var(--vpw);
+      max-width:none;max-height:none;
+      transform:translate(-50%,-50%) rotate(90deg);
+      transform-origin:center;overflow:hidden}
+    main,#screen-home,#screen-lobby,#screen-game,#screen-solitaire{
+      height:100%;max-height:100%;min-height:0}
+    #mlStage{height:100%;max-height:100%}
+    #chatSheet{height:min(62%,440px);max-height:calc(100% - 12px)}
+    #voiceSheet{max-height:78%}
+    #settingsSheet,#learnSheet,#homeSheet{max-height:calc(100% - 12px)}
+    .overlay .panel{max-height:calc(100% - 16px)}
+    /* waiting table: Voice/Chat badges stack full-width, never
+       ellipsized; code + watchers line wrap inside the column */
+    .wait-badges{flex-wrap:wrap}
+    .wait-badge{flex:1 1 100%;overflow:visible;text-overflow:clip}
+    .wait-left .bigcode{font-size:clamp(24px,7.5dvw,34px);
+      letter-spacing:2px;white-space:nowrap}
+    #lobbyWatchers{white-space:normal;overflow:visible;
+      text-overflow:clip;line-height:1.25}
+    .lobby-seat{max-width:calc(100% - 16px)}
+    .lobby-seat.pos-top,.lobby-seat.pos-bottom{
+      width:min(172px,calc(100% - 16px))}}
+  /* short local width = in-app browser chrome eats portrait height:
+     slim the wait side columns so the felt owns the stage */
+  @media (orientation:portrait) and (max-height:760px){
+    .wait-stage{grid-template-columns:152px minmax(0,1fr) 160px;
+      gap:6px;padding:6px}
+    .wait-side{padding:8px;gap:5px}
+    .wait-game{font-size:17px}
+    .wait-chat h2{font-size:15px}}
 </style>
 </head>
-<body class="on-home" data-version="v68">
+<body class="on-home" data-version="v69">
+<script>/* v69: real visible viewport (in-app chrome excluded) */
+(function(){var r=document.documentElement;
+function set(){var v=window.visualViewport;
+var w=Math.round(v?v.width:window.innerWidth);
+var h=Math.round(v?v.height:window.innerHeight);
+if(w>0)r.style.setProperty('--vpw',w+'px');
+if(h>0)r.style.setProperty('--vph',h+'px');}
+set();window.addEventListener('resize',set);
+window.addEventListener('orientationchange',set);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',set);})();
+</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -5126,7 +5191,7 @@
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 68">Build 68</div>
+        <div id="buildTag" aria-label="Build 69">Build 69</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
