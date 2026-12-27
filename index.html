@@ -4783,9 +4783,57 @@
     #screen-game .seatbox.pos-right{top:44%}
     #screen-game .seatbox.pos-bottom{bottom:62px}
     #screen-game #handBar{bottom:18px}}
+
+  /* ===== v66 MLBB blueprint: Nearby, 52-card season, Joker-Ace =====
+     Scoped to leagues/rewards/profile panels only. Landscape,
+     horizontal scroll strips, finite flip, no overlap. */
+  #leaguesPanel .v66-modes{display:flex;gap:6px;margin:0 0 8px}
+  #leaguesPanel .v66-modes button{flex:1 1 0;min-width:0;min-height:38px;margin:0;
+    padding:6px 4px;border-radius:12px;font-size:12.5px;font-weight:1000;white-space:nowrap}
+  #leaguesPanel .v66-ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:6px;margin-top:8px}
+  #leaguesPanel .v66-crest{min-width:0;text-align:center;padding:7px 2px;border-radius:12px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,233,138,.25)}
+  #leaguesPanel .v66-crest.cur{border-color:#f5c542;background:rgba(245,197,66,.16)}
+  #leaguesPanel .v66-crest .cr{font-size:22px;line-height:1.1}
+  #leaguesPanel .v66-crest b{display:block;font-size:12px;white-space:nowrap}
+  #leaguesPanel .v66-crest small{display:block;font-size:10px;opacity:.88;white-space:nowrap}
+  #leaguesPanel .v66-near-note{font-size:12px;font-weight:800;opacity:.92;margin:2px 0 8px}
+  #leaguesPanel .v66-near-row{display:flex;align-items:center;gap:8px;padding:8px 10px;
+    margin-bottom:6px;border-radius:12px;background:rgba(255,255,255,.06);min-width:0}
+  #leaguesPanel .v66-near-row .grow{flex:1;min-width:0}
+  #leaguesPanel .v66-near-row b,#leaguesPanel .v66-near-row small{display:block;white-space:nowrap;overflow:hidden}
+  #leaguesPanel .v66-near-row button{flex:0 0 auto;width:auto;margin:0;min-height:36px;padding:6px 10px}
+  #leaguesPanel .v66-empty-cta{display:flex;gap:6px;margin-top:8px}
+  #leaguesPanel .v66-empty-cta button{flex:1 1 0;min-width:0;margin:0;min-height:38px;padding:6px 4px;white-space:nowrap}
+  #rewardsPanel .v66-deck-head,#homeSheet .v66-deck-head{display:flex;align-items:center;gap:8px;margin:10px 0 4px}
+  #rewardsPanel .v66-deck,#homeSheet .v66-deck{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;
+    padding:8px 2px 10px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+  #rewardsPanel .v66-card,#homeSheet .v66-card{flex:0 0 58px;width:58px;height:82px;margin:0;padding:0;
+    background:none;border:0;perspective:500px}
+  #rewardsPanel .v66-inner,#homeSheet .v66-inner{position:relative;display:block;width:58px;height:82px;
+    transform-style:preserve-3d;transition:transform .45s ease}
+  #rewardsPanel .v66-card.flipped .v66-inner,#homeSheet .v66-card.flipped .v66-inner{transform:rotateY(180deg)}
+  #rewardsPanel .v66-face,#homeSheet .v66-face{position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:2px;border-radius:9px;backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;box-sizing:border-box;padding:4px 2px;text-align:center}
+  #rewardsPanel .v66-back,#homeSheet .v66-back{background:linear-gradient(150deg,#123f2a,#07150e);
+    border:1.5px solid #f5c542;color:#ffe98a;font-size:17px;font-weight:1000}
+  #rewardsPanel .v66-front,#homeSheet .v66-front{background:linear-gradient(160deg,#fffdf4,#e9e2cf);
+    border:1.5px solid #b8a86a;color:#191919;transform:rotateY(180deg);font-size:10px;font-weight:900;line-height:1.15}
+  #rewardsPanel .v66-front .rw,#homeSheet .v66-front .rw{font-size:17px;line-height:1}
+  #rewardsPanel .v66-card.red .v66-front,#homeSheet .v66-card.red .v66-front{color:#b91c1c}
+  #rewardsPanel .v66-card.locked .v66-back,#homeSheet .v66-card.locked .v66-back{opacity:.72}
+  #rewardsPanel .v66-card.reached .v66-back,#homeSheet .v66-card.reached .v66-back{box-shadow:0 0 0 2px rgba(245,197,66,.55)}
+  @media (prefers-reduced-motion:reduce){
+    #rewardsPanel .v66-inner,#homeSheet .v66-inner{transition:none}}
+  @media (max-height:365px){
+    #leaguesPanel .v66-crest .cr{font-size:18px}
+    #rewardsPanel .v66-card,#homeSheet .v66-card{flex-basis:52px;width:52px;height:74px}
+    #rewardsPanel .v66-inner,#homeSheet .v66-inner{width:52px;height:74px}}
 </style>
 </head>
-<body class="on-home" data-version="v65">
+<body class="on-home" data-version="v66">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -7355,6 +7403,41 @@ function seasonDaysLeft() {
   const end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
   return Math.max(1, Math.ceil((end - now) / 86400000));
 }
+
+// ===== v66 52-card Season deck track (2♣ -> A♠) =====
+// Preview/flip only: rewards shown are the REAL free-track cosmetics
+// (backs/felts/effects/frames/emotes/titles) from seasonFreeReward;
+// claim buttons below stay the only claim path. No chips, no payouts.
+const V66_SUITS = ['♣','♦','♥','♠'];
+const V66_RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const V66_COSMETIC_KIND = { item:'Cosmetic unlock', emoji:'Emote', gift:'Table gift',
+  title:'Title badge', frame:'Profile border', xp:'Season XP' };
+function v66SeasonDeckHTML(pts) {
+  const cards = [];
+  V66_SUITS.forEach((suit) => V66_RANKS.forEach((rank) => cards.push(rank + suit)));
+  const cells = cards.map((label, i) => {
+    const n = i + 1; // 1..52
+    const tier = Math.min(50, n);
+    const need = Math.min(1000, n * 20);
+    const r = seasonFreeReward(tier);
+    const claimed = myProfile.season.claimed.includes('t' + tier);
+    const reached = pts >= need;
+    const status = claimed ? '✅ Claimed' : reached ? '▶ Claim below' : '🔒 ' + need + ' XP';
+    const red = label.includes('♦') || label.includes('♥');
+    return `<button type="button" class="v66-card${red ? ' red' : ''}${reached ? ' reached' : ' locked'}" data-v66-card="${n}" aria-label="Season card ${label}, ${esc(r.label)}, ${status}">` +
+      `<span class="v66-inner"><span class="v66-face v66-back">${label}<small>${reached ? '★' : '🔒'}</small></span>` +
+      `<span class="v66-face v66-front"><span class="rw">${r.icon}</span><span>${esc(r.label)}</span>` +
+      `<span>${esc(V66_COSMETIC_KIND[r.kind] || 'Cosmetic')}</span><span>${status}</span></span></span></button>`;
+  }).join('');
+  return `<div class="v66-deck-head"><h3 style="margin:0">🂠 52-Card Season Deck</h3>` +
+    `<span class="pf-note" style="margin:0">2♣ → A♠ · tap a card to flip &amp; preview its cosmetic reward</span></div>` +
+    `<div class="v66-deck" role="list" aria-label="52 card season deck preview">${cells}</div>`;
+}
+function v66WireDeck(root) {
+  if (!root) return;
+  root.querySelectorAll('[data-v66-card]').forEach((b) =>
+    b.addEventListener('click', () => b.classList.toggle('flipped')));
+}
 function pfSeasonHTML() {
   const pts = myProfile.season.pts || 0;
   const tierNow = Math.min(50, Math.floor(pts / 20));
@@ -7391,7 +7474,7 @@ function pfSeasonHTML() {
     `<div class="v58-pass-banner"><span style="font-size:30px">👑</span><span class="grow">` +
     `<b>Royal Pass — coming soon</b><br><small>Preview only: payments are not live, so there is nothing to buy and no fake coins. Paid rewards will be richer when it launches.</small></span>` +
     `<button type="button" class="btn-ghost" disabled>Coming soon</button></div>` +
-    legacy +
+    v66SeasonDeckHTML(pts) + legacy +
     `<div class="v58-track-head"><span>Tier</span><span>Free</span><span>👑 Royal Pass</span></div>` + rows;
 }
 function pfClaimSeasonTier(tier) {
@@ -7457,7 +7540,7 @@ function renderRewards() {
       `<div class="rw-note">Coming soon — ads are not live yet, so there is no video to watch and no reward to claim today. When it launches, watching a short video will earn a real bonus (extra daily reward / name change).</div>` +
       `<button type="button" class="btn-ghost" disabled>Coming soon</button></div>`;
   } else {
-    body.innerHTML = pfSeasonHTML();
+    body.innerHTML = pfSeasonHTML(); v66WireDeck(body);
     body.querySelectorAll('[data-pf-season]').forEach((b) =>
       b.addEventListener('click', () => { pfClaimSeason(parseInt(b.dataset.pfSeason, 10)); renderRewards(); syncRewardsUI(); }));
     body.querySelectorAll('[data-season-tier]').forEach((b) =>
@@ -7661,6 +7744,7 @@ function renderProfile() {
         $('pfConnectMsg').textContent = b.dataset.pfConnect + ' connect is coming with accounts — no login or reward yet. Your progress stays saved on this device.';
       }));
   }
+  v66WireDeck(box);
   box.querySelectorAll('[data-open-display-ach]').forEach((b) =>
     b.addEventListener('click', openDisplayAch));
   const dc = $('pfDailyClaim');
@@ -7751,7 +7835,7 @@ function fetchBoard(done) {
 }
 function boardRowsForTab() {
   if (!boardData) return [];
-  return boardTab === 'region' ? (boardData.region || [])
+  return (boardTab === 'region' || boardTab === 'nearby') ? (boardData.region || [])
     : boardTab === 'league' ? (boardData.leagueBoard || [])
     : (boardData.world || []);
 }
@@ -7765,6 +7849,50 @@ function renderYourRank(rows) {
       `<span>🏆 ${myRank.wins}</span>`
     : `<span style="font-size:24px">🎯</span><span class="grow">Your Rank — not on this board yet` +
       `<small>${myRank.points} pts · ${esc(r.leagueName)} · tap “Put me on the board”</small></span>`;
+}
+
+// ===== v66 Card leagues: Joker -> Jack -> Queen -> King -> Ace =====
+// Display ladder over the same real rank points (200 pts per league,
+// divisions V -> I every 40 pts). Season-end rewards are COSMETIC
+// preview only (card backs / borders / badges) — no chips/payouts.
+const V66_CARD_LEAGUES = [
+  { name:'Joker', icon:'🃏', at:0,   reward:'Jester badge preview' },
+  { name:'Jack',  icon:'♟️', at:200, reward:'Steel card-back preview' },
+  { name:'Queen', icon:'👸', at:400, reward:'Sapphire back + border preview' },
+  { name:'King',  icon:'🤴', at:600, reward:'Crimson back + border preview' },
+  { name:'Ace',   icon:'♠️', at:800, reward:'Radiant back + Ace badge preview' },
+];
+function v66CardLeague(points) {
+  const p = Math.max(0, points | 0);
+  let i = 0; V66_CARD_LEAGUES.forEach((t, j) => { if (p >= t.at) i = j; });
+  const divIdx = Math.min(4, Math.floor((p - V66_CARD_LEAGUES[i].at) / 40));
+  const division = ['V','IV','III','II','I'][divIdx];
+  return { tier:V66_CARD_LEAGUES[i], division,
+           label:V66_CARD_LEAGUES[i].name + ' ' + division };
+}
+function v66LadderHTML() {
+  const cur = v66CardLeague(myRank.points);
+  return `<div class="v66-ladder" aria-label="Card league ladder Joker to Ace">` +
+    V66_CARD_LEAGUES.map((t) =>
+      `<div class="v66-crest${t.name === cur.tier.name ? ' cur' : ''}">` +
+      `<span class="cr">${t.icon}</span><b>${t.name}${t.name === cur.tier.name ? ' ' + cur.division : ''}</b>` +
+      `<small>V → I · ${t.at}+ pts</small><small>${esc(t.reward)}</small></div>`).join('') +
+    `</div><div class="lg-note">Season-end cosmetic preview only — card backs, borders &amp; badges for Queen / King / Ace. No chips, no payouts granted yet.</div>`;
+}
+function v66ModesHTML() {
+  return `<div class="v66-modes" aria-label="Play modes">` +
+    `<button type="button" class="btn-gold" data-v66-mode="ranked">🏆 Ranked Table</button>` +
+    `<button type="button" class="btn-ghost" data-v66-mode="casual">🎴 Casual vs AI</button>` +
+    `<button type="button" class="btn-ghost" data-v66-mode="private">🔒 Private Club</button></div>`;
+}
+function v66WireModes() {
+  document.querySelectorAll('#leaguesPanel [data-v66-mode]').forEach((b) =>
+    b.addEventListener('click', () => {
+      $('leaguesPanel').classList.add('hidden');
+      if (b.dataset.v66Mode === 'ranked') $('findMatchBtn').click();
+      else if (b.dataset.v66Mode === 'casual') $('practiceBtn').click();
+      else openPlayPanel('private');
+    }));
 }
 function renderLeagues() {
   const panel = $('leaguesPanel'); if (!panel) return;
@@ -7785,19 +7913,20 @@ function renderLeagues() {
       : 'Your region — change below anytime'}</small></span>`;
   const weekly = $('v58Weekly');
   if (weekly) weekly.innerHTML = '🏆 <b>Weekly League rewards — coming soon.</b> ' +
-    'Planned: Top 1–3 Grand Chest + Champion Crest · Top 4–10 Coin Pack + Table Gifts. ' +
+    'Planned: Top 1–3 Grand Chest + Champion Crest · Top 4–10 cosmetic card-back + Table Gifts. ' +
     'No payouts are granted yet — this banner is a preview, not a promise.';
   $('lgYouCard').innerHTML =
     `<div class="lg-you"><div class="lg-icon">${r.tier.icon}</div><div>` +
-    `<div class="lg-name">${r.leagueName}</div>` +
+    `<div class="lg-name">${r.leagueName} · ${v66CardLeague(myRank.points).tier.icon} ${v66CardLeague(myRank.points).label}</div>` +
     `<div class="lg-pts">${myRank.points} pts · 🏆 ${myRank.wins} ${esc(trickText(LG_TXT.wins))}` +
     `${myRegion ? ' · 📍 ' + esc(regionName(myRegion)) : ''}</div></div></div>` +
     `<div class="lg-bar"><b style="width:${Math.round(r.prog * 100)}%"></b></div>` +
     `<div class="lg-next">${r.next
       ? `⬆️ ${r.toNextDiv} ${esc(trickText(LG_TXT.ptsToDiv))} · ${r.toNext} ${esc(trickText(LG_TXT.ptsToLeague))} ${r.next.icon} ${r.next.name} · Win +${RANK_WIN} · Lose ${RANK_LOSE}`
       : esc(trickText(LG_TXT.topLeague))}</div>` +
+    v66ModesHTML() +
     `<div class="lg-tiers">${RANK_TIERS.map((t) =>
-      `<div class="lg-tier${t.name === r.tier.name ? ' cur' : ''}"><span class="t-icon">${t.icon}</span>${t.name}<br>${t.at}+</div>`).join('')}</div>`;
+      `<div class="lg-tier${t.name === r.tier.name ? ' cur' : ''}"><span class="t-icon">${t.icon}</span>${t.name}<br>${t.at}+</div>`).join('')}</div>` + v66LadderHTML();
   // Region vs region race (real totals only)
   const race = (boardData && boardData.regions) || [];
   const maxTotal = Math.max(1, ...race.map((x) => x.total));
@@ -7810,6 +7939,7 @@ function renderLeagues() {
       : `<div class="lg-note">${esc(trickText(LG_TXT.realOnly))}</div>`) +
     `<div class="lg-note">${esc(trickText(LG_TXT.raceSub))} · ${esc(trickText(LG_TXT.realOnly))}</div>`;
   const tabs = [
+    { id:'nearby', label: '📍 Nearby' },
     { id:'world', label: trickText(LG_TXT.world) },
     { id:'region', label: trickText(LG_TXT.myRegion) + (myRegion ? ' · ' + regionName(myRegion) : '') },
     { id:'league', label: trickText(LG_TXT.league) + ' · ' + r.tier.name },
@@ -7821,6 +7951,35 @@ function renderLeagues() {
   const rows = boardRowsForTab();
   const pod = $('lgPodium'), list = $('lgList');
   renderYourRank(rows);
+  v66WireModes();
+  if (boardTab === 'nearby') {
+    // v66 Nearby / Local Table: coarse city/province/region + flag
+    // only. Real board players in your region — never exact
+    // coordinates, never distance, never fake players/status.
+    pod.innerHTML = '';
+    const flag = (regionOf(myRegion) || {}).icon || '🌍';
+    const head = `<div class="v66-near-note">${flag} Local Table · ${esc(regionName(myRegion) || 'Pick your region')} — coarse region only, exact location never shown.</div>`;
+    if (!rows.length) {
+      list.innerHTML = head + `<div class="lg-empty">No local players on the board yet<small>Share a private table code with friends near you, or play anyone worldwide.</small></div>` +
+        `<div class="v66-empty-cta"><button type="button" class="btn-gold" data-v66-near="share">🔒 Share table code</button>` +
+        `<button type="button" class="btn-ghost" data-v66-near="global">🌍 Play global</button></div>`;
+    } else {
+      list.innerHTML = head + rows.map((e) =>
+        `<div class="v66-near-row"><span style="font-size:22px">${(regionOf(e.region) || {}).icon || '🌍'}</span>` +
+        `<span class="grow"><b>${esc(e.name)}${e.you ? ' · YOU' : ''}</b>` +
+        `<small>${esc(regionName(e.region))} · ${esc(e.league)} · ${e.points} pts · On the board</small></span>` +
+        (e.you ? '' : `<button type="button" class="btn-gold" data-v66-near="share">Invite to Table</button>`) +
+        `</div>`).join('') +
+        `<div class="lg-note">Invite makes a private table — share its code with them. Real players only.</div>`;
+    }
+    list.querySelectorAll('[data-v66-near]').forEach((b) =>
+      b.addEventListener('click', () => {
+        $('leaguesPanel').classList.add('hidden');
+        if (b.dataset.v66Near === 'global') $('findMatchBtn').click();
+        else openPlayPanel('private');
+      }));
+    return;
+  }
   if (!rows.length) {
     pod.innerHTML = '';
     const where = boardTab === 'region'
