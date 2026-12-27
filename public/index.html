@@ -5094,19 +5094,42 @@
     .wait-side{padding:8px;gap:5px}
     .wait-game{font-size:17px}
     .wait-chat h2{font-size:15px}}
+
+  /* ===== v70 specificity fix (screenshot still square) =====
+     v69's plain `#appRoot` final block LOST to older higher-
+     specificity rules: `body.on-lobby #appRoot{height:100%}` and
+     `body.on-home/on-lobby/in-game #appRoot{width:100dvh;...}`
+     (ID+class+element beats ID alone, order irrelevant). Lobby
+     stage stayed 100dvh x 100% = square, seat/chat clipped.
+     This block names every body state AND uses !important, so
+     nothing earlier can re-square it. Local W=visible H,
+     local H=visible W: exact fill, no letterbox. */
+  @media (orientation:portrait) and (max-width:900px){
+    html,body{width:var(--vpw) !important;height:var(--vph) !important;
+      max-width:var(--vpw) !important;max-height:var(--vph) !important;
+      overflow:hidden !important}
+    body #appRoot,body.on-home #appRoot,body.on-lobby #appRoot,
+    body.in-game #appRoot{
+      position:fixed !important;left:50% !important;top:50% !important;
+      width:var(--vph) !important;height:var(--vpw) !important;
+      max-width:none !important;max-height:none !important;
+      min-width:0 !important;min-height:0 !important;
+      transform:translate(-50%,-50%) rotate(90deg) !important;
+      transform-origin:center center !important;overflow:hidden !important}}
 </style>
 </head>
-<body class="on-home" data-version="v69">
+<body class="on-home" data-version="v70">
 <script>/* v69: real visible viewport (in-app chrome excluded) */
 (function(){var r=document.documentElement;
 function set(){var v=window.visualViewport;
-var w=Math.round(v?v.width:window.innerWidth);
-var h=Math.round(v?v.height:window.innerHeight);
+var w=Math.round(Math.min(v?v.width:1e9,window.innerWidth));
+var h=Math.round(Math.min(v?v.height:1e9,window.innerHeight));
 if(w>0)r.style.setProperty('--vpw',w+'px');
 if(h>0)r.style.setProperty('--vph',h+'px');}
 set();window.addEventListener('resize',set);
 window.addEventListener('orientationchange',set);
-if(window.visualViewport)window.visualViewport.addEventListener('resize',set);})();
+if(window.visualViewport)window.visualViewport.addEventListener('resize',set);
+window.addEventListener('load',set);window.addEventListener('pageshow',set);})();
 </script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
@@ -5191,7 +5214,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',set);})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 69">Build 69</div>
+        <div id="buildTag" aria-label="Build 70">Build 70</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
