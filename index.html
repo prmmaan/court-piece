@@ -4947,9 +4947,102 @@
     #rewardsPanel .rw-tabs{padding:3px 12px 8px;gap:6px}
     #rewardsPanel .rw-tab{height:34px;min-height:34px;font-size:12px}
     #rewardsPanel .rw-body{padding:9px 12px calc(10px + env(safe-area-inset-bottom))}}
+
+  /* ===== v68 portrait landscape-lock audit (paste, adapted safely) =====
+     AUDIT: the stage ALREADY rotates exactly once: #appRoot in
+     portrait <=900px is fixed 100dvh x 100dvw rotate(90deg) (v38),
+     viewport-fit=cover is already in the meta, header is already
+     display:none. The paste's body>div:first-child / [class*=table]
+     / [class*=player] broad selectors are REJECTED: they would
+     double-rotate #appRoot, shrink modals/drawers/wait-table to
+     84%x70%, and cap every player-named element at 140px.
+     Felt stays inset:4px edge-to-edge (v61 explicit screenshot fix:
+     seats + hand + social INSIDE the felt); an 82%x70% felt would
+     push the hand/social outside it and regress v61/v63. Instead
+     the seat safe-zone inside the felt is guaranteed below.
+     Real clipping found + fixed, all scoped:
+     1) Safe-area edges REMAP under rotate(90deg): local left =
+        physical top (notch/Dynamic Island), local right = physical
+        bottom (home indicator), local top = physical right, local
+        bottom = physical left. Old code only padded local bottom
+        with inset-bottom = wrong edge in rotated portrait.
+     2) Small-height table rules written as (max-height:365px) only
+        never matched rotated portrait (viewport height is the LONG
+        side); portrait twins added.
+     3) At 667 local width topbar (52+337) could meet a maxed
+        turn banner (starts 353); notice could touch top seat.
+     4) Long seat names: flex span could overflow the 124px badge;
+        lobby HOST/name row ellipsized the name. Now wraps, unclipped.
+     5) Hero emblem sized in dvh = long side in rotated portrait;
+        re-based to dvw (= local height). */
+  #buildTag{font-size:9.5px;font-weight:1000;letter-spacing:1.4px;line-height:1.2;
+    color:rgba(255,233,138,.75);white-space:nowrap;pointer-events:none}
+  /* Voice/Chat + top HUD: never squish, never truncate */
+  #screen-game #socialBar,#screen-game #socialBarRight{flex-wrap:nowrap}
+  #screen-game .social-btn{flex:0 0 38px;white-space:nowrap;overflow:visible}
+  #screen-game #chatSheet .sheet-head,#screen-game #voiceSheet .sheet-head,
+  #screen-game #topbar .pill,#screen-game #turnBanner{white-space:nowrap;flex-shrink:0}
+  /* seats: HOST/name unclipped, badge capped, name wraps inside it */
+  #screen-game .seatbox{max-width:140px}
+  #screen-game .seatbox .nm>span:first-child{min-width:0;overflow-wrap:anywhere}
+  #screen-game .seatbox .seat-rank{flex:0 0 auto}
+  .lobby-seat .seat-name-row .nm{white-space:normal;overflow:visible;
+    text-overflow:clip;overflow-wrap:anywhere;line-height:1.15}
+  .lobby-seat .seat-badges{flex:0 0 auto;overflow:visible}
+  /* narrow local width (667 landscape / rotated 667 tall): HUD zones
+     cannot meet: topbar ends 52+295=347, turn starts >=667-253-8=406 */
+  @media (orientation:landscape) and (max-width:700px),
+         (orientation:portrait) and (max-height:700px){
+    #screen-game #topbar{max-width:calc(100% - 372px)}
+    #screen-game #turnBanner{max-width:38%}
+    #screen-game #noticeLine{max-width:27%}}
+  @media (orientation:landscape) and (min-width:701px),
+         (orientation:portrait) and (min-height:701px){
+    #screen-game #topbar{max-width:calc(100% - 420px)}
+    #screen-game #turnBanner{max-width:38%}}
+  /* small LOCAL height incl. rotated portrait (twins for v60/v61/v63) */
+  @media (max-height:365px),(orientation:portrait) and (max-width:365px){
+    #screen-game .seatbox .avatar{width:36px;height:36px;font-size:20px}
+    #screen-game .seatbox.pos-right{top:44%}
+    #screen-game .seatbox.pos-bottom{bottom:62px}
+    #screen-game #handBar{bottom:18px}
+    #screen-game #myHand{padding-top:12px}
+    #screen-game #trumpCorner.court-hud{top:36px;height:27px;min-height:27px}
+    #screen-game #socialBar,#screen-game #socialBarRight{bottom:8px}}
+  /* rotated portrait: safe-area remap + dvw-based local height */
+  @media (orientation:portrait) and (max-width:900px){
+    #mlStage{padding-left:max(10px,env(safe-area-inset-top));
+      padding-right:max(10px,env(safe-area-inset-bottom));
+      padding-top:max(6px,env(safe-area-inset-right));
+      padding-bottom:max(8px,env(safe-area-inset-left))}
+    #mlStage .perim-emblem{height:min(132px,34dvw)}
+    .wait-stage{padding-left:max(9px,env(safe-area-inset-top));
+      padding-right:max(9px,env(safe-area-inset-bottom))}
+    #screen-game #drawerBtn{left:max(8px,env(safe-area-inset-top))}
+    #screen-game #topbar,#screen-game #noticeLine{
+      left:calc(max(8px,env(safe-area-inset-top)) + 44px)}
+    #screen-game #socialBar,#screen-game #collectCorner{
+      left:max(12px,env(safe-area-inset-top))}
+    #screen-game .seatbox.pos-left{left:max(10px,env(safe-area-inset-top))}
+    #screen-game #turnBanner,#screen-game #trumpCorner,
+    #screen-game #lastTrickBtn{right:max(8px,env(safe-area-inset-bottom))}
+    #screen-game #socialBarRight,#screen-game .seatbox.pos-right,
+    #screen-game .seatbox.pos-bottom{right:max(12px,env(safe-area-inset-bottom))}
+    #screen-game #handBar{right:calc(112px + env(safe-area-inset-bottom))}
+    #screen-game #myHand{margin-left:calc(112px + env(safe-area-inset-top));
+      margin-right:calc(184px + env(safe-area-inset-bottom))}
+    #screen-game #chatSheet,#screen-game #voiceSheet{
+      right:max(8px,env(safe-area-inset-bottom));
+      max-width:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)}
+    .lobby-panel,#homeSheet,#settingsSheet,#learnSheet,#rulesPanel{
+      left:max(6px,env(safe-area-inset-top));
+      right:max(6px,env(safe-area-inset-bottom))}
+    #rewardsPanel{width:min(calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px),920px)}}
+  @media (orientation:portrait) and (max-width:365px){
+    #mlStage .perim-emblem{height:min(84px,30dvw)}}
 </style>
 </head>
-<body class="on-home" data-version="v67">
+<body class="on-home" data-version="v68">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -5033,6 +5126,7 @@
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
+        <div id="buildTag" aria-label="Build 68">Build 68</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
