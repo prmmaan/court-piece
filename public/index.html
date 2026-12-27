@@ -5116,9 +5116,122 @@
       min-width:0 !important;min-height:0 !important;
       transform:translate(-50%,-50%) rotate(90deg) !important;
       transform-origin:center center !important;overflow:hidden !important}}
+
+  /* ===== v71 landscape party waiting lobby =====
+     Waiting = dedicated emerald/gold glass room, NO felt table.
+     Playing (#screen-game) felt unchanged. Scoped to #screen-lobby
+     so home/game/modals untouched; v70 stage fix preserved. */
+  #screen-lobby{height:100%;min-height:0}
+  #screen-lobby .wait-stage{height:100%;min-height:0;display:flex;flex-direction:column;
+    gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+    padding-left:max(12px,env(safe-area-inset-top));
+    padding-right:max(12px,env(safe-area-inset-bottom));box-sizing:border-box;
+    background:radial-gradient(ellipse 95% 90% at 50% 0%,#0a281e 0%,#071b14 45%,#050b14 100%)}
+  #screen-lobby .wait-top{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-width:0}
+  #screen-lobby .wait-leave{flex:0 0 auto;width:auto;margin:0;min-height:40px;padding:6px 14px;
+    border-radius:999px;white-space:nowrap;font-weight:900}
+  #screen-lobby .wait-title{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:7px}
+  #screen-lobby .wait-game{margin:0;font-size:20px;line-height:1.1;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;color:#ffe98a}
+  #screen-lobby .wait-pill{flex:0 0 auto;padding:4px 10px;border-radius:999px;font-size:11.5px;
+    font-weight:900;white-space:nowrap;color:#e8e2d0;
+    border:1px solid rgba(212,175,55,.35);background:rgba(255,255,255,.05)}
+  #screen-lobby .wait-pill.gold{color:#111;background:linear-gradient(180deg,#ffe98a,#f5c542);border:none}
+  #screen-lobby .wait-code{flex:0 0 auto;display:flex;align-items:baseline;gap:7px;padding:5px 12px;
+    border-radius:12px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.08)}
+  #screen-lobby .wait-code-label{font-size:10px;font-weight:900;letter-spacing:1.6px;
+    text-transform:uppercase;color:#cbbd8a;white-space:nowrap}
+  #screen-lobby .bigcode{font-size:26px;line-height:1;font-weight:1000;letter-spacing:3px;
+    color:#ffe98a;white-space:nowrap;font-family:ui-monospace,Menlo,monospace}
+  #screen-lobby .wait-share{flex:0 0 auto;width:auto;margin:0;min-height:40px;height:40px;
+    padding:6px 14px;border-radius:999px;white-space:nowrap;font-weight:1000;
+    display:inline-flex;align-items:center;gap:6px}
+  #screen-lobby .wait-share.hidden{display:none}
+  #screen-lobby .wait-badges{flex:0 0 auto;display:flex;gap:5px}
+  #screen-lobby .wait-badge{padding:5px 9px;border-radius:999px;font-size:11px;font-weight:900;
+    white-space:nowrap;color:#e8e2d0;border:1px solid rgba(212,175,55,.35);
+    background:rgba(255,255,255,.05)}
+  #screen-lobby #seatList{flex:1 1 auto;min-height:0;display:grid;gap:10px}
+  #screen-lobby .lobby-seat{position:relative;inset:auto;transform:none;width:auto;max-width:none;
+    min-width:0;min-height:0;height:100%;box-sizing:border-box;padding:12px 8px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    text-align:center;border-radius:18px;color:#f3ecd8;
+    background:linear-gradient(180deg,rgba(20,60,44,.72),rgba(6,20,16,.78));
+    border:1px solid rgba(212,175,55,.4);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 10px 24px rgba(0,0,0,.35)}
+  #screen-lobby .lobby-seat .avatar{width:64px;height:64px;flex:0 0 auto;font-size:34px;
+    border:3px solid rgba(245,197,66,.9);box-shadow:0 0 18px rgba(245,197,66,.35)}
+  #screen-lobby .lobby-seat .seat-name-row{display:flex;align-items:center;justify-content:center;
+    gap:5px;max-width:100%;min-width:0}
+  #screen-lobby .lobby-seat .nm{font-size:16px;font-weight:1000;white-space:normal;
+    overflow:visible;overflow-wrap:anywhere;line-height:1.15}
+  #screen-lobby .lobby-seat .seat-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+  #screen-lobby .lobby-seat .badge{font-size:10px;padding:2px 7px;white-space:nowrap}
+  #screen-lobby .lobby-seat .team{display:block;font-size:12px;font-weight:800;opacity:.85;
+    white-space:nowrap;overflow:visible}
+  #screen-lobby .lobby-seat.empty{cursor:pointer;border:1.5px dashed rgba(212,175,55,.55);
+    background:rgba(255,255,255,.03);color:#ffe98a;font:inherit}
+  #screen-lobby .lobby-seat.empty .avatar{border-style:dashed;box-shadow:none;background:rgba(0,0,0,.25)}
+  #screen-lobby .lobby-seat.empty .nm{font-size:18px}
+  #screen-lobby .wait-bottom{flex:0 0 auto;display:flex;gap:10px;align-items:stretch;min-width:0}
+  #screen-lobby .wait-chat{flex:1 1 42%;min-width:0;display:flex;flex-direction:column;gap:5px;
+    padding:7px 9px;border-radius:14px;border:1px solid rgba(212,175,55,.28);
+    background:rgba(255,255,255,.04)}
+  #screen-lobby .lobby-chat{flex:0 1 auto;min-height:0;max-height:44px;overflow-y:auto;
+    font-size:13px;line-height:1.3}
+  #screen-lobby .chat-input-row{display:flex;gap:6px}
+  #screen-lobby .chat-input-row input{flex:1 1 auto;min-width:0;min-height:38px;margin:0}
+  #screen-lobby .chat-input-row button{flex:0 0 auto;width:auto;margin:0;min-height:38px;
+    padding:6px 16px;border-radius:999px;font-weight:1000}
+  #screen-lobby .wait-actions{flex:1 1 58%;min-width:0;display:flex;flex-direction:column;
+    justify-content:center;gap:5px}
+  #screen-lobby #waitBox{margin:0;padding:7px 10px;border-radius:14px;
+    border:1px solid rgba(212,175,55,.28);background:rgba(255,255,255,.04)}
+  #screen-lobby #waitBox.hidden{display:none}
+  #screen-lobby .wait-timer{display:flex;align-items:center;gap:10px}
+  #screen-lobby #waitText{flex:0 0 auto;font-size:15px;font-weight:1000;color:#ffe98a;white-space:nowrap}
+  #screen-lobby .wait-bar{flex:1 1 auto;height:6px;margin:0;border-radius:99px;
+    background:rgba(255,255,255,.14);overflow:hidden}
+  #screen-lobby .wait-bar b{display:block;height:100%;
+    background:linear-gradient(90deg,#d4af37,#ffe98a);transition:width .5s linear}
+  #screen-lobby .wait-btns{display:flex;gap:7px;margin-top:7px}
+  #screen-lobby .wait-btns button{flex:1 1 0;min-width:0;width:auto;margin:0;min-height:40px;
+    border-radius:999px;font-size:14.5px;font-weight:1000;white-space:nowrap;overflow:visible}
+  #screen-lobby .wait-pen{margin-top:5px;font-size:11px;line-height:1.25;opacity:.85;text-align:center}
+  #screen-lobby #lobbyHostBtns{display:flex;gap:7px}
+  #screen-lobby #lobbyHostBtns button{flex:1 1 0;min-width:0;width:auto;margin:0;min-height:42px;
+    border-radius:999px;font-size:13.5px;font-weight:1000;white-space:normal;line-height:1.15}
+  #screen-lobby #lobbyHint{margin:0;text-align:center;font-size:13px;font-weight:800;min-height:0}
+  @media (max-height:365px){
+    #screen-lobby .wait-stage{gap:6px;padding-top:6px}
+    #screen-lobby .wait-game{font-size:17px}
+    #screen-lobby .bigcode{font-size:21px}
+    #screen-lobby .wait-leave,#screen-lobby .wait-share{min-height:36px;height:36px}
+    #screen-lobby .lobby-seat{padding:7px 6px;gap:3px}
+    #screen-lobby .lobby-seat .avatar{width:38px;height:38px;font-size:21px}
+    #screen-lobby .lobby-seat .team{display:none}
+    #screen-lobby .lobby-seat .nm{font-size:14px}
+    #screen-lobby .lobby-chat{max-height:26px}
+    #screen-lobby .wait-pen{display:none}
+    #screen-lobby .wait-btns button,#screen-lobby #lobbyHostBtns button{min-height:36px}}
+  @media (orientation:portrait) and (max-width:900px){
+    /* rotated portrait: local height = physical width (small) */
+    #screen-lobby .lobby-chat{max-height:30px}
+    #screen-lobby .wait-pen{display:none}}
+
+  @media (max-width:760px){
+    #screen-lobby #lobbyWatchers,#screen-lobby #waitChatBadge,
+    #screen-lobby .wait-code-label{display:none}
+    #screen-lobby .wait-game{font-size:17px}
+    #screen-lobby .bigcode{font-size:21px;letter-spacing:2px}
+    #screen-lobby .wait-leave,#screen-lobby .wait-share{padding:6px 10px;font-size:13px}
+    #screen-lobby .wait-badge{font-size:10.5px;padding:4px 7px}}
+  @media (max-width:700px){
+    #screen-lobby .wait-top{flex-wrap:wrap;row-gap:5px}
+    #screen-lobby .wait-title{flex:1 1 180px}}
 </style>
 </head>
-<body class="on-home" data-version="v70">
+<body class="on-home" data-version="v71">
 <script>/* v69: real visible viewport (in-app chrome excluded) */
 (function(){var r=document.documentElement;
 function set(){var v=window.visualViewport;
@@ -5214,7 +5327,7 @@ window.addEventListener('load',set);window.addEventListener('pageshow',set);})()
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 70">Build 70</div>
+        <div id="buildTag" aria-label="Build 71">Build 71</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -5409,52 +5522,48 @@ window.addEventListener('load',set);window.addEventListener('pageshow',set);})()
     </div>
   </section>
 
-  <!-- LOBBY / WAITING ROOM: visual 4-seat table, partners opposite -->
+  <!-- LOBBY / WAITING ROOM v71: 100% landscape party lobby.
+       No felt table while waiting; felt appears only in #screen-game. -->
   <section id="screen-lobby" class="hidden">
     <div class="wait-stage">
-      <div class="wait-side wait-left">
-        <h2 class="wait-game" id="lobbyGame">Court Piece</h2>
-        <div class="wait-code-label" data-i18n="tableCode">Table code</div>
-        <div class="bigcode" id="lobbyCode">Generating…</div>
-        <div class="wait-invite-bar"><button class="btn-ghost wait-share hidden" id="clubInviteBtn">🎴 Invite Mandli</button><button class="btn-gold wait-share" id="copyLinkBtn"><svg class="ic"><use href="#ic-share"/></svg><span id="copyLinkLabel" data-i18n="copyInvite">Copy invite link</span></button></div>
-        <div class="wait-badges"><span class="wait-badge" id="waitVoiceBadge">🎤 Voice: Open</span><span class="wait-badge" id="waitChatBadge">💬 Chat: Quick</span></div>
-        <div class="hint" id="lobbyWatchers"></div>
+      <div class="wait-top">
         <button class="btn-ghost wait-leave" id="leaveLobbyBtn" data-i18n="leaveTable">Leave table</button>
+        <div class="wait-title"><h2 class="wait-game" id="lobbyGame">Court Piece</h2>
+          <span class="wait-pill" id="lobbyWatchers"></span>
+          <span class="wait-pill gold" id="waitFilled">1 / 4</span></div>
+        <div class="wait-code"><span class="wait-code-label" data-i18n="tableCode">Table code</span>
+          <span class="bigcode" id="lobbyCode">Generating…</span></div>
+        <button class="btn-ghost wait-share hidden" id="clubInviteBtn">🎴 Invite Mandli</button>
+        <button class="btn-gold wait-share" id="copyLinkBtn"><svg class="ic"><use href="#ic-share"/></svg><span id="copyLinkLabel" data-i18n="copyInvite">Copy invite link</span></button>
+        <div class="wait-badges"><span class="wait-badge" id="waitVoiceBadge">🎤 Voice: Open</span><span class="wait-badge" id="waitChatBadge">💬 Chat: Quick</span></div>
       </div>
-      <div class="wait-centre">
-        <div class="wait-table" id="waitTable">
-          <div class="wait-felt" aria-hidden="true"></div>
-          <div class="wait-centre-emblem" aria-hidden="true">
-            <svg class="ic"><use href="#ic-spade"/></svg>
-            <span id="waitFilled">1 / 4</span>
+      <div id="seatList" aria-label="Players"></div>
+      <div class="wait-bottom">
+        <div class="wait-chat">
+          <div id="lobbyChatMessages" class="lobby-chat"></div>
+          <div class="chat-input-row">
+            <input type="text" id="lobbyChatInput" placeholder="Say hi…" data-i18n-ph="sayHelloPh" maxlength="200" autocomplete="off">
+            <button class="btn-gold" id="lobbyChatSendBtn" data-i18n="send">Send</button>
           </div>
-          <div id="seatList"></div>
         </div>
-        <div id="waitBox" class="hidden">
-          <div id="waitText"></div>
-          <div class="wait-bar"><b id="waitBarFill"></b></div>
-          <div class="wait-btns" id="waitBtns">
-            <button type="button" class="btn-gold" id="waitFillBtn">Fill bots &amp; start now</button>
-            <button type="button" class="btn-ghost" id="waitExtendBtn">Wait +60s</button>
-            <button type="button" class="btn-ghost" id="waitCancelBtn">Cancel auto-start</button>
+        <div class="wait-actions">
+          <div id="waitBox" class="hidden">
+            <div class="wait-timer"><div id="waitText"></div>
+              <div class="wait-bar"><b id="waitBarFill"></b></div></div>
+            <div class="wait-btns" id="waitBtns">
+              <button type="button" class="btn-gold" id="waitFillBtn">Start now</button>
+              <button type="button" class="btn-ghost" id="waitExtendBtn">+60s</button>
+              <button type="button" class="btn-ghost" id="waitCancelBtn">Cancel</button>
+            </div>
+            <div class="wait-pen">Leaving / no-show = <b>−40 rank pts</b> (win +25 · lose −15). Disconnect: <b>30s to auto-rejoin</b>, then seat forfeits. Host who waits: no penalty.</div>
           </div>
-          <div class="wait-pen">Leaving / no-show = <b>−40 rank pts</b> (win +25 · lose −15). Disconnect: <b>30s to auto-rejoin</b>, then seat forfeits. Host who waits: no penalty.</div>
+          <div id="lobbyHostBtns">
+            <button class="btn-ghost" id="fillBotsBtn" data-i18n="fillBots">Fill empty seats with bots (solo test)</button>
+            <button class="btn-ghost" id="removeBotsBtn" data-i18n="removeBots">Remove bots</button>
+            <button class="btn-gold" id="startBtn" data-i18n="startGame">Start game</button>
+          </div>
+          <div class="hint" id="lobbyHint"></div>
         </div>
-        <div id="lobbyHostBtns">
-          <button class="btn-ghost" id="fillBotsBtn" data-i18n="fillBots">Fill empty seats with bots (solo test)</button>
-          <button class="btn-ghost" id="removeBotsBtn" data-i18n="removeBots">Remove bots</button>
-          <button class="btn-gold" id="startBtn" data-i18n="startGame">Start game</button>
-        </div>
-        <div class="hint" id="lobbyHint"></div>
-      </div>
-      <div class="wait-side wait-chat">
-        <h2 data-i18n="tableChat">Table chat</h2>
-        <div id="lobbyChatMessages" class="lobby-chat"></div>
-        <div class="chat-input-row">
-          <input type="text" id="lobbyChatInput" placeholder="Say hello to the table…" data-i18n-ph="sayHelloPh" maxlength="200" autocomplete="off">
-          <button class="btn-gold" id="lobbyChatSendBtn" data-i18n="send">Send</button>
-        </div>
-        <div class="hint" data-i18n="lobbyChatHint">Chat here while you wait — everyone at the table sees it.</div>
       </div>
     </div>
   </section>
@@ -10452,7 +10561,7 @@ function renderWaitBox() {
   if (!show) return;
   const isHost = state.you === state.hostSeat;
   $('waitBtns').style.display = isHost ? 'flex' : 'none';
-  $('waitCancelBtn').textContent = state.waitCancelled ? '▶ Resume 60s countdown' : '✕ Cancel auto-start';
+  $('waitCancelBtn').textContent = state.waitCancelled ? '▶ Resume' : 'Cancel';
   tickWaitBox();
 }
 function tickWaitBox() {
@@ -10460,14 +10569,14 @@ function tickWaitBox() {
   const txt = $('waitText'), fill = $('waitBarFill');
   if (!txt) return;
   if (state.waitCancelled || !state.waitDeadline) {
-    txt.textContent = '⏳ Auto-start cancelled — waiting…';
+    txt.textContent = '⏳ Bots paused — waiting…';
     if (fill) fill.style.width = '100%';
     return;
   }
   const left = Math.max(0, state.waitDeadline - Date.now());
   if (left > waitTotalMs) waitTotalMs = left;
   const secs = Math.ceil(left / 1000);
-  txt.textContent = '⏰ Bots fill & start in ' + secs + 's';
+  txt.textContent = '⏰ Bots in ' + secs + 's';
   if (fill) fill.style.width = Math.max(0, Math.min(100, left / waitTotalMs * 100)) + '%';
 }
 setInterval(() => { if (!document.hidden) tickWaitBox(); }, 500);
@@ -10643,6 +10752,7 @@ function renderLobby() {
   const youSeat = state.you == null ? 0 : state.you;
   const posNames = ['pos-bottom', 'pos-left', 'pos-top', 'pos-right'];
   const wf = $('waitFilled'); if (wf) wf.textContent = filled + ' / ' + seatCount;
+  $('seatList').style.gridTemplateColumns = 'repeat(' + seatCount + ',minmax(0,1fr))';
   $('seatList').innerHTML = state.seats.map((s, i) => {
     if (i >= seatCount) return ''; // v44: 3-2-5 shows 3 seats only
     const rel = seatCount === 3
@@ -10652,7 +10762,7 @@ function renderLobby() {
       : rel === 0 ? 'You' : rel === 2 ? 'Partner' : 'Rival';
     if (!s) return `<button type="button" class="lobby-seat empty ${posNames[rel]}" data-invite-seat="${i}" aria-label="Invite a friend to this seat">` +
       `<span class="avatar"><svg class="ic"><use href="#ic-person"/></svg></span>` +
-      `<span class="nm">Invite</span><span class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</span></button>`;
+      `<span class="nm">+ Invite</span><span class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</span></button>`;
     let badges = '', nameBadges = '';
     if (i === state.hostSeat) nameBadges += `<span class="badge">${esc(t('hostBadge'))}</span>`;
     if (s.isBot) badges += `<span class="badge bot">${esc(t('botBadge'))}</span>`;
