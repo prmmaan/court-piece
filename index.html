@@ -5250,9 +5250,10 @@
     overflow:hidden;text-overflow:ellipsis}
   #screen-lobby #waitFillBtn{flex:0 0 auto;width:auto;margin:0;min-height:42px;
     padding:6px 22px;border-radius:999px;font-size:15px;font-weight:1000;white-space:nowrap}
+  #screen-lobby .badge.rename-me{cursor:pointer;font:inherit}
 </style>
 </head>
-<body class="on-home" data-version="v72">
+<body class="on-home" data-version="v73">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5348,7 +5349,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 72">Build 72</div>
+        <div id="buildTag" aria-label="Build 73">Build 73</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -5786,6 +5787,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
     <button class="btn-ghost hidden" id="posterBtn">📸 Share win poster</button>
     <button class="btn-ghost" id="resultHistoryBtn" data-i18n="seeEveryCard">See every card played</button>
     <button class="btn-gold" id="nextHandBtn" data-i18n="nextHand">Next hand</button>
+    <button class="btn-ghost hidden" id="resultRenameBtn">✎ Pick your name</button>
     <button class="btn-ghost" id="suggestRematchBtn" data-i18n="wantRematch">Want a rematch?</button>
     <div class="hint" id="resultHint"></div>
   </div>
@@ -10159,6 +10161,64 @@ function currentName() {
   return myName;
 }
 
+// v73 instant invite join: /?code=XXXXX (and manual Join table) need
+// NO name and NO mode pick. No saved name -> server seats you as a
+// temporary guest (Player 2/3/4 by seat); rename in lobby / after match.
+let isGuestName = false;
+let pendingInviteCode = '';
+let joinByCodeBusy = false;
+function joinByCode(code) {
+  code = String(code || '').trim().toUpperCase();
+  if (!code) return setError(t('enterCode'));
+  if (state && state.code === code && !state.youSpectator) return;
+  if (!socket.connected) { pendingInviteCode = code; return; }
+  if (joinByCodeBusy) return;
+  joinByCodeBusy = true;
+  const name = currentName(); // '' for a first-time guest: never a gate
+  setError('');
+  socket.emit('joinTable', { code, name: name || undefined, guest: !name,
+    avatar: myAvatar || undefined, look: lookForMode(selectedGame),
+    region: myRegion, playerId: myPlayerId() }, (res) => {
+    joinByCodeBusy = false;
+    if (res && res.error) {
+      setError(res.error);
+      $('codeInput').value = code; openPlayPanel('join'); // manual fallback
+      return;
+    }
+    if (res && res.name) {
+      myName = res.name;
+      isGuestName = !!res.guest;
+      if (isGuestName) {
+        try { sessionStorage.setItem('cp_guest_name', myName); } catch (e) {}
+        $('nameInput').value = ''; // guest name is not a saved profile name
+      } else {
+        localStorage.setItem('cp_name', myName);
+        $('nameInput').value = myName;
+      }
+      if (typeof syncPlayerChip === 'function') syncPlayerChip();
+    }
+    if (res && res.gameType && MODE_ORDER.includes(res.gameType) &&
+        res.gameType !== 'solitaire') selectGame(res.gameType); // mode auto-detected
+  });
+}
+function renameMe() {
+  if (!state || state.you == null || state.youSpectator) return;
+  const next = prompt('Pick your name', isGuestName ? '' : myName);
+  if (next == null) return;
+  const name = next.trim().replace(/\s+/g, ' ').slice(0, 20);
+  if (!name) return;
+  socket.emit('renameSeat', { name }, (res) => {
+    if (res && res.error) { flashNotice(translateServerText(res.error)); return; }
+    myName = (res && res.name) || name;
+    isGuestName = false;
+    localStorage.setItem('cp_name', myName);
+    try { sessionStorage.removeItem('cp_guest_name'); } catch (e) {}
+    $('nameInput').value = myName;
+    if (typeof syncPlayerChip === 'function') syncPlayerChip();
+    flashNotice('Name set: ' + myName);
+  });
+}
+
 // v56 auto-rejoin (no manual Rejoin button): a saved room code is
 // only a reconnect ticket. On load/reconnect the server confirms the
 // seat is live and inside the 30s grace, then we rejoin straight
@@ -10203,9 +10263,21 @@ function tryAutoRejoin() {
   if (typeof selectGame === 'function') selectGame(selectedGame);
   const params = new URLSearchParams(location.search);
   const code = (params.get('code') || '').toUpperCase();
-  if (code) { $('codeInput').value = code; openPlayPanel('join'); }
+  if (code) {
+    // v73: invite link drops you straight into the lobby seat.
+    $('codeInput').value = code;
+    pendingInviteCode = code;
+    if (socket.connected) { pendingInviteCode = ''; joinByCode(code); }
+    else socket.once('connect', () => {
+      if (pendingInviteCode === code) { pendingInviteCode = ''; joinByCode(code); }
+    });
+  }
   // An explicit invite link wins over auto-rejoin.
   else if (lastCode) {
+    if (!myName) { // v73 guest reload in same tab
+      try { const g = sessionStorage.getItem('cp_guest_name');
+        if (g) { myName = g; isGuestName = true; } } catch (e) {}
+    }
     if (socket.connected) tryAutoRejoin();
     socket.on('connect', tryAutoRejoin);
   }
@@ -10417,14 +10489,10 @@ const _rulesLearn = $('rulesLearnBtn');
 if (_rulesLearn) _rulesLearn.addEventListener('click', () => { closeLobbyPanels(); openLearn(); });
 
 $('joinBtn').addEventListener('click', () => {
-  const name = currentName();
-  const code = $('codeInput').value.trim().toUpperCase();
-  if (!name) { setError(t('enterNameFirst')); openHomeSheet('nameBox'); return; }
-  if (!code) return setError(t('enterCode'));
-  if (!socket.connected) return setError(t('notConnected'));
-  setError('');
-  socket.emit('joinTable', { code, name, avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion, playerId: myPlayerId(), playerId: myPlayerId() }, (res) => { if (res && res.error) setError(res.error); });
+  // v73: code only — no name, no mode pick needed.
+  joinByCode($('codeInput').value);
 });
+$('resultRenameBtn').addEventListener('click', renameMe);
 
 let homeVoice = 'open'; // v45 host table voice: open | off
 let homeChat = 'quick'; // v45 host table chat: quick (fair default) | full (casual)
@@ -10777,7 +10845,8 @@ function renderLobby() {
       badges += `<span class="badge off">${esc(t('offlineBadge'))}${gl != null ? ' ' + gl + 's' : ''}</span>`;
     }
     if (i === state.you) { nameBadges += `<span class="badge">${esc(t('youBadge'))}</span>`;
-      badges += `<span class="badge rank">${myRank.points} pts</span>`; }
+      badges += `<span class="badge rank">${myRank.points} pts</span>`;
+      if (!state.youSpectator) badges += `<button type="button" class="badge rename-me" data-rename-me="1">✎ ${isGuestName ? 'Pick name' : 'Rename'}</button>`; }
     if (s.clubTag) badges += `<span class="badge club">[${esc(s.clubTag)}]</span>`;
     if (s.crest) badges += crestBadgeHTML(s.crest); // v53
     if (s.region) badges += regionBadge(s.region);
@@ -10788,6 +10857,8 @@ function renderLobby() {
   }).join('');
   $('seatList').querySelectorAll('[data-invite-seat]').forEach((b) =>
     b.addEventListener('click', () => $('copyLinkBtn').click()));
+  $('seatList').querySelectorAll('[data-rename-me]').forEach((b) =>
+    b.addEventListener('click', renameMe));
 }
 
 function seatName(i) {
@@ -11758,6 +11829,8 @@ async function shareWinPoster() {
 let rematchAsked = false; // this player already asked the host for a rematch
 function renderResultOverlay() {
   const overlay = $('resultOverlay');
+  const rrb = $('resultRenameBtn');
+  if (rrb) rrb.classList.toggle('hidden', !(isGuestName && !state.youSpectator && state.you != null));
   if ((state.status !== 'handEnd' && state.status !== 'matchEnd') || !state.lastHandResult) {
     overlay.classList.add('hidden');
     rematchAsked = false;

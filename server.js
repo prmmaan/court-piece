@@ -2234,14 +2234,23 @@ io.on('connection', (socket) => {
     const playerId = markOnline(socket, data && data.playerId);
     const table = tables.get(code);
     if (!table) return ack && ack({ error: 'Table not found. Check the code.' });
-    if (!name) return ack && ack({ error: 'Enter your name.' });
+    // v73: no name = temporary guest (invite link / manual code).
+    // Seat is assigned below as Player N; rename via renameSeat.
     // v56: penalties delivered only on a successful seat (below), so a
     // rejected late rejoin cannot swallow the -40.
 
     // Rejoin: same name reclaims the seat (reconnect-and-resume).
-    const findExisting = () => table.seats.findIndex(
-      (s) => s && !s.isBot && s.name.toLowerCase() === name.toLowerCase()
-    );
+    const findExisting = () => {
+      if (name) {
+        const byName = table.seats.findIndex(
+          (s) => s && !s.isBot && s.name.toLowerCase() === name.toLowerCase());
+        if (byName !== -1) return byName;
+      }
+      // Same device reclaiming its seat (guest refresh / invite re-tap).
+      if (playerId) return table.seats.findIndex(
+        (s) => s && !s.isBot && s.playerId && s.playerId === playerId);
+      return -1;
+    };
     let existing = findExisting();
 
     // v56: a disconnected seat past the 30s grace has forfeited; the
@@ -2301,24 +2310,53 @@ io.on('connection', (socket) => {
       if (!s.playerId && playerId) s.playerId = playerId;
       socket.data.code = code;
       socket.data.seat = existing;
-      deliverPenalties(socket, name);
+      deliverPenalties(socket, s.name);
       promoteHostIfNeeded(table); // e.g. host left the lobby while all were offline
-      ack && ack({ ok: true, code, seat: existing, rejoined: true });
+      ack && ack({ ok: true, code, seat: existing, rejoined: true,
+        name: s.name, guest: /^Player \d+$/.test(s.name), gameType: table.gameType });
       broadcast(table);
       return;
     }
 
     const empty = activeSeatIdx(table).find((i) => !table.seats[i]);
     if (empty === undefined || empty === -1) return ack && ack({ error: 'This table is full.' });
-    table.seats[empty] = makeSeat(name, false, cleanAvatar(data && data.avatar), null, data && data.look, data && data.region, null, playerId);
+    let seatName = name;
+    if (!seatName) { // v73 guest: Player 2/3/4 by seat, kept unique
+      let n = empty + 1;
+      while (table.seats.some((x) => x && !x.isBot &&
+          x.name.toLowerCase() === ('player ' + n))) n++;
+      seatName = 'Player ' + n;
+    }
+    table.seats[empty] = makeSeat(seatName, false, cleanAvatar(data && data.avatar), null, data && data.look, data && data.region, null, playerId);
     table.seats[empty].socketId = socket.id;
     table.seats[empty].connected = true;
     table.joinedAt[empty] = Date.now();
-    deliverPenalties(socket, name);
+    deliverPenalties(socket, seatName);
     socket.data.code = code;
     socket.data.seat = empty;
     promoteHostIfNeeded(table);
-    ack && ack({ ok: true, code, seat: empty });
+    ack && ack({ ok: true, code, seat: empty, name: seatName,
+      guest: !name, gameType: table.gameType });
+    broadcast(table);
+  });
+
+  // v73: guest (or anyone) picks/edits their name in the lobby or
+  // after the match. Own seat only; never mid-hand.
+  socket.on('renameSeat', (data, ack) => {
+    const table = tables.get(socket.data.code);
+    const seatIdx = socket.data.seat;
+    if (!table || seatIdx == null || !table.seats[seatIdx] ||
+        table.seats[seatIdx].isBot)
+      return ack && ack({ error: 'You are not seated at a table.' });
+    if (!['lobby', 'handEnd', 'matchEnd'].includes(table.status))
+      return ack && ack({ error: 'Rename between hands, not during play.' });
+    const name = cleanName(data && data.name);
+    if (!name) return ack && ack({ error: 'Enter your name.' });
+    if (table.seats.some((x, i) => x && !x.isBot && i !== seatIdx &&
+        x.name.toLowerCase() === name.toLowerCase()))
+      return ack && ack({ error: 'That name is taken at this table.' });
+    table.seats[seatIdx].name = name;
+    ack && ack({ ok: true, name });
     broadcast(table);
   });
 
