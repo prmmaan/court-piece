@@ -5229,20 +5229,41 @@
   @media (max-width:700px){
     #screen-lobby .wait-top{flex-wrap:wrap;row-gap:5px}
     #screen-lobby .wait-title{flex:1 1 180px}}
+
+  /* ===== v72 keyboard lock / names / no countdown =====
+     Viewport vars are locked at initial load (script below) and
+     only re-measured on orientationchange, so the iOS keyboard
+     shrinking visualViewport/dvh can never crush the rotated
+     stage. v70 stage sizing itself is untouched. */
+  #screen-lobby .lobby-seat .seat-name-row{width:100%;min-width:0}
+  #screen-lobby .lobby-seat .nm{display:block;flex:1 1 auto;min-width:0;max-width:100%;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+  #screen-game .seatbox .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #screen-game .seatbox .nm>span:first-child{min-width:0;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}
+  .badge.bot{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;
+    border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.06em;
+    text-transform:uppercase;background:rgba(56,189,248,.16);color:#7dd3fc;
+    border:1px solid rgba(56,189,248,.4);white-space:nowrap}
+  #screen-lobby .wait-start-row{display:flex;align-items:center;gap:10px}
+  #screen-lobby #waitText{flex:1 1 auto;min-width:0;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  #screen-lobby #waitFillBtn{flex:0 0 auto;width:auto;margin:0;min-height:42px;
+    padding:6px 22px;border-radius:999px;font-size:15px;font-weight:1000;white-space:nowrap}
 </style>
 </head>
-<body class="on-home" data-version="v71">
-<script>/* v69: real visible viewport (in-app chrome excluded) */
+<body class="on-home" data-version="v72">
+<script>/* v72: lock initial visible viewport (in-app chrome excluded);
+   re-measure ONLY on orientationchange. Keyboard resize events are
+   ignored, so chat typing never squishes the rotated stage. */
 (function(){var r=document.documentElement;
 function set(){var v=window.visualViewport;
 var w=Math.round(Math.min(v?v.width:1e9,window.innerWidth));
 var h=Math.round(Math.min(v?v.height:1e9,window.innerHeight));
 if(w>0)r.style.setProperty('--vpw',w+'px');
 if(h>0)r.style.setProperty('--vph',h+'px');}
-set();window.addEventListener('resize',set);
-window.addEventListener('orientationchange',set);
-if(window.visualViewport)window.visualViewport.addEventListener('resize',set);
-window.addEventListener('load',set);window.addEventListener('pageshow',set);})();
+set();
+window.addEventListener('orientationchange',function(){setTimeout(set,150);});})();
 </script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
@@ -5327,7 +5348,7 @@ window.addEventListener('load',set);window.addEventListener('pageshow',set);})()
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 71">Build 71</div>
+        <div id="buildTag" aria-label="Build 72">Build 72</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -5548,14 +5569,9 @@ window.addEventListener('load',set);window.addEventListener('pageshow',set);})()
         </div>
         <div class="wait-actions">
           <div id="waitBox" class="hidden">
-            <div class="wait-timer"><div id="waitText"></div>
-              <div class="wait-bar"><b id="waitBarFill"></b></div></div>
-            <div class="wait-btns" id="waitBtns">
-              <button type="button" class="btn-gold" id="waitFillBtn">Start now</button>
-              <button type="button" class="btn-ghost" id="waitExtendBtn">+60s</button>
-              <button type="button" class="btn-ghost" id="waitCancelBtn">Cancel</button>
-            </div>
-            <div class="wait-pen">Leaving / no-show = <b>−40 rank pts</b> (win +25 · lose −15). Disconnect: <b>30s to auto-rejoin</b>, then seat forfeits. Host who waits: no penalty.</div>
+            <div class="wait-start-row"><div id="waitText">Waiting for players…</div>
+              <button type="button" class="btn-gold" id="waitFillBtn">Start Game</button></div>
+            <div class="wait-pen">Empty seats fill with labelled 🤖 BOT players when the host starts. Leaving / no-show = <b>−40 rank pts</b> (win +25 · lose −15). Disconnect: <b>30s to auto-rejoin</b>, then seat forfeits.</div>
           </div>
           <div id="lobbyHostBtns">
             <button class="btn-ghost" id="fillBotsBtn" data-i18n="fillBots">Fill empty seats with bots (solo test)</button>
@@ -10547,8 +10563,11 @@ function leaveTable() {
   show('screen-home');
 }
 $('leaveLobbyBtn').addEventListener('click', leaveTable);
-// v28 waiting countdown (server deadline) + -40 abandon penalty.
-let waitTotalMs = 60000;
+// v72: no countdown. Host starts whenever ready; empty seats fill
+// with clearly labelled BOT players. The legacy server auto-fill
+// timer is cancelled once by the host client on entering waiting,
+// so nobody is auto-started while waiting for friends.
+let waitCancelSentFor = null;
 function renderWaitBox() {
   const box = $('waitBox'); if (!box || !state) return;
   const filled = state.seats.slice(0, state.seatCount || 4).filter(Boolean).length;
@@ -10558,35 +10577,20 @@ function renderWaitBox() {
   if (hostBtns) hostBtns.style.display = show ? 'none'
     : (state.you === state.hostSeat ? 'flex' : 'none');
   if (hint) hint.style.display = show ? 'none' : '';
-  if (!show) return;
+  if (!show) { if (!state || state.status !== 'lobby') waitCancelSentFor = null; return; }
   const isHost = state.you === state.hostSeat;
-  $('waitBtns').style.display = isHost ? 'flex' : 'none';
-  $('waitCancelBtn').textContent = state.waitCancelled ? '▶ Resume' : 'Cancel';
-  tickWaitBox();
-}
-function tickWaitBox() {
-  if (!state || state.status !== 'lobby') return;
-  const txt = $('waitText'), fill = $('waitBarFill');
-  if (!txt) return;
-  if (state.waitCancelled || !state.waitDeadline) {
-    txt.textContent = '⏳ Bots paused — waiting…';
-    if (fill) fill.style.width = '100%';
-    return;
+  $('waitText').textContent = 'Waiting for players… ' + filled + '/' + (state.seatCount || 4);
+  $('waitFillBtn').style.display = isHost ? '' : 'none';
+  const key = (state.code || '') + '|' + state.hostSeat;
+  if (isHost && state.waitDeadline && !state.waitCancelled && waitCancelSentFor !== key) {
+    waitCancelSentFor = key;
+    waitControl('cancel');
   }
-  const left = Math.max(0, state.waitDeadline - Date.now());
-  if (left > waitTotalMs) waitTotalMs = left;
-  const secs = Math.ceil(left / 1000);
-  txt.textContent = '⏰ Bots in ' + secs + 's';
-  if (fill) fill.style.width = Math.max(0, Math.min(100, left / waitTotalMs * 100)) + '%';
 }
-setInterval(() => { if (!document.hidden) tickWaitBox(); }, 500);
 function waitControl(action) {
   socket.emit('waitControl', { action, botLevel: botLevelForRank() }, ackError);
 }
 $('waitFillBtn').addEventListener('click', () => waitControl('fill'));
-$('waitExtendBtn').addEventListener('click', () => waitControl('extend'));
-$('waitCancelBtn').addEventListener('click', () =>
-  waitControl(state && state.waitCancelled ? 'resume' : 'cancel'));
 let penaltyToastTimer = null;
 socket.on('rankPenalty', (pen) => {
   if (!pen || !pen.id) return;
@@ -10778,9 +10782,8 @@ function renderLobby() {
     if (s.crest) badges += crestBadgeHTML(s.crest); // v53
     if (s.region) badges += regionBadge(s.region);
     return `<div class="lobby-seat ${posNames[rel]}"><div class="avatar">${avatarHTML(s)}</div>` +
-      `<div class="seat-name-row"><span class="nm">${esc(displayName(s.name))}</span>` +
-      (nameBadges ? `<span class="seat-badges">${nameBadges}</span>` : '') + `</div>` +
-      (badges ? `<div class="seat-badges">${badges}</div>` : '') +
+      `<div class="seat-name-row"><span class="nm" title="${esc(displayName(s.name))}">${esc(displayName(s.name))}</span></div>` +
+      ((nameBadges || badges) ? `<div class="seat-badges">${nameBadges}${badges}</div>` : '') +
       `<div class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</div></div>`;
   }).join('');
   $('seatList').querySelectorAll('[data-invite-seat]').forEach((b) =>
@@ -11201,9 +11204,9 @@ function renderGame() {
     // No card/trick counts, region, club or crest text strip on table.
     // Conditional status (offline / TP packed-blind / Rang caller) is
     // gameplay state, shown as one tiny line only when it applies.
-    let status = '';
+    let status = s.isBot ? '🤖 BOT' : '';
     if (state.gameType === 'court' && seat === state.trumpChooserSeat && state.trumpSuit)
-      status = '👑 RANG';
+      status = (s.isBot ? '🤖 BOT · ' : '') + '👑 RANG';
     if (state.gameType === 'teenpatti' && state.tp)
       status = state.tp.folded[seat] ? 'PACKED' : (state.tp.seen[seat] ? '👁 SEEN' : '🙈 BLIND');
     if (!s.connected && !s.isBot) {
