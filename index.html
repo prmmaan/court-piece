@@ -4831,9 +4831,125 @@
     #leaguesPanel .v66-crest .cr{font-size:18px}
     #rewardsPanel .v66-card,#homeSheet .v66-card{flex-basis:52px;width:52px;height:74px}
     #rewardsPanel .v66-inner,#homeSheet .v66-inner{width:52px;height:74px}}
+
+  /* ===== v67 Rewards modal (paste adapted to real rewards) =====
+     94% x 90% of the LANDSCAPE STAGE (not 94vw/90vh: in rotated
+     portrait vw/vh swap and would clip). Sticky head+tabs, scroll
+     body, 96x140 flip cards + preview banner, 7-card Daily Hand.
+     Scoped to #rewardsPanel (+ #homeSheet where the same real
+     season/daily HTML renders in Profile). No fake video XP. */
+  #rewardsPanel{left:50%;right:auto;top:5%;bottom:5%;width:min(94%,920px);
+    height:auto;max-height:90%;transform:translateX(-50%);padding:0;
+    display:flex;flex-direction:column;overflow:hidden;border-radius:18px;
+    border:1px solid rgba(255,255,255,.14);
+    background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(245,185,53,.16),transparent 60%),
+    linear-gradient(180deg,#11192c,#090e1a);box-shadow:0 24px 60px rgba(0,0,0,.75)}
+  #rewardsPanel.hidden{display:none}
+  #rewardsPanel .panel-head{flex:0 0 auto;position:sticky;top:0;z-index:4;
+    padding:10px 16px 6px;background:linear-gradient(180deg,#131d34,#0d1425)}
+  #rewardsPanel .panel-head h2{font-size:21px;white-space:nowrap}
+  #rewardsPanel .rw-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;flex:0 0 auto;position:sticky;top:0;z-index:4;
+    padding:4px 16px 10px;background:#0d1425;border-bottom:1px solid rgba(255,255,255,.08);
+    overflow:visible}
+  #rewardsPanel .rw-tab{flex:none;width:auto;height:38px;min-height:38px;margin:0;
+    padding:6px 4px;border-radius:10px;font-size:13px;font-weight:800;white-space:nowrap;
+    overflow:hidden;text-overflow:clip;color:#93a3c0;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+  #rewardsPanel .rw-tab.sel{background:rgba(245,185,53,.16);border-color:#f5b935;color:#f5b935}
+  #rewardsPanel .rw-body{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;
+    overflow-x:hidden;-webkit-overflow-scrolling:touch;
+    padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+  /* 52-card deck: true proportions, 3 clean front elements */
+  #rewardsPanel .v67-deck-head,#homeSheet .v67-deck-head{display:flex;align-items:center;
+    gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+  #rewardsPanel .v67-scroll-hint,#homeSheet .v67-scroll-hint{font-size:11.5px;font-weight:800;
+    color:#f5b935;background:rgba(245,185,53,.12);border:1px solid rgba(245,185,53,.3);
+    padding:4px 10px;border-radius:999px;white-space:nowrap}
+  #rewardsPanel .v67-deck-wrap,#homeSheet .v67-deck-wrap{position:relative}
+  #rewardsPanel .v67-deck,#homeSheet .v67-deck{display:flex;gap:10px;overflow-x:auto;
+    overflow-y:hidden;padding:8px 30px 12px 2px;scrollbar-width:thin;
+    -webkit-overflow-scrolling:touch}
+  #rewardsPanel .v67-deck-fade,#homeSheet .v67-deck-fade{position:absolute;top:0;right:0;
+    bottom:12px;width:32px;pointer-events:none;
+    background:linear-gradient(to right,transparent,#0b1120)}
+  #rewardsPanel .v67-card,#homeSheet .v67-card{flex:0 0 96px;width:96px;height:140px;
+    margin:0;padding:0;background:none;border:0;perspective:800px;cursor:pointer}
+  #rewardsPanel .v67-inner,#homeSheet .v67-inner{position:relative;display:block;
+    width:96px;height:140px;transform-style:preserve-3d;transition:transform .45s ease}
+  #rewardsPanel .v67-card.flipped .v67-inner,#homeSheet .v67-card.flipped .v67-inner{transform:rotateY(180deg)}
+  #rewardsPanel .v67-face,#homeSheet .v67-face{position:absolute;inset:0;display:flex;
+    flex-direction:column;justify-content:space-between;gap:3px;border-radius:12px;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box;
+    padding:8px;text-align:center;border:1.5px solid rgba(255,255,255,.16);
+    background:linear-gradient(160deg,#1b2845,#10182b);color:#f3f6fc}
+  #rewardsPanel .v67-card.selected .v67-face,#homeSheet .v67-card.selected .v67-face{
+    border-color:#f5b935;box-shadow:0 0 14px rgba(245,185,53,.4)}
+  #rewardsPanel .v67-card.ace-card .v67-front,#homeSheet .v67-card.ace-card .v67-front{
+    border-color:#f5b935;background:linear-gradient(160deg,#2d2310,#141829)}
+  #rewardsPanel .v67-back,#homeSheet .v67-back{transform:rotateY(180deg);align-items:center;
+    justify-content:center;background:radial-gradient(circle at center,#263861,#0f172a);
+    border-color:#f5b935}
+  #rewardsPanel .v67-corner,#homeSheet .v67-corner{display:flex;justify-content:space-between;
+    align-items:center;font-weight:1000;font-size:14px;line-height:1}
+  #rewardsPanel .v67-corner small,#homeSheet .v67-corner small{font-size:10px;color:#93a3c0}
+  #rewardsPanel .v67-card.red .v67-corner b,#homeSheet .v67-card.red .v67-corner b{color:#f87171}
+  #rewardsPanel .v67-icon,#homeSheet .v67-icon{font-size:34px;line-height:1;text-align:center}
+  #rewardsPanel .v67-xp,#homeSheet .v67-xp{font-size:11.5px;font-weight:1000;color:#f5b935;
+    background:rgba(0,0,0,.38);border-radius:6px;padding:3px 4px;white-space:nowrap}
+  #rewardsPanel .v67-back .rw,#homeSheet .v67-back .rw{font-size:26px;line-height:1}
+  #rewardsPanel .v67-back b,#homeSheet .v67-back b{font-size:12.5px;line-height:1.2;color:#f5b935}
+  #rewardsPanel .v67-back small,#homeSheet .v67-back small{font-size:10.5px;line-height:1.25;color:#dbe4f5}
+  #rewardsPanel .v67-card.locked .v67-front,#homeSheet .v67-card.locked .v67-front{opacity:.78}
+  /* live preview banner under the track */
+  #rewardsPanel .v67-preview,#homeSheet .v67-preview{display:flex;align-items:center;gap:12px;
+    margin:2px 0 10px;padding:10px 14px;border-radius:12px;background:#11192c;
+    border:1px solid rgba(255,255,255,.12)}
+  #rewardsPanel .v67-preview .grow,#homeSheet .v67-preview .grow{flex:1 1 auto;min-width:0}
+  #rewardsPanel .v67-preview h4,#homeSheet .v67-preview h4{margin:0 0 2px;font-size:15px;color:#f5b935}
+  #rewardsPanel .v67-preview p,#homeSheet .v67-preview p{margin:0;font-size:12.5px;
+    line-height:1.35;color:#c3cfe4}
+  #rewardsPanel .v67-preview .v67-status,#homeSheet .v67-preview .v67-status{flex:0 0 auto;
+    font-size:12px;font-weight:1000;padding:7px 12px;border-radius:8px;white-space:nowrap;
+    background:rgba(255,255,255,.09);color:#f3f6fc}
+  /* Daily 7-card Weekly Hand */
+  #rewardsPanel .v67-daily-head,#homeSheet .v67-daily-head{display:flex;align-items:center;
+    gap:8px;flex-wrap:wrap}
+  #rewardsPanel .v67-daily,#homeSheet .v67-daily{display:flex;gap:8px;overflow-x:auto;
+    overflow-y:hidden;padding:8px 2px 10px;-webkit-overflow-scrolling:touch}
+  #rewardsPanel .v67-day,#homeSheet .v67-day{flex:1 0 92px;min-width:92px;height:148px;
+    box-sizing:border-box;border-radius:12px;border:1.5px solid rgba(255,255,255,.14);
+    background:linear-gradient(160deg,#192540,#101728);padding:9px 6px;display:flex;
+    flex-direction:column;align-items:center;justify-content:space-between;text-align:center}
+  #rewardsPanel .v67-day.today,#homeSheet .v67-day.today{border-color:#f5b935;
+    box-shadow:0 0 14px rgba(245,185,53,.35)}
+  #rewardsPanel .v67-day.day-seven,#homeSheet .v67-day.day-seven{border-color:#f5b935;
+    background:linear-gradient(160deg,#33260e,#14192b)}
+  #rewardsPanel .v67-day .dl,#homeSheet .v67-day .dl{font-size:11.5px;font-weight:1000;color:#93a3c0}
+  #rewardsPanel .v67-day.today .dl,#homeSheet .v67-day.today .dl{color:#f5b935}
+  #rewardsPanel .v67-day .di,#homeSheet .v67-day .di{font-size:30px;line-height:1}
+  #rewardsPanel .v67-day .dn,#homeSheet .v67-day .dn{font-size:11.5px;font-weight:800;line-height:1.25}
+  #rewardsPanel .v67-day .ds,#homeSheet .v67-day .ds{font-size:11px;font-weight:1000;color:#f5b935}
+  #rewardsPanel .v67-daily-foot,#homeSheet .v67-daily-foot{display:flex;align-items:center;gap:10px;
+    flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:#11192c;
+    border:1px solid rgba(255,255,255,.1)}
+  #rewardsPanel .v67-daily-foot .grow,#homeSheet .v67-daily-foot .grow{flex:1 1 220px;min-width:0;
+    font-size:12.5px;line-height:1.4;color:#c3cfe4}
+  #rewardsPanel .v67-daily-foot button,#homeSheet .v67-daily-foot button{flex:0 0 auto;width:auto;
+    margin:0;min-height:42px;padding:9px 16px;border-radius:10px;white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){
+    #rewardsPanel .v67-inner,#homeSheet .v67-inner{transition:none}}
+  body.reduced-motion #rewardsPanel .v67-inner,body.battery-saver #rewardsPanel .v67-inner,
+  body.reduced-motion #homeSheet .v67-inner,body.battery-saver #homeSheet .v67-inner{transition:none}
+  @media (max-height:365px),(orientation:portrait) and (max-width:365px){
+    #rewardsPanel .panel-head{padding:7px 12px 4px}
+    #rewardsPanel .panel-head h2{font-size:18px}
+    #rewardsPanel .rw-tabs{padding:3px 12px 8px;gap:6px}
+    #rewardsPanel .rw-tab{height:34px;min-height:34px;font-size:12px}
+    #rewardsPanel .rw-body{padding:9px 12px calc(10px + env(safe-area-inset-bottom))}}
 </style>
 </head>
-<body class="on-home" data-version="v66">
+<body class="on-home" data-version="v67">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="ic-spade" viewBox="0 0 24 24"><path d="M12 2C9 7 4 9.5 4 14a4.5 4.5 0 0 0 7 3.4c-.3 1.6-1 2.9-2.2 4.1h6.4C14 20.3 13.3 19 13 17.4A4.5 4.5 0 0 0 20 14c0-4.5-5-7-8-12z" fill="currentColor"/></symbol>
 <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2l7 10-7 10L5 12z" fill="currentColor"/></symbol>
@@ -5061,8 +5177,8 @@
           <span class="pts-pill" style="display:flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;font-size:13px;font-weight:1000;color:#231a00;background:linear-gradient(180deg,#ffe98a,#f5c542);border:1.5px solid #fff3c4"><span id="rankPtsText2">0 rank pts</span></span>
           <button type="button" class="panel-close" data-close-panel="rewardsPanel" aria-label="Close">✕</button></div>
         <div class="rw-tabs" role="tablist">
-          <button type="button" class="rw-tab" data-rw-tab="season">Season</button>
-          <button type="button" class="rw-tab" data-rw-tab="daily">Daily</button>
+          <button type="button" class="rw-tab" data-rw-tab="season">Season (52)</button>
+          <button type="button" class="rw-tab" data-rw-tab="daily">Daily Hand</button>
           <button type="button" class="rw-tab" data-rw-tab="challenges">Quests</button>
           <button type="button" class="rw-tab" data-rw-tab="video">Video</button>
         </div>
@@ -7346,18 +7462,27 @@ function dcHTML() {
   return `<h3>🎯 Daily Challenges — ${esc(c.date)}</h3>` +
     `<div class="pf-note">3 real challenges today across the 6 modes. Progress counts only games you actually play on this device. Claim all 3 for +15 bonus season pts. Challenge streak: <b>${c.streak || 0} day(s)</b> · completed ${c.totalCompleted || 0} day(s) total.</div>` + rows;
 }
-function pfDailyHTML(claimId) { // v45 unique id per panel, no duplicates
+function pfDailyHTML(claimId) { // v45 unique id; v67 7-card Weekly Hand
   const today = pfToday();
   const claimedToday = myProfile.daily.last === today;
   const nextIdx = myProfile.daily.claimed % 7;
+  const todayIdx = claimedToday ? ((myProfile.daily.claimed - 1) % 7) : nextIdx;
   const cells = PF_DAILY.map((d, i) => {
-    const done = claimedToday ? i === ((myProfile.daily.claimed - 1) % 7) : false;
-    return `<div class="pf-day${done ? ' done' : ''}">Day ${i + 1}<span class="ic">${d.icon}</span>${esc(d.label)}${done ? '<br>✅ Claimed' : i === nextIdx && !claimedToday ? '<br>▶ Today' : ''}</div>`;
+    const done = claimedToday ? i === todayIdx : i < nextIdx;
+    const isToday = i === todayIdx;
+    const status = done ? '✅ Claimed' : isToday ? '▶ Today' : '🔒 Day ' + (i + 1);
+    return `<div class="v67-day${isToday ? ' today' : ''}${i === 6 ? ' day-seven' : ''}">` +
+      `<span class="dl">${i === 6 ? 'Day 7 · Ace' : 'Day ' + (i + 1)}</span>` +
+      `<span class="di">${d.icon}</span><span class="dn">${esc(d.label)}</span>` +
+      `<span class="ds">${status}</span></div>`;
   }).join('');
-  return `<h3>Daily login reward</h3><div class="pf-days">${cells}</div>` +
+  return `<div class="v67-daily-head"><h3 style="margin:0">7-Card Weekly Hand</h3>` +
+    `<span class="v67-scroll-hint">Streak: ${myProfile.daily.streak || 0} day(s) · claimed ${myProfile.daily.claimed || 0} total</span></div>` +
+    `<div class="v67-daily" role="list" aria-label="Daily login weekly hand">${cells}</div>` +
+    `<div class="v67-daily-foot"><span class="grow">Claim once a day, saved on this device. ` +
+    `Day 7 Ace unlocks <b style="color:#f5b935">Garden Seep</b>.</span>` +
     `<button type="button" class="btn-gold pf-claim" id="${claimId || 'pfDailyClaim'}" ${claimedToday ? 'disabled' : ''}>` +
-    `${claimedToday ? '✅ Claimed today — come back tomorrow' : 'Claim Day ' + (nextIdx + 1) + ': ' + esc(PF_DAILY[nextIdx].label)}</button>` +
-    `<div class="pf-note">Streak: ${myProfile.daily.streak || 0} day(s) · claimed ${myProfile.daily.claimed || 0} total. Once per day, saved on this device.</div>`;
+    `${claimedToday ? '✅ Claimed today' : 'Claim Day ' + (nextIdx + 1) + ': ' + esc(PF_DAILY[nextIdx].label)}</button></div>`;
 }
 // ===== v58 50-tier monthly season: XP from real matches/quests.
 // Free track rewards are REAL local unlocks (shop items via
@@ -7404,39 +7529,82 @@ function seasonDaysLeft() {
   return Math.max(1, Math.ceil((end - now) / 86400000));
 }
 
-// ===== v66 52-card Season deck track (2♣ -> A♠) =====
-// Preview/flip only: rewards shown are the REAL free-track cosmetics
-// (backs/felts/effects/frames/emotes/titles) from seasonFreeReward;
-// claim buttons below stay the only claim path. No chips, no payouts.
-const V66_SUITS = ['♣','♦','♥','♠'];
-const V66_RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-const V66_COSMETIC_KIND = { item:'Cosmetic unlock', emoji:'Emote', gift:'Table gift',
+// ===== v67 52-card Season deck (2♣ -> A♠) + preview banner =====
+// Front: rank+suit / icon / XP pill only. Tap flips to reward name
+// and updates the preview banner. Rewards are the REAL free-track
+// cosmetics (seasonFreeReward) plus the REAL legacy milestones at
+// their true thresholds: Ruby Darbar 25, Shopkeeper 75, Fire Ace
+// 150, Golden Rang Win 300 (PF_SEASON, claimed below), Emerald Raj
+// is tier 10 = 200 XP. Claim buttons below stay the only claim
+// path. No chips, no payouts, no fake video XP.
+const V67_SUITS = ['♣','♦','♥','♠'];
+const V67_RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const V67_COSMETIC_KIND = { item:'Cosmetic unlock', emoji:'Emote', gift:'Table gift',
   title:'Title badge', frame:'Profile border', xp:'Season XP' };
-function v66SeasonDeckHTML(pts) {
-  const cards = [];
-  V66_SUITS.forEach((suit) => V66_RANKS.forEach((rank) => cards.push(rank + suit)));
-  const cells = cards.map((label, i) => {
-    const n = i + 1; // 1..52
-    const tier = Math.min(50, n);
-    const need = Math.min(1000, n * 20);
-    const r = seasonFreeReward(tier);
-    const claimed = myProfile.season.claimed.includes('t' + tier);
-    const reached = pts >= need;
-    const status = claimed ? '✅ Claimed' : reached ? '▶ Claim below' : '🔒 ' + need + ' XP';
-    const red = label.includes('♦') || label.includes('♥');
-    return `<button type="button" class="v66-card${red ? ' red' : ''}${reached ? ' reached' : ' locked'}" data-v66-card="${n}" aria-label="Season card ${label}, ${esc(r.label)}, ${status}">` +
-      `<span class="v66-inner"><span class="v66-face v66-back">${label}<small>${reached ? '★' : '🔒'}</small></span>` +
-      `<span class="v66-face v66-front"><span class="rw">${r.icon}</span><span>${esc(r.label)}</span>` +
-      `<span>${esc(V66_COSMETIC_KIND[r.kind] || 'Cosmetic')}</span><span>${status}</span></span></span></button>`;
-  }).join('');
-  return `<div class="v66-deck-head"><h3 style="margin:0">🂠 52-Card Season Deck</h3>` +
-    `<span class="pf-note" style="margin:0">2♣ → A♠ · tap a card to flip &amp; preview its cosmetic reward</span></div>` +
-    `<div class="v66-deck" role="list" aria-label="52 card season deck preview">${cells}</div>`;
+// card number (1..52) -> legacy PF_SEASON threshold shown on that card
+const V67_MILESTONES = { 2:25, 4:75, 8:150, 15:300 };
+function v67CardReward(n, pts) {
+  if (n === 52) return { icon:'♠', label:'A♠ Season Complete', kind:'title',
+    desc:'Reach 1,000 Season XP to complete all 50 tiers and the full deck.',
+    need:1000, claimed:myProfile.season.claimed.includes('t50') };
+  const at = V67_MILESTONES[n];
+  if (at) { const r = PF_SEASON.find((x) => x.at === at);
+    return { icon:r.icon, label:r.label, kind:'item', need:at,
+      desc:'Real milestone unlock at ' + at + ' Season XP — claim it in the list below.',
+      claimed:myProfile.season.claimed.includes(at) }; }
+  const tier = Math.min(50, n), r = seasonFreeReward(tier);
+  return { icon:r.icon, label:r.label, kind:r.kind, need:Math.min(1000, n * 20),
+    desc:(V67_COSMETIC_KIND[r.kind] || 'Cosmetic') + ' from the free season track, tier ' + tier + '.',
+    claimed:myProfile.season.claimed.includes('t' + tier) };
 }
-function v66WireDeck(root) {
+function v67SeasonDeckHTML(pts) {
+  const labels = [];
+  V67_SUITS.forEach((suit) => V67_RANKS.forEach((rank) => labels.push(rank + suit)));
+  const rewards = labels.map((_, i) => v67CardReward(i + 1, pts));
+  let sel = rewards.findIndex((r) => !r.claimed);
+  if (sel < 0) sel = 51;
+  const cells = labels.map((label, i) => {
+    const n = i + 1, r = rewards[i];
+    const reached = pts >= r.need;
+    const status = r.claimed ? '✅ Claimed' : reached ? '▶ Claim below' : '🔒 ' + r.need + ' XP';
+    const red = label.includes('♦') || label.includes('♥');
+    const ace = label.startsWith('A');
+    return `<button type="button" class="v67-card${red ? ' red' : ''}${ace ? ' ace-card' : ''}` +
+      `${reached ? ' reached' : ' locked'}${i === sel ? ' selected' : ''}" data-v67-card="${n}" ` +
+      `data-v67-title="${esc(label + ' — ' + r.label)}" data-v67-desc="${esc(r.desc)}" ` +
+      `data-v67-status="${esc(r.need + ' XP · ' + status)}" ` +
+      `aria-label="Season card ${label}, ${esc(r.label)}, ${status}">` +
+      `<span class="v67-inner"><span class="v67-face v67-front">` +
+      `<span class="v67-corner"><b>${label}</b><small>#${n}</small></span>` +
+      `<span class="v67-icon">${r.icon}</span><span class="v67-xp">${r.need} XP</span></span>` +
+      `<span class="v67-face v67-back"><span class="rw">${r.icon}</span>` +
+      `<b>${esc(r.label)}</b><small>${esc(V67_COSMETIC_KIND[r.kind] || 'Cosmetic')} · ${status}</small>` +
+      `</span></span></button>`;
+  }).join('');
+  const sr = rewards[sel];
+  const sStatus = sr.claimed ? '✅ Claimed' : pts >= sr.need ? '▶ Claim below' : '🔒 Locked';
+  return `<div class="v67-deck-head"><h3 style="margin:0">52-Card Season Deck (2♣ → A♠)</h3>` +
+    `<span class="v67-scroll-hint">Tap a card to flip · Swipe → for all 52</span></div>` +
+    `<div class="v67-deck-wrap"><div class="v67-deck" role="list" ` +
+    `aria-label="52 card season deck preview">${cells}</div><div class="v67-deck-fade"></div></div>` +
+    `<div class="v67-preview"><span class="grow"><h4 class="v67-pv-title">${esc(labels[sel] + ' — ' + sr.label)}</h4>` +
+    `<p class="v67-pv-desc">${esc(sr.desc)}</p></span>` +
+    `<span class="v67-status">${sr.need} XP · ${sStatus}</span></div>`;
+}
+function v67WireDeck(root) {
   if (!root) return;
-  root.querySelectorAll('[data-v66-card]').forEach((b) =>
-    b.addEventListener('click', () => b.classList.toggle('flipped')));
+  root.querySelectorAll('[data-v67-card]').forEach((b) =>
+    b.addEventListener('click', () => {
+      root.querySelectorAll('[data-v67-card]').forEach((c) => c.classList.remove('selected'));
+      b.classList.add('selected');
+      b.classList.toggle('flipped');
+      const t = root.querySelector('.v67-pv-title'),
+        d = root.querySelector('.v67-pv-desc'),
+        st = root.querySelector('.v67-preview .v67-status');
+      if (t) t.textContent = b.dataset.v67Title;
+      if (d) d.textContent = b.dataset.v67Desc;
+      if (st) st.textContent = b.dataset.v67Status;
+    }));
 }
 function pfSeasonHTML() {
   const pts = myProfile.season.pts || 0;
@@ -7474,7 +7642,7 @@ function pfSeasonHTML() {
     `<div class="v58-pass-banner"><span style="font-size:30px">👑</span><span class="grow">` +
     `<b>Royal Pass — coming soon</b><br><small>Preview only: payments are not live, so there is nothing to buy and no fake coins. Paid rewards will be richer when it launches.</small></span>` +
     `<button type="button" class="btn-ghost" disabled>Coming soon</button></div>` +
-    v66SeasonDeckHTML(pts) + legacy +
+    v67SeasonDeckHTML(pts) + legacy +
     `<div class="v58-track-head"><span>Tier</span><span>Free</span><span>👑 Royal Pass</span></div>` + rows;
 }
 function pfClaimSeasonTier(tier) {
@@ -7540,7 +7708,7 @@ function renderRewards() {
       `<div class="rw-note">Coming soon — ads are not live yet, so there is no video to watch and no reward to claim today. When it launches, watching a short video will earn a real bonus (extra daily reward / name change).</div>` +
       `<button type="button" class="btn-ghost" disabled>Coming soon</button></div>`;
   } else {
-    body.innerHTML = pfSeasonHTML(); v66WireDeck(body);
+    body.innerHTML = pfSeasonHTML(); v67WireDeck(body);
     body.querySelectorAll('[data-pf-season]').forEach((b) =>
       b.addEventListener('click', () => { pfClaimSeason(parseInt(b.dataset.pfSeason, 10)); renderRewards(); syncRewardsUI(); }));
     body.querySelectorAll('[data-season-tier]').forEach((b) =>
