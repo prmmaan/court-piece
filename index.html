@@ -5250,7 +5250,6 @@
     overflow:hidden;text-overflow:ellipsis}
   #screen-lobby #waitFillBtn{flex:0 0 auto;width:auto;margin:0;min-height:42px;
     padding:6px 22px;border-radius:999px;font-size:15px;font-weight:1000;white-space:nowrap}
-  #screen-lobby .badge.rename-me{cursor:pointer;font:inherit}
 
   /* ===== v74 Bhabhi 3-8 + clean bottom HUD + Thulla pulse =====
      Scoped: lobby selector/grid, game seat ring, own-seat HUD.
@@ -5348,9 +5347,31 @@
     #lobbyChatModal .lc-chips::-webkit-scrollbar{display:none}}
   @media (max-width:700px){
     #screen-lobby #lobbyChatPreview{display:none}}
+  /* ===== v76 name editing ONLY inside Profile modal =====
+     Scoped to #homeSheet profile tab; landscape stage untouched.
+     Input 16px stops iOS zoom; row wraps, never overlaps. */
+  #homeSheet .profile-name-section{max-width:560px}
+  #homeSheet .profile-label{display:block;font-weight:900;margin:2px 0 6px}
+  #homeSheet .name-input-row{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+  #homeSheet #profile-name-input{flex:1 1 180px;min-width:0;margin:0;min-height:44px;
+    padding:8px 14px;border-radius:999px;border:1px solid #f5c542;
+    background:#06160f;color:#fff;font-size:16px;box-sizing:border-box}
+  #homeSheet .gold-pill-btn{flex:0 0 auto;width:auto;margin:0;min-height:44px;
+    padding:8px 18px;border-radius:999px;font-weight:1000;cursor:pointer;
+    background:linear-gradient(180deg,#ffe98a,#f5c542);color:#231a00;
+    border:1.5px solid #fff3c4;font:inherit}
+  #homeSheet .rename-pay-box{margin-top:10px;padding:10px;box-sizing:border-box;
+    background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.4);
+    border-radius:12px}
+  #homeSheet .rename-pay-box p{margin:0 0 8px;font-size:13px;color:#f3e5ab}
+  #homeSheet .pay-actions{display:flex;gap:8px;flex-wrap:wrap}
+  #homeSheet .dark-pill-btn{flex:0 0 auto;width:auto;margin:0;min-height:40px;
+    background:#1b2e25;color:#b8c9c0;border:1px solid #3a5246;border-radius:999px;
+    padding:8px 14px;font-size:13px;font-weight:900;cursor:pointer;font:inherit}
+  #homeSheet .name-hint{font-size:12.5px;opacity:.9;line-height:1.4;margin:8px 0 0}
 </style>
 </head>
-<body class="on-home" data-version="v75">
+<body class="on-home" data-version="v76">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5446,7 +5467,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 75">Build 75</div>
+        <div id="buildTag" aria-label="Build 76">Build 76</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -5901,7 +5922,6 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
     <button class="btn-ghost hidden" id="posterBtn">📸 Share win poster</button>
     <button class="btn-ghost" id="resultHistoryBtn" data-i18n="seeEveryCard">See every card played</button>
     <button class="btn-gold" id="nextHandBtn" data-i18n="nextHand">Next hand</button>
-    <button class="btn-ghost hidden" id="resultRenameBtn">✎ Pick your name</button>
     <button class="btn-ghost" id="suggestRematchBtn" data-i18n="wantRematch">Want a rematch?</button>
     <div class="hint" id="resultHint"></div>
   </div>
@@ -7719,6 +7739,7 @@ function pfDefault() {
     season:{ id:pfSeasonId(), pts:0, claimed:[], prevRankPts:null, bestRankPts:myRank.points },
     displayAchievements:[], winStreak:0, bestWinStreak:0, modeWins:{},
     seasonCosmetics:{ titles:[], frames:[], emojis:[], gifts:[], title:'', frame:'' },
+    rename:{ hasUsedFreeRename:false, seasonTokens:0 },
     challenges:{ date:'', progress:{}, claimed:[], bonusClaimed:false, streak:0, lastComplete:'', totalCompleted:0 } };
 }
 function pfLoad() {
@@ -7731,6 +7752,9 @@ function pfLoad() {
       p.daily = { ...p.daily, ...(raw.daily || {}) };
       p.season = { ...p.season, ...(raw.season || {}) };
       p.displayAchievements = Array.isArray(raw.displayAchievements) ? raw.displayAchievements.slice(0, 5) : [];
+      if (raw.rename && typeof raw.rename === 'object')
+        p.rename = { hasUsedFreeRename: !!raw.rename.hasUsedFreeRename,
+          seasonTokens: Math.max(0, parseInt(raw.rename.seasonTokens, 10) || 0) };
       p.winStreak = raw.winStreak || 0; p.bestWinStreak = raw.bestWinStreak || 0;
       p.modeWins = (raw.modeWins && typeof raw.modeWins === 'object') ? raw.modeWins : modeWinsLoad();
       if (raw.seasonCosmetics && typeof raw.seasonCosmetics === 'object')
@@ -8250,8 +8274,16 @@ function renderProfile() {
       pfRankCard('Previous season', myProfile.season.prevRankPts) +
       pfRankCard('Best season ever', myProfile.season.bestRankPts) + `</div>` +
       `<h3>🏅 Display Achievements</h3>` + daSelectedHTML() +
-      `<h3>✏️ Your name</h3><input type="text" id="pfNameInput" maxlength="20" autocomplete="off" value="${esc(name === 'Player' ? '' : name)}" placeholder="Pick your name">` +
-      `<div class="pf-note">First name pick is set up at the start of the game (coming with accounts). Changing your name later will be charged — for now it is free on this device. If you disconnect, you auto-rejoin within 30 seconds; after that your seat forfeits (−40).</div>` +
+      `<h3>✏️ Display Name</h3><div class="profile-name-section">` +
+      `<label for="profile-name-input" class="profile-label">Display Name</label>` +
+      `<div class="name-input-row"><input type="text" id="profile-name-input" maxlength="18" placeholder="Enter player name" autocomplete="off" value="${esc(name === 'Player' || isGuestName ? '' : name)}">` +
+      `<button type="button" id="save-name-btn" class="gold-pill-btn">Save (Free)</button></div>` +
+      `<div id="rename-pay-box" class="rename-pay-box" style="display:none"><p id="rename-pay-text"></p>` +
+      `<div class="pay-actions"><button type="button" id="confirm-token-btn" class="gold-pill-btn">Use 1 Season Token</button>` +
+      `<button type="button" id="confirm-paid-btn" class="gold-pill-btn">Buy Rename ($0.99)</button>` +
+      `<button type="button" id="cancel-rename-btn" class="dark-pill-btn">Cancel</button></div></div>` +
+      `<p id="name-status-hint" class="name-hint"></p>` +
+      `<div class="pf-note">Name changes happen here in Profile only. If you disconnect, you auto-rejoin within 30 seconds; after that your seat forfeits (−40).</div></div>` +
       `<h3>📷 Profile photo</h3><div class="avatar-row" id="pfAvatarRow"></div>` +
       `<div class="btnrow hs-picbtns"><button type="button" class="btn-ghost" id="pfUploadBtn">📷 Upload photo</button>` +
       `<button type="button" class="btn-ghost" id="pfNoneBtn">No picture</button></div>` +
@@ -8263,11 +8295,7 @@ function renderProfile() {
       b.addEventListener('click', () => setAvatar(b.dataset.pfAvatar)));
     $('pfUploadBtn').addEventListener('click', () => $('avatarFile').click());
     $('pfNoneBtn').addEventListener('click', () => setAvatar(''));
-    $('pfNameInput').addEventListener('input', (e) => {
-      $('nameInput').value = e.target.value;
-      if (e.target.value.trim()) localStorage.setItem('cp_name', e.target.value.trim());
-      syncPlayerChip();
-    });
+    wireProfileName();
   } else if (pfTab === 'collection') {
     const cosm = myProfile.seasonCosmetics;
     const cosmCells = []
@@ -10251,6 +10279,7 @@ function openHomeSheet(targetId) {
   if (targetId === 'publicCard') return openPlayPanel('public');
   if (targetId === 'createCard') return openPlayPanel('create');
   const sheet = $('homeSheet'); if (!sheet) return;
+  if (targetId === 'nameBox') pfTab = 'profile'; // v76 name lives in Profile
   closeAllPanels('homeSheet');
   if (typeof renderProfile === 'function') renderProfile();
   sheet.classList.remove('hidden');
@@ -10280,7 +10309,7 @@ function currentName() {
 
 // v73 instant invite join: /?code=XXXXX (and manual Join table) need
 // NO name and NO mode pick. No saved name -> server seats you as a
-// temporary guest (Player 2/3/4 by seat); rename in lobby / after match.
+// temporary guest (Player 2/3/4 by seat); name set in Profile only (v76).
 let isGuestName = false;
 let pendingInviteCode = '';
 let joinByCodeBusy = false;
@@ -10318,22 +10347,99 @@ function joinByCode(code) {
         res.gameType !== 'solitaire') selectGame(res.gameType); // mode auto-detected
   });
 }
-function renameMe() {
-  if (!state || state.you == null || state.youSpectator) return;
-  const next = prompt('Pick your name', isGuestName ? '' : myName);
-  if (next == null) return;
-  const name = next.trim().replace(/\s+/g, ' ').slice(0, 20);
-  if (!name) return;
-  socket.emit('renameSeat', { name }, (res) => {
-    if (res && res.error) { flashNotice(translateServerText(res.error)); return; }
-    myName = (res && res.name) || name;
-    isGuestName = false;
+// v76: name editing ONLY in Profile modal (#homeSheet). No lobby /
+// result / shop triggers, no native prompt. First change free, then
+// 1 Season Token (real stored balance, starts 0 — Season XP is not
+// spendable) or paid rename. Payments are NOT live: the $0.99 button
+// never grants a rename until real IAP is wired (no fake payment).
+let pendingNewName = '';
+function renameState() {
+  myProfile = pfLoad();
+  if (!myProfile.rename) myProfile.rename = { hasUsedFreeRename:false, seasonTokens:0 };
+  return myProfile.rename;
+}
+function saveRenameState() {
+  pfSave();
+  try { localStorage.setItem('courtPieceProfile', JSON.stringify({
+    name: localStorage.getItem('cp_name') || myName || 'Player',
+    hasUsedFreeRename: !!myProfile.rename.hasUsedFreeRename,
+    seasonTokens: myProfile.rename.seasonTokens || 0 })); } catch (e) {}
+}
+function profileNameHint(msg) { const h = $('name-status-hint'); if (h) h.textContent = msg; }
+function updateProfileNameUI() {
+  const input = $('profile-name-input'), btn = $('save-name-btn'), box = $('rename-pay-box');
+  if (!input || !btn) return;
+  const r = renameState();
+  const cur = isGuestName ? '' : (localStorage.getItem('cp_name') || myName || '');
+  if (document.activeElement !== input) input.value = cur === 'Player' ? '' : cur;
+  if (box) box.style.display = 'none';
+  pendingNewName = '';
+  if (!r.hasUsedFreeRename) {
+    btn.textContent = 'Save (Free)';
+    profileNameHint('1 free name change included. Future changes require 1 Season Token or payment.');
+  } else {
+    btn.textContent = 'Change Name';
+    profileNameHint('Free rename used · Season Tokens: ' + (r.seasonTokens || 0));
+  }
+}
+function applyProfileName(newName, spend) {
+  // spend: 'free' | 'token' — charged only after the name truly applies.
+  const finish = (appliedName) => {
+    myName = appliedName; isGuestName = false;
     localStorage.setItem('cp_name', myName);
     try { sessionStorage.removeItem('cp_guest_name'); } catch (e) {}
-    $('nameInput').value = myName;
+    if ($('nameInput')) $('nameInput').value = myName;
+    const r = renameState();
+    if (spend === 'free') r.hasUsedFreeRename = true;
+    if (spend === 'token') r.seasonTokens = Math.max(0, (r.seasonTokens || 0) - 1);
+    saveRenameState();
     if (typeof syncPlayerChip === 'function') syncPlayerChip();
+    renderProfile();
+    profileNameHint('Display name updated!');
     flashNotice('Name set: ' + myName);
+  };
+  if (state && state.you != null && !state.youSpectator && socket.connected) {
+    socket.emit('renameSeat', { name: newName }, (res) => {
+      if (res && res.error) { profileNameHint(translateServerText(res.error)); return; }
+      finish((res && res.name) || newName);
+    });
+  } else finish(newName);
+}
+function wireProfileName() {
+  const input = $('profile-name-input'), btn = $('save-name-btn');
+  if (!input || !btn) return;
+  updateProfileNameUI();
+  btn.addEventListener('click', () => {
+    const newName = input.value.trim().replace(/\s+/g, ' ').slice(0, 18);
+    if (newName.length < 2) return profileNameHint('Name must be at least 2 characters.');
+    const cur = isGuestName ? '' : (localStorage.getItem('cp_name') || myName || '');
+    if (newName === cur) return profileNameHint('No changes made.');
+    const r = renameState();
+    if (!r.hasUsedFreeRename) return applyProfileName(newName, 'free');
+    pendingNewName = newName;
+    const box = $('rename-pay-box'), txt = $('rename-pay-text');
+    const tok = $('confirm-token-btn'), paid = $('confirm-paid-btn');
+    if (box) box.style.display = 'block';
+    if ((r.seasonTokens || 0) > 0) {
+      if (txt) txt.textContent = 'Change name to "' + pendingNewName + '"?';
+      if (tok) tok.style.display = 'inline-block';
+      if (paid) paid.style.display = 'none';
+    } else {
+      if (txt) txt.textContent = '0 Season Tokens left. Unlock name change to "' + pendingNewName + '":';
+      if (tok) tok.style.display = 'none';
+      if (paid) paid.style.display = 'inline-block';
+    }
   });
+  const tok = $('confirm-token-btn'), paid = $('confirm-paid-btn'), cancel = $('cancel-rename-btn');
+  if (tok) tok.addEventListener('click', () => {
+    const r = renameState();
+    if (pendingNewName && (r.seasonTokens || 0) > 0) applyProfileName(pendingNewName, 'token');
+  });
+  if (paid) paid.addEventListener('click', () => {
+    // Honest placeholder: no checkout exists yet, rename is NOT granted.
+    profileNameHint('Payments not live yet — paid rename unlocks with in-app purchases. Your name was not changed and nothing was charged.');
+  });
+  if (cancel) cancel.addEventListener('click', updateProfileNameUI);
 }
 
 // v56 auto-rejoin (no manual Rejoin button): a saved room code is
@@ -10559,7 +10665,7 @@ socket.on('state', (s) => {
 
 function requireNameConnected() {
   const name = currentName();
-  if (!name) { setError(t('enterNameFirst')); openHomeSheet('nameBox'); setTimeout(()=>$('nameInput').focus(), 350); return null; }
+  if (!name) { setError(t('enterNameFirst')); openHomeSheet('nameBox'); setTimeout(()=>{ const i=$('profile-name-input'); if(i) i.focus(); }, 350); return null; }
   if (!socket.connected) { setError(t('notConnected')); return null; }
   setError('');
   return name;
@@ -10609,7 +10715,6 @@ $('joinBtn').addEventListener('click', () => {
   // v73: code only — no name, no mode pick needed.
   joinByCode($('codeInput').value);
 });
-$('resultRenameBtn').addEventListener('click', renameMe);
 
 let homeVoice = 'open'; // v45 host table voice: open | off
 let homeChat = 'quick'; // v45 host table chat: quick (fair default) | full (casual)
@@ -10646,7 +10751,7 @@ document.querySelectorAll('#voiceSeg button').forEach((b) =>
 $('findMatchBtn').addEventListener('click', () => {
   if (selectedGame === 'solitaire') { setError('Solitaire is solo — tap Play Solitaire.'); return; }
   const name = currentName();
-  if (!name) { setError(t('enterNameFirst')); openHomeSheet('nameBox'); setTimeout(()=>$('nameInput').focus(), 350); return; }
+  if (!name) { setError(t('enterNameFirst')); openHomeSheet('nameBox'); setTimeout(()=>{ const i=$('profile-name-input'); if(i) i.focus(); }, 350); return; }
   if (!socket.connected) return setError(t('notConnected'));
   setError('');
   closeLobbyPanels();
@@ -10989,7 +11094,7 @@ function renderLobby() {
     }
     if (i === state.you) { nameBadges += `<span class="badge">${esc(t('youBadge'))}</span>`;
       badges += `<span class="badge rank">${myRank.points} pts</span>`;
-      if (!state.youSpectator) badges += `<button type="button" class="badge rename-me" data-rename-me="1">✎ ${isGuestName ? 'Pick name' : 'Rename'}</button>`; }
+    }
     if (s.clubTag) badges += `<span class="badge club">[${esc(s.clubTag)}]</span>`;
     if (s.crest) badges += crestBadgeHTML(s.crest); // v53
     if (s.region) badges += regionBadge(s.region);
@@ -11000,8 +11105,6 @@ function renderLobby() {
   }).join('');
   $('seatList').querySelectorAll('[data-invite-seat]').forEach((b) =>
     b.addEventListener('click', () => $('copyLinkBtn').click()));
-  $('seatList').querySelectorAll('[data-rename-me]').forEach((b) =>
-    b.addEventListener('click', renameMe));
 }
 
 function seatName(i) {
@@ -11990,8 +12093,6 @@ async function shareWinPoster() {
 let rematchAsked = false; // this player already asked the host for a rematch
 function renderResultOverlay() {
   const overlay = $('resultOverlay');
-  const rrb = $('resultRenameBtn');
-  if (rrb) rrb.classList.toggle('hidden', !(isGuestName && !state.youSpectator && state.you != null));
   if ((state.status !== 'handEnd' && state.status !== 'matchEnd') || !state.lastHandResult) {
     overlay.classList.add('hidden');
     rematchAsked = false;
