@@ -5522,9 +5522,49 @@
   #screen-lobby .copy-code-hint{font-size:10px;font-weight:900;color:#cbbd8a;
     white-space:nowrap}
   #screen-lobby .copy-code-hint.copied{color:#6ee7b7}
+
+  /* ===== v85 iOS Safari keyboard + landscape viewport lock =====
+     Already existed: viewport user-scalable=no, v69-v72 locked
+     --vpw/--vph rotated stage (keyboard resize never re-measures),
+     v75 lobby-chat keyboard-safe modal, most inputs 16px+.
+     GAPS fixed here: Mandli club inputs were 14px (.club-form /
+     .club-chatrow) and #regionSelect was 14px -> iOS focus zoom;
+     centred/full-width modals sat under the keyboard (rotated
+     portrait: keyboard = physical bottom = local RIGHT, so the
+     safe zone is local LEFT; true landscape: keyboard = bottom,
+     safe zone is TOP). body.kb-open is set on focusin of a text
+     field and removed on focusout / visualViewport restore, so
+     layout returns exactly as before when the keyboard closes.
+     Stage cascade untouched: no #appRoot rule here, v70
+     body-state !important block still wins width/height/transform. */
+  html,body{touch-action:manipulation;
+    -webkit-text-size-adjust:100%;text-size-adjust:100%}
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  textarea,select{font-size:16px}
+  #clubsPanel .club-form input,#clubsPanel .club-chatrow input{
+    font-size:16px;min-height:44px}
+  #leaguesPanel #regionSelect{font-size:16px;min-height:44px}
+  @media (orientation:portrait) and (max-width:900px){
+    /* rotated stage: keep typing UI in local-left 58% =
+       physical top, clear of the portrait keyboard */
+    body.kb-open #welcomeNameModal{justify-content:flex-start}
+    body.kb-open #welcomeNameModal .welcome-card{width:min(460px,56%)}
+    body.kb-open #homeSheet,body.kb-open .lobby-panel{
+      right:auto;width:58%}
+    body.kb-open #chatSheet{left:6px;right:auto;top:6px;bottom:auto;
+      width:min(460px,56%);height:min(302px,calc(100% - 12px))}}
+  @media (orientation:landscape) and (max-height:500px){
+    /* true landscape: keyboard eats bottom ~half, anchor top */
+    body.kb-open #welcomeNameModal{align-items:flex-start}
+    body.kb-open #welcomeNameModal .welcome-card{max-height:56%}
+    body.kb-open #homeSheet,body.kb-open .lobby-panel{
+      bottom:auto;height:58%}
+    body.kb-open #homeSheet .hs-pane{overflow-y:auto}
+    body.kb-open #chatSheet{top:6px;bottom:auto;
+      height:min(240px,56%)}}
 </style>
 </head>
-<body class="on-home" data-version="v84">
+<body class="on-home" data-version="v85">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5588,7 +5628,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
   <div class="welcome-card">
     <h3>♠ Welcome! Pick your name</h3>
     <p>So other players know who you are at the table. First name is free — you can change it later in Profile.</p>
-    <input type="text" id="welcome-name-input" maxlength="18" placeholder="Enter player name" autocomplete="off">
+    <input type="text" id="welcome-name-input" maxlength="18" placeholder="Enter player name" autocomplete="off" enterkeyhint="done">
     <p class="welcome-hint" id="welcomeNameHint"></p>
     <div class="welcome-actions">
       <button type="button" id="welcomeSaveBtn">Save (Free)</button>
@@ -5653,7 +5693,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 84">Build 84</div>
+        <div id="buildTag" aria-label="Build 85">Build 85</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -5744,7 +5784,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <div class="hs-col" id="joinCard">
           <h2 data-i18n="joinTable">Join a table</h2>
           <div class="hs-label" data-i18n="tableCode">Table code</div>
-          <input type="text" id="codeInput" placeholder="e.g. K7QX2" data-i18n-ph="codePh" maxlength="5" autocomplete="off" style="text-transform:uppercase">
+          <input type="text" id="codeInput" placeholder="e.g. K7QX2" data-i18n-ph="codePh" maxlength="5" autocomplete="off" enterkeyhint="go" style="text-transform:uppercase">
           <button class="btn-gold hs-big" id="joinBtn" data-i18n="joinBtn">Join table</button>
           <button class="btn-ghost hs-big2" id="watchBtn"><svg class="ic"><use href="#ic-eye"/></svg> Watch this table · ਦੇਖੋ</button>
         </div>
@@ -5899,7 +5939,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" data-lobby-chip="Full lobby">Full lobby</button>
       </div>
       <div class="chat-input-row">
-        <input type="text" id="lobbyChatInput" placeholder="Say hi…" data-i18n-ph="sayHelloPh" maxlength="200" autocomplete="off">
+        <input type="text" id="lobbyChatInput" placeholder="Say hi…" data-i18n-ph="sayHelloPh" maxlength="200" autocomplete="off" enterkeyhint="send">
         <button class="btn-gold" id="lobbyChatSendBtn" data-i18n="send">Send</button>
       </div>
     </div>
@@ -6005,7 +6045,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <div class="phrase-row" id="phraseRow"></div>
         <div class="emoji-row" id="emojiRow"></div>
         <div class="chat-input-row">
-          <input type="text" id="chatInput" placeholder="Type a message…" data-i18n-ph="typeMessagePh" maxlength="200" autocomplete="off">
+          <input type="text" id="chatInput" placeholder="Type a message…" data-i18n-ph="typeMessagePh" maxlength="200" autocomplete="off" enterkeyhint="send">
           <button class="btn-gold" id="chatSendBtn" data-i18n="send">Send</button>
         </div>
       </div>
@@ -8461,7 +8501,7 @@ function renderProfile() {
       `<h3>🏅 Display Achievements</h3>` + daSelectedHTML() +
       `<h3>✏️ Display Name</h3><div class="profile-name-section">` +
       `<label for="profile-name-input" class="profile-label">Display Name</label>` +
-      `<div class="name-input-row"><input type="text" id="profile-name-input" maxlength="18" placeholder="Enter player name" autocomplete="off" value="${esc(name === 'Player' || isGuestName ? '' : name)}">` +
+      `<div class="name-input-row"><input type="text" id="profile-name-input" maxlength="18" placeholder="Enter player name" autocomplete="off" enterkeyhint="done" value="${esc(name === 'Player' || isGuestName ? '' : name)}">` +
       `<button type="button" id="save-name-btn" class="gold-pill-btn">Save (Free)</button></div>` +
       `<div id="rename-pay-box" class="rename-pay-box" style="display:none"><p id="rename-pay-text"></p>` +
       `<div class="pay-actions"><button type="button" id="confirm-token-btn" class="gold-pill-btn">Use 1 Season Token</button>` +
@@ -13792,8 +13832,8 @@ function renderClubs() {
   if (!clubData) {
     left.innerHTML = err +
       '<div class="club-card"><h3>Create your Mandli</h3>' +
-      '<div class="club-form"><input id="clubNameInput" maxlength="28" placeholder="Club name e.g. Punjab Kings">' +
-      '<input id="clubTagInput" maxlength="4" placeholder="TAG" style="text-transform:uppercase"></div>' +
+      '<div class="club-form"><input type="text" id="clubNameInput" maxlength="28" autocomplete="off" enterkeyhint="done" placeholder="Club name e.g. Punjab Kings">' +
+      '<input type="text" id="clubTagInput" maxlength="4" autocomplete="off" enterkeyhint="done" placeholder="TAG" style="text-transform:uppercase"></div>' +
       '<div class="club-seg" style="margin-top:7px">' +
       `<button type="button" data-club-open="1" class="${clubOpenSel ? 'sel' : ''}">🌍 Open</button>` +
       `<button type="button" data-club-open="0" class="${clubOpenSel ? '' : 'sel'}">🔒 Invite Only</button></div>` +
@@ -13828,7 +13868,7 @@ function renderClubs() {
       ((c.chat || []).length ? c.chat.map(clubMsgHTML).join('')
         : '<div class="club-msg sys">Say sat sri akal to your Mandli 👋</div>') +
       '</div><div class="club-chatrow" style="margin-top:7px">' +
-      '<input id="clubChatInput" maxlength="200" placeholder="Message your Mandli…">' +
+      '<input type="text" id="clubChatInput" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Message your Mandli…">' +
       '<button type="button" class="club-btn" id="clubChatSend">Send</button></div>' +
       '</div>';
     const log = $('clubChatLog'); if (log) log.scrollTop = log.scrollHeight;
@@ -13969,6 +14009,76 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && !socket.connected) socket.connect();
 });
 window.addEventListener('online', () => { if (!socket.connected) socket.connect(); });
+
+// ===== v85 iOS keyboard state (layout only, stage size locked) =====
+// focusin on a text field -> body.kb-open (CSS moves the modal into
+// the keyboard-safe zone); focusout / visualViewport back to the
+// locked height (swipe-down close keeps focus) -> restore. This
+// never writes --vpw/--vph on resize: v72 lock owns stage size, so
+// the rotated stage cannot be crushed by the keyboard.
+(function () {
+  var TEXTY = 'input:not([type="checkbox"]):not([type="radio"])' +
+    ':not([type="range"]):not([type="file"]):not([type="button"])' +
+    ':not([type="submit"]),textarea'; // select = native picker, no keyboard, no kb layout
+  function isTexty(el) { return !!(el && el.matches && el.matches(TEXTY)); }
+  var offTimer = null;
+  function kbOn(el) {
+    clearTimeout(offTimer);
+    document.body.classList.add('kb-open');
+    setTimeout(function () { // after keyboard animation
+      if (document.activeElement === el && el.scrollIntoView) {
+        try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+      }
+      window.scrollTo(0, 0); // undo iOS pan of the fixed stage
+    }, 350);
+  }
+  function kbOff() {
+    clearTimeout(offTimer);
+    offTimer = setTimeout(function () {
+      if (!isTexty(document.activeElement)) {
+        document.body.classList.remove('kb-open');
+        window.scrollTo(0, 0);
+      }
+    }, 120);
+  }
+  document.addEventListener('focusin', function (e) {
+    if (isTexty(e.target)) kbOn(e.target);
+  });
+  document.addEventListener('focusout', function (e) {
+    if (isTexty(e.target)) kbOff();
+  });
+  // Re-tap of an already-focused field reopens the keyboard without
+  // a fresh focusin (after swipe-down close) -> re-enter kb layout.
+  document.addEventListener('click', function (e) {
+    if (isTexty(e.target)) kbOn(e.target);
+  });
+  var vv = window.visualViewport;
+  if (vv) vv.addEventListener('resize', function () {
+    var locked = parseFloat(getComputedStyle(document.documentElement)
+      .getPropertyValue('--vph')) || window.innerHeight;
+    if (document.body.classList.contains('kb-open') &&
+        vv.height >= locked - 8) {
+      // keyboard gone (incl. swipe-down close with focus kept)
+      clearTimeout(offTimer);
+      document.body.classList.remove('kb-open');
+    }
+    window.scrollTo(0, 0);
+  });
+  // Rotate WITH keyboard open: v72 re-measures visualViewport at
+  // +150ms (shrunk by keyboard) and would lock a crushed stage.
+  // Swap the pre-rotation locked dims at +240ms instead.
+  window.addEventListener('orientationchange', function () {
+    if (!document.body.classList.contains('kb-open')) return;
+    var r = document.documentElement;
+    var w = r.style.getPropertyValue('--vpw');
+    var h = r.style.getPropertyValue('--vph');
+    if (!w || !h) return;
+    setTimeout(function () {
+      r.style.setProperty('--vpw', h);
+      r.style.setProperty('--vph', w);
+    }, 240);
+  });
+})();
 
 </script>
 </body>
