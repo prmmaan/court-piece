@@ -5469,7 +5469,7 @@
     #screen-game .trickcard.slam-in .pcard{animation:none}}
 </style>
 </head>
-<body class="on-home" data-version="v82">
+<body class="on-home" data-version="v83">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5589,7 +5589,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 82">Build 82</div>
+        <div id="buildTag" aria-label="Build 83">Build 83</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -10509,9 +10509,16 @@ function joinByCode(code) {
 }
 // v76: name editing ONLY in Profile modal (#homeSheet). No lobby /
 // result / shop triggers, no native prompt. First change free, then
-// 1 Season Token (real stored balance, starts 0 — Season XP is not
-// spendable) or paid rename. Payments are NOT live: the $0.99 button
-// never grants a rename until real IAP is wired (no fake payment).
+// 1 Season Token or paid rename. Payments are NOT live: the $0.99
+// button never grants a rename until real IAP is wired (no fake
+// payment). v83: the SERVER owns the economy — it issues a session
+// token (stored here, presented on reconnect) and keeps
+// {hasUsedFreeRename, seasonTokens} server-side, starting at 0 with
+// no way to earn/buy yet. Local rename state below is only a mirror
+// synced from server acks; editing it changes nothing server-side.
+// Honest limit: server restart / new device / cleared storage = new
+// session (tokens 0; a used free rename is re-declared via the
+// downgrade-only legacy flag). Permanent economy needs accounts+DB.
 let pendingNewName = '';
 function renameState() {
   myProfile = pfLoad();
@@ -10525,6 +10532,36 @@ function saveRenameState() {
     hasUsedFreeRename: !!myProfile.rename.hasUsedFreeRename,
     seasonTokens: myProfile.rename.seasonTokens || 0 })); } catch (e) {}
 }
+function sessionToken() {
+  try { return localStorage.getItem('cp_session_token') || ''; }
+  catch (e) { return ''; }
+}
+// Server economy is authoritative: overwrite the local mirror.
+function syncEconomy(econ) {
+  if (!econ) return;
+  myProfile = pfLoad();
+  myProfile.rename = { hasUsedFreeRename: !!econ.hasUsedFreeRename,
+    seasonTokens: Math.max(0, parseInt(econ.seasonTokens, 10) || 0) };
+  saveRenameState();
+  if (econ.hasUsedFreeRename && typeof hideWelcomeName === 'function')
+    hideWelcomeName(); // returning player, never welcome-gate them
+  updateProfileNameUI();
+}
+function sessionHello() {
+  if (!socket.connected) return;
+  socket.emit('sessionHello', { sessionToken: sessionToken(),
+    // Downgrade-only legacy flag: claiming the free rename is used
+    // can only hurt the claimant, so the server may believe it.
+    // Token balances are never claimed — server starts them at 0.
+    legacyFreeRenameUsed: !!renameState().hasUsedFreeRename }, (res) => {
+    if (!res || !res.ok) return;
+    try { localStorage.setItem('cp_session_token', res.sessionToken); }
+    catch (e) {}
+    syncEconomy(res.economy);
+  });
+}
+socket.on('connect', sessionHello);
+if (socket.connected) sessionHello();
 function profileNameHint(msg) { const h = $('name-status-hint'); if (h) h.textContent = msg; }
 function updateProfileNameUI() {
   const input = $('profile-name-input'), btn = $('save-name-btn'), box = $('rename-pay-box');
@@ -10542,28 +10579,41 @@ function updateProfileNameUI() {
     profileNameHint('Free rename used · Season Tokens: ' + (r.seasonTokens || 0));
   }
 }
-function applyProfileName(newName, spend) {
-  // spend: 'free' | 'token' — charged only after the name truly applies.
-  const finish = (appliedName) => {
-    myName = appliedName; isGuestName = false;
+let renameBusy = false;
+function applyProfileName(newName, spend, onDone) {
+  // spend: 'free' | 'token' — validated + charged SERVER-side (v83);
+  // the name applies locally only after the server ack, and the
+  // economy mirror syncs from that ack. No local deduction.
+  const fail = (msg) => { profileNameHint(msg); if (onDone) onDone(false, msg); };
+  if (renameBusy) return fail('Name change already sending…');
+  if (!socket.connected)
+    return fail('Not connected — name changes are checked by the server. Try again in a moment.');
+  renameBusy = true;
+  const seated = state && state.you != null && !state.youSpectator;
+  let done = false;
+  const timer = setTimeout(() => {
+    if (done) return; done = true; renameBusy = false;
+    fail('No answer from the server (it may be waking up) — check your name before trying again.');
+  }, 12000);
+  socket.emit(seated ? 'renameSeat' : 'profileRename',
+    { name: newName, spend, sessionToken: sessionToken() }, (res) => {
+    if (done) return; done = true; renameBusy = false;
+    clearTimeout(timer);
+    if (res && res.economy) syncEconomy(res.economy);
+    if (!res || res.error)
+      return fail(res ? translateServerText(res.error)
+        : 'Name change failed — try again.');
+    myName = res.name || newName; isGuestName = false;
     localStorage.setItem('cp_name', myName);
     try { sessionStorage.removeItem('cp_guest_name'); } catch (e) {}
     if ($('nameInput')) $('nameInput').value = myName;
-    const r = renameState();
-    if (spend === 'free') r.hasUsedFreeRename = true;
-    if (spend === 'token') r.seasonTokens = Math.max(0, (r.seasonTokens || 0) - 1);
     saveRenameState();
     if (typeof syncPlayerChip === 'function') syncPlayerChip();
     renderProfile();
     profileNameHint('Display name updated!');
     flashNotice('Name set: ' + myName);
-  };
-  if (state && state.you != null && !state.youSpectator && socket.connected) {
-    socket.emit('renameSeat', { name: newName }, (res) => {
-      if (res && res.error) { profileNameHint(translateServerText(res.error)); return; }
-      finish((res && res.name) || newName);
-    });
-  } else finish(newName);
+    if (onDone) onDone(true);
+  });
 }
 function wireProfileName() {
   const input = $('profile-name-input'), btn = $('save-name-btn');
@@ -10615,10 +10665,10 @@ function clearSavedRoom() {
 }
 // v78 buyback modal: shown when joinTable answers buybackRequired
 // (disconnected over 60s, seat PENDING_BUYBACK, BOT playing it).
-// Strictly 1 Season Token, no coins. Balance is localStorage only
-// (no accounts yet): checked here, deducted ONLY after the server
-// confirms payAndRejoin. Balance 0 = honest not-enough/payments-not-
-// live hint, no free buyback, no invented tokens.
+// Strictly 1 Season Token, no coins. v83: balance is the SERVER
+// session's (local mirror synced from acks); the server re-checks
+// and deducts itself — client claims are ignored. Balance 0 =
+// honest not-enough/payments-not-live hint, no free buyback.
 let buybackCtx = null; // {code, name}
 function showBuybackModal(code) {
   buybackCtx = { code, name: myName };
@@ -10648,11 +10698,9 @@ function wireBuybackModal() {
     if ((r.seasonTokens || 0) < 1) { showBuybackModal(buybackCtx.code); return; }
     pay.disabled = true;
     socket.emit('payAndRejoin', { code: buybackCtx.code, name: buybackCtx.name,
-      playerId: myPlayerId(), payToken: true }, (res) => {
+      playerId: myPlayerId(), sessionToken: sessionToken() }, (res) => {
+      if (res && res.economy) syncEconomy(res.economy); // server deducted
       if (res && res.ok && res.paidToken) {
-        const rr = renameState(); // deduct only on server confirmation
-        rr.seasonTokens = Math.max(0, (rr.seasonTokens || 0) - 1);
-        saveRenameState();
         hideBuybackModal();
         flashNotice('Paid 1 Season Token — back at your table ✓');
       } else {
@@ -10711,8 +10759,11 @@ function wireWelcomeName() {
       if (hint) hint.textContent = 'Name must be at least 2 characters.';
       return;
     }
-    hideWelcomeName();
-    applyProfileName(newName, 'free');
+    applyProfileName(newName, 'free', (ok, msg) => {
+      if (ok) hideWelcomeName();
+      else if (hint) hint.textContent = msg ||
+        'Could not save yet — tap Save again in a moment.';
+    });
   };
   save.addEventListener('click', doSave);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSave(); });
