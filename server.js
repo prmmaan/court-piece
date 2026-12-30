@@ -158,6 +158,8 @@ const LOOK_IDS = {
   seep: ['classic','garden','gold','rainbow'],
   ace: ['classic','fire','stars','diamond'],
   rang: ['classic','gold','royal','diamond'],
+  felt: ['emerald','felt','royal-blue','maroon','midnight','golden','black'],
+  back: ['classic','royal-gold','midnight','emerald-raj','ruby-darbar','peacock','diamond-ice','master-black'],
 };
 function cleanLook(look) {
   const out = {};
@@ -328,6 +330,24 @@ function cleanSessionToken(v) {
   const t = String(v || '').trim();
   return /^[A-Za-z0-9_-]{24,80}$/.test(t) ? t : '';
 }
+// v93 Daily Quest token: server counts Rang calls it witnessed from
+// this session's own socket (chooseTrump handler only — bot/timer
+// trump picks never count) and grants +1 Season Token once/day
+// itself. Client-claimed progress is never believed. Date is
+// America/Toronto (player's day); session is in-memory (v83 limit:
+// restart/new device resets, same as the token balance itself).
+function questToday() {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto',
+      year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  } catch (e) { return new Date().toISOString().slice(0, 10); }
+}
+function questOf(sess) {
+  if (!sess.quest || sess.quest.date !== questToday())
+    sess.quest = { date: questToday(), rangCalls: 0, rangClaimed: false };
+  return { date: sess.quest.date, rangCalls: sess.quest.rangCalls,
+    rangClaimed: !!sess.quest.rangClaimed };
+}
 function economyOf(sess) {
   return { hasUsedFreeRename: !!sess.hasUsedFreeRename,
     seasonTokens: Math.max(0, sess.seasonTokens | 0) };
@@ -347,7 +367,8 @@ function issueSession(legacyFreeRenameUsed) {
     playerSessions.delete(playerSessions.keys().next().value);
   const token = crypto.randomBytes(24).toString('base64url');
   const sess = { hasUsedFreeRename: !!legacyFreeRenameUsed,
-    seasonTokens: 0, createdAt: Date.now(), lastSeen: Date.now() };
+    seasonTokens: 0, createdAt: Date.now(), lastSeen: Date.now(),
+    quest: { date: questToday(), rangCalls: 0, rangClaimed: false } }; // v93
   playerSessions.set(token, sess);
   return { token, sess };
 }
@@ -367,6 +388,21 @@ function chargeRename(sess, spend) {
     return null;
   }
   return 'Choose how to pay for the name change.';
+}
+// ===== v94 Payments: checkout-ready, NOT live. No Stripe/IAP keys
+// are configured and no checkout/webhook grant path exists in this
+// build, so createCheckout always refuses and grants NOTHING — even
+// if keys appear in env, live checkout still needs the webhook +
+// accounts work first (a key alone must never mint tokens).
+// Future grant rule: verified payment webhook -> server session
+// only; client success redirects/callbacks grant nothing.
+const PAYMENT_PRODUCTS = {
+  rename: { label: 'Name change', priceCents: 99 },
+  'token-pack': { label: 'Season Token pack', priceCents: null },
+  'royal-pass': { label: 'Royal Pass', priceCents: null },
+};
+function paymentsConfigured() {
+  return !!(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET);
 }
 function clubSummary(club, myId) {
   return { id: club.id, name: club.name, tag: club.tag, region: club.region || '',
@@ -667,6 +703,8 @@ function publicState(table, forSeat) {
       botChar: s.isBot ? (s.botChar || null) : null,
       avatar: s.avatar || null,
       deckSkin: (s.look && s.look.deck) || 'royal-gold',
+      felt: (s.look && s.look.felt) || 'emerald',
+      back: (s.look && s.look.back) || 'classic',
       character: (s.look && s.look.character) || '',
       crest: (s.look && s.look.crest) || '', // v53
       region: s.region || '',
@@ -2582,7 +2620,7 @@ io.on('connection', (socket) => {
       found = issueSession(!!(data && data.legacyFreeRenameUsed));
     socket.data.sessionToken = found.token;
     ack && ack({ ok: true, sessionToken: found.token,
-      economy: economyOf(found.sess) });
+      economy: economyOf(found.sess), quest: questOf(found.sess) });
   });
   // v83: profile rename when NOT seated (seated renames go through
   // renameSeat, same server charge). Validates + charges server-side;
@@ -2609,6 +2647,29 @@ io.on('connection', (socket) => {
     if (!found) return ack && ack({ error: 'No session.' });
     found.sess.seasonTokens += 1;
     ack && ack({ ok: true, economy: economyOf(found.sess) });
+  });
+  // v94: payment status is server-reported; keys are never exposed,
+  // only whether checkout could ever be configured. live stays
+  // false until webhook-verified grants are implemented.
+  socket.on('paymentStatus', (_data, ack) => {
+    ack && ack({ ok: true, live: false, configured: paymentsConfigured(),
+      products: Object.keys(PAYMENT_PRODUCTS).map((id) =>
+        ({ id, label: PAYMENT_PRODUCTS[id].label,
+           priceCents: PAYMENT_PRODUCTS[id].priceCents })) });
+  });
+  socket.on('createCheckout', (data, ack) => {
+    const product = PAYMENT_PRODUCTS[data && data.productId];
+    const found = getSession((data && data.sessionToken) ||
+      socket.data.sessionToken);
+    if (!product)
+      return ack && ack({ ok: false, code: 'unknown_product',
+        error: 'Unknown item — nothing was charged.',
+        economy: found ? economyOf(found.sess) : null });
+    // Not live: no session created, no charge, no grant. Economy is
+    // returned unchanged so the client mirror stays honest.
+    return ack && ack({ ok: false, code: 'payments_not_live',
+      error: 'Payments are not live yet — nothing was charged and nothing was granted.',
+      economy: found ? economyOf(found.sess) : null });
   });
   socket.on('createTable', (data, ack) => {
     const name = cleanName(data && data.name);
@@ -3230,7 +3291,32 @@ io.on('connection', (socket) => {
     const { table, seat } = seatOf(socket);
     if (!table) return ack && ack({ error: 'Not at a table.' });
     const err = doChooseTrump(table, seat, data && data.suit);
-    ack && ack(err ? { error: err } : { ok: true });
+    // v93: count only a real human Rang call this server witnessed.
+    let quest = null;
+    if (!err && table.seats[seat] && !table.seats[seat].isBot) {
+      const found = getSession(socket.data.sessionToken);
+      if (found) { questOf(found.sess); found.sess.quest.rangCalls++; quest = questOf(found.sess); }
+    }
+    ack && ack(err ? { error: err } : { ok: true, quest });
+  });
+  // v93: claim the Rang quest token. Server verifies its OWN count
+  // (>=2 today, not yet claimed) and grants into the v83 session.
+  socket.on('questClaimRang', (data, ack) => {
+    const found = getSession((data && data.sessionToken) ||
+      socket.data.sessionToken);
+    if (!found) return ack && ack({ error: 'Session expired — reconnect and try again.' });
+    const q = questOf(found.sess);
+    if (q.rangClaimed)
+      return ack && ack({ ok: true, alreadyClaimed: true,
+        economy: economyOf(found.sess), quest: q });
+    if (q.rangCalls < 2)
+      return ack && ack({ error: 'Server verified ' + q.rangCalls +
+        '/2 Rang calls today — claim pending.',
+        economy: economyOf(found.sess), quest: q });
+    found.sess.quest.rangClaimed = true;
+    found.sess.seasonTokens += 1; // server-side grant, once/day
+    ack && ack({ ok: true, economy: economyOf(found.sess),
+      quest: questOf(found.sess) });
   });
 
   socket.on('playCard', (data, ack) => {

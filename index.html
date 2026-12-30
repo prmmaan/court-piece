@@ -15,7 +15,7 @@
 <meta name="twitter:title" content="Court Piece — Rang">
 <meta name="twitter:description" content="Desi card games with friends — free in your browser, no download needed.">
 <meta name="twitter:image" content="https://court-piece-qdx3.onrender.com/icon-512.png">
-<meta name="theme-color" content="#0B0D10">
+<meta name="theme-color" content="#0b3d20">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -5734,9 +5734,32 @@
   @media (orientation:landscape) and (max-height:500px){
     body.kb-open #screen-game #chatSheet{top:6px;bottom:auto;
       height:min(240px,56%)}}
+  /* ===== v92 Royal Vault equipping: felt + card backs + invite row =====
+     Deck/effect equipping already existed (v21/v32); v92 adds the two
+     missing categories (table felt, card back) to the same Vault,
+     same rank-threshold unlocks, saved look courtPieceLook.
+     Felt themes were already free in Settings, so Vault felt stays
+     free (no new lock on an existing free choice). BOT labels and
+     Fill/Remove bots stay (hiding rejected again). */
+  #screen-lobby .wait-invite-row{flex:0 0 auto;display:flex;justify-content:center;
+    align-items:center;padding:2px 0 0}
+  #screen-lobby .wait-invite-row #copyLinkBtn{min-width:min(260px,72%);height:38px;
+    min-height:38px;justify-content:center}
+  .felt-swatch{width:64px;height:44px;border-radius:10px;border:2px solid rgba(212,175,55,.8);
+    box-shadow:inset 0 0 0 3px rgba(0,0,0,.35),0 5px 14px rgba(0,0,0,.5)}
+  .shop-stage .felt-swatch{width:150px;height:88px;border-radius:16px}
+  body .pcard.back.back-classic{background:repeating-linear-gradient(0deg,rgba(255,248,220,.25) 0 2px,transparent 2px 7px),repeating-linear-gradient(90deg,rgba(255,248,220,.25) 0 2px,transparent 2px 7px),linear-gradient(160deg,#5b1f2e,#38121e);border:2px solid #c9a959}
+  body .pcard.back.back-royal-gold{background:repeating-linear-gradient(45deg,rgba(245,197,66,.35) 0 2px,transparent 2px 8px),repeating-linear-gradient(-45deg,rgba(245,197,66,.35) 0 2px,transparent 2px 8px),radial-gradient(circle at 50% 42%,#7a1020,#43060f 78%);border:2px solid #d4af37}
+  body .pcard.back.back-midnight{background:repeating-linear-gradient(45deg,rgba(212,175,55,.3) 0 2px,transparent 2px 8px),repeating-linear-gradient(-45deg,rgba(212,175,55,.3) 0 2px,transparent 2px 8px),radial-gradient(circle at 50% 42%,#232946,#070a18 78%);border:2px solid #d4af37}
+  body .pcard.back.back-emerald-raj{background:repeating-linear-gradient(45deg,rgba(212,175,55,.32) 0 2px,transparent 2px 8px),radial-gradient(circle at 50% 42%,#065f46,#022c22 78%);border:2px solid #d4af37}
+  body .pcard.back.back-ruby-darbar{background:repeating-linear-gradient(-45deg,rgba(245,197,66,.3) 0 2px,transparent 2px 8px),radial-gradient(circle at 50% 42%,#881337,#3b0714 78%);border:2px solid #d4af37}
+  body .pcard.back.back-peacock{background:repeating-linear-gradient(45deg,rgba(45,212,191,.35) 0 2px,transparent 2px 8px),radial-gradient(circle at 50% 42%,#155e75,#083344 78%);border:2px solid #2dd4bf}
+  body .pcard.back.back-diamond-ice{background:repeating-linear-gradient(45deg,rgba(125,211,252,.4) 0 2px,transparent 2px 8px),radial-gradient(circle at 50% 42%,#1d4ed8,#172554 78%);border:2px solid #bae6fd}
+  body .pcard.back.back-master-black{background:repeating-linear-gradient(45deg,rgba(245,197,66,.28) 0 2px,transparent 2px 9px),radial-gradient(circle at 50% 42%,#27272a,#000 78%);border:2px solid #f5c542}
+
 </style>
 </head>
-<body class="on-home" data-version="v91">
+<body class="on-home" data-version="v95">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5871,7 +5894,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 91">Build 91</div>
+        <div id="buildTag" aria-label="Build 95">Build 95</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -6085,9 +6108,9 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="wait-code" id="copyCodeBtn" aria-label="Tap to copy table code" title="Tap to copy code"><span class="wait-code-label" data-i18n="tableCode">Table code</span>
           <span class="bigcode" id="lobbyCode">Generating…</span><span class="copy-code-hint" id="copyCodeHint">⧉ Tap to copy</span></button>
         <button class="btn-ghost wait-share hidden" id="clubInviteBtn">🎴 Invite Mandli</button>
-        <button class="btn-gold wait-share" id="copyLinkBtn"><svg class="ic"><use href="#ic-share"/></svg><span id="copyLinkLabel" data-i18n="copyInvite">Copy invite link</span></button>
         <div class="wait-badges"><span class="wait-badge" id="waitVoiceBadge">🎤 Voice: Open</span><span class="wait-badge" id="waitChatBadge">💬 Chat: Quick</span></div>
       </div>
+      <div class="wait-invite-row"><button class="btn-gold wait-share" id="copyLinkBtn"><svg class="ic"><use href="#ic-share"/></svg><span id="copyLinkLabel" data-i18n="copyInvite">Copy invite link</span></button></div>
       <div id="seatList" aria-label="Players"></div>
       <div class="wait-bottom">
         <button type="button" id="lobbyChatBtn" class="lobby-chat-btn" aria-haspopup="dialog" aria-expanded="false">💬 Chat<span id="lobbyChatUnread" class="hidden">0</span><span id="lobbyChatPreview"></span></button>
@@ -7798,6 +7821,8 @@ const SHOP_CATS = [
   { id:'seep', icon:'🏠', name:{en:'Seep',pa:'ਸੀਪ',hi:'सीप'} },
   { id:'ace', icon:'♠', name:{en:'Ace',pa:'ਇੱਕਾ',hi:'इक्का'} },
   { id:'rang', icon:'♛', name:{en:'Rang Win',pa:'ਰੰਗ ਜਿੱਤ',hi:'रंग जीत'} },
+  { id:'felt', icon:'🟩', name:{en:'Table Felt',pa:'ਮੇਜ਼',hi:'मेज़'} },
+  { id:'back', icon:'🂠', name:{en:'Card Backs',pa:'ਪਿੱਠ',hi:'पीठ'} },
 ];
 // Everyone belongs: simple, middle and royal people side by side,
 // all shown with the same respect. Unlocks are rank, never money.
@@ -7852,9 +7877,40 @@ const SHOP_ITEMS = {
     { id:'royal', name:'Royal Rang Win', req:450, icon:'◆ Rang' },
     { id:'diamond', name:'Diamond Rang Win', req:1000, icon:'◆ Rang' },
   ],
+  // v92 felt: ids = Settings tableTheme values. All free — these
+  // themes were already free in Settings; Vault must not re-lock them.
+  felt: [
+    { id:'emerald', name:'Emerald Felt', req:0 }, { id:'felt', name:'Classic Green', req:0 },
+    { id:'royal-blue', name:'Royal Blue Felt', req:0 }, { id:'maroon', name:'Maroon Felt', req:0 },
+    { id:'midnight', name:'Midnight Felt', req:0 }, { id:'golden', name:'Golden Palace', req:0 },
+    { id:'black', name:'Black Felt', req:0 },
+  ],
+  // v92 card backs: first three match the old deck backs (free),
+  // premium backs unlock at the same rank thresholds as their decks.
+  back: [
+    { id:'classic', name:'Classic Back', req:0 }, { id:'royal-gold', name:'Royal Gold Back', req:0 },
+    { id:'midnight', name:'Midnight Back', req:0 }, { id:'emerald-raj', name:'Emerald Raj Back', req:100 },
+    { id:'ruby-darbar', name:'Ruby Darbar Back', req:250 }, { id:'peacock', name:'Peacock Back', req:450 },
+    { id:'diamond-ice', name:'Diamond Ice Back', req:700 }, { id:'master-black', name:'Master Black Back', req:1000 },
+  ],
 };
+const FELT_GRADIENT = { emerald:'radial-gradient(ellipse at center,#14532d,#0b3d20)',
+  felt:'radial-gradient(ellipse at center,#0d6e3f,#07402a)',
+  'royal-blue':'radial-gradient(ellipse at center,#1e3a8a,#101c46)',
+  maroon:'radial-gradient(ellipse at center,#6e1f2a,#3a0e15)',
+  midnight:'radial-gradient(ellipse at center,#0f172a,#020617)',
+  golden:'radial-gradient(ellipse at center,#7a5a1e,#3d2c07)',
+  black:'radial-gradient(ellipse at center,#232326,#0a0a0b)' };
+function feltSwatchHTML(id) {
+  return `<div class="felt-swatch" style="background:${FELT_GRADIENT[id] || FELT_GRADIENT.emerald}"></div>`;
+}
+function backCardHTML(id) { return `<div class="pcard back back-${esc(id)}"></div>`; }
+function myBackClass() {
+  const id = (typeof myLook !== 'undefined' && myLook && myLook.back) || 'classic';
+  return 'back-' + id;
+}
 const SHOP_DEFAULT = { deck:'royal-gold', character:'', thulla:'classic',
-  seep:'classic', ace:'classic', rang:'classic' };
+  seep:'classic', ace:'classic', rang:'classic', felt:'emerald', back:'classic' };
 const SHOP_MODES = ['court','bhabhi','seep'];
 const SHOP_MODE_NAME = { court:'Court', bhabhi:'Bhabhi', seep:'Seep', all:'All Modes' };
 // Effect happens mainly in one mode; deck/people follow selected mode.
@@ -7924,13 +7980,23 @@ function lookForMode(mode) {
 let myLook = lookForMode(selectedGame);
 function applyLookForMode(mode) {
   myLook = lookForMode(mode || selectedGame);
-  if (typeof prefs !== 'undefined') prefs.deckSkin = myLook.deck;
+  if (typeof prefs !== 'undefined') {
+    prefs.deckSkin = myLook.deck;
+    if (myLook.felt) prefs.tableTheme = myLook.felt; // v92 felt -> arena
+    if (typeof applyPrefs === 'function') applyPrefs();
+  }
   if (typeof syncPlayerChip === 'function') syncPlayerChip();
 }
 function saveLook() {
   try { localStorage.setItem('cp_shop_v32', JSON.stringify(shopState)); } catch (e) {}
   try { localStorage.setItem('cp_shop_v1', JSON.stringify(myLook)); } catch (e) {}
   try { localStorage.setItem('cp_deckSkin', myLook.deck); } catch (e) {}
+  // v92 saved look (deck/felt/back/effects) — Settings + table load it.
+  try { localStorage.setItem('courtPieceLook', JSON.stringify({
+    deck: myLook.deck, felt: myLook.felt, back: myLook.back,
+    character: myLook.character, thulla: myLook.thulla, seep: myLook.seep,
+    ace: myLook.ace, rang: myLook.rang })); } catch (e) {}
+  try { if (myLook.felt) localStorage.setItem('cp_tableTheme', myLook.felt); } catch (e) {}
 }
 let shopCat = 'deck';
 let shopSelId = null;   // tapped item shown in live preview
@@ -7958,6 +8024,8 @@ function shopPreview(cat, item) {
   if (cat === 'deck') return cardHTML({suit:'S',rank:14}, true, item.id) +
     cardHTML({suit:'H',rank:13}, true, item.id) + cardHTML({suit:'D',rank:10}, true, item.id);
   if (cat === 'character') return `<div class="shop-char">${characterHTML(item.id) || '👤'}</div>`;
+  if (cat === 'felt') return feltSwatchHTML(item.id);
+  if (cat === 'back') return backCardHTML(item.id);
   return `<div class="shop-fx">${esc(item.icon || item.name)}</div>`;
 }
 function shopShortName(cat, item) {
@@ -7969,7 +8037,8 @@ function shopShortName(cat, item) {
 function shopSubtitle(cat, item) {
   const kind = { deck:'Signature deck theme', character:'Shown at your seat',
     thulla:'Thulla moment effect', seep:'Seep moment effect',
-    ace:'Ace moment effect', rang:'Rang win effect' }[cat];
+    ace:'Ace moment effect', rang:'Rang win effect',
+    felt:'Your table felt', back:'Your card back' }[cat];
   return item.req ? kind + ' · ' + item.req + ' pts' : kind + ' · Free';
 }
 function shopTier(item) {
@@ -7994,6 +8063,8 @@ function shopStageHTML(cat, item) {
   if (cat === 'character') return replay +
     `<div class="shop-char" data-replay="${shopReplay}">${characterHTML(item.id) || '👤'}</div>` +
     ``;
+  if (cat === 'felt') return replay + feltSwatchHTML(item.id);
+  if (cat === 'back') return replay + `<div class="stage-cards">${backCardHTML(item.id)}${backCardHTML(item.id)}</div>`;
   const parts = ['♠','♥','♣','♦','✦'].map((g, i) =>
     `<span class="stage-particle" style="left:${18 + i * 16}%;bottom:22%;--px:${(i - 2) * 22}px;animation-delay:${i * 0.09}s">${g}</span>`).join('');
   const label = { thulla:'THULLA!', seep:'SEEP!', ace:'ACE!', rang:'RANG WIN!' }[cat];
@@ -8213,7 +8284,8 @@ function recordProfileMatch(st, won, rec) {
     delta:rec ? rec.delta : 0, points:myRank.points });
   myProfile.history = myProfile.history.slice(0, 50);
   dcBump('play:any'); dcBump('play:' + st.gameType);
-  if (won) { dcBump('win:any'); dcBump('win:' + st.gameType); }
+  if (won) { dcBump('win:any'); dcBump('win:' + st.gameType);
+    if (typeof questBump === 'function') questBump('win1'); } // v93
   pfSave();
 }
 // ===== v88 Career stats (Profile): real table HANDS on this device.
@@ -8276,6 +8348,7 @@ function recordCareerHand(st) {
   while (keys.length > 200) delete c.applied[keys.shift()]; // cap stored hand keys
   pfSave();
   careerCountedSession.add(key);
+  if (typeof questBump === 'function') questBump('play3'); // v93
   return true;
 }
 function careerStatsHTML() {
@@ -8401,8 +8474,111 @@ function dcHTML() {
     `<span class="pf-bar"><b style="width:${Math.round(d.progress / d.target * 100)}%"></b></span></span>` +
     `<button type="button" class="${d.done && !d.claimed ? 'btn-gold' : 'btn-ghost'}" data-dc-claim="${d.id}" ${d.done && !d.claimed ? '' : 'disabled'}>` +
     `${d.claimed ? '✅ Claimed' : d.done ? 'Claim +' + d.pts : 'Play'}</button></div>`).join('');
-  return `<h3>🎯 Daily Challenges — ${esc(c.date)}</h3>` +
+  return questHTML() + `<h3>🎯 Daily Challenges — ${esc(c.date)}</h3>` +
     `<div class="pf-note">3 real challenges today across the 6 modes. Progress counts only games you actually play on this device. Claim all 3 for +15 bonus season pts. Challenge streak: <b>${c.streak || 0} day(s)</b> · completed ${c.totalCompleted || 0} day(s) total.</div>` + rows;
+}
+
+// ===== v93 Daily Quests (fixed 3, auto-claim): Play 3 hands,
+// Win 1 match/hand, Call Rang 2 times. Progress is REAL local play
+// (career-hand hook, match-result hook, own Rang call in state diff),
+// saved courtPieceQuests, resets daily (device date).
+// Rewards: +25/+50 SEASON pts auto-credited (the existing quest
+// currency). NOT rank pts: rank is match-only (+25/-15) and feeds
+// shop thresholds + leaderboard, quest inflation would fake rank.
+// Rang token: +1 Season Token ONLY through the v83 server session —
+// the server counts Rang calls it witnessed from this session's
+// socket and grants once/day itself. Client progress alone can
+// never mint a token; if the server has not verified 2 calls yet
+// (offline / restart / timezone), status stays "claim pending".
+const QUEST_DEFS = [
+  { id:'play3', label:'Play 3 hands', target:3, reward:'+25 Season pts' },
+  { id:'win1', label:'Win 1 match', target:1, reward:'+50 Season pts' },
+  { id:'rang2', label:'Call Rang 2 times', target:2, reward:'+1 Season Token' },
+];
+function questLoad() {
+  let q = null;
+  try { q = JSON.parse(localStorage.getItem('courtPieceQuests') || 'null'); } catch (e) {}
+  if (!q || q.date !== pfToday()) {
+    q = { date: pfToday(), play3:{progress:0,claimed:false},
+      win1:{progress:0,claimed:false},
+      rang2:{progress:0,claimed:false,pending:false} };
+    questSave(q);
+  }
+  for (const d of QUEST_DEFS) if (!q[d.id]) q[d.id] = { progress:0, claimed:false };
+  return q;
+}
+function questSave(q) {
+  try { localStorage.setItem('courtPieceQuests', JSON.stringify(q)); } catch (e) {}
+}
+function questBump(id) {
+  const def = QUEST_DEFS.find((d) => d.id === id); if (!def) return;
+  const q = questLoad(), s = q[id];
+  if (s.claimed) return;
+  s.progress = Math.min(def.target, (s.progress || 0) + 1);
+  questSave(q);
+  if (s.progress >= def.target) questAutoClaim(id);
+  if (typeof syncRewardsUI === 'function') syncRewardsUI();
+}
+function questAutoClaim(id) {
+  const q = questLoad(), s = q[id];
+  const def = QUEST_DEFS.find((d) => d.id === id);
+  if (!def || s.claimed || (s.progress || 0) < def.target) return;
+  if (id === 'rang2') { questClaimRangToken(); return; }
+  s.claimed = true; questSave(q);
+  myProfile = pfLoad();
+  myProfile.season.pts += id === 'play3' ? 25 : 50;
+  pfSave();
+  if (typeof flashNotice === 'function')
+    flashNotice('🎯 Quest done: ' + def.label + ' · ' + def.reward + ' auto-claimed');
+}
+function questClaimRangToken() {
+  const q = questLoad();
+  if (q.rang2.claimed) return;
+  if (!socket.connected) { q.rang2.pending = true; questSave(q); return; }
+  socket.emit('questClaimRang', { sessionToken: sessionToken() }, (res) => {
+    const q2 = questLoad();
+    if (res && res.economy && typeof syncEconomy === 'function') syncEconomy(res.economy);
+    if (res && res.ok) {
+      q2.rang2.claimed = true; q2.rang2.pending = false;
+      q2.rang2.progress = Math.max(q2.rang2.progress || 0, 2);
+      questSave(q2);
+      if (!res.alreadyClaimed && typeof flashNotice === 'function')
+        flashNotice('🎯 Quest done: Call Rang 2 times · +1 Season Token auto-claimed');
+    } else {
+      // Server has not verified 2 calls for this session yet — honest
+      // pending, retry on reconnect / opening Quests. No client grant.
+      q2.rang2.pending = true; questSave(q2);
+    }
+    if (typeof syncRewardsUI === 'function') syncRewardsUI();
+  });
+}
+// Server quest state (sessionHello ack) is authoritative for the
+// token quest: sync progress/claimed, retry a pending claim.
+function questSyncServer(serverQuest) {
+  if (!serverQuest) return;
+  const q = questLoad();
+  if (serverQuest.date === q.date) {
+    q.rang2.progress = Math.max(q.rang2.progress || 0,
+      Math.min(2, serverQuest.rangCalls || 0));
+    if (serverQuest.rangClaimed) { q.rang2.claimed = true; q.rang2.pending = false; }
+    questSave(q);
+  }
+  if (!q.rang2.claimed && (q.rang2.progress || 0) >= 2) questClaimRangToken();
+}
+function questHTML() {
+  const q = questLoad();
+  const rows = QUEST_DEFS.map((d) => {
+    const s = q[d.id], done = (s.progress || 0) >= d.target;
+    const status = s.claimed ? '✅ Auto-claimed'
+      : done && d.id === 'rang2' ? '⏳ Claim pending — server verifying'
+      : done ? '✅ Done' : 'Play';
+    return `<div class="dc-row"><span class="grow"><span class="dc-mode">Daily Quest</span><br>` +
+      `<b>${esc(d.label)}</b><br><small>${Math.min(s.progress || 0, d.target)} / ${d.target} · ${esc(d.reward)}</small>` +
+      `<span class="pf-bar"><b style="width:${Math.round(Math.min(s.progress || 0, d.target) / d.target * 100)}%"></b></span></span>` +
+      `<button type="button" class="btn-ghost" disabled>${status}</button></div>`;
+  }).join('');
+  return `<h3>🎯 Daily Quests — ${esc(q.date)}</h3>` +
+    `<div class="pf-note">3 fixed quests, reset daily. Progress counts only real hands/matches/Rang calls on this device. Season pts auto-claim. The Season Token is granted by the server only after it verifies your 2 Rang calls — never by the phone alone.</div>` + rows;
 }
 function pfDailyHTML(claimId) { // v45 unique id; v67 7-card Weekly Hand
   const today = pfToday();
@@ -8583,7 +8759,7 @@ function pfSeasonHTML() {
     `<div class="pf-note">Each tier = 20 XP. Earn XP by playing: win +25, played match +5, daily quests and login add more. Free rewards unlock for real on this device.</div>` +
     `<div class="v58-pass-banner"><span style="font-size:30px">👑</span><span class="grow">` +
     `<b>Royal Pass — coming soon</b><br><small>Preview only: payments are not live, so there is nothing to buy and no fake coins. Paid rewards will be richer when it launches.</small></span>` +
-    `<button type="button" class="btn-ghost" disabled>Coming soon</button></div>` +
+    `<button type="button" class="btn-ghost" data-checkout="royal-pass">Coming soon</button></div>` +
     v67SeasonDeckHTML(pts) + legacy +
     `<div class="v58-track-head"><span>Tier</span><span>Free</span><span>👑 Royal Pass</span></div>` + rows;
 }
@@ -8626,7 +8802,9 @@ let rwTab = 'season';
 function syncRewardsUI() {
   myProfile = pfLoad();
   const dailyBtn = $('dailyLoginBtn'), seasonBtn = $('seasonPassBtn');
-  if (dailyBtn) dailyBtn.classList.toggle('claimable', myProfile.daily.last !== pfToday() || dcState().some((d) => d.done && !d.claimed));
+  const _q = questLoad();
+  if (dailyBtn) dailyBtn.classList.toggle('claimable', myProfile.daily.last !== pfToday() || dcState().some((d) => d.done && !d.claimed) ||
+    QUEST_DEFS.some((d) => (_q[d.id].progress || 0) >= d.target && !_q[d.id].claimed));
   if (seasonBtn) seasonBtn.classList.toggle('claimable',
     PF_SEASON.some((r) => myProfile.season.pts >= r.at && !myProfile.season.claimed.includes(r.at)) ||
     SEASON_TIERS.some((t) => myProfile.season.pts >= t.at && !myProfile.season.claimed.includes('t' + t.tier)));
@@ -8655,6 +8833,8 @@ function renderRewards() {
       b.addEventListener('click', () => { pfClaimSeason(parseInt(b.dataset.pfSeason, 10)); renderRewards(); syncRewardsUI(); }));
     body.querySelectorAll('[data-season-tier]').forEach((b) =>
       b.addEventListener('click', () => { pfClaimSeasonTier(parseInt(b.dataset.seasonTier, 10)); renderRewards(); syncRewardsUI(); }));
+    body.querySelectorAll('[data-checkout]').forEach((b) =>
+      b.addEventListener('click', () => startCheckout(b.dataset.checkout)));
   }
 }
 function openRewards(tab) {
@@ -9188,6 +9368,7 @@ function applyPrefs() {
     'vibe-' + (prefs.tableVibe || 'royal')); // v53 table vibe, this device only
 }
 prefs.deckSkin = myLook.deck;
+if (myLook.felt) prefs.tableTheme = myLook.felt; // v92 saved look loads in Settings
 applyPrefs();
 // v80: courtPieceSound is the Settings toggle's saved key. It mirrors
 // prefs.soundFx (cp_soundFx) so every existing sound function, which
@@ -10931,6 +11112,7 @@ function sessionHello() {
     try { localStorage.setItem('cp_session_token', res.sessionToken); }
     catch (e) {}
     syncEconomy(res.economy);
+    if (typeof questSyncServer === 'function') questSyncServer(res.quest); // v93
   });
 }
 socket.on('connect', sessionHello);
@@ -11019,12 +11201,52 @@ function wireProfileName() {
     if (pendingNewName && (r.seasonTokens || 0) > 0) applyProfileName(pendingNewName, 'token');
   });
   if (paid) paid.addEventListener('click', () => {
-    // Honest placeholder: no checkout exists yet, rename is NOT granted.
-    profileNameHint('Payments not live yet — paid rename unlocks with in-app purchases. Your name was not changed and nothing was charged.');
+    // v94 checkout-ready, not live: server refuses, rename NOT granted.
+    startCheckout('rename', (ok2, msg) => profileNameHint(msg +
+      ' Your name was not changed.'));
   });
   if (cancel) cancel.addEventListener('click', updateProfileNameUI);
 }
 
+
+// ===== v94 Payments: checkout-READY structure, NOT live. No Stripe/
+// IAP keys exist, no checkout session is created, nothing is ever
+// granted from a tap. Server is the authority (paymentStatus /
+// createCheckout); when real keys + webhook + accounts exist, only
+// the server handler changes — grants must come from a verified
+// payment webhook into the server session, never from the client.
+const PAYMENT_PRODUCTS = [
+  { id:'rename', label:'Name change', priceLabel:'$0.99' },
+  { id:'token-pack', label:'Season Token pack', priceLabel:'Price not set' },
+  { id:'royal-pass', label:'Royal Pass', priceLabel:'Price not set' },
+];
+let paymentsLive = false; // synced from server, never assumed
+function syncPaymentStatus() {
+  if (!socket.connected) return;
+  socket.emit('paymentStatus', {}, (res) => {
+    paymentsLive = !!(res && res.live);
+  });
+}
+socket.on('connect', syncPaymentStatus);
+function startCheckout(productId, onDone) {
+  const product = PAYMENT_PRODUCTS.find((p) => p.id === productId);
+  const fail = (msg) => {
+    if (typeof flashNotice === 'function') flashNotice(msg);
+    if (onDone) onDone(false, msg);
+  };
+  if (!product) return fail('Unknown item — nothing was charged.');
+  if (!socket.connected)
+    return fail('Payments are not live yet — nothing was charged and nothing was granted.');
+  socket.emit('createCheckout', { productId, sessionToken: sessionToken() }, (res) => {
+    if (res && res.economy && typeof syncEconomy === 'function') syncEconomy(res.economy);
+    // No checkout URL exists in this build; any non-ok answer is the
+    // honest not-live path. A future live build redirects to res.url
+    // and grants ONLY after the server webhook confirms payment.
+    if (res && res.ok && res.url) { location.href = res.url; return; }
+    fail('Payments are not live yet — ' + product.label +
+      ' cannot be bought today. Nothing was charged and nothing was granted.');
+  });
+}
 // v56 auto-rejoin (no manual Rejoin button): a saved room code is
 // only a reconnect ticket. On load/reconnect the server confirms the
 // seat is live and inside the 60s grace, then we rejoin straight
@@ -11052,7 +11274,7 @@ function showBuybackModal(code) {
     if (hint) hint.textContent = 'Season Tokens: ' + bal;
     if (pay) pay.disabled = false;
   } else {
-    if (hint) hint.textContent = 'Not enough Season Tokens (0) — token payments are not live yet. Leave = −40 rank pts at match end if you never return.';
+    if (hint) hint.textContent = 'Not enough Season Tokens (0) — earn 1 daily with the Call Rang quest; buying tokens is not live yet. Leave = −40 rank pts at match end if you never return.';
     if (pay) pay.disabled = true;
   }
   modal.classList.remove('hidden');
@@ -11343,6 +11565,8 @@ socket.on('state', (s) => {
       showJuiceBanner(s.gameType === 'court' ? 'RANG CALLED!' : 'TRUMP CALLED!',
         SUIT_SYM[s.trumpSuit] + ' ' + suitName(s.trumpSuit) + ' is trump' +
         (s.trumpChooserSeat != null ? ' · called by ' + seatName(s.trumpChooserSeat) : ''));
+      // v93 quest: only MY Rang call counts (server verifies its own count)
+      if (s.trumpChooserSeat === s.you && typeof questBump === 'function') questBump('rang2');
     }
     const myTurnNow = (s.status === 'playing' || s.status === 'bid') && s.turnSeat === s.you ||
       (s.status === 'trump' && s.trumpChooserSeat === s.you);
@@ -12777,7 +13001,7 @@ function renderGame() {
   if (handKey !== prevHandKey) { prevHandKey = handKey; prevHandKeys = new Set(); manualOrder = null; }
   let newIdx = 0;
   $('myHand').innerHTML = (tpBlind
-    ? [0,1,2].map((i) => `<div class="pcard back ${deckSkinClass(prefs.deckSkin)}" style="${fanStyle(i)}" title="Blind — tap See"></div>`).join('')
+    ? [0,1,2].map((i) => `<div class="pcard back ${myBackClass()}" style="${fanStyle(i)}" title="Blind — tap See"></div>`).join('')
     : '') + handCards.map((c, i) => {
     const ok = myTurn && isLegal(c);
     const sel = selectedCard && selectedCard.suit === c.suit && selectedCard.rank === c.rank;
@@ -12786,7 +13010,7 @@ function renderGame() {
     return `<div class="pcard ${deckSkinClass(prefs.deckSkin)}${isRed(c.suit) ? ' red' : ''}${ok ? ' playable' : ' disabled'}${sel ? ' selected' : ''}${iChoose ? ' choosable' : ''}${dealt}" ` +
       `data-suit="${c.suit}" data-rank="${c.rank}" data-idx="${i}">` + cardInner(c) + `</div>`;
   }).join('') + Array.from({ length: backs }, (_, k) =>
-    `<div class="pcard back ${deckSkinClass(prefs.deckSkin)}" style="${fanStyle(handCards.length + k)}"></div>`).join('');
+    `<div class="pcard back ${myBackClass()}" style="${fanStyle(handCards.length + k)}"></div>`).join('');
   prevHandKeys = new Set(handCards.map(cardKey));
   fitHandFan(); // v55 keep whole fan inside the screen
   const playEl = (el) => {
@@ -13617,6 +13841,11 @@ function setPref(key, value) {
     if (item && !shopUnlocked(item, 'deck')) { renderSettings(); return; }
     shopState.equipped[selectedGame].deck = value; applyLookForMode(selectedGame); saveLook();
   }
+  if (key === 'tableTheme') { // v92 Settings felt = Vault felt (free)
+    shopState.equipped.all.felt = value;
+    for (const m of SHOP_MODES) delete shopState.equipped[m].felt;
+    applyLookForMode(selectedGame); saveLook();
+  }
   prefs[key] = value;
   localStorage.setItem(def.ls, value);
   applyPrefs();
@@ -13631,7 +13860,8 @@ function renderSettings() {
   $('settingsPreview').innerHTML =
     cardHTML({ suit: 'S', rank: 14 }, false, prefs.deckSkin) +
     cardHTML({ suit: 'H', rank: 13 }, false, prefs.deckSkin) +
-    cardHTML({ suit: 'D', rank: 10 }, false, prefs.deckSkin);
+    cardHTML({ suit: 'D', rank: 10 }, false, prefs.deckSkin) +
+    `<div class="pcard back ${myBackClass()}"></div>`;
   $('settingsBody').innerHTML =
     `<div class="set-group-label">${esc(t('language'))}</div>` +
     `<div class="lang-row">` +
@@ -13779,7 +14009,7 @@ function solSnapshot() {
 }
 function solMsg(t) { const m = $('solMsg'); if (m) m.textContent = t; }
 function solCardHTML(card, sel) {
-  if (!card.up) return `<div class="pcard back ${deckSkinClass(prefs.deckSkin)}"></div>`;
+  if (!card.up) return `<div class="pcard back ${myBackClass()}"></div>`;
   return cardHTML({ suit: card.suit, rank: card.rank === 1 ? 14 : card.rank }, false, prefs.deckSkin)
     .replace('A<', 'A<');
 }
@@ -13851,7 +14081,7 @@ function renderSolitaire() {
   let top = '';
   top += `<div class="sol-slot" data-sol-stock="1" role="button" aria-label="Stock">` +
     (sol.stock.length
-      ? `<div class="sol-card"><div class="pcard back ${deckSkinClass(prefs.deckSkin)}"></div></div>`
+      ? `<div class="sol-card"><div class="pcard back ${myBackClass()}"></div></div>`
       : '↻') + `</div>`;
   const w = sol.waste[sol.waste.length - 1];
   top += `<div class="sol-slot" data-sol-waste="1">` + (w
@@ -14475,6 +14705,16 @@ window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault(); deferredInstall = e; syncInstallHint();
 });
 window.addEventListener('appinstalled', () => { deferredInstall = null; syncInstallHint(); });
+// v95: installed app asks for landscape lock where the phone allows
+// it (Android Chrome). iPhone Safari has no orientation lock API —
+// silent fail, the CSS rotated stage remains the real fallback.
+function tryLandscapeLock() {
+  try {
+    if (isStandaloneApp() && screen.orientation && screen.orientation.lock)
+      screen.orientation.lock('landscape').catch(() => {});
+  } catch (e) {}
+}
+document.addEventListener('pointerdown', tryLandscapeLock, { once: true });
 $('installHint').addEventListener('click', async () => {
   if (deferredInstall) {
     deferredInstall.prompt();
