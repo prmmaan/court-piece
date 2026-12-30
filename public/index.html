@@ -5608,9 +5608,22 @@
   #clubsPanel .club-invite-card .ci-text b{color:#ffe98a}
   #clubsPanel .club-invite-card .club-btn{flex:0 0 auto;min-height:44px;
     padding:9px 14px;font-size:14px}
+
+  /* ===== v90 spectator Watch Live broadcast HUD =====
+     Existing: watching banner, reactions, hidden hand. v90 merges
+     score + Rang/trump + trick count into ONE neutral LIVE pill in
+     the topbar (no Us/Them/You for watchers), hides the duplicate
+     trump corner + voice button, keeps chat/reactions/gifts. */
+  #screen-game.spectator-mode #topbar{max-width:calc(100% - 300px)}
+  #screen-game #topbar .pill.spec-hud{border-color:rgba(245,197,66,.75);
+    color:#ffe98a;font-weight:1000;letter-spacing:.2px}
+  #screen-game #topbar .pill.spec-hud .live-dot{color:#ff5d5d}
+  @media (max-width:760px){
+    #screen-game.spectator-mode #topbar{max-width:calc(100% - 250px)}
+    #screen-game #topbar .pill.spec-hud{font-size:11px;padding:1px 7px}}
 </style>
 </head>
-<body class="on-home" data-version="v89">
+<body class="on-home" data-version="v90">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5745,7 +5758,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 89">Build 89</div>
+        <div id="buildTag" aria-label="Build 90">Build 90</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -12131,14 +12144,59 @@ function ringCardStyle(rel, n) {
   const y = 46 + 17 * Math.cos(Math.PI * 2 * t);
   return 'left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%';
 }
+
+// v90 spectator broadcast line: neutral Team 1 / Team 2 (never
+// Us/Them/You), real server score + Rang/trump + trick count only.
+function spectatorHudText(st) {
+  const trickNo = (total) => Math.min(total,
+    (st.trickNumber || 0) + (st.status === 'playing' ? 1 : 0));
+  const caller = st.trumpChooserSeat != null
+    ? ' · ' + seatName(st.trumpChooserSeat).split(' ')[0] : '';
+  const rang = st.trumpSuit
+    ? SUIT_SYM[st.trumpSuit] + ' ' + suitName(st.trumpSuit) + caller
+    : 'Rang ?' + caller;
+  if (st.gameType === 'court')
+    return '👁 LIVE · Match ' + st.score[0] + '–' + st.score[1] + '/' +
+      st.rules.matchTarget + ' · Tricks ' + st.tricksWon[0] + '–' +
+      st.tricksWon[1] + ' · 👑 ' + rang + ' · Trick ' + trickNo(13) + '/13';
+  if (st.gameType === 'seep')
+    return '👁 LIVE · Points ' + (st.capturedPoints ? st.capturedPoints[0] : 0) +
+      '–' + (st.capturedPoints ? st.capturedPoints[1] : 0) + ' · Baazi ' +
+      st.score[0] + '–' + st.score[1] + ' · Bid ' + (st.bidValue || '9–13') +
+      ' · Hand #' + st.handNumber;
+  if (st.gameType === 'bhabhi')
+    return '👁 LIVE · Safe ' + (st.safeSeats || []).length + '/' +
+      Math.max(0, (st.seatCount || 4) - 1) + ' · Trick ' +
+      ((st.trickNumber || 0) + (st.status === 'playing' ? 1 : 0)) +
+      ' · Hand #' + st.handNumber;
+  if (st.gameType === 'teenpatti') {
+    const tp = st.tp || {};
+    return '👁 LIVE · Pot ' + (tp.pot || 0) + ' free chips · Stake ' +
+      (tp.stake || 10) + ' · Hand #' + st.handNumber;
+  }
+  if (st.gameType === 'teen325')
+    return '👁 LIVE · Tricks ' + [0,1,2].map((i) =>
+      (st.tricksWonBySeat[i] || 0) + '/' + ((st.targets325 || [])[i] || 0)
+      ).join(' · ') + ' · 👑 ' + rang.replace('Rang', 'Trump') +
+      ' · Trick ' + trickNo(10) + '/10';
+  return '👁 LIVE · Hand #' + st.handNumber;
+}
 function renderGame() {
   const spectator = !!state.youSpectator || state.you == null;
   const srb = $('specReactBar'); if (srb) srb.classList.toggle('hidden', !spectator); // v48
+  // v90 clean broadcast: no voice button for watchers (voice stays
+  // seated-only, unchanged); chat/reactions/gifts stay public.
+  $('screen-game').classList.toggle('spectator-mode', spectator);
+  const vb = $('voiceBtn'); if (vb) vb.style.display = spectator ? 'none' : '';
   const you = spectator ? 0 : state.you; // seat 0 at bottom for watchers
   const myTeam = you % 2;
   // Rang is the big emblem in the middle of the table (below), not a top pill.
   $('appTitle').textContent = GAME_NAMES[state.gameType||'court'];
-  if (state.gameType === 'bhabhi') {
+  if (spectator) {
+    // v90 one neutral broadcast pill replaces Us/Them/You topbar.
+    $('topbar').innerHTML =
+      `<span class="pill spec-hud" id="specHud">${esc(spectatorHudText(state))}</span>`;
+  } else if (state.gameType === 'bhabhi') {
     $('topbar').innerHTML =
       `<span class="pill">♠ ×${(state.bhabhiCount||[])[you]||0}</span>` +
       `<span class="pill">✅ ${(state.safeSeats||[]).length}/${Math.max(0,(state.seatCount||4)-1)}</span>` +
@@ -12173,7 +12231,8 @@ function renderGame() {
   const tc = $('trumpCorner');
   if (tc) {
     if (state.gameType !== 'court') tc.classList.remove('court-hud');
-    if (state.gameType === 'court') {
+    if (spectator) { tc.innerHTML = ''; tc.classList.add('hidden'); }
+    else if (state.gameType === 'court') {
       // v43 persistent HUD pill, no menu needed: Rang suit + caller +
       // live Us/Them trick score. Shown before the pick too, so the
       // caller is visible while choosing.
@@ -12560,7 +12619,7 @@ function renderGame() {
   renderModeActions(you, spectator);
   // Trump picker — sits directly BELOW the hand, so the chooser sees
   // their first 5 cards first and then picks the colour from them.
-  const iChoose = state.status === 'trump' && state.trumpChooserSeat === you;
+  const iChoose = !spectator && state.status === 'trump' && state.trumpChooserSeat === you; // v90 watchers never see trump picker
   if (state.status !== 'trump') trumpPickSent = false; // fresh choice next hand
   const wasChoosing = !$('trumpPick').classList.contains('hidden');
   $('trumpPick').classList.toggle('hidden', !iChoose);
@@ -12576,10 +12635,10 @@ function renderGame() {
   //   drag sideways  = rearrange your cards (order sticks for the hand)
   const legal = legalForMe();
   const isLegal = (c) => legal.some((l) => l.suit === c.suit && l.rank === c.rank);
-  const myTurn = state.status === 'playing' && state.turnSeat === you;
+  const myTurn = !spectator && state.status === 'playing' && state.turnSeat === you; // v90
   if (!myTurn) selectedCard = null;
   if (selectedCard && !isLegal(selectedCard)) selectedCard = null;
-  const tpBlind = state.gameType === 'teenpatti' && state.tp && !state.tp.seen[you] &&
+  const tpBlind = !spectator && state.gameType === 'teenpatti' && state.tp && !state.tp.seen[you] &&
     state.status === 'playing';
   const handCards = tpBlind ? [] : displayHand(state.yourHand || []);
   $('myHandLabel').textContent = spectator ? 'Watching — hands hidden' : tpBlind ? 'Blind — 3 cards hidden' : handCards.length + ' cards';
@@ -12959,13 +13018,17 @@ function renderResultOverlay() {
       $('nextHandBtn').textContent = 'Next round';
     } else {
       const weWon2 = r.winnerTeam===myTeam;
-      $('resultTitle').textContent = state.status==='matchEnd'
+      const spec2 = state.youSpectator || state.you == null; // v90 neutral
+      $('resultTitle').textContent = spec2
+        ? (state.status==='matchEnd' ? '🏆 Team '+(r.winnerTeam+1)+' wins the baazi!'
+                                     : '🏠 Team '+(r.winnerTeam+1)+' wins this deal')
+        : state.status==='matchEnd'
         ? (weWon2?'🏆 Your team wins the baazi!':'Baazi over — other team wins')
         : (weWon2?'🏠 Your team wins this deal':'Other team wins this deal');
       $('resultBody').innerHTML =
-        `<p style="text-align:center;font-size:19px">Deal points: us ${r.tricksWon[myTeam]} · them ${r.tricksWon[1-myTeam]}<br>`+
-        `Card points: ${r.cardPoints[myTeam]}–${r.cardPoints[1-myTeam]} · Seeps: ${r.sweeps[myTeam]}–${r.sweeps[1-myTeam]}</p>`+
-        `<div class="scorebig">Baazi ${r.scoreAfter[myTeam]}–${r.scoreAfter[1-myTeam]}</div>`+
+        `<p style="text-align:center;font-size:19px">Deal points: ${spec2?'Team 1':'us'} ${r.tricksWon[spec2?0:myTeam]} · ${spec2?'Team 2':'them'} ${r.tricksWon[spec2?1:1-myTeam]}<br>`+
+        `Card points: ${r.cardPoints[spec2?0:myTeam]}–${r.cardPoints[spec2?1:1-myTeam]} · Seeps: ${r.sweeps[spec2?0:myTeam]}–${r.sweeps[spec2?1:1-myTeam]}</p>`+
+        `<div class="scorebig">Baazi ${r.scoreAfter[spec2?0:myTeam]}–${r.scoreAfter[spec2?1:1-myTeam]}</div>`+
         `<p style="text-align:center">First team 100 ahead wins. Under 9 card points loses the baazi.</p>` + rankResultHTML(state) + rivalryHTML(state);
       $('nextHandBtn').textContent = state.status==='matchEnd' ? t('rematchSame') : 'Next deal';
     }
@@ -12977,17 +13040,22 @@ function renderResultOverlay() {
   }
   const weWon = r.winnerTeam === myTeam;
   const isHost = state.you === state.hostSeat;
+  const specR = state.youSpectator || state.you == null; // v90 neutral
   if (state.status === 'matchEnd') {
-    $('resultTitle').textContent = weWon ? t('yourTeamWinsMatch') : t('matchOverOther');
+    $('resultTitle').textContent = specR ? '🏆 Team '+(r.winnerTeam+1)+' wins the match!'
+      : weWon ? t('yourTeamWinsMatch') : t('matchOverOther');
     $('nextHandBtn').textContent = t('rematchSame');
   } else {
-    $('resultTitle').textContent = (weWon ? t('yourTeamWinsHand') : t('otherTeamWinsHand')) + (r.kot ? t('kotBang') : '');
+    $('resultTitle').textContent = specR
+      ? 'Team '+(r.winnerTeam+1)+' wins this hand' + (r.kot ? t('kotBang') : '')
+      : (weWon ? t('yourTeamWinsHand') : t('otherTeamWinsHand')) + (r.kot ? t('kotBang') : '');
     $('nextHandBtn').textContent = t('nextHand');
   }
   $('resultBody').innerHTML =
     `<p>${esc(t('trumpWas', { sym: SUIT_SYM[r.trumpSuit], suit: suitName(r.trumpSuit), name: seatName(r.trumpChooserSeat) }))}</p>` +
-    `<p>${t('tricksResult', { a: r.tricksWon[myTeam], b: r.tricksWon[1 - myTeam] })}</p>` +
-    `<div class="scorebig">${esc(t('matchScore', { a: r.scoreAfter[myTeam], b: r.scoreAfter[1 - myTeam] }))}</div>` +
+    `<p>${specR ? 'Tricks: Team 1 '+r.tricksWon[0]+' · Team 2 '+r.tricksWon[1]
+                : t('tricksResult', { a: r.tricksWon[myTeam], b: r.tricksWon[1 - myTeam] })}</p>` +
+    `<div class="scorebig">${esc(t('matchScore', { a: r.scoreAfter[specR?0:myTeam], b: r.scoreAfter[specR?1:1-myTeam] }))}</div>` +
     `<p style="text-align:center">${esc(t('firstTo', { n: state.rules.matchTarget }))}</p>` + rankResultHTML(state) + rivalryHTML(state);
   $('nextHandBtn').style.display = isHost ? 'block' : 'none';
   renderRematchVote(); // v48 seat-lock vote for every human
