@@ -5369,9 +5369,29 @@
     background:#1b2e25;color:#b8c9c0;border:1px solid #3a5246;border-radius:999px;
     padding:8px 14px;font-size:13px;font-weight:900;cursor:pointer;font:inherit}
   #homeSheet .name-hint{font-size:12.5px;opacity:.9;line-height:1.4;margin:8px 0 0}
+  /* ===== v78 buyback modal: inside rotated landscape stage ===== */
+  #buybackModal{position:absolute;inset:0;z-index:120;display:flex;
+    align-items:center;justify-content:center;padding:14px;box-sizing:border-box;
+    background:rgba(4,8,6,.72)}
+  #buybackModal.hidden{display:none}
+  #buybackModal .buyback-card{width:min(520px,94%);max-height:92%;overflow-y:auto;
+    box-sizing:border-box;text-align:center;padding:18px 20px;border-radius:18px;
+    background:linear-gradient(180deg,#14261d,#0b1712);color:#f3e5ab;
+    border:1.5px solid rgba(212,175,55,.55);box-shadow:0 18px 44px rgba(0,0,0,.55)}
+  #buybackModal h3{margin:0 0 8px;font-size:21px;letter-spacing:.3px}
+  #buybackModal p{margin:0 0 10px;font-size:15px;line-height:1.45;color:#e8e2cc}
+  #buybackModal .buyback-hint{font-size:13px;color:#ffb4a2;min-height:18px}
+  #buybackModal .buyback-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  #buybackModal .buyback-actions button{flex:1 1 190px;min-height:48px;margin:0;
+    border-radius:999px;padding:10px 16px;font-size:15px;font-weight:1000;cursor:pointer;font:inherit}
+  #buybackModal #btn-pay-rejoin{background:linear-gradient(180deg,#ffe98a,#f5c542);
+    color:#231a00;border:1.5px solid #fff3c4}
+  #buybackModal #btn-pay-rejoin:disabled{opacity:.45;cursor:default}
+  #buybackModal #btn-abandon-match{background:#1b2e25;color:#b8c9c0;
+    border:1px solid #3a5246}
 </style>
 </head>
-<body class="on-home" data-version="v77">
+<body class="on-home" data-version="v78">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5420,6 +5440,17 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
 </defs></svg>
 <div id="appRoot">
 <div id="penaltyToast" class="hidden" role="alert"></div>
+<div id="buybackModal" class="hidden" role="dialog" aria-modal="true" aria-label="Rejoin buyback">
+  <div class="buyback-card">
+    <h3>Disconnected Over 60s</h3>
+    <p>🤖 BOT is currently playing your seat. Pay <strong>1 Season Token</strong> to rejoin now and avoid a <strong>−40 rank pts</strong> abandon penalty.</p>
+    <p class="buyback-hint" id="buybackHint"></p>
+    <div class="buyback-actions">
+      <button type="button" id="btn-pay-rejoin">Pay 1 Token &amp; Rejoin</button>
+      <button type="button" id="btn-abandon-match">Leave (−40 pts)</button>
+    </div>
+  </div>
+</div>
 <header>
   <h1 id="appTitle">♠ Court Piece — Rang</h1>
   <span class="head-right">
@@ -5467,7 +5498,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 77">Build 77</div>
+        <div id="buildTag" aria-label="Build 78">Build 78</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -5691,7 +5722,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
           <div id="waitBox" class="hidden">
             <div class="wait-start-row"><div id="waitText">Waiting for players…</div>
               <button type="button" class="btn-gold" id="waitFillBtn">Start Game</button></div>
-            <div class="wait-pen">Empty seats fill with labelled 🤖 BOT players when the host starts. Leaving / no-show = <b>−40 rank pts</b> (win +25 · lose −15). Disconnect mid-hand: <b>🤖 BOT plays your turns</b>, <b>30s to auto-rejoin</b>, then seat forfeits.</div>
+            <div class="wait-pen">Empty seats fill with labelled 🤖 BOT players when the host starts. Leaving / no-show = <b>−40 rank pts</b> (win +25 · lose −15). Disconnect: <b>🤖 BOT covers 60s free</b> · Over 60s = <b>pay 1 Season Token to rejoin</b> or <b>−40 rank pts</b> if you don't return.</div>
           </div>
           <div id="lobbyHostBtns">
             <button class="btn-ghost" id="fillBotsBtn" data-i18n="fillBots">Fill empty seats with bots (solo test)</button>
@@ -6017,7 +6048,7 @@ const I18N = {
   "language": "Language",
   "yourName": "Your name",
   "namePh": "e.g. Paramjit",
-  "nameHint": "If your phone disconnects, you auto-rejoin your seat within 30 seconds — after that the seat forfeits (−40).",
+  "nameHint": "Disconnect: 🤖 BOT covers 60s free. Over 60s, pay 1 Season Token to rejoin or −40 rank pts if you never return.",
   "yourPicture": "Your picture (optional)",
   "uploadPhoto": "📷 Upload photo",
   "noPicture": "No picture",
@@ -8283,7 +8314,7 @@ function renderProfile() {
       `<button type="button" id="confirm-paid-btn" class="gold-pill-btn">Buy Rename ($0.99)</button>` +
       `<button type="button" id="cancel-rename-btn" class="dark-pill-btn">Cancel</button></div></div>` +
       `<p id="name-status-hint" class="name-hint"></p>` +
-      `<div class="pf-note">Name changes happen here in Profile only. If you disconnect, you auto-rejoin within 30 seconds; after that your seat forfeits (−40).</div></div>` +
+      `<div class="pf-note">Name changes happen here in Profile only. Disconnect: 🤖 BOT covers 60s free. Over 60s, pay 1 Season Token to rejoin or −40 rank pts if you never return.</div></div>` +
       `<h3>📷 Profile photo</h3><div class="avatar-row" id="pfAvatarRow"></div>` +
       `<div class="btnrow hs-picbtns"><button type="button" class="btn-ghost" id="pfUploadBtn">📷 Upload photo</button>` +
       `<button type="button" class="btn-ghost" id="pfNoneBtn">No picture</button></div>` +
@@ -10326,6 +10357,11 @@ function joinByCode(code) {
     avatar: myAvatar || undefined, look: lookForMode(selectedGame),
     region: myRegion, playerId: myPlayerId() }, (res) => {
     joinByCodeBusy = false;
+    if (res && res.buybackRequired) { // v78 overdue seat: pay to rejoin
+      if (res.name) myName = res.name;
+      showBuybackModal(code);
+      return;
+    }
     if (res && res.error) {
       setError(res.error);
       $('codeInput').value = code; openPlayPanel('join'); // manual fallback
@@ -10444,7 +10480,7 @@ function wireProfileName() {
 
 // v56 auto-rejoin (no manual Rejoin button): a saved room code is
 // only a reconnect ticket. On load/reconnect the server confirms the
-// seat is live and inside the 30s grace, then we rejoin straight
+// seat is live and inside the 60s grace, then we rejoin straight
 // into it. Expired / finished / left / foreign: code cleared, home
 // dock stays clean (Shop/Mandli/Deck | Vs AI/Private/Watch/PLAY).
 function clearSavedRoom() {
@@ -10453,6 +10489,70 @@ function clearSavedRoom() {
         sessionStorage.removeItem('lastRoomCode'); } catch (e) {}
   lastCode = '';
 }
+// v78 buyback modal: shown when joinTable answers buybackRequired
+// (disconnected over 60s, seat PENDING_BUYBACK, BOT playing it).
+// Strictly 1 Season Token, no coins. Balance is localStorage only
+// (no accounts yet): checked here, deducted ONLY after the server
+// confirms payAndRejoin. Balance 0 = honest not-enough/payments-not-
+// live hint, no free buyback, no invented tokens.
+let buybackCtx = null; // {code, name}
+function showBuybackModal(code) {
+  buybackCtx = { code, name: myName };
+  const modal = $('buybackModal'), hint = $('buybackHint'), pay = $('btn-pay-rejoin');
+  if (!modal) return;
+  const bal = renameState().seasonTokens || 0;
+  if (bal > 0) {
+    if (hint) hint.textContent = 'Season Tokens: ' + bal;
+    if (pay) pay.disabled = false;
+  } else {
+    if (hint) hint.textContent = 'Not enough Season Tokens (0) — token payments are not live yet. Leave = −40 rank pts at match end if you never return.';
+    if (pay) pay.disabled = true;
+  }
+  modal.classList.remove('hidden');
+}
+function hideBuybackModal() {
+  const modal = $('buybackModal');
+  if (modal) modal.classList.add('hidden');
+  buybackCtx = null;
+}
+function wireBuybackModal() {
+  const pay = $('btn-pay-rejoin'), leave = $('btn-abandon-match');
+  if (pay) pay.addEventListener('click', () => {
+    if (!buybackCtx) return;
+    const r = renameState();
+    if ((r.seasonTokens || 0) < 1) { showBuybackModal(buybackCtx.code); return; }
+    pay.disabled = true;
+    socket.emit('payAndRejoin', { code: buybackCtx.code, name: buybackCtx.name,
+      playerId: myPlayerId(), payToken: true }, (res) => {
+      if (res && res.ok && res.paidToken) {
+        const rr = renameState(); // deduct only on server confirmation
+        rr.seasonTokens = Math.max(0, (rr.seasonTokens || 0) - 1);
+        saveRenameState();
+        hideBuybackModal();
+        flashNotice('Paid 1 Season Token — back at your table ✓');
+      } else {
+        pay.disabled = false;
+        const hint = $('buybackHint');
+        if (hint) hint.textContent = (res && res.error) ||
+          'Could not rejoin. Your token was not charged.';
+        if (res && /ended|not found/i.test(res.error || '')) {
+          hideBuybackModal(); clearSavedRoom(); show('screen-home');
+        }
+      }
+    });
+  });
+  if (leave) leave.addEventListener('click', () => {
+    if (!buybackCtx) return;
+    socket.emit('abandonBuyback', { code: buybackCtx.code,
+      name: buybackCtx.name, playerId: myPlayerId() }, () => {});
+    hideBuybackModal();
+    state = null; chatLog = []; lastChatKey = ''; renderChat();
+    clearSavedRoom();
+    show('screen-home');
+    setError('You left the match. −40 rank pts applies at match end if you never return.');
+  });
+}
+wireBuybackModal();
 let autoRejoinBusy = false;
 function tryAutoRejoin() {
   if (!lastCode || !myName || state || autoRejoinBusy || !socket.connected) return;
@@ -10471,6 +10571,7 @@ function tryAutoRejoin() {
       avatar: myAvatar || undefined, look: lookForMode(selectedGame),
       region: myRegion, playerId: myPlayerId() }, (r2) => {
       autoRejoinBusy = false;
+      if (r2 && r2.buybackRequired) { showBuybackModal(askedCode); return; } // v78
       if (r2 && r2.error) {
         clearSavedRoom();
         setError(t('couldNotRejoin', { error: translateServerText(r2.error) }));
@@ -10539,6 +10640,7 @@ socket.on('connect', () => {
     flashNoticeKey('reconnectedReclaim');
     const reconnectEvent = state.youSpectator ? 'spectateTable' : 'joinTable';
     socket.emit(reconnectEvent, { code: state.code, name: myName, avatar: myAvatar || undefined, look: lookForMode(selectedGame), region: myRegion, playerId: myPlayerId(), playerId: myPlayerId() }, (res) => {
+      if (res && res.buybackRequired) { showBuybackModal(state.code); return; } // v78
       if (res && res.error) {
         // Seat could not be reclaimed (e.g. server restarted, table gone).
         // Say so plainly and go home instead of showing a frozen game.
@@ -11460,9 +11562,11 @@ function renderGame() {
   const discSeat = state.seats.findIndex((x) => x && !x.connected && !x.isBot && x.graceDeadline);
   if (discSeat !== -1 && state.status !== 'lobby') {
     const left = Math.max(0, Math.ceil((state.seats[discSeat].graceDeadline - Date.now()) / 1000));
-    status = seatName(discSeat) + ' disconnected — ' +
-      (state.seats[discSeat].tempBot ? '🤖 BOT playing their turns · ' : '') +
-      left + 's to auto-rejoin (then seat forfeits, −40)'; // v77
+    status = state.seats[discSeat].requiresBuyback
+      ? seatName(discSeat) + ' disconnected over 60s — 🤖 BOT playing their seat · 1 Season Token to rejoin or −40 at match end' // v78
+      : seatName(discSeat) + ' disconnected — ' +
+        (state.seats[discSeat].tempBot ? '🤖 BOT playing their turns · ' : '') +
+        left + 's free auto-rejoin (then 1 Season Token to rejoin)'; // v78
     if (!window._graceTick) window._graceTick = setInterval(() => {
       if (!state || !state.seats.some((x) => x && !x.connected && !x.isBot && x.graceDeadline)) {
         clearInterval(window._graceTick); window._graceTick = null; return;
@@ -11547,8 +11651,9 @@ function renderGame() {
       status = state.tp.folded[seat] ? 'PACKED' : (state.tp.seen[seat] ? '👁 SEEN' : '🙈 BLIND');
     if (!s.connected && !s.isBot) {
       const gl = s.graceDeadline ? Math.max(0, Math.ceil((s.graceDeadline - Date.now()) / 1000)) : null;
-      // v77: disconnected mid-hand = temp BOT playing their turns.
-      status = (s.tempBot ? '🤖 BOT · ' : '') + esc(t('offlineBadge')) + (gl != null ? ' ' + gl + 's' : '');
+      // v77/v78: disconnected mid-hand = temp BOT; overdue = buyback.
+      status = (s.tempBot ? '🤖 BOT · ' : '') + esc(t('offlineBadge')) +
+        (s.requiresBuyback ? ' · 1 TOKEN TO REJOIN' : (gl != null ? ' ' + gl + 's' : ''));
     }
     const crestIcon = (() => { const m = /^(court|bhabhi|seep|teenpatti|teen325):(bronze|silver|gold|platinum|mythic)$/.exec(s.crest || '');
       const tier = m && MASTERY_TIERS.find((x) => x[1].toLowerCase() === m[2]); return tier ? tier[2] : ''; })();

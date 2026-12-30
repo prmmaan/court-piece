@@ -10,15 +10,18 @@
  *  - Match target selectable at creation: first to 5 / 7 / 10 points (default 7).
  *  - House rules: kot on/off, redeal on/off, dealer rotation rotate/winner/loser.
  *  - Server-side shuffle. Full hand history (every trick) shown after each hand.
- *  - v77 disconnect temp-bot: during an active hand (trump/bid/playing)
- *    a disconnected human's turns are played by the bot logic right
- *    away (seat flagged tempBot, name kept) instead of freezing the
- *    table for the turn timer; reconnect inside the grace hands
- *    control straight back, after it the v56 forfeit stands.
+ *  - v78 disconnect buyback: 60s free BOT cover (v77 temp-bot plays
+ *    their turns, seat flagged tempBot, name kept). Rejoin inside 60s
+ *    is free; after 60s the seat is PENDING_BUYBACK (reserved, BOT
+ *    keeps playing till match end) and rejoin costs 1 Season Token
+ *    (strictly tokens, no coins). -40 rank pts ONLY if they never
+ *    return before the match ends, applied at match end, not at 60s.
+ *    Token balance is client localStorage (no accounts yet): client
+ *    deducts locally only on server-confirmed payAndRejoin; server
+ *    requires the explicit event and never grants a free buyback.
  *  - v56 auto-rejoin: saved code + same name/device reclaims the seat
- *    automatically within the 30s disconnect grace; after that the
- *    seat forfeits to a bot (-40, except a finished match) and the
- *    client clears the saved code. No manual Rejoin button.
+ *    automatically within the disconnect grace; past it the buyback
+ *    modal shows. No manual Rejoin button.
  *  - Public matchmaking: findMatch joins a real public lobby (same game,
  *    most-filled first) or creates a public table for others to find.
  *    No fake players: public tables wait for real humans (host may still
@@ -582,8 +585,10 @@ function publicState(table, forSeat) {
             ace: (s.look&&s.look.ace)||'classic', rang: (s.look&&s.look.rang)||'classic' },
       connected: s.connected,
       tempBot: isTempBotSeat(table, s), // v77 BOT playing their turns
+      requiresBuyback: !!s.requiresBuyback, // v78 PENDING_BUYBACK
+      buybackFeeTokens: BUYBACK_FEE_TOKENS, // v78 strictly 1 token
       graceDeadline: (!s.connected && !s.isBot && s.disconnectedAt)
-        ? s.disconnectedAt + RECONNECT_GRACE_MS : null, // v56 30s auto-rejoin grace
+        ? s.disconnectedAt + RECONNECT_GRACE_MS : null, // v78 60s free cover
       cardCount: Math.min(s.revealed || 0, s.hand.length),
       team: teamOf(i),
     } : null)),
@@ -667,10 +672,12 @@ function publicState(table, forSeat) {
 // Host who waits is never punished; leaver/no-show is.
 const WAIT_MS = Math.max(1000, Math.min(600000,
   parseInt(process.env.LOBBY_WAIT_MS || '60000', 10) || 60000));
-// v56: disconnect grace is 30s (separate from the 60s lobby wait).
-// Inside it the client auto-rejoins; after it the seat forfeits.
+// v78: disconnect grace is 60s free BOT cover (env override is a
+// test hook only). Inside it rejoin is free; after it the seat is
+// PENDING_BUYBACK and rejoin costs BUYBACK_FEE_TOKENS Season Tokens.
 const RECONNECT_GRACE_MS = Math.max(250, Math.min(300000,
-  parseInt(process.env.RECONNECT_GRACE_MS || '30000', 10) || 30000));
+  parseInt(process.env.RECONNECT_GRACE_MS || '60000', 10) || 60000));
+const BUYBACK_FEE_TOKENS = 1; // v78 strictly tokens, never coins
 const ABANDON_PENALTY = -40;
 const pendingPenalties = new Map(); // nameLower -> [{id,delta,reason,ts}]
 let penaltySeq = 0;
@@ -781,7 +788,7 @@ function broadcast(table) {
   }
 }
 
-// ===== v56 disconnect grace: 30s to auto-rejoin, then forfeit =====
+// ===== v56/v78 disconnect grace: 60s free, then buyback =====
 // Lobby: seat vacated (penalty only if they had waited past the 10s
 // leave grace, same as leaveTable). Started table: a clearly-labelled
 // bot takes the seat with the same hand so the match never stalls,
@@ -824,8 +831,12 @@ function armReconnectGrace(table, seatIdx) {
     const cur = tb && tb.seats[seatIdx];
     // Only forfeit the exact disconnect that armed this timer; a
     // reconnect (or a newer disconnect) makes it stale.
-    if (cur && !cur.isBot && !cur.connected && cur.disconnectedAt === stamp)
-      forfeitSeat(tb, seatIdx);
+    if (cur && !cur.isBot && !cur.connected && cur.disconnectedAt === stamp) {
+      // v78: lobby/finished match forfeit as before; a started match
+      // goes PENDING_BUYBACK instead (seat reserved till match end).
+      if (tb.status === 'lobby' || tb.status === 'matchEnd') forfeitSeat(tb, seatIdx);
+      else enterBuyback(tb, seatIdx);
+    }
   }, RECONNECT_GRACE_MS);
   if (s.graceTimer.unref) s.graceTimer.unref();
 }
@@ -833,14 +844,59 @@ function seatWithinGrace(s) {
   return !!s && (s.connected || !s.disconnectedAt ||
     Date.now() - s.disconnectedAt <= RECONNECT_GRACE_MS);
 }
+// v78: started table past grace = PENDING_BUYBACK, not forfeit. Seat
+// stays reserved (name/hand/token kept), BOT keeps playing, -40 only
+// at match end if they never return. Lobby/matchEnd keep v56 forfeit.
+function enterBuyback(table, seatIdx) {
+  const s = table.seats[seatIdx];
+  if (!s || s.isBot || s.connected || s.requiresBuyback) return false;
+  s.requiresBuyback = true;
+  table.notice = '⏰ ' + s.name + ' disconnected over ' +
+    Math.round(RECONNECT_GRACE_MS / 1000) + 's — 🤖 BOT playing their seat. ' +
+    'Pay 1 Season Token to rejoin, or −40 rank pts if they never return.';
+  promoteHostIfNeeded(table);
+  broadcast(table);
+  armTurnTimer(table); armTrumpTimer(table); maybeBotAct(table);
+  return true;
+}
+function seatNeedsBuyback(table, s) {
+  return !!s && !s.isBot && !s.connected && !!s.disconnectedAt &&
+    table.status !== 'lobby' && table.status !== 'matchEnd' &&
+    (s.requiresBuyback || !seatWithinGrace(s));
+}
+// v78 match-end settle: disconnected seats convert to labelled bots
+// for rematch; -40 queued ONLY for PENDING_BUYBACK seats (over 60s,
+// never returned). Inside-grace disconnect at the final whistle and
+// finished-match leaving stay penalty-free, as before.
+function settleDisconnectedAtMatchEnd(table) {
+  table.seats.forEach((s, i) => {
+    if (!s || s.isBot || s.connected) return;
+    if (s.requiresBuyback && !s.buybackPenaltyApplied) {
+      s.buybackPenaltyApplied = true;
+      queuePenalty(s.name, 'abandoned match');
+    }
+    if (s.graceTimer) { clearTimeout(s.graceTimer); s.graceTimer = null; }
+    const used = new Set(table.seats.filter((x) => x && x.botChar).map((x) => x.botChar));
+    const ch = BOT_CHARACTERS.find((c) => !used.has(c.id)) ||
+      BOT_CHARACTERS[i % BOT_CHARACTERS.length];
+    const bot = makeSeat(ch.name + ' 🤖 Bot', true, null, table.botLevel,
+      ch.look, null, ch.id);
+    bot.connected = true;
+    bot.hand = s.hand; bot.revealed = s.revealed;
+    table.seats[i] = bot;
+    if (table.voiceMembers.delete(i)) broadcastVoiceState(table);
+    if (table.rematchVotes) table.rematchVotes.delete(i);
+  });
+  promoteHostIfNeeded(table);
+}
 
 // ===== v77 disconnect temp-bot =====
 // Active hand only (trump/bid/playing): a disconnected human seat is
 // temporarily bot-controlled so the table never freezes waiting on a
 // dead phone. The seat keeps the human's name/hand (isBot stays
-// false, tempBot flags it in state); reconnecting inside the grace
-// hands control straight back, and after the grace the v56 forfeit
-// to a labelled bot (-40) stands exactly as before.
+// false, tempBot flags it in state); reconnecting inside the 60s
+// grace hands control straight back free, after it the seat is
+// PENDING_BUYBACK (v78) and the BOT keeps playing till match end.
 function isTempBotSeat(table, s) {
   return !!s && !s.isBot && !s.connected && !!s.disconnectedAt &&
     ['trump', 'bid', 'playing'].includes(table.status);
@@ -1294,6 +1350,7 @@ function finishHand(table) {
   table.matchHistory.push(result);
   table.turnSeat = null;
   table.status = table.score[winnerTeam] >= table.rules.matchTarget ? 'matchEnd' : 'handEnd';
+  if (table.status === 'matchEnd') settleDisconnectedAtMatchEnd(table); // v78
   armTurnTimer(table); // clears any pending deadline
   broadcast(table);
 }
@@ -1378,6 +1435,7 @@ function finishBhabhiTrick(table){
     table.bhabhiSeat=active.length?active[0]:leader;
     table.bhabhiCount[table.bhabhiSeat]++;
     table.status='handEnd'; table.turnSeat=null;
+    settleDisconnectedAtMatchEnd(table); // v78 hand = match unit
     table.lastHandResult={gameType:'bhabhi',handNumber:table.handNumber,bhabhiSeat:table.bhabhiSeat,
       bhabhiCount:table.bhabhiCount.slice(),winnerTeam:teamOf(table.bhabhiSeat),
       tricksWon:[0,0],scoreAfter:table.score.slice(),trumpSuit:null,trumpChooserSeat:null,
@@ -1492,6 +1550,7 @@ function finishSeepDeal(table){
   else if(cardPts[1]<9){winnerTeam=0;matchEnd=true;}
   else if(Math.abs(table.score[0]-table.score[1])>=100){winnerTeam=table.score[0]>table.score[1]?0:1;matchEnd=true;}
   table.status=matchEnd?'matchEnd':'handEnd'; table.turnSeat=null;
+  if (matchEnd) settleDisconnectedAtMatchEnd(table); // v78
   table.lastHandResult={gameType:'seep',handNumber:table.handNumber,winnerTeam,
     tricksWon:dealPts.slice(),cardPoints:cardPts,sweeps:table.seepSweeps.slice(),
     scoreAfter:table.score.slice(),trumpSuit:null,trumpChooserSeat:null,kot:false,points:0,tricks:[]};
@@ -1785,6 +1844,7 @@ function finishTeenPatti(table, winnerSeat, showdown){
     tricksWon:[0,0], scoreAfter:table.score.slice(), trumpSuit:null,
     trumpChooserSeat:null, kot:false, points:0, tricks:[] };
   table.status='handEnd'; table.turnSeat=null;
+  settleDisconnectedAtMatchEnd(table); // v78 hand = match unit
   armTurnTimer(table); broadcast(table);
 }
 function tpAdvance(table, seat){
@@ -1992,6 +2052,7 @@ function finish325Trick(table){
       table.tricksWonBySeat[i]+'/'+table.targets325[i]).join(' · ')+
       (table.pull325.length?' — surplus pulls cards next hand.':'');
     table.status='handEnd'; table.turnSeat=null;
+    settleDisconnectedAtMatchEnd(table); // v78 hand = match unit
     armTurnTimer(table); broadcast(table); return;
   }
   table.trickLeader=winner; table.turnSeat=winner;
@@ -2226,7 +2287,7 @@ function leaveCurrentSeat(socket, opts) {
       table.seats[seat] = null;
     } else {
       s.connected = false;
-      s.disconnectedAt = Date.now(); // v56 30s auto-rejoin grace starts
+      s.disconnectedAt = Date.now(); // v78 60s free BOT cover starts
       s.socketId = null;
       armReconnectGrace(table, seat);
     }
@@ -2254,10 +2315,10 @@ io.on('connection', (socket) => {
     broadcast(table);
   });
 
-  // v56: client auto-rejoins on load/reconnect iff the saved seat is
-  // still live AND inside the 30s disconnect grace (or still connected
-  // on the old socket, e.g. a refresh). Finished/expired/foreign seats
-  // answer inactive so the client clears its saved code. No button.
+  // v56/v78: client auto-rejoins on load/reconnect iff the saved seat
+  // is still live AND inside the 60s grace (free), or PENDING_BUYBACK
+  // (joinTable then answers buybackRequired -> modal). Finished /
+  // foreign seats answer inactive so the client clears its code.
   socket.on('checkTable', (data, ack) => {
     const code = String((data && data.code) || '').toUpperCase().trim();
     const name = cleanName(data && data.name);
@@ -2270,8 +2331,11 @@ io.on('connection', (socket) => {
     const seat = seatIdx >= 0 ? table.seats[seatIdx] : null;
     const deviceOk = !seat || !seat.playerId || !playerId ||
       seat.playerId === playerId;
-    const active = !!(seat && deviceOk && seatWithinGrace(seat));
-    ack && ack({ ok: true, active, code: table ? table.code : code,
+    const buyback = !!(seat && deviceOk && seatNeedsBuyback(table, seat));
+    const active = !!(seat && deviceOk && (seatWithinGrace(seat) || buyback));
+    ack && ack({ ok: true, active, buybackRequired: buyback,
+      feeTokens: BUYBACK_FEE_TOKENS, penalty: ABANDON_PENALTY,
+      code: table ? table.code : code,
       gameType: table ? table.gameType : null,
       status: table ? table.status : null,
       reconnectGraceMs: RECONNECT_GRACE_MS,
@@ -2304,16 +2368,25 @@ io.on('connection', (socket) => {
     };
     let existing = findExisting();
 
-    // v56: a disconnected seat past the 30s grace has forfeited; the
-    // grace timer normally converts it first, this covers the race.
+    // v78: past the 60s grace in a started match the seat is
+    // PENDING_BUYBACK — never restored free, never forfeited yet.
+    // Answer buybackRequired so the client shows the landscape modal
+    // (Pay 1 Season Token & Rejoin / Leave −40 at match end).
+    if (existing !== -1 && seatNeedsBuyback(table, table.seats[existing])) {
+      const bs = table.seats[existing];
+      if (bs.playerId && playerId && bs.playerId !== playerId)
+        return ack && ack({ error: 'That seat belongs to another device. Join with your own name.' });
+      enterBuyback(table, existing); // covers timer race
+      return ack && ack({ ok: false, buybackRequired: true, code,
+        seat: existing, name: bs.name, gameType: table.gameType,
+        feeTokens: BUYBACK_FEE_TOKENS, penalty: ABANDON_PENALTY });
+    }
     if (existing !== -1 && !seatWithinGrace(table.seats[existing])) {
-      if (table.status === 'lobby') {
-        forfeitSeat(table, existing); // vacate; fresh lobby join below
-        existing = -1;
-      } else {
-        forfeitSeat(table, existing);
-        return ack && ack({ error: 'Reconnect window ended — your seat was forfeited after 30 seconds.' });
-      }
+      // Lobby (or finished match) past grace: v56 forfeit stands.
+      forfeitSeat(table, existing); // vacate; fresh lobby join below
+      existing = -1;
+      if (table.status !== 'lobby')
+        return ack && ack({ error: 'That match already ended.' });
     }
     // Validate before leaving any current table, so a failed join never
     // costs the player the seat they already have.
@@ -2353,6 +2426,7 @@ io.on('connection', (socket) => {
       s.socketId = socket.id;
       s.connected = true;
       s.disconnectedAt = null;
+      s.requiresBuyback = false; s.leftBuyback = false; // v78
       if (s.graceTimer) { clearTimeout(s.graceTimer); s.graceTimer = null; } // v56
       const av = cleanAvatar(data && data.avatar);
       if (av) s.avatar = av;
@@ -2392,6 +2466,69 @@ io.on('connection', (socket) => {
     ack && ack({ ok: true, code, seat: empty, name: seatName,
       guest: !name, gameType: table.gameType });
     broadcast(table);
+  });
+
+  // v78 buyback: explicit pay event only. Token balance lives in the
+  // client's localStorage (no accounts yet) — client checks balance
+  // and deducts 1 ONLY on this server-confirmed ack. Server never
+  // grants a free buyback and invents no tokens.
+  socket.on('payAndRejoin', (data, ack) => {
+    const code = String((data && data.code) || '').toUpperCase().trim();
+    const name = cleanName(data && data.name);
+    const playerId = cleanPlayerId(data && data.playerId);
+    const table = tables.get(code);
+    if (!table || table.status === 'matchEnd')
+      return ack && ack({ error: 'Match already ended.' });
+    const seatIdx = table.seats.findIndex((x) => x && !x.isBot &&
+      ((name && x.name.toLowerCase() === name.toLowerCase()) ||
+       (playerId && x.playerId && x.playerId === playerId)));
+    const s = seatIdx >= 0 ? table.seats[seatIdx] : null;
+    if (!s) return ack && ack({ error: 'Seat not found.' });
+    if (s.playerId && playerId && s.playerId !== playerId)
+      return ack && ack({ error: 'That seat belongs to another device.' });
+    if (!seatNeedsBuyback(table, s))
+      return ack && ack({ error: 'No buyback needed — rejoin normally.' });
+    if (!(data && data.payToken === true))
+      return ack && ack({ error: 'Pay 1 Season Token to rejoin.' });
+    enterBuyback(table, seatIdx);
+    leaveCurrentSeat(socket);
+    if (s.socketId && s.socketId !== socket.id) {
+      const old = io.sockets.sockets.get(s.socketId);
+      if (old) old.disconnect(true);
+    }
+    s.socketId = socket.id; s.connected = true; s.disconnectedAt = null;
+    s.requiresBuyback = false; s.leftBuyback = false;
+    if (s.graceTimer) { clearTimeout(s.graceTimer); s.graceTimer = null; }
+    if (!s.playerId && playerId) s.playerId = playerId;
+    socket.data.code = code; socket.data.seat = seatIdx;
+    deliverPenalties(socket, s.name);
+    promoteHostIfNeeded(table);
+    ack && ack({ ok: true, code, seat: seatIdx, rejoined: true,
+      paidToken: true, feeTokens: BUYBACK_FEE_TOKENS, name: s.name,
+      gameType: table.gameType });
+    table.notice = s.name + ' paid 1 Season Token and rejoined.';
+    broadcast(table);
+    armTurnTimer(table); armTrumpTimer(table); maybeBotAct(table);
+  });
+
+  // v78 Leave choice in buyback modal: seat stays BOT-reserved, -40
+  // still applies ONLY at match end if they never return (they may
+  // still come back and pay before then to avoid it).
+  socket.on('abandonBuyback', (data, ack) => {
+    const code = String((data && data.code) || '').toUpperCase().trim();
+    const name = cleanName(data && data.name);
+    const playerId = cleanPlayerId(data && data.playerId);
+    const table = tables.get(code);
+    const seatIdx = table ? table.seats.findIndex((x) => x && !x.isBot &&
+      ((name && x.name.toLowerCase() === name.toLowerCase()) ||
+       (playerId && x.playerId && x.playerId === playerId))) : -1;
+    const s = seatIdx >= 0 ? table.seats[seatIdx] : null;
+    if (s && seatNeedsBuyback(table, s)) {
+      enterBuyback(table, seatIdx);
+      s.leftBuyback = true;
+      broadcast(table);
+    }
+    ack && ack({ ok: true, penalty: ABANDON_PENALTY, appliesAtMatchEnd: true });
   });
 
   // v73: guest (or anyone) picks/edits their name in the lobby or
@@ -3000,12 +3137,12 @@ io.on('connection', (socket) => {
     const s = table.seats[seat];
     if (s && s.socketId === socket.id) {
       s.connected = false;
-      s.disconnectedAt = Date.now(); // v56 30s auto-rejoin grace starts
+      s.disconnectedAt = Date.now(); // v78 60s free BOT cover starts
       s.socketId = null;
-      armReconnectGrace(table, seat); // expiry: forfeit seat (-40)
+      armReconnectGrace(table, seat); // expiry: PENDING_BUYBACK (v78)
       if (table.voiceMembers.delete(seat)) broadcastVoiceState(table);
       promoteHostIfNeeded(table); // match never waits on a disconnected host
-      broadcast(table); // others see the 30s auto-rejoin countdown
+      broadcast(table); // others see the 60s free-cover countdown
       // v77: BOT plays their turns during the grace, no frozen table.
       armTurnTimer(table); armTrumpTimer(table); maybeBotAct(table);
     }
