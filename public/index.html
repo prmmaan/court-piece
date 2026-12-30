@@ -5757,9 +5757,120 @@
   body .pcard.back.back-diamond-ice{background:repeating-linear-gradient(45deg,rgba(125,211,252,.4) 0 2px,transparent 2px 8px),radial-gradient(circle at 50% 42%,#1d4ed8,#172554 78%);border:2px solid #bae6fd}
   body .pcard.back.back-master-black{background:repeating-linear-gradient(45deg,rgba(245,197,66,.28) 0 2px,transparent 2px 9px),radial-gradient(circle at 50% 42%,#27272a,#000 78%);border:2px solid #f5c542}
 
+  /* ===== v96 modern compact lobby + chat drawer =====
+     Screenshot bugs: 1/4 pill stacked on the table code (nowrap
+     top bar, title content spilling over the code), bulky lobby
+     scale, Table chat covering half the screen. Fix is structural:
+     top bar = left/centre/right grid zones (no absolute, centre
+     minmax(0,1fr) shrinks/ellipsizes), seats capped 115px, bottom
+     pills 36px, chat = 280px bottom-left drawer above the Chat
+     button. BOT labels + Fill/Remove bots kept. In-game chat
+     sheet (v91) untouched. */
+  #screen-lobby .wait-stage{gap:6px;
+    padding:6px 10px calc(6px + env(safe-area-inset-bottom));
+    padding-left:max(10px,env(safe-area-inset-top));
+    padding-right:max(10px,env(safe-area-inset-bottom))}
+  /* 1. Top bar: Leave | game+code+copy centre | count right */
+  #screen-lobby .wait-top{display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    align-items:center;gap:8px;min-width:0}
+  #screen-lobby .wait-centre{display:flex;align-items:center;
+    justify-content:center;gap:10px;min-width:0}
+  #screen-lobby .wait-right{display:flex;align-items:center;gap:6px;
+    justify-content:flex-end;min-width:0}
+  #screen-lobby .wait-leave{height:36px;min-height:36px;
+    padding:5px 11px;font-size:12.5px}
+  #screen-lobby .wait-title{flex:0 1 auto;min-width:0;gap:6px}
+  #screen-lobby .wait-game{font-size:16px;max-width:170px}
+  #screen-lobby #lobbyWatchers{max-width:150px;overflow:hidden;
+    text-overflow:ellipsis}
+  #screen-lobby .wait-code{height:36px;max-height:36px;min-height:36px;
+    padding:3px 10px;gap:6px;border-radius:999px}
+  #screen-lobby .bigcode{font-size:19px;letter-spacing:2px}
+  #screen-lobby .wait-centre .wait-share{height:36px;min-height:36px;
+    padding:5px 12px;font-size:12.5px}
+  #screen-lobby #waitFilled{flex:0 0 auto;min-width:52px;
+    padding:3px 10px;font-size:14px;text-align:center}
+  #screen-lobby .seat-count-ctl{padding:3px 7px;font-size:12px}
+  #screen-lobby .seat-count-ctl button{width:25px;height:25px;
+    min-height:25px;font-size:15px}
+  /* 2. Compact seat cards (115px cap, 36px avatar) */
+  #screen-lobby #seatList{gap:8px;align-content:center;
+    grid-auto-rows:minmax(0,115px)}
+  #screen-lobby #seatList.many{gap:7px;
+    grid-auto-rows:minmax(0,104px)}
+  #screen-lobby .lobby-seat{max-height:115px;padding:6px 7px;gap:2px;
+    border-radius:15px;overflow:hidden}
+  #screen-lobby .lobby-seat .avatar{width:36px;height:36px;
+    font-size:20px;border-width:2px}
+  #screen-lobby .lobby-seat .nm{font-size:14px}
+  #screen-lobby .lobby-seat.empty .nm{font-size:15px}
+  #screen-lobby .lobby-seat .badge{font-size:9.5px;padding:1px 6px}
+  #screen-lobby .lobby-seat .team{font-size:10.5px}
+  #screen-lobby button.ready-pill{min-height:28px;padding:3px 11px;
+    font-size:11.5px}
+  #screen-lobby .ready-pill{padding:3px 9px;font-size:10.5px}
+  /* 3. Compact bottom bar: Chat left, bots centre, Start right */
+  #screen-lobby .wait-bottom{gap:8px}
+  #screen-lobby .lobby-chat-btn{min-height:36px;height:36px;
+    padding:5px 13px;font-size:12.5px}
+  #screen-lobby #lobbyChatPreview{max-width:120px;font-size:11.5px}
+  #screen-lobby .wait-actions{gap:4px}
+  #screen-lobby #waitBox{padding:5px 9px;border-radius:12px}
+  #screen-lobby #waitText{font-size:13px}
+  #screen-lobby .wait-pen{margin-top:2px;font-size:10px;line-height:1.2}
+  #screen-lobby #lobbyHint{font-size:11.5px}
+  #screen-lobby #lobbyHostBtns{gap:7px}
+  #screen-lobby #lobbyHostBtns button{min-height:36px;height:36px;
+    padding:4px 7px;font-size:12px;line-height:1.1}
+  #screen-lobby #fillBotsBtn,#screen-lobby #removeBotsBtn{
+    flex:.85 1 0;opacity:.92}
+  #screen-lobby #startBtn{flex:1.25 1 0;font-size:13px}
+  /* 4. Table chat: sleek bottom-left drawer above Chat button.
+     Rotated portrait: local bottom-left = physical top-left,
+     clear of the portrait keyboard (local right). */
+  #lobbyChatModal{top:auto;bottom:52px;
+    left:max(10px,env(safe-area-inset-top));right:auto;
+    width:min(280px,calc(100% - 20px));
+    max-height:min(195px,calc(100% - 64px));
+    gap:5px;padding:9px 10px;border-radius:13px;
+    background:rgba(9,28,20,.96)}
+  #lobbyChatModal .lc-head{font-size:12px;gap:6px}
+  #lobbyChatModal #lobbyChatClose{width:26px;height:26px;
+    min-height:26px;font-size:12px}
+  #lobbyChatModal .lobby-chat{flex:1 1 auto;min-height:34px;
+    max-height:none;overflow-y:auto;
+    -webkit-overflow-scrolling:touch;margin:0;
+    font-size:11.5px;line-height:1.3}
+  #lobbyChatModal .chat-msg{font-size:11.5px;line-height:1.3}
+  #lobbyChatModal .chat-msg.system{font-size:11px}
+  #lobbyChatModal .lc-chips{flex:0 0 auto;flex-wrap:nowrap;
+    overflow-x:auto;overflow-y:hidden;gap:5px;padding-bottom:1px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #lobbyChatModal .lc-chips::-webkit-scrollbar{display:none}
+  #lobbyChatModal .lc-chips button{min-height:26px;padding:3px 8px;
+    font-size:10.5px}
+  #lobbyChatModal .chat-input-row{flex:0 0 auto;gap:5px}
+  #lobbyChatModal .chat-input-row input{flex:1 1 auto;min-width:0;
+    min-height:36px;height:36px;padding:5px 11px;font-size:16px}
+  #lobbyChatModal .chat-input-row button{flex:0 0 auto;
+    min-height:36px;height:36px;padding:4px 13px;font-size:12.5px}
+  @media (max-width:760px){
+    #screen-lobby .wait-game{max-width:96px;font-size:14.5px}
+    #screen-lobby .wait-centre{gap:7px}
+    #screen-lobby .wait-centre .wait-share{padding:5px 9px}}
+  @media (max-width:640px){
+    /* narrowest landscape: code+copy+count win, title yields */
+    #screen-lobby .wait-title{display:none}
+    #screen-lobby .wait-leave{padding:5px 8px}}
+  @media (orientation:landscape) and (max-height:500px){
+    /* true-landscape keyboard eats the bottom: drawer to top */
+    body.kb-open #lobbyChatModal{top:6px;bottom:auto;
+      max-height:calc(100% - 12px)}}
+
 </style>
 </head>
-<body class="on-home" data-version="v95">
+<body class="on-home" data-version="v96">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5894,7 +6005,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 95">Build 95</div>
+        <div id="buildTag" aria-label="Build 96">Build 96</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -6099,18 +6210,25 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
        No felt table while waiting; felt appears only in #screen-game. -->
   <section id="screen-lobby" class="hidden">
     <div class="wait-stage">
+      <!-- v96: three-zone top bar (left / centre / right grid).
+           Code and the 1/4 counter can never stack: each lives in
+           its own grid zone, centre shrinks with ellipsis. -->
       <div class="wait-top">
         <button class="btn-ghost wait-leave" id="leaveLobbyBtn" data-i18n="leaveTable">Leave table</button>
-        <div class="wait-title"><h2 class="wait-game" id="lobbyGame">Court Piece</h2>
-          <span class="wait-pill" id="lobbyWatchers"></span>
+        <div class="wait-centre">
+          <div class="wait-title"><h2 class="wait-game" id="lobbyGame">Court Piece</h2>
+            <span class="wait-pill" id="lobbyWatchers"></span></div>
+          <button type="button" class="wait-code" id="copyCodeBtn" aria-label="Tap to copy table code" title="Tap to copy code"><span class="wait-code-label" data-i18n="tableCode">Table code</span>
+            <span class="bigcode" id="lobbyCode">Generating…</span><span class="copy-code-hint" id="copyCodeHint">⧉ Tap to copy</span></button>
+          <button class="btn-gold wait-share" id="copyLinkBtn"><svg class="ic"><use href="#ic-share"/></svg><span id="copyLinkLabel" data-i18n="copyInvite">Copy invite link</span></button>
+          <button class="btn-ghost wait-share hidden" id="clubInviteBtn">🎴 Invite Mandli</button>
+          <div class="wait-badges"><span class="wait-badge" id="waitVoiceBadge">🎤 Voice: Open</span><span class="wait-badge" id="waitChatBadge">💬 Chat: Quick</span></div>
+        </div>
+        <div class="wait-right">
+          <span class="seat-count-ctl" id="seatCountCtl"><button type="button" id="seatDecBtn" aria-label="Fewer players">−</button><span id="seatCountVal">4 Players</span><button type="button" id="seatIncBtn" aria-label="More players">+</button></span>
           <span class="wait-pill gold" id="waitFilled">1 / 4</span>
-          <span class="seat-count-ctl" id="seatCountCtl"><button type="button" id="seatDecBtn" aria-label="Fewer players">−</button><span id="seatCountVal">4 Players</span><button type="button" id="seatIncBtn" aria-label="More players">+</button></span></div>
-        <button type="button" class="wait-code" id="copyCodeBtn" aria-label="Tap to copy table code" title="Tap to copy code"><span class="wait-code-label" data-i18n="tableCode">Table code</span>
-          <span class="bigcode" id="lobbyCode">Generating…</span><span class="copy-code-hint" id="copyCodeHint">⧉ Tap to copy</span></button>
-        <button class="btn-ghost wait-share hidden" id="clubInviteBtn">🎴 Invite Mandli</button>
-        <div class="wait-badges"><span class="wait-badge" id="waitVoiceBadge">🎤 Voice: Open</span><span class="wait-badge" id="waitChatBadge">💬 Chat: Quick</span></div>
+        </div>
       </div>
-      <div class="wait-invite-row"><button class="btn-gold wait-share" id="copyLinkBtn"><svg class="ic"><use href="#ic-share"/></svg><span id="copyLinkLabel" data-i18n="copyInvite">Copy invite link</span></button></div>
       <div id="seatList" aria-label="Players"></div>
       <div class="wait-bottom">
         <button type="button" id="lobbyChatBtn" class="lobby-chat-btn" aria-haspopup="dialog" aria-expanded="false">💬 Chat<span id="lobbyChatUnread" class="hidden">0</span><span id="lobbyChatPreview"></span></button>
