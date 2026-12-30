@@ -10,6 +10,11 @@
  *  - Match target selectable at creation: first to 5 / 7 / 10 points (default 7).
  *  - House rules: kot on/off, redeal on/off, dealer rotation rotate/winner/loser.
  *  - Server-side shuffle. Full hand history (every trick) shown after each hand.
+ *  - v77 disconnect temp-bot: during an active hand (trump/bid/playing)
+ *    a disconnected human's turns are played by the bot logic right
+ *    away (seat flagged tempBot, name kept) instead of freezing the
+ *    table for the turn timer; reconnect inside the grace hands
+ *    control straight back, after it the v56 forfeit stands.
  *  - v56 auto-rejoin: saved code + same name/device reclaims the seat
  *    automatically within the 30s disconnect grace; after that the
  *    seat forfeits to a bot (-40, except a finished match) and the
@@ -576,6 +581,7 @@ function publicState(table, forSeat) {
       fx: { thulla: (s.look&&s.look.thulla)||'classic', seep: (s.look&&s.look.seep)||'classic',
             ace: (s.look&&s.look.ace)||'classic', rang: (s.look&&s.look.rang)||'classic' },
       connected: s.connected,
+      tempBot: isTempBotSeat(table, s), // v77 BOT playing their turns
       graceDeadline: (!s.connected && !s.isBot && s.disconnectedAt)
         ? s.disconnectedAt + RECONNECT_GRACE_MS : null, // v56 30s auto-rejoin grace
       cardCount: Math.min(s.revealed || 0, s.hand.length),
@@ -828,6 +834,22 @@ function seatWithinGrace(s) {
     Date.now() - s.disconnectedAt <= RECONNECT_GRACE_MS);
 }
 
+// ===== v77 disconnect temp-bot =====
+// Active hand only (trump/bid/playing): a disconnected human seat is
+// temporarily bot-controlled so the table never freezes waiting on a
+// dead phone. The seat keeps the human's name/hand (isBot stays
+// false, tempBot flags it in state); reconnecting inside the grace
+// hands control straight back, and after the grace the v56 forfeit
+// to a labelled bot (-40) stands exactly as before.
+function isTempBotSeat(table, s) {
+  return !!s && !s.isBot && !s.connected && !!s.disconnectedAt &&
+    ['trump', 'bid', 'playing'].includes(table.status);
+}
+function actorIsBotControlled(table, seat) {
+  const s = table.seats[seat];
+  return !!s && (s.isBot || isTempBotSeat(table, s));
+}
+
 // Emit one event to every connected human at the table (chat, gifts, voice).
 function emitToTable(table, event, payload) {
   table.seats.forEach((s) => {
@@ -985,13 +1007,14 @@ function armTurnTimer(table) {
   table.turnDeadline = null;
   if (!['playing','bid'].includes(table.status) || table.turnSeat == null) return;
   const s = table.seats[table.turnSeat];
-  if (!s || s.isBot) return;
+  if (!s || s.isBot || isTempBotSeat(table, s)) return; // v77 bot plays now
   const seat = table.turnSeat;
   table.turnDeadline = Date.now() + TURN_SECONDS * 1000;
   table.turnTimer = setTimeout(() => {
     table.turnTimer = null;
     table.turnDeadline = null;
     if (!['playing','bid'].includes(table.status) || table.turnSeat !== seat) return;
+    if (isTempBotSeat(table, table.seats[seat])) { maybeBotAct(table); return; } // v77
     if (table.status === 'bid') { doChooseBid(table, seat, botChooseBid(table, seat)); return; }
     if (table.gameType === 'teenpatti') {
       if (table.tp && table.tp.sideshow && table.tp.sideshow.to === seat) {
@@ -1018,12 +1041,13 @@ function armTrumpTimer(table) {
   if (table.status !== 'trump' || table.trumpChooserSeat == null) return;
   const seat = table.trumpChooserSeat;
   const s = table.seats[seat];
-  if (!s || s.isBot) return;
+  if (!s || s.isBot || isTempBotSeat(table, s)) return; // v77 bot calls now
   table.trumpDeadline = Date.now() + TRUMP_SECONDS * 1000;
   table.trumpTimer = setTimeout(() => {
     table.trumpTimer = null;
     table.trumpDeadline = null;
     if (table.status !== 'trump' || table.trumpChooserSeat !== seat) return;
+    if (isTempBotSeat(table, table.seats[seat])) { maybeBotAct(table); return; } // v77
     const suit = botChooseTrump(table.seats[seat].hand.slice(0, table.seats[seat].revealed || 0));
     table.autoTrumpNotice = { seat, name: table.seats[seat].name, suit, ts: Date.now() };
     doChooseTrump(table, seat, suit);
@@ -2093,13 +2117,18 @@ function maybeBotAct(table) {
     actor = table.tp.sideshow.to;
   if (actor == null) return;
   const s = table.seats[actor];
-  if (!s || !s.isBot) return;
+  if (!actorIsBotControlled(table, actor)) return; // v77 incl. temp-bot
   // Seep opening (bid, then bidder's first play): hold longer so the
   // 4 dealt floor cards stay visible before the bot touches them.
   const isSeepOpening = table.gameType === 'seep' &&
     (table.status === 'bid' || (table.status === 'playing' && table.seepFirstPlay));
   const delay = isSeepOpening ? Math.max(botDelayMs(), SEEP_OPENING_DELAY_MS) : botDelayMs(); // v62
   table.botTimer = setTimeout(() => {
+    // v77: reconnected during the bot's think time -> human is back
+    // in control, bot must not play their card. Arm their timers.
+    if (!actorIsBotControlled(table, actor)) {
+      armTurnTimer(table); armTrumpTimer(table); return;
+    }
     const level = cleanBotLevel(table.botLevel);
     if (table.status === 'trump' && table.trumpChooserSeat === actor) {
       doChooseTrump(table, actor, botChooseTrump(table.seats[actor].hand.slice(0, table.seats[actor].revealed || 0), level));
@@ -2204,6 +2233,7 @@ function leaveCurrentSeat(socket, opts) {
     if (table.voiceMembers.delete(seat)) broadcastVoiceState(table);
     promoteHostIfNeeded(table);
     broadcast(table);
+    armTurnTimer(table); armTrumpTimer(table); maybeBotAct(table); // v77
   }
 }
 
@@ -2336,6 +2366,9 @@ io.on('connection', (socket) => {
       ack && ack({ ok: true, code, seat: existing, rejoined: true,
         name: s.name, guest: /^Player \d+$/.test(s.name), gameType: table.gameType });
       broadcast(table);
+      // v77: control back to the human; maybeBotAct clears any
+      // pending temp-bot move for their seat.
+      armTurnTimer(table); armTrumpTimer(table); maybeBotAct(table);
       return;
     }
 
@@ -2973,6 +3006,8 @@ io.on('connection', (socket) => {
       if (table.voiceMembers.delete(seat)) broadcastVoiceState(table);
       promoteHostIfNeeded(table); // match never waits on a disconnected host
       broadcast(table); // others see the 30s auto-rejoin countdown
+      // v77: BOT plays their turns during the grace, no frozen table.
+      armTurnTimer(table); armTrumpTimer(table); maybeBotAct(table);
     }
   });
 });

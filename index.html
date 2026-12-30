@@ -5371,7 +5371,7 @@
   #homeSheet .name-hint{font-size:12.5px;opacity:.9;line-height:1.4;margin:8px 0 0}
 </style>
 </head>
-<body class="on-home" data-version="v76">
+<body class="on-home" data-version="v77">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5467,7 +5467,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 76">Build 76</div>
+        <div id="buildTag" aria-label="Build 77">Build 77</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -5691,7 +5691,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
           <div id="waitBox" class="hidden">
             <div class="wait-start-row"><div id="waitText">Waiting for players…</div>
               <button type="button" class="btn-gold" id="waitFillBtn">Start Game</button></div>
-            <div class="wait-pen">Empty seats fill with labelled 🤖 BOT players when the host starts. Leaving / no-show = <b>−40 rank pts</b> (win +25 · lose −15). Disconnect: <b>30s to auto-rejoin</b>, then seat forfeits.</div>
+            <div class="wait-pen">Empty seats fill with labelled 🤖 BOT players when the host starts. Leaving / no-show = <b>−40 rank pts</b> (win +25 · lose −15). Disconnect mid-hand: <b>🤖 BOT plays your turns</b>, <b>30s to auto-rejoin</b>, then seat forfeits.</div>
           </div>
           <div id="lobbyHostBtns">
             <button class="btn-ghost" id="fillBotsBtn" data-i18n="fillBots">Fill empty seats with bots (solo test)</button>
@@ -11460,7 +11460,9 @@ function renderGame() {
   const discSeat = state.seats.findIndex((x) => x && !x.connected && !x.isBot && x.graceDeadline);
   if (discSeat !== -1 && state.status !== 'lobby') {
     const left = Math.max(0, Math.ceil((state.seats[discSeat].graceDeadline - Date.now()) / 1000));
-    status = seatName(discSeat) + ' disconnected — ' + left + 's to auto-rejoin (then seat forfeits, −40)';
+    status = seatName(discSeat) + ' disconnected — ' +
+      (state.seats[discSeat].tempBot ? '🤖 BOT playing their turns · ' : '') +
+      left + 's to auto-rejoin (then seat forfeits, −40)'; // v77
     if (!window._graceTick) window._graceTick = setInterval(() => {
       if (!state || !state.seats.some((x) => x && !x.connected && !x.isBot && x.graceDeadline)) {
         clearInterval(window._graceTick); window._graceTick = null; return;
@@ -11545,7 +11547,8 @@ function renderGame() {
       status = state.tp.folded[seat] ? 'PACKED' : (state.tp.seen[seat] ? '👁 SEEN' : '🙈 BLIND');
     if (!s.connected && !s.isBot) {
       const gl = s.graceDeadline ? Math.max(0, Math.ceil((s.graceDeadline - Date.now()) / 1000)) : null;
-      status = esc(t('offlineBadge')) + (gl != null ? ' ' + gl + 's' : '');
+      // v77: disconnected mid-hand = temp BOT playing their turns.
+      status = (s.tempBot ? '🤖 BOT · ' : '') + esc(t('offlineBadge')) + (gl != null ? ' ' + gl + 's' : '');
     }
     const crestIcon = (() => { const m = /^(court|bhabhi|seep|teenpatti|teen325):(bronze|silver|gold|platinum|mythic)$/.exec(s.crest || '');
       const tier = m && MASTERY_TIERS.find((x) => x[1].toLowerCase() === m[2]); return tier ? tier[2] : ''; })();
