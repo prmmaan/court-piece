@@ -1869,9 +1869,21 @@ function botChooseSeepCard(table,seat,level){
     });
   }
   if(best&&bestScore>0) return best;
-  // Throw: cheapest points first; on the first play it must be the bid.
+  // v89 safe throw: cheapest points first, but don't feed the table —
+  // avoid throwing a card that pairs with a loose floor card into a
+  // 9-13 house the next player can build/cement (capture is mandatory,
+  // so a house-value card is captured with, never thrown).
+  // Public floor/houses only; first play must still be the bid value.
   const pool=isFirst?hand.filter(c=>seepValue(c)===table.bidValue):hand;
-  return {card:(pool.length?pool:hand).slice().sort(byThrow)[0],sel:{}};
+  const throwScore=(c)=>{
+    const v=seepValue(c);
+    let sc=seepPoints(c)*10+v;
+    if(table.floor.some(f=>{const t=v+seepValue(f);return t>=9&&t<=13;})) sc+=6;
+    if(v>=9) sc+=4; // keep capture/build values back when possible
+    return sc;
+  };
+  return {card:(pool.length?pool:hand).slice()
+    .sort((a,b)=>throwScore(a)-throwScore(b)||byThrow(a,b))[0],sel:{}};
 }
 function botChooseBhabhiCard(table,seat,level){
   const legal=legalCards(table,seat);
@@ -1890,7 +1902,16 @@ function botChooseBhabhiCard(table,seat,level){
   if(table.currentTrick.length===0){
     if(legal.length===1) return legal[0];
     const suitCount={}; legal.forEach(c=>suitCount[c.suit]=(suitCount[c.suit]||0)+1);
-    return legal.slice().sort((a,b)=>(suitCount[b.suit]-suitCount[a.suit])||a.rank-b.rank)[0];
+    // v89: public void memory — leading a suit the NEXT player is void
+    // in invites an instant thulla and we pick our own lead back up.
+    // Prefer suits they can follow; still lead low from a long suit.
+    const mem=botPublicMemory(table);
+    const order=activeSeatIdx(table);
+    const nextSeat=order[(order.indexOf(seat)+1)%order.length];
+    const nextVoid=(suit)=>!!(mem.voids[nextSeat]&&mem.voids[nextSeat].has(suit));
+    const safe=legal.filter(c=>!nextVoid(c.suit));
+    const pool=safe.length?safe:legal;
+    return pool.slice().sort((a,b)=>(suitCount[b.suit]-suitCount[a.suit])||a.rank-b.rank)[0];
   }
   const led=table.currentTrick[0].card.suit;
   const follow=legal.filter(c=>c.suit===led).sort(byRank);
@@ -2201,8 +2222,61 @@ function finish325Trick(table){
   armTurnTimer(table); broadcast(table); maybeBotAct(table);
 }
 function botChoose325Card(table, seat, level){
-  // Reuse Court bot brain: follow suit, win cheap, keep trump.
-  return botChooseCard(table, seat, level);
+  // v89: 3-2-5 is individual targets (5/3/2), NO partner — the Court
+  // partner brain was wrong here. Public info only: own hand, played
+  // cards, tricks won + targets (all shown on the table).
+  const legal=legalCards(table,seat);
+  const sorted=legal.slice().sort((a,b)=>a.rank-b.rank);
+  const trick=table.currentTrick, trump=table.trumpSuit;
+  if(cleanBotLevel(level,'advanced')==='beginner') return botChooseCard(table,seat,level);
+  const hand=table.seats[seat].hand;
+  const need=(table.targets325?table.targets325[seat]:0)-
+    (table.tricksWonBySeat?table.tricksWonBySeat[seat]:0);
+  const left=hand.length; // tricks still to play incl. this one
+  const mem=botPublicMemory(table);
+  const isBoss=(c)=>{ for(let r=c.rank+1;r<=14;r++)
+    if(!mem.isPlayed(c.suit,r)&&!hand.some(x=>x.suit===c.suit&&x.rank===r)) return false;
+    return true; };
+  const slough=()=>{ // shed trash: low, short suit, keep honours/trump
+    const pool=sorted.filter(c=>c.suit!==trump);
+    const use=pool.length?pool:sorted;
+    const cnt={}; hand.forEach(c=>cnt[c.suit]=(cnt[c.suit]||0)+1);
+    return use.slice().sort((a,b)=>
+      ((a.rank>=12)-(b.rank>=12))||(cnt[a.suit]-cnt[b.suit])||a.rank-b.rank)[0];
+  };
+  if(trick.length===0){
+    if(need<=0) return slough(); // target met: duck, give tricks away
+    const boss=sorted.filter(c=>c.suit!==trump&&isBoss(c));
+    if(boss.length) return boss[boss.length-1]; // cash boss side card
+    if(need>=left){ // must win every trick left: lead strongest
+      const tr=sorted.filter(c=>c.suit===trump);
+      return tr.length?tr[tr.length-1]:sorted[sorted.length-1];
+    }
+    const nonTrump=sorted.filter(c=>c.suit!==trump);
+    if(nonTrump.length){
+      const cnt={}; nonTrump.forEach(c=>cnt[c.suit]=(cnt[c.suit]||0)+1);
+      return nonTrump.slice().sort((a,b)=>(cnt[b.suit]-cnt[a.suit])||a.rank-b.rank)[0];
+    }
+    return sorted[0]; // only trump: lead low, keep boss trump back
+  }
+  const winning=legal.filter(c=>trickWinnerSeat([...trick,{seat,card:c}],trump)===seat)
+    .sort((a,b)=>a.rank-b.rank);
+  if(need<=0){ // duck even if we could win; forced win = cheapest low
+    const losers=sorted.filter(c=>!winning.includes(c));
+    return losers.length?losers.slice().sort((a,b)=>
+      ((a.suit===trump)-(b.suit===trump))||a.rank-b.rank)[0]:winning[0];
+  }
+  if(!winning.length) return slough();
+  const cheapest=winning[0];
+  // Second seat: don't burn trump/honour, last player may win it anyway.
+  if(trick.length===1&&need<left&&(cheapest.suit===trump||cheapest.rank>=13))
+    return slough();
+  // Don't cut a low winner with a high trump (save it for a real trick).
+  if(cheapest.suit===trump&&cheapest.rank>=12&&need<left){
+    const winCard=trick[trick.findIndex(p=>p.seat===trickWinnerSeat(trick,trump))].card;
+    if(winCard.rank<=10) return slough();
+  }
+  return cheapest; // win as cheaply as possible
 }
 
 // ---------- Bots (solo test only) ----------
@@ -2260,29 +2334,58 @@ function botChooseCard(table, seat, level) {
     }
     return sorted[0];
   }
-  // Advanced Court Piece.
+  // Advanced Court Piece (v89 smart partner). Public info only: own
+  // hand + played cards (botPublicMemory) — never other hands/deck.
+  const mem = botPublicMemory(table);
+  const hand = table.seats[seat].hand;
+  const partnerSeat = (seat + 2) % 4;
+  const myTrump = sorted.filter((c) => c.suit === trump);
+  const trumpOut = trump ? 13 - mem.trumpPlayed -
+    hand.filter((c) => c.suit === trump).length : 0;
+  const oppVoid = (suit) => [0,1,2,3].some((i) => teamOf(i) !== teamOf(seat) &&
+    mem.voids[i] && mem.voids[i].has(suit));
+  const partnerVoid = (suit) => !!(mem.voids[partnerSeat] &&
+    mem.voids[partnerSeat].has(suit));
+  // Boss = every higher card of the suit is played or in my own hand.
+  const isBoss = (c) => { for (let r = c.rank + 1; r <= 14; r++)
+    if (!mem.isPlayed(c.suit, r) &&
+        !hand.some((x) => x.suit === c.suit && x.rank === r)) return false;
+    return true; };
+  // Smart slough: shed trash — low card, short suit (make a void),
+  // never a boss/honour or trump while a plain card exists. When we
+  // must follow suit, legal is already follow-only, so this sheds the
+  // lowest follow card and keeps honours back.
+  const lowDiscard = () => {
+    const pool = sorted.filter((c) => c.suit !== trump);
+    const use = pool.length ? pool : sorted;
+    const cnt = {}; hand.forEach((c) => { cnt[c.suit] = (cnt[c.suit] || 0) + 1; });
+    return use.slice().sort((a, b) =>
+      ((isBoss(a) || a.rank >= 12) - (isBoss(b) || b.rank >= 12)) ||
+      (cnt[a.suit] - cnt[b.suit]) || (a.rank - b.rank))[0];
+  };
   if (trick.length === 0) {
     const nonTrump = sorted.filter((c) => c.suit !== trump);
-    const ace = nonTrump.find((c) => c.rank === 14);
-    if (ace) return ace; // cash a side ace
-    // v62 trump counting + void memory (public cards only):
-    const mem = botPublicMemory(table);
-    const myTrump = sorted.filter((c) => c.suit === trump);
-    const trumpOut = 13 - mem.trumpPlayed - myTrump.length; // in other hands
-    const oppVoid = (suit) => [0,1,2,3].some((i) => teamOf(i) !== teamOf(seat) &&
-      mem.voids[i] && mem.voids[i].has(suit));
-    // Draw trump when long + strong and opponents still hold trump.
-    if (myTrump.length >= 4 && trumpOut > 0 && myTrump[myTrump.length - 1].rank >= 13)
-      return myTrump[myTrump.length - 1];
-    // King is boss once its ace has been played — cash it.
-    const bossKing = nonTrump.find((c) => c.rank === 13 && mem.isPlayed(c.suit, 14));
-    if (bossKing && !oppVoid(bossKing.suit)) return bossKing;
+    // Cash a boss side card (ace, or king once ace is gone...) — but
+    // save it if an opponent is known void in that suit and trump is
+    // still out: leading it just feeds their trump.
+    const boss = nonTrump.filter((c) => isBoss(c) &&
+      !(oppVoid(c.suit) && trumpOut > 0));
+    if (boss.length) return boss[boss.length - 1];
+    // Lead low into partner's known void so partner can trump in
+    // (only a plain low card — never waste an honour doing it).
+    const feed = nonTrump.filter((c) => partnerVoid(c.suit) && c.rank <= 10 &&
+      !(oppVoid(c.suit) && trumpOut > 0));
+    if (feed.length) return feed[0];
+    // Draw enemy trump with a LOW trump when long + strong on top —
+    // keep the boss trump back instead of leading it away.
+    if (myTrump.length >= 4 && trumpOut > 0 &&
+        myTrump[myTrump.length - 1].rank >= 13)
+      return myTrump[0];
     if (nonTrump.length) {
-      // Lead low from the longest side suit, keep honours back.
+      // Lead low from the longest side suit, keep honours back; don't
+      // lead a suit an opponent is void in while trump is still out.
       const suitCount = {};
       nonTrump.forEach((c) => { suitCount[c.suit] = (suitCount[c.suit] || 0) + 1; });
-      // v62: don't lead a suit an opponent is void in (they trump it)
-      // while trump is still out — prefer safe suits first.
       const safe = nonTrump.filter((c) => !(oppVoid(c.suit) && trumpOut > 0));
       const pool = safe.length ? safe : nonTrump;
       return pool.slice().sort((a, b) =>
@@ -2291,24 +2394,45 @@ function botChooseCard(table, seat, level) {
     return sorted[0]; // only trump left: lead low trump
   }
   const currentWinner = trickWinnerSeat(trick, trump);
-  const partnerWinning = teamOf(currentWinner) === teamOf(seat);
-  const partnerYetToPlay = trick.length === 1; // leader, us, partner, opp
+  const partnerWinning = currentWinner === partnerSeat;
   const winning = legal.filter((c) => trickWinnerSeat([...trick, { seat, card: c }], trump) === seat)
     .sort((x, y) => x.rank - y.rank);
-  const lowDiscard = () => {
-    const discards = sorted.filter((c) => c.suit !== trump);
-    return discards.length ? discards[0] : sorted[0];
-  };
-  if (partnerWinning) return lowDiscard(); // don't overtake partner
+  if (partnerWinning) {
+    // NEVER over-trump / overtake partner. One exception in spirit:
+    // third hand, partner's winner is low and beatable, opponent still
+    // to play — secure it by following suit HIGH (highest under the
+    // ace, so the ace stays boss), forcing their ace/trump out.
+    const winCard = trick.find((p) => p.seat === partnerSeat).card;
+    const oppYetToPlay = trick.length < 3;
+    const led = trick[0].card.suit;
+    const follow = legal.filter((c) => c.suit === led && c.suit !== trump)
+      .sort((a, b) => a.rank - b.rank);
+    if (oppYetToPlay && winCard.suit === led && winCard.suit !== trump &&
+        !isBoss(winCard) && follow.length &&
+        follow[follow.length - 1].rank > winCard.rank) {
+      const underAce = follow.filter((c) => c.rank < 14);
+      const secure = underAce.length ? underAce[underAce.length - 1]
+        : follow[follow.length - 1];
+      if (secure.rank >= 11) return secure; // only secure with an honour
+    }
+    return lowDiscard();
+  }
   if (winning.length) {
     const cheapest = winning[0];
-    // Second seat with partner still to play: don't burn trump or an
-    // honour to beat the leader — partner may win it cheaper.
-    if (partnerYetToPlay && (cheapest.suit === trump || cheapest.rank >= 13) &&
-        trick[0].card.rank < 14) return lowDiscard();
-    return cheapest; // win as cheaply as possible
+    // Second seat, partner still to play last: don't burn trump or an
+    // honour (not even trump over their ace) — partner may win it
+    // cheaper, and our trump/honour stays for a trick that needs it.
+    if (trick.length === 1 && (cheapest.suit === trump || cheapest.rank >= 13))
+      return lowDiscard();
+    // Cutting in: don't waste a high trump on a low winner while an
+    // opponent still plays after us (they may over-trump anyway).
+    if (cheapest.suit === trump && cheapest.rank >= 12 && trick.length < 3) {
+      const winCard = trick.find((p) => p.seat === currentWinner).card;
+      if (winCard.rank <= 10) return lowDiscard();
+    }
+    return cheapest; // win as cheaply as possible (cut cheap)
   }
-  return lowDiscard(); // can't win: shed low, keep trump
+  return lowDiscard(); // can't win: slough trash, keep trump/honours
 }
 
 function maybeBotAct(table) {
