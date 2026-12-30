@@ -2189,6 +2189,9 @@
   .pf-stat b{display:block;font-size:21px;color:#ffe98a;overflow:hidden;text-overflow:ellipsis}
   .pf-stat span{font-size:11.5px;font-weight:800;opacity:.92}
   .pf-ranks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  /* v88 career stats: 3x2 big cells, Profile content scrolls inside */
+  .pf-stats.pf-career{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0}
+  .pf-career .pf-stat span{font-size:12.5px}
   .pf-rank{padding:10px 8px;border-radius:14px;text-align:center;background:linear-gradient(160deg,rgba(88,60,180,.85),rgba(25,16,64,.95));border:1.5px solid rgba(245,197,66,.65);box-shadow:0 6px 16px rgba(0,0,0,.4)}
   .pf-rank .ic{font-size:30px}.pf-rank b{display:block;font-size:16px}.pf-rank span{font-size:11.5px;opacity:.9}
   .pf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
@@ -5607,7 +5610,7 @@
     padding:9px 14px;font-size:14px}
 </style>
 </head>
-<body class="on-home" data-version="v87">
+<body class="on-home" data-version="v88">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5742,7 +5745,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 87">Build 87</div>
+        <div id="buildTag" aria-label="Build 88">Build 88</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -8012,6 +8015,7 @@ function pfDefault() {
     history:[], rewardOwned:[], daily:{ last:'', streak:0, claimed:0 },
     season:{ id:pfSeasonId(), pts:0, claimed:[], prevRankPts:null, bestRankPts:myRank.points },
     displayAchievements:[], winStreak:0, bestWinStreak:0, modeWins:{},
+    career:{ handsPlayed:0, handsWon:0, kots:0, currentStreak:0, bestStreak:0, applied:{} },
     seasonCosmetics:{ titles:[], frames:[], emojis:[], gifts:[], title:'', frame:'' },
     rename:{ hasUsedFreeRename:false, seasonTokens:0 },
     challenges:{ date:'', progress:{}, claimed:[], bonusClaimed:false, streak:0, lastComplete:'', totalCompleted:0 } };
@@ -8030,6 +8034,18 @@ function pfLoad() {
         p.rename = { hasUsedFreeRename: !!raw.rename.hasUsedFreeRename,
           seasonTokens: Math.max(0, parseInt(raw.rename.seasonTokens, 10) || 0) };
       p.winStreak = raw.winStreak || 0; p.bestWinStreak = raw.bestWinStreak || 0;
+      if (raw.career && typeof raw.career === 'object') {
+        const c = raw.career, num = (v) => Math.max(0, parseInt(v, 10) || 0);
+        p.career.handsPlayed = num(c.handsPlayed);
+        p.career.handsWon = Math.min(p.career.handsPlayed, num(c.handsWon));
+        p.career.kots = Math.min(p.career.handsWon, num(c.kots));
+        p.career.currentStreak = num(c.currentStreak);
+        p.career.bestStreak = Math.max(p.career.currentStreak, num(c.bestStreak));
+        if (c.applied && typeof c.applied === 'object') {
+          const keys = Object.keys(c.applied).slice(-200);
+          keys.forEach((k) => { p.career.applied[k] = 1; });
+        }
+      }
       p.modeWins = (raw.modeWins && typeof raw.modeWins === 'object') ? raw.modeWins : modeWinsLoad();
       if (raw.seasonCosmetics && typeof raw.seasonCosmetics === 'object')
         p.seasonCosmetics = { ...p.seasonCosmetics, ...raw.seasonCosmetics,
@@ -8073,6 +8089,83 @@ function recordProfileMatch(st, won, rec) {
   dcBump('play:any'); dcBump('play:' + st.gameType);
   if (won) { dcBump('win:any'); dcBump('win:' + st.gameType); }
   pfSave();
+}
+// ===== v88 Career stats (Profile): real table HANDS on this device.
+// Court/Seep count every completed hand/deal (not just the match),
+// Bhabhi/Teen Patti/3-2-5 every hand. Solitaire is solo with no loss
+// state, so it is NOT counted (win rate would be fake). Starts at 0
+// in Build 88 — earlier hands were never recorded per-hand, so none
+// are invented or seeded. Counted once per hand: you must have been
+// seated + playing this session (spectating / joining at handEnd /
+// reloading at the result never counts, same honesty gate as rank),
+// and the hand key is persisted in career.applied so re-renders,
+// reconnects and reloads can never double-count. Local device only
+// until accounts launch.
+const careerSeenPlaying = new Set();
+const careerCountedSession = new Set();
+function careerHandKey(st) {
+  return [st.code, st.createdAt || 0, st.matchNumber || 1,
+          st.handNumber || 0, st.gameType].join('|');
+}
+function careerHandWon(st) {
+  const r = st.lastHandResult;
+  if (!r) return null;
+  if (st.gameType === 'court' || st.gameType === 'seep')
+    return r.winnerTeam == null ? null : r.winnerTeam === (st.you % 2);
+  if (st.gameType === 'bhabhi')
+    return r.bhabhiSeat == null ? null : r.bhabhiSeat !== st.you;
+  if (st.gameType === 'teenpatti' || st.gameType === 'teen325')
+    return r.winnerSeat == null ? null : r.winnerSeat === st.you;
+  return null; // solitaire / unknown: never counted
+}
+function noteCareerPlaying(st) {
+  if (!st || st.you == null || st.youSpectator) return;
+  const seat = st.seats && st.seats[st.you];
+  if (!seat || seat.isBot) return;
+  if (['dealing', 'trump', 'bid', 'playing'].includes(st.status))
+    careerSeenPlaying.add(careerHandKey(st));
+}
+function recordCareerHand(st) {
+  if (!st || st.you == null || st.youSpectator || !st.lastHandResult) return false;
+  if (!['handEnd', 'matchEnd'].includes(st.status)) return false;
+  const seat = st.seats && st.seats[st.you];
+  if (!seat || seat.isBot) return false;
+  const key = careerHandKey(st);
+  if (careerCountedSession.has(key)) return false;
+  if (!careerSeenPlaying.has(key)) return false; // joined late / spectated
+  const won = careerHandWon(st);
+  if (won == null) return false;
+  myProfile = pfLoad();
+  const c = myProfile.career;
+  if (c.applied[key]) { careerCountedSession.add(key); return false; }
+  c.handsPlayed++;
+  if (won) {
+    c.handsWon++;
+    c.currentStreak++;
+    c.bestStreak = Math.max(c.bestStreak, c.currentStreak);
+    if (st.gameType === 'court' && st.lastHandResult.kot) c.kots++;
+  } else c.currentStreak = 0;
+  c.applied[key] = 1;
+  const keys = Object.keys(c.applied);
+  while (keys.length > 200) delete c.applied[keys.shift()]; // cap stored hand keys
+  pfSave();
+  careerCountedSession.add(key);
+  return true;
+}
+function careerStatsHTML() {
+  const c = myProfile.career;
+  const rate = c.handsPlayed ? Math.round(c.handsWon / c.handsPlayed * 100) : 0;
+  const cell = (v, label) =>
+    `<div class="pf-stat"><b>${v}</b><span>${label}</span></div>`;
+  return `<div class="pf-stats pf-career" id="profile-career-stats">` +
+    cell(c.handsPlayed.toLocaleString(), 'Hands Played') +
+    cell(c.handsWon.toLocaleString(), 'Hands Won') +
+    cell(rate + '%', 'Win Rate') +
+    cell('👑 ' + c.kots.toLocaleString(), 'Kots') +
+    cell('🔥 ' + c.currentStreak.toLocaleString(), 'Current Streak') +
+    cell('🏆 ' + c.bestStreak.toLocaleString(), 'Best Streak') +
+    `</div>` +
+    `<div class="pf-note">Real table hands played on this device from Build 88 — Court/Seep every hand, Bhabhi/Teen Patti/3-2-5 every hand. Solitaire is not counted. Saved on this device only until accounts launch.</div>`;
 }
 function recordImpactAchievement(impact) {
   if (!state || state.you == null || state.youSpectator) return;
@@ -8543,6 +8636,7 @@ function renderProfile() {
       `<div class="pf-stat"><b>${myRank.wins}</b><span>Wins</span></div>` +
       `<div class="pf-stat"><b>${myProfile.counters.likes}</b><span>👍 Likes</span></div>` +
       `<div class="pf-stat"><b>${myProfile.counters.gifts}</b><span>Gifts</span></div></div></div></div>` +
+      `<h3>📊 Career Stats</h3>` + careerStatsHTML() +
       `<h3>🏆 Ranks</h3><div class="pf-ranks">` +
       pfRankCard('Current rank', myRank.points) +
       pfRankCard('Previous season', myProfile.season.prevRankPts) +
@@ -11682,6 +11776,7 @@ function teamLabel(team) {
 function render() {
   if (!state) return;
   noteRankPlaying(state);
+  noteCareerPlaying(state); recordCareerHand(state); // v88 once per hand
   if (state.status === 'lobby') { renderLobby(); show('screen-lobby'); }
   else { renderGame(); show('screen-game'); }
 }
