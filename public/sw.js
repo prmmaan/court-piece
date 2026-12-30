@@ -2,8 +2,8 @@
    Game page + sockets are NETWORK-FIRST / never cached, so a new
    version is never masked by a stale cache. Only PWA shell assets
    (manifest + icons) are cached. Bump CACHE on shell changes. */
-const CACHE = 'court-piece-shell-v91';
-const SHELL = ['/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
+const CACHE = 'court-piece-shell-v95';
+const SHELL = ['/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -20,7 +20,14 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request)));
     return;
   }
-  // Everything else (page, versioned links): network first, cache only
-  // as an offline fallback for the shell page.
-  e.respondWith(fetch(e.request).catch(() => caches.match('/')));
+  // Everything else (page, versioned links): network first, so a new
+  // build is never masked. v95: keep the last good '/' as the offline
+  // fallback (previously matched a cache entry that was never stored).
+  e.respondWith(fetch(e.request).then((res) => {
+    if (url.pathname === '/' && res.ok) {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put('/', copy)).catch(() => {});
+    }
+    return res;
+  }).catch(() => caches.match('/')));
 });
