@@ -5467,9 +5467,64 @@
   @media (prefers-reduced-motion:reduce){
     #screen-game .seatbox.turn .avatar::after,
     #screen-game .trickcard.slam-in .pcard{animation:none}}
+
+  /* ===== v84 VS splash + lobby ready pills + tap-code copy =====
+     Splash inside #appRoot (rotated landscape stage), finite,
+     pointer-events none so it NEVER blocks deal/trump taps;
+     tap anywhere skips. Ready pills = server real state only. */
+  #vsSplash{position:absolute;inset:0;z-index:110;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    padding:16px;box-sizing:border-box;pointer-events:none;text-align:center;
+    background:radial-gradient(ellipse 90% 90% at 50% 50%,rgba(23,61,43,.96) 0%,rgba(7,20,14,.97) 78%)}
+  #vsSplash.hidden{display:none}
+  #vsSplash .vs-mode{font-size:15px;font-weight:1000;letter-spacing:2px;
+    text-transform:uppercase;color:#cbbd8a;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;max-width:96%}
+  #vsSplash .vs-row{display:flex;align-items:center;justify-content:center;
+    gap:18px;width:100%;min-width:0}
+  #vsSplash .vs-side{flex:1 1 0;min-width:0;max-width:42%;padding:14px 10px;
+    border-radius:18px;background:rgba(255,255,255,.05);
+    border:1.5px solid rgba(212,175,55,.55);box-sizing:border-box}
+  #vsSplash .vs-side .vs-label{font-size:11px;font-weight:1000;
+    letter-spacing:2px;text-transform:uppercase;color:#8fa69a;margin-bottom:6px}
+  #vsSplash .vs-name{font-size:clamp(16px,3.4vw,26px);font-weight:1000;
+    color:#ffe98a;line-height:1.25;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
+  #vsSplash .vs-name.small{font-size:clamp(13px,2.4vw,19px)}
+  #vsSplash .vs-badge{flex:0 0 auto;width:64px;height:64px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:26px;
+    font-weight:1000;color:#231a00;background:linear-gradient(180deg,#ffe98a,#f5c542);
+    border:2px solid #fff3c4;box-shadow:0 0 26px rgba(243,210,102,.65)}
+  #vsSplash .vs-skip{font-size:12.5px;font-weight:800;color:#a3b8ad}
+  #vsSplash.show .vs-side.left{animation:v84VsL .45s cubic-bezier(.2,1.2,.4,1) 1}
+  #vsSplash.show .vs-side.right{animation:v84VsR .45s cubic-bezier(.2,1.2,.4,1) 1}
+  #vsSplash.show .vs-badge{animation:v84VsB .45s cubic-bezier(.2,1.6,.4,1) 1}
+  @keyframes v84VsL{from{transform:translateX(-46px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes v84VsR{from{transform:translateX(46px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes v84VsB{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  body.reduced-motion #vsSplash.show .vs-side,body.battery-saver #vsSplash.show .vs-side,
+  body.reduced-motion #vsSplash.show .vs-badge,body.battery-saver #vsSplash.show .vs-badge{animation:none}
+  @media (prefers-reduced-motion:reduce){#vsSplash.show .vs-side,#vsSplash.show .vs-badge{animation:none}}
+  /* ready pills on lobby seats */
+  #screen-lobby .ready-pill{display:inline-flex;align-items:center;gap:4px;
+    padding:3px 10px;border-radius:999px;font-size:11px;font-weight:1000;
+    white-space:nowrap;color:#8fa69a;background:#1c3b2c;
+    border:1px solid rgba(255,255,255,.16)}
+  #screen-lobby .ready-pill.is-ready{color:#6ee7b7;
+    background:rgba(46,204,113,.20);border-color:#2ecc71}
+  #screen-lobby button.ready-pill{cursor:pointer;font:inherit;min-height:30px;
+    color:#ffe98a;border-color:rgba(212,175,55,.65);background:rgba(212,175,55,.12)}
+  #screen-lobby button.ready-pill.is-ready{color:#6ee7b7;
+    background:rgba(46,204,113,.20);border-color:#2ecc71}
+  /* tap-to-copy table code (whole code box is the button) */
+  #screen-lobby button.wait-code{cursor:pointer;font:inherit;color:inherit;
+    min-height:44px;align-items:center}
+  #screen-lobby .copy-code-hint{font-size:10px;font-weight:900;color:#cbbd8a;
+    white-space:nowrap}
+  #screen-lobby .copy-code-hint.copied{color:#6ee7b7}
 </style>
 </head>
-<body class="on-home" data-version="v83">
+<body class="on-home" data-version="v84">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5542,6 +5597,15 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
   </div>
 </div>
 <div id="wakeStatus" class="hidden" style="display:none" role="status">⏳ Waking up server… hang tight</div>
+<div id="vsSplash" class="hidden" style="display:none" aria-live="polite" aria-label="Match starting">
+  <div class="vs-mode" id="vsMode">Court Piece</div>
+  <div class="vs-row">
+    <div class="vs-side left"><div class="vs-label" id="vsLeftLabel">Your team</div><div id="vsLeft"></div></div>
+    <div class="vs-badge">VS</div>
+    <div class="vs-side right"><div class="vs-label" id="vsRightLabel">Rivals</div><div id="vsRight"></div></div>
+  </div>
+  <div class="vs-skip">Tap anywhere to skip</div>
+</div>
 <header>
   <h1 id="appTitle">♠ Court Piece — Rang</h1>
   <span class="head-right">
@@ -5589,7 +5653,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 83">Build 83</div>
+        <div id="buildTag" aria-label="Build 84">Build 84</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -5800,8 +5864,8 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
           <span class="wait-pill" id="lobbyWatchers"></span>
           <span class="wait-pill gold" id="waitFilled">1 / 4</span>
           <span class="seat-count-ctl" id="seatCountCtl"><button type="button" id="seatDecBtn" aria-label="Fewer players">−</button><span id="seatCountVal">4 Players</span><button type="button" id="seatIncBtn" aria-label="More players">+</button></span></div>
-        <div class="wait-code"><span class="wait-code-label" data-i18n="tableCode">Table code</span>
-          <span class="bigcode" id="lobbyCode">Generating…</span></div>
+        <button type="button" class="wait-code" id="copyCodeBtn" aria-label="Tap to copy table code" title="Tap to copy code"><span class="wait-code-label" data-i18n="tableCode">Table code</span>
+          <span class="bigcode" id="lobbyCode">Generating…</span><span class="copy-code-hint" id="copyCodeHint">⧉ Tap to copy</span></button>
         <button class="btn-ghost wait-share hidden" id="clubInviteBtn">🎴 Invite Mandli</button>
         <button class="btn-gold wait-share" id="copyLinkBtn"><svg class="ic"><use href="#ic-share"/></svg><span id="copyLinkLabel" data-i18n="copyInvite">Copy invite link</span></button>
         <div class="wait-badges"><span class="wait-badge" id="waitVoiceBadge">🎤 Voice: Open</span><span class="wait-badge" id="waitChatBadge">💬 Chat: Quick</span></div>
@@ -11037,6 +11101,7 @@ socket.on('state', (s) => {
     if (tcEl) tcEl.classList.add('slam-in');
     pendingSlamSeat = null;
   }
+  maybeVsSplash(prevState, s); // v84 pre-match splash, never blocks deal
   maybeShuffleShow(prevState, s);
   if (pendingImpact) showImpact(pendingImpact);
 });
@@ -11205,6 +11270,105 @@ function inviteShareText() {
   const mode = SHARE_MODE_NAMES[state.gameType] || 'Court Piece';
   return { link, text: `♠ Join my ${mode} table on Court Piece — Rang! Code: ${state.code} — Tap to play directly in your browser (no download needed): ${link}` };
 }
+/* v84 one-tap table code copy: code only (invite-link share stays
+   on copyLinkBtn). Clipboard API -> execCommand fallback -> prompt,
+   so a blocked clipboard still leaves the player a way to copy. */
+let copyCodeTimer = null;
+async function copyTableCode() {
+  const code = state && state.code ? String(state.code).trim() : '';
+  if (!code || /generating/i.test(code)) return;
+  const hint = $('copyCodeHint');
+  const done = () => {
+    if (!hint) return;
+    hint.textContent = '✓ Copied!'; hint.classList.add('copied');
+    clearTimeout(copyCodeTimer);
+    copyCodeTimer = setTimeout(() => {
+      hint.textContent = '⧉ Tap to copy'; hint.classList.remove('copied');
+    }, 1800);
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(code); done(); return;
+    }
+    throw new Error('no clipboard api');
+  } catch (e) { /* fall through to legacy copy */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = code; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    ta.setSelectionRange(0, code.length);
+    const ok = document.execCommand && document.execCommand('copy');
+    ta.remove();
+    if (ok) { done(); return; }
+    throw new Error('execCommand failed');
+  } catch (e) { prompt('Copy this table code:', code); }
+}
+$('copyCodeBtn').addEventListener('click', copyTableCode);
+
+/* v84 pre-match Team vs Team hype splash (2s, tap anywhere skips).
+   Visual only: pointer-events none, deal/trump already running
+   underneath, timer failure can never block play (also hidden on
+   lobby/hand-end states and on leave). Real seat names only, bots
+   stay labelled. Team modes (Court/Seep) show partners vs rivals;
+   solo modes show You vs the rest of the table. */
+let vsSplashTimer = null;
+function vsSeatName(s) {
+  if (!s) return 'Empty seat';
+  let n = displayName(s.name);
+  if (s.clubTag) n = '[' + s.clubTag + '] ' + n;
+  if (s.isBot && !/bot/i.test(n)) n += ' 🤖 BOT';
+  return n;
+}
+function hideVsSplash() {
+  clearTimeout(vsSplashTimer); vsSplashTimer = null;
+  window.removeEventListener('pointerdown', hideVsSplash, true);
+  const el = $('vsSplash');
+  if (el) { el.classList.add('hidden'); el.classList.remove('show'); el.style.display = 'none'; }
+}
+function maybeVsSplash(prev, cur) {
+  if (!prev || !cur || prev.code !== cur.code) return;
+  if (!['dealing', 'trump', 'bid', 'playing'].includes(cur.status)) {
+    if (['lobby', 'handEnd', 'matchEnd'].includes(cur.status)) hideVsSplash();
+    return;
+  }
+  const fromLobby = prev.status === 'lobby';
+  const rematchStart = ['handEnd', 'matchEnd'].includes(prev.status) &&
+    (cur.matchNumber || 1) > (prev.matchNumber || 1);
+  if (!fromLobby && !rematchStart) return; // join/rejoin mid-match: no splash
+  const el = $('vsSplash'); if (!el) return;
+  const seatCount = cur.seatCount || 4;
+  const seats = cur.seats.slice(0, seatCount);
+  const teamMode = ['court', 'seep'].includes(cur.gameType) && seatCount === 4;
+  let left, right, leftLabel, rightLabel;
+  const nameDivs = (idxs, small) => idxs.map((i) =>
+    `<div class="vs-name${small ? ' small' : ''}" title="${esc(vsSeatName(seats[i]))}">${esc(vsSeatName(seats[i]))}</div>`).join('');
+  if (teamMode) {
+    const myTeam = cur.you == null ? 0 : cur.you % 2;
+    left = [0, 1, 2, 3].filter((i) => i % 2 === myTeam);
+    right = [0, 1, 2, 3].filter((i) => i % 2 !== myTeam);
+    leftLabel = cur.you == null ? 'Team 1' : 'Your team';
+    rightLabel = cur.you == null ? 'Team 2' : 'Rivals';
+    $('vsLeft').innerHTML = nameDivs(left, false);
+    $('vsRight').innerHTML = nameDivs(right, false);
+  } else {
+    const me = cur.you == null ? 0 : cur.you;
+    left = [me]; right = seats.map((s, i) => i).filter((i) => i !== me && seats[i]);
+    leftLabel = cur.you == null ? 'Player 1' : 'You';
+    rightLabel = 'The table';
+    $('vsLeft').innerHTML = nameDivs(left, false);
+    $('vsRight').innerHTML = nameDivs(right, right.length > 2);
+  }
+  $('vsLeftLabel').textContent = leftLabel;
+  $('vsRightLabel').textContent = rightLabel;
+  $('vsMode').textContent = (GAME_NAMES[cur.gameType] || 'Court Piece') + ' · Match starting';
+  hideVsSplash();
+  el.classList.remove('hidden'); el.style.display = 'flex';
+  void el.offsetWidth; el.classList.add('show');
+  window.addEventListener('pointerdown', hideVsSplash, true);
+  vsSplashTimer = setTimeout(hideVsSplash, 2000);
+}
+
 $('copyLinkBtn').addEventListener('click', async () => {
   if (!state) return;
   const { text } = inviteShareText();
@@ -11257,6 +11421,7 @@ function leaveTable() {
   clearSavedRoom(); // v56 explicit leave: no auto-rejoin ticket
   autoRejoinBusy = false;
   $('resultOverlay').classList.add('hidden');
+  hideVsSplash(); // v84
   hideShuffleShow();
   show('screen-home');
 }
@@ -11495,15 +11660,31 @@ function renderLobby() {
       badges += `<span class="badge rank">${myRank.points} pts</span>`;
     }
     if (s.clubTag) badges += `<span class="badge club">[${esc(s.clubTag)}]</span>`;
+    // v84 ready pill: server real state only. Connected humans get
+    // Waiting / ✓ Ready; own pill is the toggle button. Bots keep
+    // their BOT badge (never fake-ready), offline keeps Offline.
+    let readyPill = '';
+    if (!s.isBot && s.connected) {
+      readyPill = i === state.you && !state.youSpectator
+        ? `<button type="button" class="ready-pill${s.ready ? ' is-ready' : ''}" data-ready-toggle="1" aria-pressed="${!!s.ready}">${s.ready ? '✓ Ready' : 'Tap: I\'m Ready'}</button>`
+        : `<span class="ready-pill${s.ready ? ' is-ready' : ''}">${s.ready ? '✓ Ready' : 'Waiting'}</span>`;
+    }
     if (s.crest) badges += crestBadgeHTML(s.crest); // v53
     if (s.region) badges += regionBadge(s.region);
     return `<div class="lobby-seat ${posNames[rel] || ''}"><div class="avatar">${avatarHTML(s)}</div>` +
       `<div class="seat-name-row"><span class="nm" title="${esc(displayName(s.name))}">${esc(displayName(s.name))}</span></div>` +
-      ((nameBadges || badges) ? `<div class="seat-badges">${nameBadges}${badges}</div>` : '') +
+      ((nameBadges || badges || readyPill) ? `<div class="seat-badges">${nameBadges}${badges}${readyPill}</div>` : '') +
       `<div class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</div></div>`;
   }).join('');
   $('seatList').querySelectorAll('[data-invite-seat]').forEach((b) =>
     b.addEventListener('click', () => $('copyLinkBtn').click()));
+  const rt = $('seatList').querySelector('[data-ready-toggle]');
+  if (rt) rt.addEventListener('click', () => {
+    rt.disabled = true;
+    socket.emit('lobbyReady', {}, (res) => {
+      if (res && res.error) { rt.disabled = false; $('lobbyHint').textContent = translateServerText(res.error); }
+    });
+  });
 }
 
 function seatName(i) {
