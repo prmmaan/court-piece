@@ -521,7 +521,7 @@ function makeSeat(name, isBot, avatar, botLevel, look, region, botChar, playerId
   return { name, isBot: !!isBot, playerId: isBot ? '' : cleanPlayerId(playerId), botLevel: isBot ? cleanBotLevel(botLevel) : null,
     botChar: isBot && botChar ? botChar : null,
     avatar: avatar || null, look: cleanLook(look), region: cleanRegion(region),
-    socketId: null, connected: false, hand: [], revealed: 0 };
+    socketId: null, connected: false, hand: [], revealed: 0, ready: false }; // v84 lobby ready (humans only)
 }
 
 const tables = new Map();
@@ -651,6 +651,7 @@ function publicState(table, forSeat) {
       fx: { thulla: (s.look&&s.look.thulla)||'classic', seep: (s.look&&s.look.seep)||'classic',
             ace: (s.look&&s.look.ace)||'classic', rang: (s.look&&s.look.rang)||'classic' },
       connected: s.connected,
+      ready: !s.isBot && !!s.ready, // v84 real human ready only, bots never fake-ready
       tempBot: isTempBotSeat(table, s), // v77 BOT playing their turns
       requiresBuyback: !!s.requiresBuyback, // v78 PENDING_BUYBACK
       buybackFeeTokens: BUYBACK_FEE_TOKENS, // v78 strictly 1 token
@@ -792,6 +793,7 @@ function botCharacterOf(seat) {
 }
 function startTable(table) {
   clearWait(table);
+  table.seats.forEach((x) => { if (x) x.ready = false; }); // v84 ready is lobby-only
   table.score = [0, 0]; table.bhabhiCount = Array(tableSeatCount(table)).fill(0);
   table.handNumber = 0; table.matchHistory = []; table.matchNumber = 1;
   table.dealerSeat = table.hostSeat;
@@ -2411,6 +2413,7 @@ function leaveCurrentSeat(socket, opts) {
       table.seats[seat] = null;
     } else {
       s.connected = false;
+      s.ready = false; // v84 offline is not ready
       s.disconnectedAt = Date.now(); // v78 60s free BOT cover starts
       s.socketId = null;
       armReconnectGrace(table, seat);
@@ -3013,6 +3016,21 @@ io.on('connection', (socket) => {
     broadcast(table);
   });
 
+  // v84 lobby ready pill: seated connected human toggles own ready.
+  // Server-owned real state only — bots/spectators/empty seats can
+  // never be marked ready, and ready never starts the game by itself
+  // (host still presses Start).
+  socket.on('lobbyReady', (_data, ack) => {
+    const { table, seat } = seatOf(socket);
+    if (!table || seat == null) return ack && ack({ error: 'Not at a table.' });
+    if (table.status !== 'lobby') return ack && ack({ error: 'Ready is lobby-only.' });
+    const s = table.seats[seat];
+    if (!s || s.isBot || !s.connected) return ack && ack({ error: 'Only a seated player can ready up.' });
+    s.ready = !s.ready;
+    ack && ack({ ok: true, ready: s.ready });
+    broadcast(table);
+  });
+
   socket.on('startGame', (_data, ack) => {
     const { table, seat } = seatOf(socket);
     if (!table) return ack && ack({ error: 'Not at a table.' });
@@ -3315,6 +3333,7 @@ io.on('connection', (socket) => {
     const s = table.seats[seat];
     if (s && s.socketId === socket.id) {
       s.connected = false;
+      s.ready = false; // v84 offline is not ready
       s.disconnectedAt = Date.now(); // v78 60s free BOT cover starts
       s.socketId = null;
       armReconnectGrace(table, seat); // expiry: PENDING_BUYBACK (v78)
