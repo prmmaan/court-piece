@@ -16,9 +16,19 @@
  *    keeps playing till match end) and rejoin costs 1 Season Token
  *    (strictly tokens, no coins). -40 rank pts ONLY if they never
  *    return before the match ends, applied at match end, not at 60s.
- *    Token balance is client localStorage (no accounts yet): client
- *    deducts locally only on server-confirmed payAndRejoin; server
- *    requires the explicit event and never grants a free buyback.
+ *    Token balance is server-session state (v83, below): server
+ *    deducts only on its own record; client claims are ignored and
+ *    the server never grants a free buyback.
+ *  - v83 server-side Season Token + rename validation. HONEST LIMIT:
+ *    no accounts/database/payment yet, token balance starts 0 and
+ *    there is no way to earn/buy tokens. The server issues a random
+ *    session token (client stores it in localStorage) and keeps
+ *    {hasUsedFreeRename, seasonTokens} for that session IN MEMORY
+ *    ONLY. Client-claimed balances / free-rename reuse are rejected;
+ *    rename + buyback deductions happen server-side only, client
+ *    syncs from server acks. A server restart, cleared storage, or
+ *    a new device = a new session (free rename available again,
+ *    tokens back to 0). Permanent economy needs real accounts + DB.
  *  - v56 auto-rejoin: saved code + same name/device reclaims the seat
  *    automatically within the disconnect grace; past it the buyback
  *    modal shows. No manual Rejoin button.
@@ -44,6 +54,7 @@ const http = require('http');
 const os = require('os');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const { Server } = require('socket.io');
 
 const app = express();
@@ -300,6 +311,62 @@ function markOffline(socket) {
 function isOnline(playerId) {
   const set = onlinePlayers.get(playerId);
   return !!(set && set.size);
+}
+// ===== v83 server-side Season Token / rename economy =====
+// In-memory session store keyed by a SERVER-ISSUED random token.
+// The client only stores + presents the token; it can never set its
+// own balance. seasonTokens always starts 0 (no earning/payment yet).
+// Legacy migration is downgrade-only: a client saying its free rename
+// is already used is believed (claiming that can only hurt the
+// claimant); a client claiming tokens or an unused free rename is
+// NOT believed. Restart / new device / cleared storage resets this —
+// real accounts + a database are needed for a permanent economy.
+const TEST_GRANT_TOKENS = process.env.CP_TEST_GRANT_TOKENS === '1';
+const playerSessions = new Map(); // token -> {hasUsedFreeRename, seasonTokens, createdAt, lastSeen}
+const SESSION_CAP = 10000;
+function cleanSessionToken(v) {
+  const t = String(v || '').trim();
+  return /^[A-Za-z0-9_-]{24,80}$/.test(t) ? t : '';
+}
+function economyOf(sess) {
+  return { hasUsedFreeRename: !!sess.hasUsedFreeRename,
+    seasonTokens: Math.max(0, sess.seasonTokens | 0) };
+}
+function getSession(token) {
+  token = cleanSessionToken(token);
+  if (!token) return null;
+  const sess = playerSessions.get(token);
+  if (!sess) return null;
+  sess.lastSeen = Date.now();
+  playerSessions.delete(token); // LRU touch
+  playerSessions.set(token, sess);
+  return { token, sess };
+}
+function issueSession(legacyFreeRenameUsed) {
+  while (playerSessions.size >= SESSION_CAP)
+    playerSessions.delete(playerSessions.keys().next().value);
+  const token = crypto.randomBytes(24).toString('base64url');
+  const sess = { hasUsedFreeRename: !!legacyFreeRenameUsed,
+    seasonTokens: 0, createdAt: Date.now(), lastSeen: Date.now() };
+  playerSessions.set(token, sess);
+  return { token, sess };
+}
+// Charge a rename against server state. Returns error string or null.
+// Call ONLY after every other validation has passed (no refunds).
+function chargeRename(sess, spend) {
+  if (spend === 'free') {
+    if (sess.hasUsedFreeRename)
+      return 'Free rename already used. Future changes require 1 Season Token.';
+    sess.hasUsedFreeRename = true;
+    return null;
+  }
+  if (spend === 'token') {
+    if (sess.seasonTokens < 1)
+      return 'Not enough Season Tokens (0) — token payments are not live yet.';
+    sess.seasonTokens -= 1;
+    return null;
+  }
+  return 'Choose how to pay for the name change.';
 }
 function clubSummary(club, myId) {
   return { id: club.id, name: club.name, tag: club.tag, region: club.region || '',
@@ -2356,6 +2423,43 @@ function leaveCurrentSeat(socket, opts) {
 }
 
 io.on('connection', (socket) => {
+  // v83: server issues / resumes the economy session. Any balance or
+  // free-rename claim in `data` is ignored, except the downgrade-only
+  // legacy flag (already-used free rename) on a brand-new session.
+  socket.on('sessionHello', (data, ack) => {
+    let found = getSession(data && data.sessionToken);
+    if (!found)
+      found = issueSession(!!(data && data.legacyFreeRenameUsed));
+    socket.data.sessionToken = found.token;
+    ack && ack({ ok: true, sessionToken: found.token,
+      economy: economyOf(found.sess) });
+  });
+  // v83: profile rename when NOT seated (seated renames go through
+  // renameSeat, same server charge). Validates + charges server-side;
+  // ack carries the authoritative economy for the client to sync.
+  socket.on('profileRename', (data, ack) => {
+    const found = getSession((data && data.sessionToken) ||
+      socket.data.sessionToken);
+    if (!found) return ack && ack({ error:
+      'Session expired — reconnect and try again.' });
+    const name = cleanName(data && data.name);
+    if (!name || name.length < 2)
+      return ack && ack({ error: 'Name must be at least 2 characters.',
+        economy: economyOf(found.sess) });
+    const err = chargeRename(found.sess, data && data.spend);
+    if (err) return ack && ack({ error: err,
+      economy: economyOf(found.sess) });
+    ack && ack({ ok: true, name, economy: economyOf(found.sess) });
+  });
+  // TEST ONLY (CP_TEST_GRANT_TOKENS=1, never set in production):
+  // lets tests exercise token deduction. No production grant path.
+  if (TEST_GRANT_TOKENS) socket.on('testGrantToken', (data, ack) => {
+    const found = getSession((data && data.sessionToken) ||
+      socket.data.sessionToken);
+    if (!found) return ack && ack({ error: 'No session.' });
+    found.sess.seasonTokens += 1;
+    ack && ack({ ok: true, economy: economyOf(found.sess) });
+  });
   socket.on('createTable', (data, ack) => {
     const name = cleanName(data && data.name);
     if (!name) return ack && ack({ error: 'Enter your name.' });
@@ -2525,10 +2629,10 @@ io.on('connection', (socket) => {
     broadcast(table);
   });
 
-  // v78 buyback: explicit pay event only. Token balance lives in the
-  // client's localStorage (no accounts yet) — client checks balance
-  // and deducts 1 ONLY on this server-confirmed ack. Server never
-  // grants a free buyback and invents no tokens.
+  // v78 buyback, v83 server economy: explicit pay event only, and
+  // the SERVER session must actually hold the token — client-claimed
+  // balances (payToken / seasonTokens in data) are ignored. Server
+  // deducts from its own record; ack carries the synced economy.
   socket.on('payAndRejoin', (data, ack) => {
     const code = String((data && data.code) || '').toUpperCase().trim();
     const name = cleanName(data && data.name);
@@ -2545,8 +2649,16 @@ io.on('connection', (socket) => {
       return ack && ack({ error: 'That seat belongs to another device.' });
     if (!seatNeedsBuyback(table, s))
       return ack && ack({ error: 'No buyback needed — rejoin normally.' });
-    if (!(data && data.payToken === true))
-      return ack && ack({ error: 'Pay 1 Season Token to rejoin.' });
+    const found = getSession((data && data.sessionToken) ||
+      socket.data.sessionToken);
+    if (!found) return ack && ack({ error:
+      'Session expired — reconnect and try again.' });
+    if (found.sess.seasonTokens < BUYBACK_FEE_TOKENS)
+      return ack && ack({ error: 'Not enough Season Tokens (' +
+        found.sess.seasonTokens + ') — token payments are not live yet.',
+        economy: economyOf(found.sess) });
+    found.sess.seasonTokens -= BUYBACK_FEE_TOKENS; // server-side deduction
+    socket.data.sessionToken = found.token;
     enterBuyback(table, seatIdx);
     leaveCurrentSeat(socket);
     if (s.socketId && s.socketId !== socket.id) {
@@ -2562,7 +2674,7 @@ io.on('connection', (socket) => {
     promoteHostIfNeeded(table);
     ack && ack({ ok: true, code, seat: seatIdx, rejoined: true,
       paidToken: true, feeTokens: BUYBACK_FEE_TOKENS, name: s.name,
-      gameType: table.gameType });
+      economy: economyOf(found.sess), gameType: table.gameType });
     table.notice = s.name + ' paid 1 Season Token and rejoined.';
     broadcast(table);
     armTurnTimer(table); armTrumpTimer(table); maybeBotAct(table);
@@ -2588,8 +2700,10 @@ io.on('connection', (socket) => {
     ack && ack({ ok: true, penalty: ABANDON_PENALTY, appliesAtMatchEnd: true });
   });
 
-  // v73: guest (or anyone) picks/edits their name in the lobby or
-  // after the match. Own seat only; never mid-hand.
+  // v73 seat rename, v83 server economy: Profile-only flow, own seat
+  // only, never mid-hand, and the free/token charge is validated +
+  // deducted server-side (client claims ignored). All checks run
+  // BEFORE charging so a rejected rename never costs anything.
   socket.on('renameSeat', (data, ack) => {
     const { table, seat: seatIdx } = seatOf(socket); // v82 ownership-checked
     if (!table || seatIdx == null || !table.seats[seatIdx] ||
@@ -2598,12 +2712,20 @@ io.on('connection', (socket) => {
     if (!['lobby', 'handEnd', 'matchEnd'].includes(table.status))
       return ack && ack({ error: 'Rename between hands, not during play.' });
     const name = cleanName(data && data.name);
-    if (!name) return ack && ack({ error: 'Enter your name.' });
+    if (!name || name.length < 2)
+      return ack && ack({ error: 'Name must be at least 2 characters.' });
     if (table.seats.some((x, i) => x && !x.isBot && i !== seatIdx &&
         x.name.toLowerCase() === name.toLowerCase()))
       return ack && ack({ error: 'That name is taken at this table.' });
+    const found = getSession((data && data.sessionToken) ||
+      socket.data.sessionToken);
+    if (!found) return ack && ack({ error:
+      'Session expired — reconnect and try again.' });
+    const err = chargeRename(found.sess, data && data.spend);
+    if (err) return ack && ack({ error: err,
+      economy: economyOf(found.sess) });
     table.seats[seatIdx].name = name;
-    ack && ack({ ok: true, name });
+    ack && ack({ ok: true, name, economy: economyOf(found.sess) });
     broadcast(table);
   });
 
