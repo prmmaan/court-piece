@@ -5621,9 +5621,122 @@
   @media (max-width:760px){
     #screen-game.spectator-mode #topbar{max-width:calc(100% - 250px)}
     #screen-game #topbar .pill.spec-hud{font-size:11px;padding:1px 7px}}
+
+  /* ===== v91 screenshot polish (Dec 30 phone screenshots) =====
+     Real bugs seen: peacock/diamond played cards near-blank
+     (white text on light gradient), chat sheet content overflow
+     (messages squeezed to 0, input/Send clipped below sheet),
+     lobby top bar tall/wrapped, duplicate emoji/gift dock.
+     REJECTED from paste: hiding BOT labels / seamless bots
+     (bots stay labelled), hiding Fill/Remove bots (host keeps
+     them, shorter labels), quick-phrase lock already fair rule. */
+  /* 1. Played cards NEVER blank: readable ink on every skin.
+     Peacock was color:#ecfeff on light cyan = invisible. */
+  .pcard.deck-peacock{color:#083344}
+  .pcard.deck-peacock.red{color:#9f1239}
+  .pcard.deck-emerald-raj{color:#052e22}
+  .pcard.deck-ruby-darbar{color:#3b0714}
+  .pcard.deck-diamond-ice{color:#172554}
+  .pcard.deck-diamond-ice.red{color:#9f1239}
+  #screen-game .trickcard .pcard{opacity:1;visibility:visible}
+  #screen-game .trickcard .pcard .idx,
+  #screen-game .trickcard .pcard .pip{z-index:3}
+  #screen-game .trickcard .pcard:not(.deck-midnight):not(.deck-master-black){color:#111827}
+  #screen-game .trickcard .pcard.red:not(.deck-midnight):not(.deck-master-black){color:#b91c1c}
+  #screen-game .trickcard .pcard.deck-midnight{color:#f3e5c0}
+  #screen-game .trickcard .pcard.deck-midnight.red{color:#fda4af}
+  #screen-game .trickcard .pcard.deck-master-black{color:#fde68a}
+  #screen-game .trickcard .pcard.deck-master-black.red{color:#fda4af}
+  /* face pip gradient-clip can vanish on iOS: solid ink in centre */
+  #screen-game .trickcard .pcard .pip.face{background:none;
+    -webkit-background-clip:border-box;background-clip:border-box;
+    color:inherit;filter:none}
+  /* 2. Banner above played cards (juice + impact + thulla) */
+  #screen-game #juiceBanner{z-index:96}
+  #screen-game #impactBanner{z-index:97}
+  #screen-game #trickWinBanner{z-index:95}
+  /* 3. Chat/voice/player sheets: compact, content fits inside.
+     Fixed rows compact, messages keep real height + scroll,
+     phrase/emoji rows single-line scroll, input always visible. */
+  #screen-game #chatSheet{width:min(520px,calc(100% - 16px));
+    height:min(300px,calc(100% - 64px));max-height:calc(100% - 64px);
+    overflow:hidden;box-sizing:border-box;padding:7px 10px 8px}
+  #screen-game #voiceSheet,#screen-game #playerMenu{
+    width:min(440px,calc(100% - 16px));
+    max-height:min(300px,calc(100% - 64px));overflow-y:auto;
+    box-sizing:border-box;padding:7px 10px 8px}
+  #screen-game #chatSheet .sheet-head,
+  #screen-game #voiceSheet .sheet-head,
+  #screen-game #playerMenu .sheet-head{flex:0 0 auto;margin-bottom:5px}
+  #screen-game #chatSheet .sheet-close,
+  #screen-game #voiceSheet .sheet-close,
+  #screen-game #playerMenu .sheet-close{width:38px;height:38px}
+  #screen-game #chatSheet .panel-tabs{flex:0 0 auto;margin-bottom:6px}
+  #screen-game #chatSheet .panel-tabs button{min-height:38px;padding:5px 4px}
+  #screen-game #chatSheet .panel-tab-body{flex:1 1 auto;min-height:0}
+  #screen-game #chatMessages{flex:1 1 auto;min-height:42px;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;margin-bottom:5px;
+    padding:5px 7px;border-radius:9px;background:rgba(0,0,0,.28)}
+  #screen-game .chat-mode-note{flex:0 0 auto;font-size:11px;
+    line-height:1.25;margin:0 0 5px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  #screen-game .phrase-row,#screen-game .emoji-row{
+    flex:0 0 auto;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+    margin:0 0 5px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  #screen-game .phrase-row button{flex:0 0 auto;min-height:34px;
+    padding:4px 10px;white-space:nowrap}
+  #screen-game .emoji-row button{flex:0 0 auto;min-height:34px;padding:3px 10px}
+  #screen-game #chatSheet .chat-input-row{flex:0 0 auto;display:flex;gap:7px}
+  #screen-game #chatSheet .chat-input-row input{flex:1 1 auto;min-width:0;
+    min-height:40px;margin:0}
+  #screen-game #chatSheet .chat-input-row button{flex:0 0 auto;
+    min-height:40px;margin:0;padding:6px 16px;white-space:nowrap}
+  /* 4. Duplicate corner emoji/gift dock hidden in game:
+     emoji/gift live in Chat tabs + tap-a-player menu. */
+  #screen-game #socialBar{display:none}
+  /* 5. Lobby top bar compact, one row, code box not tall */
+  #screen-lobby .wait-top{flex-wrap:nowrap;gap:6px}
+  #screen-lobby .wait-badges{display:none}
+  #screen-lobby .wait-code{height:40px;max-height:40px;padding:4px 10px;
+    align-items:center;box-sizing:border-box}
+  #screen-lobby .bigcode{font-size:22px}
+  #screen-lobby .copy-code-hint{display:none}
+  #screen-lobby .wait-share{height:40px;min-height:40px;padding:5px 11px}
+  #screen-lobby .wait-leave{min-height:40px;padding:5px 11px}
+  #screen-lobby .lobby-seat .avatar{width:52px;height:52px;font-size:28px}
+  #screen-lobby #lobbyHostBtns button{min-height:40px}
+  @media (max-height:365px),(orientation:portrait) and (max-width:365px){
+    #screen-lobby .lobby-seat .avatar{width:38px;height:38px;font-size:21px}
+    #screen-game #chatSheet{height:min(270px,calc(100% - 56px))}}
+  /* Ready? amber -> solid green Ready */
+  #screen-lobby button.ready-pill{color:#231a00;
+    background:rgba(243,210,102,.18);border:1.5px solid #f3d266;
+    min-height:34px;padding:5px 14px;font-size:12.5px}
+  #screen-lobby button.ready-pill.is-ready,
+  #screen-lobby .ready-pill.is-ready{color:#fff;background:#16a34a;
+    border-color:#22c55e}
+  /* lobby speech bubble over seat card */
+  #screen-lobby .lobby-seat .lobby-bubble{position:absolute;top:-14px;
+    left:50%;transform:translateX(-50%);z-index:50;max-width:92%;
+    background:#fff;color:#111827;font-size:12px;font-weight:800;
+    padding:5px 10px;border-radius:12px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;pointer-events:none;
+    box-shadow:0 4px 12px rgba(0,0,0,.45);
+    animation:lobbyBubble 3.5s ease 1 forwards}
+  @keyframes lobbyBubble{0%,80%{opacity:1}100%{opacity:0}}
+  body.reduced-motion #screen-lobby .lobby-bubble,
+  body.battery-saver #screen-lobby .lobby-bubble{animation:none}
+
+  /* v91 kb-open beats compact sheet sizing (keyboard safe zone) */
+  @media (orientation:portrait) and (max-width:900px){
+    body.kb-open #screen-game #chatSheet{left:6px;right:auto;top:6px;
+      bottom:auto;width:min(460px,56%);height:min(302px,calc(100% - 12px))}}
+  @media (orientation:landscape) and (max-height:500px){
+    body.kb-open #screen-game #chatSheet{top:6px;bottom:auto;
+      height:min(240px,56%)}}
 </style>
 </head>
-<body class="on-home" data-version="v90">
+<body class="on-home" data-version="v91">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5758,7 +5871,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 90">Build 90</div>
+        <div id="buildTag" aria-label="Build 91">Build 91</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -5984,7 +6097,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
             <div class="wait-pen">Empty seats fill with labelled 🤖 BOT players when the host starts. Leaving / no-show = <b>−40 rank pts</b> (win +25 · lose −15). Disconnect: <b>🤖 BOT covers 60s free</b> · Over 60s = <b>pay 1 Season Token to rejoin</b> or <b>−40 rank pts</b> if you don't return.</div>
           </div>
           <div id="lobbyHostBtns">
-            <button class="btn-ghost" id="fillBotsBtn" data-i18n="fillBots">Fill empty seats with bots (solo test)</button>
+            <button class="btn-ghost" id="fillBotsBtn" data-i18n="fillBots">Fill bots</button>
             <button class="btn-ghost" id="removeBotsBtn" data-i18n="removeBots">Remove bots</button>
             <button class="btn-gold" id="startBtn" data-i18n="startGame">Start game</button>
           </div>
@@ -6333,7 +6446,7 @@ const I18N = {
   "linkCopied": "Link copied!",
   "copyInvitePrompt": "Copy this invite link:",
   "seatsPartners": "Seats — partners sit opposite",
-  "fillBots": "Fill empty seats with bots (solo test)",
+  "fillBots": "Fill bots",
   "botLevel": "🤖 BOTS",
   "botBeginner": "🌱 Beginner",
   "botBeginnerSub": "easy · learning",
@@ -11864,12 +11977,12 @@ function renderLobby() {
     let readyPill = '';
     if (!s.isBot && s.connected) {
       readyPill = i === state.you && !state.youSpectator
-        ? `<button type="button" class="ready-pill${s.ready ? ' is-ready' : ''}" data-ready-toggle="1" aria-pressed="${!!s.ready}">${s.ready ? '✓ Ready' : 'Tap: I\'m Ready'}</button>`
+        ? `<button type="button" class="ready-pill${s.ready ? ' is-ready' : ''}" data-ready-toggle="1" aria-pressed="${!!s.ready}">${s.ready ? '✓ Ready' : 'Ready?'}</button>`
         : `<span class="ready-pill${s.ready ? ' is-ready' : ''}">${s.ready ? '✓ Ready' : 'Waiting'}</span>`;
     }
     if (s.crest) badges += crestBadgeHTML(s.crest); // v53
     if (s.region) badges += regionBadge(s.region);
-    return `<div class="lobby-seat ${posNames[rel] || ''}"><div class="avatar">${avatarHTML(s)}</div>` +
+    return `<div class="lobby-seat ${posNames[rel] || ''}" data-lobby-seat="${i}"><div class="avatar">${avatarHTML(s)}</div>` +
       `<div class="seat-name-row"><span class="nm" title="${esc(displayName(s.name))}">${esc(displayName(s.name))}</span></div>` +
       ((nameBadges || badges || readyPill) ? `<div class="seat-badges">${nameBadges}${badges}${readyPill}</div>` : '') +
       `<div class="team">${esc(team)} · ${esc(t('seatN', { n: i + 1 }))}</div></div>`;
@@ -13133,6 +13246,7 @@ socket.on('chat', (msg) => {
   if (!msg.system) {
     const shown = msg.phraseId ? phraseText(msg.phraseId) : msg.text;
     showChatBubble(msg.seat, shown, isEmojiOnly(shown));
+    showLobbyBubble(msg.seat, shown); // v91 bubble over lobby seat
   }
   chatLog.push(msg);
   if (chatLog.length > 50) chatLog.splice(0, chatLog.length - 50);
@@ -13144,6 +13258,55 @@ socket.on('chat', (msg) => {
   } else if (!chatOpen && !inLobby) { chatUnread++; updateChatHeader(); }
   renderChat();
 });
+
+
+// v91: speech bubble over the sender's waiting-lobby seat card.
+function showLobbyBubble(seat, text) {
+  if (seat == null || !text) return;
+  if ($('screen-lobby').classList.contains('hidden')) return;
+  const card = document.querySelector(
+    '#seatList .lobby-seat[data-lobby-seat="' + seat + '"]');
+  if (!card) return;
+  card.querySelectorAll('.lobby-bubble').forEach((e) => e.remove());
+  const el = document.createElement('div');
+  el.className = 'lobby-bubble';
+  el.textContent = text;
+  card.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+// v91: keep screen awake while in lobby/game (user paste).
+// First tap requests, visibilitychange re-acquires, silent fail
+// (iOS low-power / unsupported), released back on home screen.
+let wakeLockSentinel = null;
+function wakeLockWanted() {
+  return !$('screen-game').classList.contains('hidden') ||
+    !$('screen-lobby').classList.contains('hidden');
+}
+async function keepScreenAwake() {
+  if (!('wakeLock' in navigator) || !wakeLockWanted()) return;
+  if (wakeLockSentinel && !wakeLockSentinel.released) return;
+  try {
+    wakeLockSentinel = await navigator.wakeLock.request('screen');
+    wakeLockSentinel.addEventListener('release', () => {
+      wakeLockSentinel = null;
+    });
+  } catch (err) { /* silently ignore: low-power / unsupported */ }
+}
+function releaseWakeLock() {
+  if (wakeLockSentinel && !wakeLockSentinel.released) {
+    try { wakeLockSentinel.release(); } catch (err) {}
+  }
+  wakeLockSentinel = null;
+}
+document.addEventListener('touchstart', keepScreenAwake, { passive: true });
+document.addEventListener('click', keepScreenAwake);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') keepScreenAwake();
+  else releaseWakeLock();
+});
+setInterval(() => { // cheap guard: only hold lock in lobby/game
+  if (wakeLockWanted()) keepScreenAwake(); else releaseWakeLock();
+}, 15000);
 
 // v45 Quick Phrases: 8 canned phrases EN/ਪੰਜਾਬੀ/हिन्दी. In Quick mode
 // (fair default, always in public Quick Match) free text is disabled
@@ -13252,7 +13415,7 @@ function setChatOpen(open) {
     $('voiceSheet').classList.add('hidden');
     chatUnread = 0;
     updateChatHeader();
-    $('chatMessages').scrollTop = $('chatMessages').scrollHeight;
+    requestAnimationFrame(() => { $('chatMessages').scrollTop = $('chatMessages').scrollHeight; });
   }
 }
 // One panel, three tabs: text / emoji / gift.
