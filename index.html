@@ -5419,9 +5419,19 @@
     color:#ffe98a;background:rgba(10,25,20,.92);
     border:1.5px solid rgba(212,175,55,.6);box-shadow:0 8px 24px rgba(0,0,0,.45)}
   #wakeStatus.hidden{display:none}
+  /* ===== v80 Settings sound toggle (inside landscape settings sheet) ===== */
+  #settingsSheet .settings-sound-row{display:flex;justify-content:space-between;
+    align-items:center;gap:12px;margin:10px 0;font-size:16px;font-weight:800}
+  #settingsSheet #toggle-sound-btn{flex:0 0 auto;width:auto;margin:0;
+    min-width:84px;min-height:48px;padding:10px 18px;border-radius:999px;
+    font:inherit;font-weight:1000;cursor:pointer;color:#231a00;
+    background:linear-gradient(180deg,#ffe98a,#f5c542);
+    border:1.5px solid #fff3c4}
+  #settingsSheet #toggle-sound-btn.off{opacity:.6;color:#b8c9c0;
+    background:#1b2e25;border-color:#3a5246}
 </style>
 </head>
-<body class="on-home" data-version="v79">
+<body class="on-home" data-version="v80">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5470,7 +5480,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
 </defs></svg>
 <div id="appRoot">
 <div id="penaltyToast" class="hidden" role="alert"></div>
-<div id="buybackModal" class="hidden" style="display:none" role="dialog" aria-modal="true" aria-label="Rejoin buyback">
+<div id="buybackModal" class="hidden" hidden style="display:none" role="dialog" aria-modal="true" aria-label="Rejoin buyback">
   <div class="buyback-card">
     <h3>Disconnected Over 60s</h3>
     <p>🤖 BOT is currently playing your seat. Pay <strong>1 Season Token</strong> to rejoin now and avoid a <strong>−40 rank pts</strong> abandon penalty.</p>
@@ -5541,7 +5551,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 79">Build 79</div>
+        <div id="buildTag" aria-label="Build 80">Build 80</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -8768,6 +8778,19 @@ function applyPrefs() {
 }
 prefs.deckSkin = myLook.deck;
 applyPrefs();
+// v80: courtPieceSound is the Settings toggle's saved key. It mirrors
+// prefs.soundFx (cp_soundFx) so every existing sound function, which
+// already checks prefs.soundFx, respects the one mute state.
+(function syncCourtPieceSound() {
+  const saved = localStorage.getItem('courtPieceSound');
+  if (saved === 'true' || saved === 'false') {
+    prefs.soundFx = saved === 'true' ? 'on' : 'off';
+    localStorage.setItem('cp_soundFx', prefs.soundFx);
+  } else {
+    localStorage.setItem('courtPieceSound', String(prefs.soundFx === 'on'));
+  }
+})();
+window.isSoundEnabled = () => prefs.soundFx === 'on';
 
 // ---------- Light sound (round 3): synthesized card snap, trick chime,
 // optional ambient music loop. No external audio files. AudioContext is
@@ -8978,14 +9001,25 @@ function playThullaBuzz() { // v54 layered: bass slam + card slap + brass buzz
     noiseBurst(t + 0.03, 0.30, 0.16, 650, 3000, 'bandpass');
   } catch (e) {}
 }
-function playTurnChime() { // gentle bell, your turn only
+function playTurnChime() { // v80 turn alert: D5 -> A5, your turn only
   if (prefs.soundFx !== 'on' || !audioReady()) return;
   try {
     const t = audioCtx.currentTime;
-    playTone(1318.51, t, 0.55, 0.10);
-    playTone(1760.00, t + 0.09, 0.65, 0.08);
+    playTone(587.33, t, 0.30, 0.16);        // D5
+    playTone(880.00, t + 0.11, 0.38, 0.18); // A5
   } catch (e) {}
 }
+// v80: chime + haptic buzz when the local player's turn starts.
+// Called only on the turn transition (see state diff), never per render.
+// Preview on unmute passes vibrate=false. Muted = no chime, no buzz.
+function triggerTurnAlert(vibrate = true) {
+  if (prefs.soundFx !== 'on') return;
+  if (vibrate && navigator.vibrate) {
+    try { navigator.vibrate([45, 30, 45]); } catch (e) { /* iOS: no API */ }
+  }
+  playTurnChime();
+}
+window.triggerTurnAlert = triggerTurnAlert;
 function playWinFanfare() { // v54 brass fanfare + chord + coin sparkle
   if (prefs.soundFx !== 'on' || !audioReady()) return;
   try {
@@ -9022,12 +9056,20 @@ function syncSoundButtons() {
     b.title = muted ? 'Sound off — tap to turn on' : 'Sound on — tap to mute';
     b.innerHTML = '<svg class="ic"><use href="#ic-speaker' + (muted ? '-off' : '') + '"/></svg>';
   });
+  const tg = $('toggle-sound-btn'); // v80 Settings ON/OFF toggle
+  if (tg) {
+    const on = prefs.soundFx === 'on';
+    tg.textContent = on ? 'ON' : 'OFF';
+    tg.classList.toggle('off', !on);
+    tg.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
 }
 function toggleSoundMute() {
   prefs.soundFx = prefs.soundFx === 'on' ? 'off' : 'on';
   localStorage.setItem('cp_soundFx', prefs.soundFx);
+  localStorage.setItem('courtPieceSound', String(prefs.soundFx === 'on')); // v80
   syncSoundButtons();
-  if (prefs.soundFx === 'on') unlockAudioThen(() => playTurnChime());
+  if (prefs.soundFx === 'on') unlockAudioThen(() => triggerTurnAlert(false)); // v80 preview, no buzz
   if (typeof renderSettings === 'function' &&
       !$('settingsSheet').classList.contains('hidden')) renderSettings();
 }
@@ -9036,7 +9078,8 @@ const soundManager = {
   deal: playCardDeal, snap: playCardSnap, trump: playTrumpReveal,
   thulla: playThullaBuzz, turn: playTurnChime, win: playWinFanfare, kot: playKotFanfare,
   setVolume: (v) => { setSoundVolume(v); syncSoundButtons(); },
-  toggleMute: toggleSoundMute,
+  toggleMute: toggleSoundMute, turnAlert: triggerTurnAlert,
+  isSoundEnabled: () => prefs.soundFx === 'on',
   isMuted: () => prefs.soundFx !== 'on' || soundVolume === 0,
 };
 window.soundManager = soundManager;
@@ -10551,11 +10594,11 @@ function showBuybackModal(code) {
     if (pay) pay.disabled = true;
   }
   modal.classList.remove('hidden');
-  modal.style.display = 'flex'; // v79 explicit, no CSS-order reliance
+  modal.classList.remove('hidden'); modal.removeAttribute('hidden'); modal.style.display = 'flex';
 }
 function hideBuybackModal() {
   const modal = $('buybackModal');
-  if (modal) { modal.classList.add('hidden'); modal.style.display = 'none'; }
+  if (modal) { modal.classList.add('hidden'); modal.setAttribute('hidden',''); modal.style.display = 'none'; }
   buybackCtx = null;
 }
 function wireBuybackModal() {
@@ -10822,7 +10865,7 @@ socket.on('state', (s) => {
     const myTurnBefore = (prevState.status === 'playing' || prevState.status === 'bid') &&
         prevState.turnSeat === s.you ||
       (prevState.status === 'trump' && prevState.trumpChooserSeat === s.you);
-    if (myTurnNow && !myTurnBefore) playTurnChime();
+    if (myTurnNow && !myTurnBefore) triggerTurnAlert(); // v80 once per turn start
     const endedNow = (s.status === 'handEnd' || s.status === 'matchEnd') &&
       prevState.status !== s.status && s.lastHandResult;
     if (endedNow) {
@@ -12822,7 +12865,7 @@ function setPref(key, value) {
   if (state) render(); // refresh the table/hand so the new look shows at once
   // Sound toggles act at once (this click is the unlocking gesture).
   if (key === 'music') { if (value === 'on') startMusic(); else stopMusic(); }
-  if (key === 'soundFx') { syncSoundButtons(); if (value === 'on') unlockAudioThen(() => playTurnChime()); }
+  if (key === 'soundFx') { localStorage.setItem('courtPieceSound', String(value === 'on')); syncSoundButtons(); if (value === 'on') unlockAudioThen(() => triggerTurnAlert(false)); }
 }
 
 function renderSettings() {
@@ -12842,6 +12885,8 @@ function renderSettings() {
       `<button type="button" class="btn-ghost${prefs[d.key] === v ? ' sel' : ''}" data-pref="${d.key}" data-value="${v}">${esc(t(labelKey))}</button>`
     ).join('') + `</div>`
   ).join('') +
+    `<div class="settings-sound-row"><span>🔊 Sound &amp; Turn Alerts</span>` +
+    `<button type="button" id="toggle-sound-btn" class="gold-pill-btn${prefs.soundFx === 'on' ? '' : ' off'}" aria-pressed="${prefs.soundFx === 'on'}">${prefs.soundFx === 'on' ? 'ON' : 'OFF'}</button></div>` +
     `<div class="set-group-label">${esc(t('soundVolume'))}</div>` +
     `<div class="set-volume-row"><span aria-hidden="true">🔈</span>` +
     `<input type="range" id="soundVolume" min="0" max="100" step="5" value="${soundVolume}" aria-label="${esc(t('soundVolume'))}">` +
@@ -12854,6 +12899,7 @@ function renderSettings() {
   $('settingsBody').querySelectorAll('button[data-pref]').forEach((b) =>
     b.addEventListener('click', () => setPref(b.dataset.pref, b.dataset.value)));
   $('testSoundBtn').addEventListener('click', playTestSound);
+  $('toggle-sound-btn').addEventListener('click', toggleSoundMute); // v80
   $('soundVolume').addEventListener('input', (e) => {
     ensureAudio();
     setSoundVolume(parseInt(e.target.value, 10));
