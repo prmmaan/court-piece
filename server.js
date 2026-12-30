@@ -1204,7 +1204,20 @@ function dealOrder(table) {
   return [0, 1, 2, 3].map((k) => (table.trumpChooserSeat + k) % 4);
 }
 
+// v82 rule guardrails: one game action at a time per table. Node is
+// single-threaded and every action below is synchronous, so a
+// double-tap already failed the turn/hand checks on the second emit;
+// this lock makes that explicit and blocks any re-entrant action
+// (timer/bot/socket racing inside one action) from double-applying.
+function withActionLock(table, fn) {
+  if (table.actionLock) return 'Processing previous move.';
+  table.actionLock = true;
+  try { return fn(); } finally { table.actionLock = false; }
+}
 function doChooseTrump(table, seat, suit) {
+  return withActionLock(table, () => doChooseTrumpInner(table, seat, suit));
+}
+function doChooseTrumpInner(table, seat, suit) {
   if (table.status !== 'trump') return 'Not choosing trump right now.';
   if (seat !== table.trumpChooserSeat) return 'Only the trump chooser can pick the colour.';
   if (!SUITS.includes(suit)) return 'Invalid suit.';
@@ -1250,10 +1263,19 @@ function doChooseTrump(table, seat, suit) {
 }
 
 function doPlayCard(table, seat, card, sel) {
+  return withActionLock(table, () => doPlayCardInner(table, seat, card, sel));
+}
+function doPlayCardInner(table, seat, card, sel) {
   if (table.status !== 'playing') return 'Game is not in play.';
   if (seat !== table.turnSeat) return 'Not your turn.';
   if (!card || !SUITS.includes(card.suit) || !(card.rank >= 2 && card.rank <= 14)) return 'Invalid card.';
   if (table.gameType === 'seep') return doPlaySeep(table, seat, card, sel);
+  // v82 stale/double play: a seat already in this trick can never play
+  // again into it, and a full trick awaiting its finish timer is closed.
+  if (table.currentTrick.some((p) => p.seat === seat))
+    return 'You already played this trick.';
+  if (table.currentTrick.length >= tableSeatCount(table))
+    return 'Trick is complete.';
   const s = table.seats[seat];
   const idx = s.hand.findIndex((c) => c.suit === card.suit && c.rank === card.rank);
   if (idx === -1) return 'That card is not in your hand.';
@@ -1276,7 +1298,16 @@ function doPlayCard(table, seat, card, sel) {
     armTurnTimer(table); // clears the deadline — trick is complete
     broadcast(table); // let everyone see the full trick
     clearTimeout(table.trickTimer);
-    table.trickTimer = setTimeout(() => table.gameType==='bhabhi'?finishBhabhiTrick(table):table.gameType==='teen325'?finish325Trick(table):finishTrick(table), TRICK_DELAY_MS);
+    // v82 stale-timer guard: finish only the exact hand/trick this
+    // timer was armed for, never a later hand's trick.
+    const armedHand = table.handNumber, armedTrick = table.trickNumber;
+    table.trickTimer = setTimeout(() => {
+      if (table.handNumber !== armedHand || table.trickNumber !== armedTrick ||
+          table.status !== 'playing') return;
+      if (table.gameType==='bhabhi') finishBhabhiTrick(table);
+      else if (table.gameType==='teen325') finish325Trick(table);
+      else finishTrick(table);
+    }, TRICK_DELAY_MS);
   } else {
     table.turnSeat = table.gameType==='bhabhi' ? nextActiveSeat(table, seat) : (seat + 1) % tableSeatCount(table);
     armTurnTimer(table);
@@ -1328,10 +1359,18 @@ function finishTrick(table) {
   maybeBotAct(table);
 }
 
+// v82: Kot counts RAW tricks won by the team (tricksWonBySeat),
+// never the Double Sar collected pile (tricksWon). Sar collection
+// timing can therefore never create or erase a Kot.
+function kotTeamFromRawTricks(tricksWonBySeat) {
+  const raw = [0, 0];
+  (tricksWonBySeat || []).forEach((n, i) => { raw[teamOf(i)] += n || 0; });
+  return raw[0] === 13 ? 0 : raw[1] === 13 ? 1 : null;
+}
 function finishHand(table) {
   const [a, b] = table.tricksWon;
   const winnerTeam = a > b ? 0 : 1; // 13 tricks total, so no tie possible
-  const kot = table.tricksWon[winnerTeam] === 13;
+  const kot = kotTeamFromRawTricks(table.tricksWonBySeat) === winnerTeam;
   const points = (kot && table.rules.kot) ? 2 : 1;
   table.score[winnerTeam] += points;
   const result = {
@@ -1340,6 +1379,8 @@ function finishHand(table) {
     trumpChooserSeat: table.trumpChooserSeat,
     trumpSuit: table.trumpSuit,
     tricksWon: table.tricksWon.slice(),
+    tricksWonRaw: [0, 1].map((t) => table.tricksWonBySeat
+      .reduce((sum, n, i) => sum + (teamOf(i) === t ? n : 0), 0)),
     winnerTeam,
     kot,
     points,
@@ -1378,6 +1419,7 @@ function seepPoints(c){
   return 0;
 }
 function resetCommon(table){
+  clearTimeout(table.trickTimer); table.trickTimer=null; // v82 no stale trick finish
   clearTimeout(table.turnTimer); table.turnTimer=null; table.turnDeadline=null;
   clearTimeout(table.trumpTimer); table.trumpTimer=null; table.trumpDeadline=null;
   if(table.dealTimers) table.dealTimers.forEach(clearTimeout); table.dealTimers=[];
@@ -1491,6 +1533,9 @@ function botChooseBid(table,seat,level){
   return best;
 }
 function doChooseBid(table,seat,value){
+  return withActionLock(table, () => doChooseBidInner(table, seat, value));
+}
+function doChooseBidInner(table,seat,value){
   if(table.gameType!=='seep'||table.status!=='bid') return 'Not bidding right now.';
   if(seat!==table.bidderSeat) return 'Only the bidder can bid.';
   if(!(value>=9&&value<=13)) return 'Bid 9 to 13.';
@@ -1860,6 +1905,9 @@ function tpPay(table, seat, amount){
   return pay;
 }
 function doTeenPattiAction(table, seat, action){
+  return withActionLock(table, () => doTeenPattiActionInner(table, seat, action));
+}
+function doTeenPattiActionInner(table, seat, action){
   if(table.gameType!=='teenpatti' || table.status!=='playing' || !table.tp)
     return 'Teen Patti is not in play.';
   const tp=table.tp;
@@ -1914,7 +1962,9 @@ function doTeenPattiAction(table, seat, action){
     const paid=tpPay(table,seat,tpCallCost(table,seat));
     const act=tpActiveSeats(table);
     const showdown=act.map(i=>{ const e=tpEval(table.seats[i].hand);
-      return {seat:i,cards:table.seats[i].hand.map(c=>({suit:c.suit,rank:c.rank})),name:e.name}; });
+      // v82: score must ride along — without it both scores were
+      // undefined, compared equal, and the shower always lost Show.
+      return {seat:i,cards:table.seats[i].hand.map(c=>({suit:c.suit,rank:c.rank})),name:e.name,score:e.score}; });
     const winner = showdown[0].score===showdown[1].score ? act.find(i=>i!==seat)
       : (showdown[0].score>showdown[1].score?showdown[0].seat:showdown[1].seat);
     tp.lastAction={seat,action,amount:paid};
@@ -2226,6 +2276,13 @@ function seatOf(socket) {
   if (!code || seat == null) return { table: null, seat: null };
   const table = tables.get(code);
   if (!table) return { table: null, seat: null };
+  // v82 anti-spoof: identity comes only from server-side socket.data
+  // (client-sent seat fields are never read), and this socket must
+  // still be the seat's live socket — a replaced/stale socket (seat
+  // reclaimed on another device) can no longer act for the seat.
+  const s = table.seats[seat];
+  if (!s || s.isBot || s.socketId !== socket.id)
+    return { table: null, seat: null };
   return { table, seat };
 }
 
@@ -2534,8 +2591,7 @@ io.on('connection', (socket) => {
   // v73: guest (or anyone) picks/edits their name in the lobby or
   // after the match. Own seat only; never mid-hand.
   socket.on('renameSeat', (data, ack) => {
-    const table = tables.get(socket.data.code);
-    const seatIdx = socket.data.seat;
+    const { table, seat: seatIdx } = seatOf(socket); // v82 ownership-checked
     if (!table || seatIdx == null || !table.seats[seatIdx] ||
         table.seats[seatIdx].isBot)
       return ack && ack({ error: 'You are not seated at a table.' });
@@ -3185,4 +3241,4 @@ if (require.main === module) server.listen(PORT, '0.0.0.0', () => {
     console.log(`  Same Wi-Fi:     http://${ip}:${PORT}`);
   }
 });
-module.exports = { tpEval, build325Deck, seatCountFor, cleanMaxPlayers, GAME_TYPES, weekKeyOf, clubSeatConflict };
+module.exports = { tpEval, build325Deck, seatCountFor, cleanMaxPlayers, GAME_TYPES, weekKeyOf, clubSeatConflict, kotTeamFromRawTricks };
