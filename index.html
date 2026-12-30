@@ -5562,9 +5562,52 @@
     body.kb-open #homeSheet .hs-pane{overflow-y:auto}
     body.kb-open #chatSheet{top:6px;bottom:auto;
       height:min(240px,56%)}}
+
+  /* ===== v86 Mandli table-invite broadcast card =====
+     Lounge chat + inline invite existed (v46). v86: online
+     clubmates get a pop-up Join Table card (inside rotated
+     #appRoot landscape stage, compact top-centre toast, big
+     44px taps, dismiss + 45s auto-hide, never during a hand)
+     and the lounge invite renders as a proper card. */
+  #clubInviteCard{position:absolute;top:10px;left:50%;
+    transform:translateX(-50%);z-index:115;width:min(540px,94%);
+    display:flex;align-items:center;gap:10px;box-sizing:border-box;
+    padding:10px 12px;border-radius:16px;color:#fff8e7;
+    background:linear-gradient(180deg,rgba(20,38,29,.97),rgba(11,23,18,.97));
+    border:1.5px solid rgba(212,175,55,.75);
+    box-shadow:0 14px 40px rgba(0,0,0,.6)}
+  #clubInviteCard.hidden{display:none}
+  #clubInviteCard.show{animation:v86InviteIn .35s cubic-bezier(.2,1.2,.4,1) 1}
+  @keyframes v86InviteIn{from{transform:translate(-50%,-18px);opacity:0}
+    to{transform:translate(-50%,0);opacity:1}}
+  body.reduced-motion #clubInviteCard.show,
+  body.battery-saver #clubInviteCard.show{animation:none}
+  @media (prefers-reduced-motion:reduce){#clubInviteCard.show{animation:none}}
+  #clubInviteCard .ci-text{flex:1 1 auto;min-width:0}
+  #clubInviteCard .ci-title{display:block;font-size:15px;font-weight:1000;
+    color:#ffe98a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #clubInviteCard .ci-sub{display:block;font-size:12.5px;font-weight:700;
+    color:#cfe3d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #clubInviteJoin{flex:0 0 auto;min-height:44px;padding:10px 16px;
+    border-radius:999px;border:1.5px solid #fff3c4;cursor:pointer;
+    font:inherit;font-size:15px;font-weight:1000;color:#231a00;
+    background:linear-gradient(180deg,#ffe98a,#f5c542)}
+  #clubInviteDismiss{flex:0 0 auto;width:44px;height:44px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.25);cursor:pointer;font:inherit;
+    font-size:16px;font-weight:1000;color:#fff8e7;background:rgba(255,255,255,.08)}
+  /* lounge invite card */
+  #clubsPanel .club-invite-card{display:flex;align-items:center;gap:9px;
+    padding:9px 11px;border-radius:13px;
+    background:linear-gradient(180deg,rgba(30,86,60,.55),rgba(14,46,32,.55));
+    border:1.5px solid rgba(212,175,55,.65)}
+  #clubsPanel .club-invite-card .ci-text{flex:1 1 auto;min-width:0;
+    font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+  #clubsPanel .club-invite-card .ci-text b{color:#ffe98a}
+  #clubsPanel .club-invite-card .club-btn{flex:0 0 auto;min-height:44px;
+    padding:9px 14px;font-size:14px}
 </style>
 </head>
-<body class="on-home" data-version="v85">
+<body class="on-home" data-version="v86">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5646,6 +5689,12 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
   </div>
   <div class="vs-skip">Tap anywhere to skip</div>
 </div>
+<div id="clubInviteCard" class="hidden" style="display:none" role="alertdialog" aria-label="Mandli table invite">
+  <div class="ci-text"><span class="ci-title" id="clubInviteTitle">Mandli table</span>
+    <span class="ci-sub" id="clubInviteSub"></span></div>
+  <button type="button" id="clubInviteJoin">Join Table</button>
+  <button type="button" id="clubInviteDismiss" aria-label="Dismiss invite">✕</button>
+</div>
 <header>
   <h1 id="appTitle">♠ Court Piece — Rang</h1>
   <span class="head-right">
@@ -5693,7 +5742,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 85">Build 85</div>
+        <div id="buildTag" aria-label="Build 86">Build 86</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -11643,6 +11692,7 @@ function renderLobby() {
   $('appTitle').textContent = GAME_NAMES[state.gameType||'court'];
   const isHost = state.you === state.hostSeat;
   $('lobbyHostBtns').style.display = (isHost && !state.youSpectator) ? 'flex' : 'none';
+  syncClubInviteBtn(); // v86 host/private/lobby only
   const wvb = $('waitVoiceBadge'), wcb = $('waitChatBadge');
   if (wvb) wvb.textContent = state.rules && state.rules.voice === 'off' ? '🎤 Voice: Off' : '🎤 Voice: Open';
   if (wcb) wcb.textContent = state.rules && state.rules.chat === 'full' ? '💬 Chat: Full' : '💬 Chat: Quick';
@@ -13916,39 +13966,105 @@ function renderClubs() {
   if (chatInp) chatInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendClubChat(); });
   right.querySelectorAll('[data-club-table]').forEach((b) =>
     b.addEventListener('click', () => {
-      const name = currentName();
-      if (!name) { clubErr = 'Set your name first.'; renderClubs(); return; }
-      closeAllPanels();
-      socket.emit('joinTable', { code: b.dataset.clubTable, name,
-        avatar: myAvatar || undefined, look: lookForMode(selectedGame),
-        region: myRegion, playerId: myPlayerId() },
-        (res) => { if (res && res.error) setError(res.error); });
+      // v86: same guest-safe path as invite links (v73) — real code,
+      // no name gate, buyback/mode handled inside joinByCode.
+      closeAllPanels(); hideClubInviteCard();
+      joinByCode(b.dataset.clubTable);
     }));
 }
 function clubMsgHTML(m) {
   if (m.system) return `<div class="club-msg sys">${esc(m.text)}</div>`;
-  return `<div class="club-msg"><b>${esc(m.name || '')}:</b> ${esc(m.text)}` +
-    (m.invite && m.code
-      ? ` <button type="button" class="club-btn" data-club-table="${esc(m.code)}">Join table</button>` : '') +
-    '</div>';
+  if (m.invite && m.code) {
+    const game = GAME_NAMES[m.gameType] || m.gameType || 'Table';
+    const seats = (m.filled != null && m.seatCount)
+      ? ` · ${m.filled}/${m.seatCount} seated` : '';
+    return '<div class="club-invite-card"><div class="ci-text">' +
+      `🎴 <b>${esc(m.name || 'Clubmate')}</b> opened a private ` +
+      `${esc(game)} table${seats}<br>Code <b>${esc(m.code)}</b></div>` +
+      `<button type="button" class="club-btn" data-club-table="${esc(m.code)}">Join Table</button></div>`;
+  }
+  return `<div class="club-msg"><b>${esc(m.name || '')}:</b> ${esc(m.text)}</div>`;
 }
 let clubInvitePending = false;
+// v86: Invite Mandli shows ONLY for the host of a private-table
+// lobby who is in a Mandli (server enforces the same rules).
 function syncClubInviteBtn() {
   const b = $('clubInviteBtn');
-  if (b) b.classList.toggle('hidden', !clubData);
+  if (!b) return;
+  const show = !!clubData && !!state && state.status === 'lobby' &&
+    state.visibility === 'private' && !state.youSpectator &&
+    state.you != null && state.you === state.hostSeat;
+  b.classList.toggle('hidden', !show);
+}
+function clubInviteResult(res) {
+  const hint = $('lobbyHint');
+  const say = (t) => { if (hint) hint.textContent = t; else flashNotice(t); };
+  if (res && res.error) { say(res.error); return; }
+  // Honest reached count from the server (real online clubmates).
+  if (res && res.reached > 0)
+    say('Mandli invited 🎴 · ' + res.reached + ' online clubmate' +
+      (res.reached === 1 ? '' : 's') + ' got the Join Table card');
+  else
+    say('Invite posted in Mandli lounge 🎴 — no other clubmate online right now');
+  const b = $('clubInviteBtn');
+  if (b && res && res.ok) { // mirror the 30s server cooldown
+    b.disabled = true; const label = b.textContent;
+    b.textContent = 'Invited ✓';
+    setTimeout(() => { b.disabled = false; b.textContent = label; },
+      res.cooldownMs || 30000);
+  }
 }
 $('homeClubsBtn').addEventListener('click', openClubs);
 const _clubInviteBtn = $('clubInviteBtn');
 if (_clubInviteBtn) _clubInviteBtn.addEventListener('click', () =>
-  socket.emit('clubInvite', clubPayload(), (res) => {
-    if (res && res.error) flashNotice(res.error);
-    else flashNotice('Mandli invited 🎴');
-  }));
+  socket.emit('clubInvite', clubPayload(), clubInviteResult));
 socket.on('clubChat', (d) => {
   if (!clubData || !d || d.clubId !== clubData.id) return;
   clubData.chat = (clubData.chat || []).concat([d.msg]).slice(-50);
   if (!$('clubsPanel').classList.contains('hidden')) renderClubs();
 });
+// v86 pop-up Join Table card for online clubmates. Only our own
+// club (server sends to clubmates only; checked again here),
+// never interrupts a live hand, dismissible, 45s auto-hide.
+let clubInviteCardCode = '';
+let clubInviteCardTimer = null;
+function hideClubInviteCard() {
+  const card = $('clubInviteCard');
+  if (card) { card.classList.add('hidden'); card.classList.remove('show');
+    card.style.display = 'none'; }
+  clubInviteCardCode = '';
+  clearTimeout(clubInviteCardTimer); clubInviteCardTimer = null;
+}
+socket.on('clubTableInvite', (d) => {
+  if (!clubData || !d || d.clubId !== clubData.id || !d.code) return;
+  if (state && state.code === d.code && !state.youSpectator) return; // already there
+  if (state && state.status && state.status !== 'lobby') {
+    // Mid-hand: do not yank anyone out of a game (-40 abandon).
+    flashNotice('🎴 Mandli table invite in the lounge — join after this hand');
+    return;
+  }
+  const card = $('clubInviteCard'); if (!card) return;
+  clubInviteCardCode = String(d.code).toUpperCase();
+  const game = GAME_NAMES[d.gameType] || d.gameType || 'Table';
+  $('clubInviteTitle').textContent =
+    '🎴 [' + (d.clubTag || clubData.tag || '') + '] ' +
+    (d.hostName || 'Clubmate') + ' opened a table';
+  $('clubInviteSub').textContent = game + ' · private code ' + d.code +
+    (d.filled != null && d.seatCount
+      ? ' · ' + d.filled + '/' + d.seatCount + ' seated' : '');
+  card.classList.remove('hidden'); card.style.display = 'flex';
+  card.classList.remove('show'); void card.offsetWidth; // restart finite anim
+  card.classList.add('show');
+  clearTimeout(clubInviteCardTimer);
+  clubInviteCardTimer = setTimeout(hideClubInviteCard, 45000);
+});
+const _ciJoin = $('clubInviteJoin'), _ciDismiss = $('clubInviteDismiss');
+if (_ciJoin) _ciJoin.addEventListener('click', () => {
+  const code = clubInviteCardCode;
+  hideClubInviteCard(); closeAllPanels();
+  if (code) joinByCode(code); // real table code, guest-safe (v73)
+});
+if (_ciDismiss) _ciDismiss.addEventListener('click', hideClubInviteCard);
 socket.on('connect', () => {
   // v46: presence + club state refresh on every (re)connect
   socket.emit('clubHello', clubPayload(), (res) => {
@@ -13960,7 +14076,7 @@ socket.on('state', (st) => {
   if (clubInvitePending && st && st.status === 'lobby' &&
       st.visibility === 'private' && st.you != null && clubData) {
     clubInvitePending = false;
-    socket.emit('clubInvite', clubPayload(), () => {});
+    socket.emit('clubInvite', clubPayload(), clubInviteResult);
     syncClubInviteBtn();
   }
 });

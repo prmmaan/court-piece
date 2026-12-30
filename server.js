@@ -404,6 +404,29 @@ function pushClubChat(club, msg) {
     if (set) set.forEach((sid) => io.to(sid).emit('clubChat', { clubId: club.id, msg }));
   });
 }
+// ===== v86 Mandli table-invite broadcast + spam limits =====
+// Lounge chat + invite already existed (v46). v86 adds: host-only
+// lobby broadcast, a distinct clubTableInvite event to ONLINE
+// clubmates only (never other clubs, never fake online counts),
+// a real reached count in the ack, and rate limits so one member
+// cannot spam the lounge or the invite card.
+const CLUB_INVITE_COOLDOWN_MS = 30000;
+const clubInviteLast = new Map(); // playerId -> ts of last broadcast
+const clubChatTimes = new Map(); // playerId -> [ts,...] last 10s
+function clubChatRateOk(id) {
+  const now = Date.now();
+  const arr = (clubChatTimes.get(id) || []).filter((t) => now - t < 10000);
+  if (arr.length >= 6) { clubChatTimes.set(id, arr); return false; }
+  arr.push(now); clubChatTimes.set(id, arr);
+  if (clubChatTimes.size > 5000)
+    clubChatTimes.delete(clubChatTimes.keys().next().value);
+  return true;
+}
+// Online clubmates (real sockets only), excluding the host.
+function onlineClubmates(club, exceptId) {
+  return club.members.filter((m) => m.id !== exceptId && isOnline(m.id));
+}
+
 // Award weekly club points once per finished match/hand (server-side).
 const clubAwarded = new Set();
 function awardClubPoints(table) {
@@ -2933,12 +2956,19 @@ io.on('connection', (socket) => {
     if (!club) return ack && ack({ error: 'Join a club first.' });
     const text = String((data && data.text) || '').trim().slice(0, CHAT_TEXT_MAX);
     if (!text) return ack && ack({ error: 'Type a message first.' });
+    if (!clubChatRateOk(id))
+      return ack && ack({ error: 'Slow down — too many Mandli messages. Wait a few seconds.' });
     const me = club.members.find((m) => m.id === id);
     const msg = { name: me ? me.name : cleanName(data && data.name), text, ts: Date.now() };
     pushClubChat(club, msg); saveClubs();
     ack && ack({ ok: true });
   });
-  // Invite clubmates to YOUR private table (code shared in lounge only).
+  // v86: host broadcasts a Join Table card to ONLINE clubmates.
+  // Host-only, private-table lobby only, open seat required, 30s
+  // cooldown. The lounge keeps the invite card in chat history;
+  // online members also get a clubTableInvite pop-up card.
+  // Reached count = real online members (excluding host), never
+  // invented. Invite goes to the host's own club only.
   socket.on('clubInvite', (data, ack) => {
     const id = markOnline(socket, data && data.playerId);
     const club = clubOfPlayer(id);
@@ -2946,13 +2976,44 @@ io.on('connection', (socket) => {
     const { table, seat } = seatOf(socket);
     if (!table || seat == null || table.visibility !== 'private')
       return ack && ack({ error: 'Create a private table first, then invite.' });
+    if (seat !== table.hostSeat)
+      return ack && ack({ error: 'Only the host can invite the Mandli.' });
+    if (table.status !== 'lobby')
+      return ack && ack({ error: 'Invite from the lobby, before the game starts.' });
+    const seatCount = tableSeatCount(table);
+    const filled = activeSeatIdx(table).filter((i) => table.seats[i]).length;
+    const openSeats = seatCount - filled;
+    if (openSeats < 1)
+      return ack && ack({ error: 'Table is full — no open seat to invite to.' });
+    const now = Date.now();
+    const last = clubInviteLast.get(id) || 0;
+    if (now - last < CLUB_INVITE_COOLDOWN_MS) {
+      const wait = Math.ceil((CLUB_INVITE_COOLDOWN_MS - (now - last)) / 1000);
+      return ack && ack({ error: 'Mandli already invited — wait ' + wait + 's to invite again.' });
+    }
+    clubInviteLast.set(id, now);
+    if (clubInviteLast.size > 5000)
+      clubInviteLast.delete(clubInviteLast.keys().next().value);
     const me = club.members.find((m) => m.id === id);
-    const msg = { name: me ? me.name : 'Clubmate', system: false, invite: true,
+    const hostName = me ? me.name : 'Clubmate';
+    const msg = { name: hostName, system: false, invite: true,
       code: table.code, gameType: table.gameType,
-      text: '🎴 Private ' + table.gameType + ' table — tap Join! Code ' + table.code,
-      ts: Date.now() };
+      clubTag: club.tag, clubName: club.name,
+      filled, seatCount, openSeats,
+      text: '🎴 ' + hostName + ' opened a private ' + table.gameType +
+        ' table (' + filled + '/' + seatCount + ') — tap Join Table! Code ' + table.code,
+      ts: now };
     pushClubChat(club, msg); saveClubs();
-    ack && ack({ ok: true });
+    const mates = onlineClubmates(club, id);
+    const card = { clubId: club.id, clubName: club.name, clubTag: club.tag,
+      hostName, code: table.code, gameType: table.gameType,
+      filled, seatCount, openSeats, ts: now };
+    mates.forEach((m) => {
+      const set = onlinePlayers.get(m.id);
+      if (set) set.forEach((sid) => io.to(sid).emit('clubTableInvite', card));
+    });
+    ack && ack({ ok: true, reached: mates.length, code: table.code,
+      openSeats, cooldownMs: CLUB_INVITE_COOLDOWN_MS });
   });
 
   // v74: Bhabhi host seat selector 3-8 (private + public lobby).
