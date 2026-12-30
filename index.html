@@ -5607,7 +5607,7 @@
     padding:9px 14px;font-size:14px}
 </style>
 </head>
-<body class="on-home" data-version="v86">
+<body class="on-home" data-version="v87">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5742,7 +5742,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 86">Build 86</div>
+        <div id="buildTag" aria-label="Build 87">Build 87</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -12694,10 +12694,14 @@ function renderGame() {
 }
 
 
-/* ===== v62 shareable Kot/win poster (canvas, no server, no fake) =====
-   1080x1920 Story/WhatsApp-Status size. Real names/score/table code
-   only. Native share sheet (WhatsApp etc.) when files can be shared,
-   else PNG download. */
+/* ===== v87 shareable win poster (canvas 800x450, no server) =====
+   v62 had the button + share/download, but a 1080x1920 portrait
+   poster branded "Court Piece" for every mode, no trump, no Mandli
+   tag, stale ?v=62 link, and the share text claimed a table code.
+   v87: landscape 800x450, correct game name per mode, real result
+   data only (winners/score/Kot/trump/[TAG] from server state),
+   native share sheet, download fallback (iPhone Safari: share
+   sheet when files allowed, else saved PNG). No fake stats. */
 function posterEligible() {
   if (!state || !state.lastHandResult || state.you == null || state.youSpectator) return false;
   if (!['handEnd','matchEnd'].includes(state.status)) return false;
@@ -12715,56 +12719,96 @@ function syncPosterBtn() {
   if (ok) b.textContent = (state.gameType === 'court' && state.lastHandResult.kot)
     ? '📸 Share KOT poster' : '📸 Share win poster';
 }
+// Real result -> poster lines. Pure (state in, lines out) so tests
+// can drive every mode. Never invents a score/trump/tag.
+function posterData(st) {
+  const r = st.lastHandResult, myTeam = st.you % 2;
+  const kot = st.gameType === 'court' && !!r.kot;
+  const teamGame = ['court','seep'].includes(st.gameType);
+  const winnerSeats = st.seats.map((s, i) => s &&
+    (teamGame ? i % 2 === myTeam
+      : st.gameType === 'bhabhi' ? i === st.you
+      : i === r.winnerSeat) ? i : null).filter((i) => i != null);
+  const winners = winnerSeats.map((i) => {
+    const s = st.seats[i];
+    return (s.clubTag ? '[' + s.clubTag + '] ' : '') + displayName(s.name);
+  });
+  let score = '';
+  if (kot) score = '13 – 0 · ALL TRICKS';
+  else if (st.gameType === 'court' && r.tricksWon)
+    score = r.tricksWon[myTeam] + ' – ' + r.tricksWon[1 - myTeam] + ' tricks' +
+      (r.scoreAfter ? ' · match ' + r.scoreAfter[myTeam] + '–' + r.scoreAfter[1 - myTeam] : '');
+  else if (st.gameType === 'seep' && r.scoreAfter)
+    score = 'Baazi ' + r.scoreAfter[myTeam] + '–' + r.scoreAfter[1 - myTeam] +
+      (r.cardPoints ? ' · card points ' + r.cardPoints[myTeam] + '–' + r.cardPoints[1 - myTeam] : '');
+  else if (st.gameType === 'teenpatti' && r.pot != null)
+    score = 'Pot ◆' + r.pot + ' free chips';
+  else if (st.gameType === 'teen325' && r.tricksBySeat && r.targets)
+    score = (r.tricksBySeat[st.you] || 0) + '/' + (r.targets[st.you] || 0) + ' tricks';
+  else if (st.gameType === 'bhabhi')
+    score = 'Escaped — not the Bhabhi!';
+  const trump = (['court','teen325'].includes(st.gameType) && r.trumpSuit && SUIT_SYM[r.trumpSuit])
+    ? SUIT_SYM[r.trumpSuit] + ' ' + suitName(r.trumpSuit) : '';
+  return {
+    game: GAME_NAMES[st.gameType] || 'Court Piece',
+    title: kot ? '🔥 KOT VICTORY!' : '🏆 MATCH VICTORY!',
+    winners, score, trump, kot,
+    url: 'court-piece-qdx3.onrender.com',
+  };
+}
+function posterFitFont(x, text, weight, size, maxWidth) {
+  let px = size;
+  x.font = weight + ' ' + px + 'px system-ui, sans-serif';
+  while (px > 13 && x.measureText(text).width > maxWidth) {
+    px -= 2; x.font = weight + ' ' + px + 'px system-ui, sans-serif';
+  }
+  return px;
+}
 async function shareWinPoster() {
   if (!posterEligible()) return;
-  const r = state.lastHandResult, myTeam = state.you % 2;
-  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
+  const d = posterData(state);
+  const cv = document.createElement('canvas'); cv.width = 800; cv.height = 450;
   const x = cv.getContext('2d');
-  const g = x.createRadialGradient(540, 760, 120, 540, 960, 1150);
-  g.addColorStop(0, '#166534'); g.addColorStop(.65, '#0b3d20'); g.addColorStop(1, '#04150b');
-  x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
-  x.strokeStyle = '#d4af37'; x.lineWidth = 10; x.strokeRect(36, 36, 1008, 1848);
-  x.strokeStyle = 'rgba(212,175,55,.45)'; x.lineWidth = 3; x.strokeRect(58, 58, 964, 1804);
-  x.textAlign = 'center'; x.fillStyle = '#f5c542';
-  x.font = '900 54px system-ui, sans-serif';
-  x.fillText('♠ COURT PIECE — RANG', 540, 210);
-  const kot = state.gameType === 'court' && r.kot;
-  x.fillStyle = '#fff7d6'; x.font = '1000 190px system-ui, sans-serif';
-  x.fillText(kot ? 'KOT!' : 'WE WIN!', 540, 470);
-  x.fillStyle = '#f5c542'; x.font = '900 76px system-ui, sans-serif';
-  x.fillText(kot ? '13 – 0 · ALL TRICKS' : (state.gameType === 'court' || state.gameType === 'seep')
-    ? ((r.tricksWon ? r.tricksWon[myTeam] + ' – ' + r.tricksWon[1 - myTeam] : '') + ' · MATCH ' + (r.scoreAfter ? r.scoreAfter[myTeam] + '–' + r.scoreAfter[1 - myTeam] : ''))
-    : 'WINNER', 540, 590);
-  // big ace cards
-  [['A','♠','#111827',300],['K','♥','#b91c1c',540],['Q','♦','#b91c1c',780]].forEach(([rk, sym, col, cx], i) => {
-    x.save(); x.translate(cx, 920); x.rotate((i - 1) * 0.16);
-    x.fillStyle = '#fffdf4'; x.strokeStyle = '#d4af37'; x.lineWidth = 6;
-    x.beginPath(); if (x.roundRect) x.roundRect(-130, -190, 260, 380, 28); else x.rect(-130, -190, 260, 380); x.fill(); x.stroke();
-    x.fillStyle = col; x.font = '1000 120px system-ui, sans-serif'; x.fillText(rk, 0, -40);
-    x.font = '1000 150px system-ui, sans-serif'; x.fillText(sym, 0, 130); x.restore();
-  });
-  const names = state.seats.map((s, i) => s && (['court','seep'].includes(state.gameType) ? i % 2 === myTeam : i === state.you)
-    ? displayName(s.name) : null).filter(Boolean);
-  x.fillStyle = '#ffffff'; x.font = '900 64px system-ui, sans-serif';
-  names.slice(0, 2).forEach((n, i) => x.fillText(String(n).slice(0, 24), 540, 1330 + i * 88));
-  x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '700 44px system-ui, sans-serif';
-  x.fillText('Table ' + state.code + ' · come play with us', 540, 1600);
-  x.fillStyle = '#f5c542'; x.font = '800 42px system-ui, sans-serif';
-  x.fillText('court-piece-qdx3.onrender.com', 540, 1760);
+  const g = x.createRadialGradient(400, 225, 40, 400, 225, 460);
+  g.addColorStop(0, '#1e563c'); g.addColorStop(1, '#07150f');
+  x.fillStyle = g; x.fillRect(0, 0, 800, 450);
+  x.strokeStyle = '#e5c158'; x.lineWidth = 6; x.strokeRect(20, 20, 760, 410);
+  x.textAlign = 'center';
+  x.fillStyle = '#ffe07d';
+  posterFitFont(x, d.game.toUpperCase(), '900', 34, 700);
+  x.fillText(d.game.toUpperCase(), 400, 82);
+  x.fillStyle = d.kot ? '#ff8787' : '#6ee7b7';
+  posterFitFont(x, d.title, '900', 40, 700);
+  x.fillText(d.title, 400, 142);
+  x.fillStyle = '#ffffff';
+  const who = d.winners.join(' & ');
+  posterFitFont(x, who, '900', 34, 700);
+  x.fillText(who, 400, 212);
+  if (d.score) {
+    x.fillStyle = '#f3d266';
+    posterFitFont(x, d.score, '900', 44, 700);
+    x.fillText(d.score, 400, 282);
+  }
+  if (d.trump) {
+    x.fillStyle = '#a3b8ad'; x.font = '700 24px system-ui, sans-serif';
+    x.fillText('Rang: ' + d.trump, 400, 330);
+  }
+  x.fillStyle = '#f5c542'; x.font = '800 24px system-ui, sans-serif';
+  x.fillText('Play free · ' + d.url, 400, 398);
   const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
-  if (!blob) return;
-  const file = new File([blob], kot ? 'kot-poster.png' : 'win-poster.png', { type: 'image/png' });
-  const text = (kot ? 'KOT! 13-0 👑 ' : 'We win! 🏆 ') + 'Court Piece — Rang · table ' + state.code +
-    ' · https://court-piece-qdx3.onrender.com/?v=62';
+  if (!blob) { flashNotice('📸 Poster could not be made on this phone.'); return; }
+  const file = new File([blob], d.kot ? 'kot-poster.png' : 'win-poster.png', { type: 'image/png' });
+  const text = (d.kot ? 'KOT! 13-0 👑 ' : 'We win! 🏆 ') + d.game +
+    (d.score ? ' · ' + d.score : '') + ' · https://' + d.url;
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: 'Court Piece — Rang', text }); return;
+      await navigator.share({ files: [file], title: d.game, text }); return;
     }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  flashNotice('📸 Poster saved — share it on WhatsApp Status!');
+  flashNotice('📸 Poster saved — share it on WhatsApp!');
 }
 
 let rematchAsked = false; // this player already asked the host for a rematch
