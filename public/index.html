@@ -5248,8 +5248,6 @@
   #screen-lobby .wait-start-row{display:flex;align-items:center;gap:10px}
   #screen-lobby #waitText{flex:1 1 auto;min-width:0;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis}
-  #screen-lobby #waitFillBtn{flex:0 0 auto;width:auto;margin:0;min-height:42px;
-    padding:6px 22px;border-radius:999px;font-size:15px;font-weight:1000;white-space:nowrap}
 
   /* ===== v74 Bhabhi 3-8 + clean bottom HUD + Thulla pulse =====
      Scoped: lobby selector/grid, game seat ring, own-seat HUD.
@@ -5389,9 +5387,41 @@
   #buybackModal #btn-pay-rejoin:disabled{opacity:.45;cursor:default}
   #buybackModal #btn-abandon-match{background:#1b2e25;color:#b8c9c0;
     border:1px solid #3a5246}
+  /* ===== v79 first-time welcome name + server wake status =====
+     Both inside #appRoot (rotated landscape stage), never portrait. */
+  #welcomeNameModal{position:absolute;inset:0;z-index:130;display:flex;
+    align-items:center;justify-content:center;padding:14px;box-sizing:border-box;
+    background:rgba(4,8,6,.78)}
+  #welcomeNameModal.hidden{display:none}
+  #welcomeNameModal .welcome-card{width:min(520px,94%);max-height:92%;overflow-y:auto;
+    box-sizing:border-box;text-align:center;padding:18px 20px;border-radius:18px;
+    background:linear-gradient(180deg,#14261d,#0b1712);color:#f3e5ab;
+    border:1.5px solid rgba(212,175,55,.55);box-shadow:0 18px 44px rgba(0,0,0,.55)}
+  #welcomeNameModal h3{margin:0 0 8px;font-size:23px;letter-spacing:.3px}
+  #welcomeNameModal p{margin:0 0 12px;font-size:15px;line-height:1.45;color:#e8e2cc}
+  #welcomeNameModal #welcome-name-input{width:100%;box-sizing:border-box;margin:0;
+    min-height:52px;font-size:16px;text-align:center;border-radius:12px}
+  #welcomeNameModal .welcome-hint{font-size:13px;color:#ffb4a2;min-height:18px;
+    margin:8px 0 0}
+  #welcomeNameModal .welcome-actions{display:flex;gap:10px;flex-wrap:wrap;
+    justify-content:center;margin-top:10px}
+  #welcomeNameModal .welcome-actions button{flex:1 1 190px;min-height:50px;margin:0;
+    border-radius:999px;padding:10px 16px;font-size:16px;font-weight:1000;
+    cursor:pointer;font:inherit}
+  #welcomeNameModal #welcomeSaveBtn{background:linear-gradient(180deg,#ffe98a,#f5c542);
+    color:#231a00;border:1.5px solid #fff3c4}
+  #welcomeNameModal #welcomeSkipBtn{background:#1b2e25;color:#b8c9c0;
+    border:1px solid #3a5246}
+  #wakeStatus{position:absolute;left:50%;top:8px;transform:translateX(-50%);
+    z-index:150;max-width:92%;box-sizing:border-box;pointer-events:none;
+    padding:8px 16px;border-radius:999px;text-align:center;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:900;
+    color:#ffe98a;background:rgba(10,25,20,.92);
+    border:1.5px solid rgba(212,175,55,.6);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  #wakeStatus.hidden{display:none}
 </style>
 </head>
-<body class="on-home" data-version="v78">
+<body class="on-home" data-version="v79">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5440,7 +5470,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
 </defs></svg>
 <div id="appRoot">
 <div id="penaltyToast" class="hidden" role="alert"></div>
-<div id="buybackModal" class="hidden" role="dialog" aria-modal="true" aria-label="Rejoin buyback">
+<div id="buybackModal" class="hidden" style="display:none" role="dialog" aria-modal="true" aria-label="Rejoin buyback">
   <div class="buyback-card">
     <h3>Disconnected Over 60s</h3>
     <p>🤖 BOT is currently playing your seat. Pay <strong>1 Season Token</strong> to rejoin now and avoid a <strong>−40 rank pts</strong> abandon penalty.</p>
@@ -5451,6 +5481,19 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
     </div>
   </div>
 </div>
+<div id="welcomeNameModal" class="hidden" style="display:none" role="dialog" aria-modal="true" aria-label="Pick your name">
+  <div class="welcome-card">
+    <h3>♠ Welcome! Pick your name</h3>
+    <p>So other players know who you are at the table. First name is free — you can change it later in Profile.</p>
+    <input type="text" id="welcome-name-input" maxlength="18" placeholder="Enter player name" autocomplete="off">
+    <p class="welcome-hint" id="welcomeNameHint"></p>
+    <div class="welcome-actions">
+      <button type="button" id="welcomeSaveBtn">Save (Free)</button>
+      <button type="button" id="welcomeSkipBtn">Skip for now</button>
+    </div>
+  </div>
+</div>
+<div id="wakeStatus" class="hidden" style="display:none" role="status">⏳ Waking up server… hang tight</div>
 <header>
   <h1 id="appTitle">♠ Court Piece — Rang</h1>
   <span class="head-right">
@@ -5498,7 +5541,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
         <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 78">Build 78</div>
+        <div id="buildTag" aria-label="Build 79">Build 79</div>
       </div>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
@@ -5720,8 +5763,7 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" id="lobbyChatBtn" class="lobby-chat-btn" aria-haspopup="dialog" aria-expanded="false">💬 Chat<span id="lobbyChatUnread" class="hidden">0</span><span id="lobbyChatPreview"></span></button>
         <div class="wait-actions">
           <div id="waitBox" class="hidden">
-            <div class="wait-start-row"><div id="waitText">Waiting for players…</div>
-              <button type="button" class="btn-gold" id="waitFillBtn">Start Game</button></div>
+            <div class="wait-start-row"><div id="waitText">Waiting for players…</div></div>
             <div class="wait-pen">Empty seats fill with labelled 🤖 BOT players when the host starts. Leaving / no-show = <b>−40 rank pts</b> (win +25 · lose −15). Disconnect: <b>🤖 BOT covers 60s free</b> · Over 60s = <b>pay 1 Season Token to rejoin</b> or <b>−40 rank pts</b> if you don't return.</div>
           </div>
           <div id="lobbyHostBtns">
@@ -10509,10 +10551,11 @@ function showBuybackModal(code) {
     if (pay) pay.disabled = true;
   }
   modal.classList.remove('hidden');
+  modal.style.display = 'flex'; // v79 explicit, no CSS-order reliance
 }
 function hideBuybackModal() {
   const modal = $('buybackModal');
-  if (modal) modal.classList.add('hidden');
+  if (modal) { modal.classList.add('hidden'); modal.style.display = 'none'; }
   buybackCtx = null;
 }
 function wireBuybackModal() {
@@ -10553,6 +10596,77 @@ function wireBuybackModal() {
   });
 }
 wireBuybackModal();
+
+// v79 first-time welcome name screen: ONLY when no saved name and the
+// free rename is still unused (returning players never see it). Inside
+// the rotated stage, big input, Save (Free) via the v76 Profile path,
+// Skip = session-only (asked again next visit). Invite links (?code)
+// and auto-rejoin are never gated by it — guest join stays instant.
+function hideWelcomeName() {
+  const m = $('welcomeNameModal');
+  if (m) { m.classList.add('hidden'); m.style.display = 'none'; }
+}
+function maybeShowWelcomeName() {
+  const saved = (localStorage.getItem('cp_name') || '').trim();
+  if (saved && saved !== 'Player') return;
+  if (renameState().hasUsedFreeRename) return; // returning player
+  try { if (sessionStorage.getItem('cp_welcome_skipped')) return; } catch (e) {}
+  try { if (sessionStorage.getItem('cp_guest_name')) return; } catch (e) {}
+  const params = new URLSearchParams(location.search);
+  if (params.get('code') || pendingInviteCode || lastCode) return;
+  const m = $('welcomeNameModal');
+  if (!m) return;
+  m.classList.remove('hidden');
+  m.style.display = 'flex';
+}
+function wireWelcomeName() {
+  const input = $('welcome-name-input'), save = $('welcomeSaveBtn'),
+    skip = $('welcomeSkipBtn'), hint = $('welcomeNameHint');
+  if (!input || !save || !skip) return;
+  const doSave = () => {
+    const newName = input.value.trim().replace(/\s+/g, ' ').slice(0, 18);
+    if (newName.length < 2) {
+      if (hint) hint.textContent = 'Name must be at least 2 characters.';
+      return;
+    }
+    hideWelcomeName();
+    applyProfileName(newName, 'free');
+  };
+  save.addEventListener('click', doSave);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSave(); });
+  skip.addEventListener('click', () => {
+    try { sessionStorage.setItem('cp_welcome_skipped', '1'); } catch (e) {}
+    hideWelcomeName();
+  });
+}
+wireWelcomeName();
+
+// v79 Render wake-up status: free server sleeps when idle, first
+// socket/table-code can take a while. Show after ~3s waiting, clear
+// on connect / state / table code. Never during an active hand.
+let wakeTimer = null;
+function clearWakeStatus() {
+  if (wakeTimer) { clearTimeout(wakeTimer); wakeTimer = null; }
+  const el = $('wakeStatus');
+  if (el) { el.classList.add('hidden'); el.style.display = 'none'; }
+}
+function armWakeStatus() {
+  if (wakeTimer) return;
+  wakeTimer = setTimeout(() => {
+    wakeTimer = null;
+    if (state && state.status !== 'lobby') return;
+    const el = $('wakeStatus');
+    if (!el) return;
+    el.textContent = '⏳ Waking up server… hang tight';
+    el.classList.remove('hidden');
+    el.style.display = 'block';
+  }, 3000);
+}
+if (!socket.connected) armWakeStatus();
+socket.on('connect', clearWakeStatus);
+socket.on('disconnect', () => {
+  if (!state || state.status === 'lobby') armWakeStatus();
+});
 let autoRejoinBusy = false;
 function tryAutoRejoin() {
   if (!lastCode || !myName || state || autoRejoinBusy || !socket.connected) return;
@@ -10585,6 +10699,7 @@ function tryAutoRejoin() {
   $('nameInput').value = myName;
   syncPlayerChip();
   if (typeof selectGame === 'function') selectGame(selectedGame);
+  maybeShowWelcomeName(); // v79 first-time only, invite/rejoin exempt
   const params = new URLSearchParams(location.search);
   const code = (params.get('code') || '').toUpperCase();
   if (code) {
@@ -10662,6 +10777,7 @@ socket.on('disconnect', () => {
 });
 
 socket.on('state', (s) => {
+  clearWakeStatus(); // v79 server awake, table code/state arrived
   const prevState = state;
   state = s;
   updateCommentary(prevState, s);
@@ -10768,7 +10884,7 @@ socket.on('state', (s) => {
 function requireNameConnected() {
   const name = currentName();
   if (!name) { setError(t('enterNameFirst')); openHomeSheet('nameBox'); setTimeout(()=>{ const i=$('profile-name-input'); if(i) i.focus(); }, 350); return null; }
-  if (!socket.connected) { setError(t('notConnected')); return null; }
+  if (!socket.connected) { armWakeStatus(); setError(t('notConnected')); return null; }
   setError('');
   return name;
 }
@@ -10776,6 +10892,7 @@ function createFriendsTable() {
   if (selectedGame === 'solitaire') { openSolitaire(); return; }
   const name = requireNameConnected(); if (!name) return;
   closeLobbyPanels(); closeHomeSheet();
+  armWakeStatus(); // v79 table code may wait on a sleeping server
   socket.emit('createTable', {
     name,
     gameType: selectedGame,
@@ -10954,9 +11071,19 @@ function setLobbySeatCount(n) {
 $('seatDecBtn').addEventListener('click', () => { if (state) setLobbySeatCount(Math.max(3, (state.seatCount || 4) - 1)); });
 $('seatIncBtn').addEventListener('click', () => { if (state) setLobbySeatCount(Math.min(8, (state.seatCount || 4) + 1)); });
 $('removeBotsBtn').addEventListener('click', () => socket.emit('removeBots', {}, ackError));
-$('startBtn').addEventListener('click', () => socket.emit('startGame', {}, (res) => {
-  if (res && res.error) $('lobbyHint').textContent = translateServerText(res.error);
-}));
+// v79 single Start action: seats not full = fill labelled BOTs and
+// start (old duplicate-button path); full = plain startGame. One button.
+$('startBtn').addEventListener('click', () => {
+  const seatCount = (state && state.seatCount) || 4;
+  const filled = state ? state.seats.slice(0, seatCount).filter(Boolean).length : 0;
+  if (state && state.status === 'lobby' && filled < seatCount) {
+    waitControl('fill');
+    return;
+  }
+  socket.emit('startGame', {}, (res) => {
+    if (res && res.error) $('lobbyHint').textContent = translateServerText(res.error);
+  });
+});
 
 function leaveTable() {
   leaveVoice();
@@ -10981,17 +11108,28 @@ $('leaveLobbyBtn').addEventListener('click', leaveTable);
 let waitCancelSentFor = null;
 function renderWaitBox() {
   const box = $('waitBox'); if (!box || !state) return;
-  const filled = state.seats.slice(0, state.seatCount || 4).filter(Boolean).length;
-  const show = state.status === 'lobby' && filled < (state.seatCount || 4) && !state.youSpectator;
+  const seatCount = state.seatCount || 4;
+  const filled = state.seats.slice(0, seatCount).filter(Boolean).length;
+  const show = state.status === 'lobby' && filled < seatCount && !state.youSpectator;
   box.classList.toggle('hidden', !show);
+  // v79 single action bar: host always gets Fill / Remove / ONE Start
+  // in the lobby (full or not); non-host/spectator gets none of it.
+  const isHost = state.you === state.hostSeat && !state.youSpectator;
   const hostBtns = $('lobbyHostBtns'), hint = $('lobbyHint');
-  if (hostBtns) hostBtns.style.display = show ? 'none'
-    : (state.you === state.hostSeat ? 'flex' : 'none');
+  if (hostBtns) hostBtns.style.display =
+    (state.status === 'lobby' && isHost) ? 'flex' : 'none';
   if (hint) hint.style.display = show ? 'none' : '';
+  const startBtn = $('startBtn');
+  if (startBtn) {
+    startBtn.disabled = false;
+    startBtn.textContent = filled < seatCount ? 'Start Game' : t('startGame');
+  }
+  const bots = state.seats.slice(0, seatCount)
+    .filter((x) => x && x.isBot).length;
+  const rm = $('removeBotsBtn'); if (rm) rm.disabled = bots === 0;
+  const fb = $('fillBotsBtn'); if (fb) fb.disabled = filled >= seatCount;
   if (!show) { if (!state || state.status !== 'lobby') waitCancelSentFor = null; return; }
-  const isHost = state.you === state.hostSeat;
-  $('waitText').textContent = 'Waiting for players… ' + filled + '/' + (state.seatCount || 4);
-  $('waitFillBtn').style.display = isHost ? '' : 'none';
+  $('waitText').textContent = 'Waiting for players… ' + filled + '/' + seatCount;
   const key = (state.code || '') + '|' + state.hostSeat;
   if (isHost && state.waitDeadline && !state.waitCancelled && waitCancelSentFor !== key) {
     waitCancelSentFor = key;
@@ -11001,7 +11139,6 @@ function renderWaitBox() {
 function waitControl(action) {
   socket.emit('waitControl', { action, botLevel: botLevelForRank() }, ackError);
 }
-$('waitFillBtn').addEventListener('click', () => waitControl('fill'));
 let penaltyToastTimer = null;
 socket.on('rankPenalty', (pen) => {
   if (!pen || !pen.id) return;
@@ -11140,7 +11277,7 @@ function renderLobby() {
   $('lobbyGame').textContent = GAME_NAMES[state.gameType||'court'];
   $('appTitle').textContent = GAME_NAMES[state.gameType||'court'];
   const isHost = state.you === state.hostSeat;
-  $('lobbyHostBtns').style.display = isHost ? 'flex' : 'none';
+  $('lobbyHostBtns').style.display = (isHost && !state.youSpectator) ? 'flex' : 'none';
   const wvb = $('waitVoiceBadge'), wcb = $('waitChatBadge');
   if (wvb) wvb.textContent = state.rules && state.rules.voice === 'off' ? '🎤 Voice: Off' : '🎤 Voice: Open';
   if (wcb) wcb.textContent = state.rules && state.rules.chat === 'full' ? '💬 Chat: Full' : '💬 Chat: Quick';
@@ -11153,7 +11290,7 @@ function renderLobby() {
   const filled = state.seats.slice(0, seatCount).filter(Boolean).length;
   const sh = $('shareHint');
   if (sh) sh.textContent = t('shareCode', { n: Math.max(0, seatCount - 1) });
-  $('startBtn').disabled = filled < seatCount;
+  $('startBtn').disabled = false; // v79 host Start fills BOTs if needed
   renderWaitBox();
   $('lobbyHint').textContent = state.youSpectator
     ? 'Watching — game starts when host starts.'
@@ -11188,7 +11325,7 @@ function renderLobby() {
     let badges = '', nameBadges = '';
     if (i === state.hostSeat) nameBadges += `<span class="badge">${esc(t('hostBadge'))}</span>`;
     if (s.isBot) badges += `<span class="badge bot">${esc(t('botBadge'))}</span>`;
-    if (state.gameType === 'court' && seat === state.trumpChooserSeat && state.trumpSuit)
+    if (state.gameType === 'court' && i === state.trumpChooserSeat && state.trumpSuit)
       badges += `<span class="badge rang-caller">👑 RANG</span>`;
     if (!s.connected && !s.isBot) {
       const gl = s.graceDeadline ? Math.max(0, Math.ceil((s.graceDeadline - Date.now()) / 1000)) : null;
