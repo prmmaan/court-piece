@@ -6046,9 +6046,66 @@
   body.reduced-motion #mlStage .v98-card,body.battery-saver #mlStage .v98-card,
   body.reduced-motion #mlStage .v98-dot,body.battery-saver #mlStage .v98-dot{transition:none}
 
+  /* ===== v99 carousel swipe-axis + card text fit + emblem badges =====
+     Centre 205x78, sides +-175px, subtitle ellipsis inside gold
+     border, hero title bounded so it never goes under TAKE SEAT
+     or touches the fan. Finite transitions only (v98 rules). */
+  #mlStage .v97-hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+    align-items:center;justify-content:center}
+  #mlStage .v97-titleblock{min-width:0;max-width:100%;overflow:hidden}
+  #mlStage .v97-eyebrow{max-width:100%;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
+  #mlStage .v97-title{position:relative;z-index:2;max-width:100%;
+    font-size:clamp(20px,4.5vw,32px);white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
+  #mlStage .v97-take-seat{width:min(248px,100%);margin-top:6px;flex:none}
+  #mlStage .v58-showcase{max-width:min(248px,100%);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  #mlStage .v98-carousel{touch-action:none}
+  #mlStage .v98-stage{height:88px;flex-basis:88px}
+  #mlStage .v98-card{width:205px;height:78px;padding:8px 12px;
+    box-sizing:border-box;overflow:hidden;gap:10px}
+  #mlStage .v98-card .v98-text{flex:1 1 auto;min-width:0;overflow:hidden}
+  #mlStage .v98-card .v98-name{font-size:14px;letter-spacing:.2px;max-width:100%;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mlStage .v98-card[data-arc-mode="teen325"] .v98-name,
+  #mlStage .v98-card[data-arc-mode="solitaire"] .v98-name{font-size:12.5px}
+  #mlStage .v98-card .v98-sub{font-size:10px;letter-spacing:.1px;max-width:100%;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mlStage .v98-card[data-pos="-1"]{transform:translate(calc(-50% - 175px),-50%) translateZ(-90px) rotateY(32deg) scale(.78)}
+  #mlStage .v98-card[data-pos="1"]{transform:translate(calc(-50% + 175px),-50%) translateZ(-90px) rotateY(-32deg) scale(.78)}
+  #mlStage .v99-badge{flex:0 0 38px;width:38px;height:38px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:15px;
+    line-height:1;color:#fff7d6;border:2px solid #f3d266;
+    background:radial-gradient(circle at 32% 28%,#ffe98a,#b8860b 55%,#14532d 130%);
+    box-shadow:inset 0 2px 4px rgba(255,255,255,.55),inset 0 -4px 7px rgba(0,0,0,.45),
+      0 4px 10px rgba(0,0,0,.55)}
+  #mlStage .v98-card[data-arc-mode="bhabhi"] .v99-badge{background:radial-gradient(circle at 32% 28%,#fecaca,#b91c1c 58%,#431407 130%)}
+  #mlStage .v98-card[data-arc-mode="seep"] .v99-badge{background:radial-gradient(circle at 32% 28%,#a5f3fc,#0e7490 58%,#083344 130%)}
+  #mlStage .v98-card[data-arc-mode="teenpatti"] .v99-badge{background:radial-gradient(circle at 32% 28%,#fde68a,#d97706 58%,#451a03 130%)}
+  #mlStage .v98-card[data-arc-mode="teen325"] .v99-badge{background:radial-gradient(circle at 32% 28%,#ddd6fe,#7c3aed 58%,#2e1065 130%)}
+  #mlStage .v98-card[data-arc-mode="solitaire"] .v99-badge{background:radial-gradient(circle at 32% 28%,#99f6e4,#0f766e 58%,#042f2e 130%)}
+  @media (max-height:365px),(orientation:portrait) and (max-width:365px){
+    #mlStage .v98-stage{height:70px;flex-basis:70px}
+    #mlStage .v98-card{width:205px;height:62px;padding:6px 12px}
+    #mlStage .v99-badge{flex-basis:32px;width:32px;height:32px;font-size:13px}
+    #mlStage .v97-take-seat{width:min(232px,100%)}
+  }
+  @media (orientation:landscape) and (max-width:560px),
+         (orientation:portrait) and (max-height:560px){
+    #mlStage .v98-card{width:170px;height:70px;padding:8px 10px}
+    #mlStage .v98-card[data-pos="-1"]{transform:translate(calc(-50% - 145px),-50%) translateZ(-90px) rotateY(32deg) scale(.78)}
+    #mlStage .v98-card[data-pos="1"]{transform:translate(calc(-50% + 145px),-50%) translateZ(-90px) rotateY(-32deg) scale(.78)}
+    #mlStage .v99-badge{flex-basis:34px;width:34px;height:34px;font-size:13px}
+    #mlStage .v98-card .v98-name{font-size:12.5px}
+    #mlStage .v98-card[data-arc-mode="teen325"] .v98-name,
+    #mlStage .v98-card[data-arc-mode="solitaire"] .v98-name{font-size:11.5px}
+    #mlStage .v98-card .v98-sub{font-size:9.5px}
+  }
+
 </style>
 </head>
-<body class="on-home" data-version="v98">
+<body class="on-home" data-version="v99">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -6185,17 +6242,17 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
           <div class="perim-emblem" id="heroTrick" aria-hidden="true"></div>
         </div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 98">Build 98</div>
+        <div id="buildTag" aria-label="Build 99">Build 99</div>
       </div>
       <nav class="v98-carousel" id="modeArc" aria-label="Choose game mode — swipe, tap a side game, or use arrows">
         <button type="button" class="mode-arrow v97-arrow" id="modePrevBtn" aria-label="Previous mode">‹</button>
         <div class="v98-stage" id="modeStage">
-        <button type="button" class="v98-card sel" data-arc-mode="court" data-pos="0" aria-label="Court Piece"><span class="v97-mini"><b>A</b><i>♠</i></span><span class="v98-text"><span class="v98-name">COURT PIECE</span><span class="v98-sub">Rang · Partners</span></span></button>
-        <button type="button" class="v98-card" data-arc-mode="bhabhi" data-pos="1" aria-label="Bhabhi"><span class="v97-mini red"><b>A</b><i>♥</i></span><span class="v98-text"><span class="v98-name">BHABHI</span><span class="v98-sub">Thulla · last one loses</span></span></button>
-        <button type="button" class="v98-card" data-arc-mode="seep" data-pos="hidden" aria-label="Seep"><span class="v97-mini"><b>9</b><i>♠</i></span><span class="v98-text"><span class="v98-name">SEEP</span><span class="v98-sub">Houses · partners</span></span></button>
-        <button type="button" class="v98-card" data-arc-mode="teenpatti" data-pos="hidden" aria-label="Teen Patti"><span class="v97-mini red"><b>A</b><i>♦</i></span><span class="v98-text"><span class="v98-name">TEEN PATTI</span><span class="v98-sub">Free chips · no money</span></span></button>
-        <button type="button" class="v98-card" data-arc-mode="teen325" data-pos="hidden" aria-label="3-2-5"><span class="v97-mini"><b>7</b><i>♣</i></span><span class="v98-text"><span class="v98-name">3-2-5</span><span class="v98-sub">3 players · targets 5·3·2</span></span></button>
-        <button type="button" class="v98-card" data-arc-mode="solitaire" data-pos="-1" aria-label="Solitaire"><span class="v97-mini"><b>K</b><i>♠</i></span><span class="v98-text"><span class="v98-name">SOLITAIRE</span><span class="v98-sub">Solo · Klondike</span></span></button>
+        <button type="button" class="v98-card sel" data-arc-mode="court" data-pos="0" aria-label="Court Piece"><span class="v99-badge" aria-hidden="true">👑♠</span><span class="v98-text"><span class="v98-name">COURT PIECE</span><span class="v98-sub">Rang · 4-Player Partners</span></span></button>
+        <button type="button" class="v98-card" data-arc-mode="bhabhi" data-pos="1" aria-label="Bhabhi Thulla"><span class="v99-badge" aria-hidden="true">🔥♥</span><span class="v98-text"><span class="v98-name">BHABHI THULLA</span><span class="v98-sub">Thulla · Don't Hold Last Card</span></span></button>
+        <button type="button" class="v98-card" data-arc-mode="seep" data-pos="hidden" aria-label="Seep Sweep"><span class="v99-badge" aria-hidden="true">🏠♠</span><span class="v98-text"><span class="v98-name">SEEP (SWEEP)</span><span class="v98-sub">Sweep · Build &amp; Capture Houses</span></span></button>
+        <button type="button" class="v98-card" data-arc-mode="teenpatti" data-pos="hidden" aria-label="Teen Patti"><span class="v99-badge" aria-hidden="true">🎰♦</span><span class="v98-text"><span class="v98-name">TEEN PATTI</span><span class="v98-sub">3-Card Flash · Free Chips</span></span></button>
+        <button type="button" class="v98-card" data-arc-mode="teen325" data-pos="hidden" aria-label="3-2-5 Teen Do Paanch"><span class="v99-badge" aria-hidden="true">⭐♣</span><span class="v98-text"><span class="v98-name">3-2-5 TEEN DO PAANCH</span><span class="v98-sub">3 Players · Targets 5 · 3 · 2</span></span></button>
+        <button type="button" class="v98-card" data-arc-mode="solitaire" data-pos="-1" aria-label="Klondike Solitaire"><span class="v99-badge" aria-hidden="true">🏆♦</span><span class="v98-text"><span class="v98-name">KLONDIKE SOLITAIRE</span><span class="v98-sub">Solo · Classic 52-Card Stack</span></span></button>
         </div>
         <div class="v98-dots" id="modeDots" aria-hidden="true"><span class="v98-dot on" data-dot="court"></span><span class="v98-dot" data-dot="bhabhi"></span><span class="v98-dot" data-dot="seep"></span><span class="v98-dot" data-dot="teenpatti"></span><span class="v98-dot" data-dot="teen325"></span><span class="v98-dot" data-dot="solitaire"></span></div>
         <button type="button" class="mode-arrow v97-arrow" id="modeNextBtn" aria-label="Next mode">›</button>
@@ -7642,7 +7699,8 @@ function syncPlayerChip() {
     if (big) big.innerHTML = avaEl.innerHTML;
   }
 }
-const GAME_SUB = { court:'Rang · partners', bhabhi:'Thulla · last one loses', seep:'Houses · partners', teenpatti:'Free chips · no money', teen325:'3 players · targets 5·3·2', solitaire:'Solo · Klondike' };
+const GAME_SUB = { court:'Rang · 4-Player Partners', bhabhi:"Thulla · Don't Hold Last Card", seep:'Sweep · Build & Capture Houses', teenpatti:'3-Card Flash · Free Chips', teen325:'3 Players · Targets 5 · 3 · 2', solitaire:'Solo · Classic 52-Card Stack' };
+const GAME_HERO = { court:'COURT PIECE', bhabhi:'BHABHI THULLA', seep:'SEEP (SWEEP)', teenpatti:'TEEN PATTI', teen325:'3-2-5 TEEN DO PAANCH', solitaire:'KLONDIKE SOLITAIRE' };
 const GAME_ICON = { court:'♠', bhabhi:'♠', seep:'🏠' };
 // v74: Bhabhi host picks 3-8; Court/Seep fixed 4, Teen Patti 4,
 // 3-2-5 exactly 3, Solitaire solo. MODE_SEATS = default only.
@@ -7713,7 +7771,7 @@ function updateModeSwitcher(g) {
   const stage = $('mlStage');
   if (stage) stage.dataset.homeMode = g;
   const ttl = $('v97Title');
-  if (ttl) ttl.textContent = (GAME_SHORT[g] || g).toUpperCase();
+  if (ttl) ttl.textContent = GAME_HERO[g] || (GAME_SHORT[g] || g).toUpperCase();
   // v98 coverflow: centre / prev / next positions, rest hidden
   const selIdx = MODE_ORDER.indexOf(g);
   document.querySelectorAll('[data-arc-mode]').forEach((b) => {
@@ -14268,23 +14326,38 @@ document.querySelectorAll('[data-arc-mode]').forEach((b) =>
 $('modePrevBtn').addEventListener('click', () => cycleMode(-1));
 $('modeNextBtn').addEventListener('click', () => cycleMode(1));
 $('modeCurrentBtn').addEventListener('click', () => cycleMode(1));
-// v98: horizontal swipe on the carousel rotates the globe. Vertical
-// movement is left alone (touch-action:pan-y), and the click that
-// follows a swipe is swallowed so it cannot rotate twice.
+// v99: swipe in GAME coordinates. Stage is rotate(90deg) on portrait
+// phones, so game-right = physical down: a physical swipe UP is a
+// game swipe LEFT (= next). True landscape uses physical X as before.
+// Larger axis wins; a game-vertical swipe never spins the globe.
+window.__carouselSwipeDir = function (dx, dy, rotated) {
+  const gameDx = rotated ? dy : dx;
+  const gameDy = rotated ? dx : dy;
+  const primaryDelta = Math.abs(gameDx) > Math.abs(gameDy) ? gameDx : 0;
+  if (Math.abs(primaryDelta) <= 25) return 0;
+  return primaryDelta < 0 ? 1 : -1; // game swipe left = next game
+};
 (function () {
   const arc = $('modeArc'); if (!arc) return;
   let sx = 0, sy = 0, tracking = false, swipedAt = 0;
+  const rotated = () => window.innerHeight > window.innerWidth;
   arc.addEventListener('touchstart', (e) => {
     const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; tracking = true;
   }, { passive: true });
+  arc.addEventListener('touchmove', (e) => {
+    if (!tracking) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    const gameDx = rotated() ? dy : dx, gameDy = rotated() ? dx : dy;
+    if (Math.abs(gameDx) > 12 && Math.abs(gameDx) > Math.abs(gameDy))
+      e.preventDefault(); // carousel swipe intent: no rubber-band
+  }, { passive: false });
   arc.addEventListener('touchend', (e) => {
     if (!tracking) return; tracking = false;
     const t = e.changedTouches[0];
-    const dx = t.clientX - sx, dy = t.clientY - sy;
-    if (Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-      swipedAt = Date.now();
-      cycleMode(dx < 0 ? 1 : -1); // swipe left = next game
-    }
+    const dir = window.__carouselSwipeDir(
+      t.clientX - sx, t.clientY - sy, rotated());
+    if (dir) { swipedAt = Date.now(); cycleMode(dir); }
   }, { passive: true });
   arc.addEventListener('click', (e) => {
     if (Date.now() - swipedAt < 350) { e.preventDefault(); e.stopPropagation(); }
