@@ -5868,9 +5868,117 @@
     body.kb-open #lobbyChatModal{top:6px;bottom:auto;
       max-height:calc(100% - 12px)}}
 
+  /* ===== v97 premium casino home (casino-ad inspired layout only;
+     own branding/cards/CSS, no external assets) =====
+     Zones kept: top HUD / centre hero / mode arc / bottom dock.
+     Finite motion only (one 180ms press/raise), battery-safe. */
+  #mlStage{grid-template-rows:40px minmax(0,1fr) 70px 54px;
+    grid-template-areas:"player icons" "centre centre" "arc arc" "dock dock";
+    transition:background .35s ease}
+  #mlStage[data-home-mode="court"]{background:radial-gradient(ellipse 95% 80% at 50% 38%,#14532d 0%,#0a2e1a 55%,#04150c 100%)}
+  #mlStage[data-home-mode="bhabhi"]{background:radial-gradient(ellipse 95% 80% at 50% 38%,#7c2d12 0%,#431407 55%,#1c0a02 100%)}
+  #mlStage[data-home-mode="seep"]{background:radial-gradient(ellipse 95% 80% at 50% 38%,#155e75 0%,#0c3542 55%,#04161c 100%)}
+  #mlStage[data-home-mode="teenpatti"]{background:radial-gradient(ellipse 95% 80% at 50% 38%,#713f12 0%,#422006 55%,#1a0e02 100%)}
+  #mlStage[data-home-mode="teen325"]{background:radial-gradient(ellipse 95% 80% at 50% 38%,#4c1d95 0%,#2e1065 55%,#12062b 100%)}
+  #mlStage[data-home-mode="solitaire"]{background:radial-gradient(ellipse 95% 80% at 50% 38%,#134e4a 0%,#0a2f2c 55%,#031513 100%)}
+  #mlStage .v97-centre{grid-area:centre;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:2px;min-height:0;overflow:hidden}
+  #mlStage .v97-hero{display:flex;align-items:center;justify-content:center;
+    gap:18px;width:100%;min-height:0}
+  #mlStage .v97-avatar{flex:0 0 96px;width:96px;height:96px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+    font-size:52px;color:#ffe98a;background:radial-gradient(circle at 50% 32%,#3f4a5a,#10151d 72%);
+    border:3px solid #d4af37;box-shadow:0 14px 34px rgba(0,0,0,.65),0 0 26px rgba(212,175,55,.35)}
+  #mlStage .v97-avatar img{width:100%;height:100%;object-fit:cover}
+  #mlStage .v97-avatar .ic{width:52px;height:52px}
+  #mlStage .v97-avatar .char-ava{font-size:56px;line-height:1}
+  #mlStage .v97-titleblock{display:flex;flex-direction:column;align-items:center;
+    gap:5px;min-width:0;text-align:center}
+  #mlStage .v97-eyebrow{font-size:13px;font-weight:1000;letter-spacing:2.6px;
+    text-transform:uppercase;color:#ffe98a;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+  #mlStage .v97-title{margin:0;font-family:Georgia,'Times New Roman',serif;
+    font-size:46px;font-weight:1000;letter-spacing:2px;line-height:1.02;color:#fff7d6;
+    white-space:nowrap;text-shadow:0 3px 0 #8a6d1c,0 8px 26px rgba(0,0,0,.85),0 0 34px rgba(245,197,66,.35)}
+  #mlStage .v97-take-seat{flex:0 0 auto;width:272px;height:58px;margin:2px 0 0;
+    border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    color:#1c1200;background:linear-gradient(180deg,#fff3c4 0%,#f5c542 48%,#c9930a 100%);
+    border:2px solid #fff7d6;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -10px 18px rgba(120,72,0,.35),
+      0 14px 34px rgba(0,0,0,.6),0 0 30px rgba(245,197,66,.45);
+    transition:transform .18s ease}
+  #mlStage .v97-take-seat:active{transform:scale(.97)}
+  #mlStage .v97-take-seat .ha-text{display:flex;flex-direction:column;align-items:center;line-height:1.02}
+  #mlStage .v97-take-seat .ha-name{font-size:27px;font-weight:1000;letter-spacing:3px;white-space:nowrap}
+  #mlStage .v97-take-seat .ha-sub{font-size:11px;font-weight:1000;letter-spacing:1.6px;
+    text-transform:uppercase;color:rgba(28,18,0,.72);white-space:nowrap}
+  #mlStage .v97-hero .perim-emblem{flex:0 0 150px;width:150px;height:118px;padding:4px 8px}
+  #mlStage .v97-arc{grid-area:arc;display:flex;align-items:flex-end;justify-content:center;
+    gap:8px;min-width:0;padding:0 6px}
+  #mlStage .v97-mode{flex:0 1 92px;min-width:0;height:66px;margin:0;padding:5px 2px 4px;
+    border-radius:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:3px;color:#e8e2cf;
+    background:linear-gradient(180deg,rgba(38,44,56,.85),rgba(8,10,13,.9));
+    border:1px solid rgba(212,175,55,.45);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 20px rgba(0,0,0,.55);
+    transition:transform .18s ease,border-color .18s ease}
+  #mlStage .v97-mode:nth-child(2),#mlStage .v97-mode:nth-child(7){transform:translateY(7px)}
+  #mlStage .v97-mode:nth-child(3),#mlStage .v97-mode:nth-child(6){transform:translateY(3px)}
+  #mlStage .v97-mode.sel{border:2px solid #ffe98a;color:#fff7d6;
+    background:linear-gradient(180deg,rgba(113,80,10,.92),rgba(40,28,2,.95));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px rgba(0,0,0,.6),0 0 22px rgba(245,197,66,.55)}
+  #mlStage .v97-mode.sel:nth-child(n){transform:translateY(-4px) scale(1.05)}
+  #mlStage .v97-mini{width:30px;height:38px;border-radius:5px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;line-height:1;color:#14213d;
+    background:linear-gradient(160deg,#ffffff,#e8edf5 75%);border:1px solid #cbd5e1;
+    box-shadow:0 4px 10px rgba(0,0,0,.5)}
+  #mlStage .v97-mini.red{color:#b91c1c}
+  #mlStage .v97-mini b{font-family:Georgia,serif;font-size:16px;font-weight:1000}
+  #mlStage .v97-mini i{font-style:normal;font-size:15px}
+  #mlStage .v97-mlabel{font-size:12.5px;font-weight:1000;letter-spacing:.2px;white-space:nowrap}
+  #mlStage .v97-arrow{flex:0 0 30px;width:30px;height:48px;margin:0 0 6px;padding:0;
+    border-radius:12px;font-size:24px;font-weight:1000;color:#ffe98a;cursor:pointer;
+    background:rgba(8,10,13,.72);border:1px solid rgba(212,175,55,.5)}
+  #mlStage .v97-mode-current{position:absolute;width:1px;height:1px;overflow:hidden;
+    opacity:0;pointer-events:none}
+  #mlStage .dock-bottom{height:54px}
+  #mlStage .dock-btn{height:54px}
+  #mlStage .dock-left{flex:0 1 300px}
+  #mlStage .dock-right{flex:0 1 300px;justify-content:flex-end}
+  @media (max-height:365px),(orientation:portrait) and (max-width:365px){
+    #mlStage{grid-template-rows:36px minmax(0,1fr) 60px 48px;gap:3px 6px}
+    #mlStage .v97-hero{gap:12px}
+    #mlStage .v97-avatar{flex-basis:72px;width:72px;height:72px;font-size:40px}
+    #mlStage .v97-avatar .ic{width:40px;height:40px}
+    #mlStage .v97-avatar .char-ava{font-size:42px}
+    #mlStage .v97-eyebrow{font-size:11px;letter-spacing:2px}
+    #mlStage .v97-title{font-size:34px}
+    #mlStage .v97-take-seat{width:232px;height:50px}
+    #mlStage .v97-take-seat .ha-name{font-size:23px}
+    #mlStage .v97-hero .perim-emblem{flex-basis:118px;width:118px;height:88px}
+    #mlStage .v97-mode{height:57px;flex-basis:84px}
+    #mlStage .v97-mini{width:25px;height:32px}
+    #mlStage .v97-mini b{font-size:14px}#mlStage .v97-mini i{font-size:13px}
+    #mlStage .v97-mlabel{font-size:11.5px}
+    #mlStage .dock-bottom,#mlStage .dock-btn{height:48px}
+    #mlStage .v58-showcase{height:22px;font-size:10px}
+  }
+  @media (orientation:landscape) and (max-width:720px),
+         (orientation:portrait) and (max-height:720px){
+    #mlStage .v97-hero{gap:10px}
+    #mlStage .v97-avatar{flex-basis:64px;width:64px;height:64px}
+    #mlStage .v97-title{font-size:30px;letter-spacing:1px}
+    #mlStage .v97-take-seat{width:208px}
+    #mlStage .v97-hero .perim-emblem{flex-basis:104px;width:104px}
+    #mlStage .v97-mode{flex-basis:76px}
+    #mlStage .v97-mlabel{font-size:11px}
+  }
+  body.reduced-motion #mlStage,body.battery-saver #mlStage,
+  body.reduced-motion #mlStage .v97-mode,body.battery-saver #mlStage .v97-mode,
+  body.reduced-motion #mlStage .v97-take-seat,body.battery-saver #mlStage .v97-take-seat{transition:none}
+
 </style>
 </head>
-<body class="on-home" data-version="v96">
+<body class="on-home" data-version="v97">
 <script>/* v72: lock initial visible viewport (in-app chrome excluded);
    re-measure ONLY on orientationchange. Keyboard resize events are
    ignored, so chat typing never squishes the rotated stage. */
@@ -5992,21 +6100,37 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
         <button type="button" class="perim-icon" id="homeSoundBtn" aria-label="Sound on/off" title="Sound on/off"><svg class="ic"><use href="#ic-speaker"/></svg></button>
         <button type="button" class="perim-icon" id="homeSettingsBtn" aria-label="Settings" title="Settings"><svg class="ic"><use href="#ic-gear"/></svg></button>
       </div>
-      <div class="perim-centre">
-        <div class="perim-emblem" id="heroTrick" aria-hidden="true"></div>
-        <div class="mode-switcher" role="group" aria-label="Choose game mode">
-          <button type="button" class="mode-arrow" id="modePrevBtn" aria-label="Previous mode">‹</button>
-          <button type="button" class="mode-current" id="modeCurrentBtn" aria-label="Change game mode">
-            <small>MODE <span id="modePos">1/6</span></small>
-            <span class="mode-name-row"><span class="mode-ic" id="modeSwitchIcon"><svg class="ic"><use href="#ic-spade"/></svg></span><span class="mode-name" id="modeSwitchName">Court Piece</span></span>
-          </button>
-          <button type="button" class="mode-arrow" id="modeNextBtn" aria-label="Next mode">›</button>
+      <div class="perim-centre v97-centre">
+        <div class="v97-hero">
+          <div class="v97-avatar" id="v97Avatar" aria-hidden="true"><svg class="ic"><use href="#ic-person"/></svg></div>
+          <div class="v97-titleblock">
+            <div class="perim-tagline v97-eyebrow" id="heroTrickLabel">Rang • Partners</div>
+            <h1 class="v97-title" id="v97Title">COURT PIECE</h1>
+            <button type="button" class="home-action primary v97-take-seat" id="findMatchBtn" aria-label="Take seat — Quick Match">
+              <span class="ha-text"><span class="ha-name">TAKE SEAT</span>
+              <span class="ha-sub">Quick Match</span></span>
+            </button>
+            <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
+          </div>
+          <div class="perim-emblem" id="heroTrick" aria-hidden="true"></div>
         </div>
-        <button type="button" class="v58-showcase" id="v58Showcase">✨ Preview</button>
-        <div class="perim-tagline" id="heroTrickLabel">Rang • Partners</div>
         <div class="error" id="homeErrorTop"></div>
-        <div id="buildTag" aria-label="Build 96">Build 96</div>
+        <div id="buildTag" aria-label="Build 97">Build 97</div>
       </div>
+      <nav class="v97-arc" id="modeArc" aria-label="Choose game mode">
+        <button type="button" class="mode-arrow v97-arrow" id="modePrevBtn" aria-label="Previous mode">‹</button>
+        <button type="button" class="v97-mode sel" data-arc-mode="court" aria-label="Court Piece"><span class="v97-mini"><b>A</b><i>♠</i></span><span class="v97-mlabel">Court</span></button>
+        <button type="button" class="v97-mode" data-arc-mode="bhabhi" aria-label="Bhabhi"><span class="v97-mini red"><b>A</b><i>♥</i></span><span class="v97-mlabel">Bhabhi</span></button>
+        <button type="button" class="v97-mode" data-arc-mode="seep" aria-label="Seep"><span class="v97-mini"><b>9</b><i>♠</i></span><span class="v97-mlabel">Seep</span></button>
+        <button type="button" class="v97-mode" data-arc-mode="teenpatti" aria-label="Teen Patti"><span class="v97-mini red"><b>A</b><i>♦</i></span><span class="v97-mlabel">Teen Patti</span></button>
+        <button type="button" class="v97-mode" data-arc-mode="teen325" aria-label="3-2-5"><span class="v97-mini"><b>7</b><i>♣</i></span><span class="v97-mlabel">3-2-5</span></button>
+        <button type="button" class="v97-mode" data-arc-mode="solitaire" aria-label="Solitaire"><span class="v97-mini"><b>K</b><i>♠</i></span><span class="v97-mlabel">Solitaire</span></button>
+        <button type="button" class="mode-arrow v97-arrow" id="modeNextBtn" aria-label="Next mode">›</button>
+        <button type="button" class="mode-current v97-mode-current" id="modeCurrentBtn" aria-label="Change game mode">
+          <small>MODE <span id="modePos">1/6</span></small>
+          <span class="mode-name-row"><span class="mode-ic" id="modeSwitchIcon"><svg class="ic"><use href="#ic-spade"/></svg></span><span class="mode-name" id="modeSwitchName">Court Piece</span></span>
+        </button>
+      </nav>
       <nav class="dock-bottom" aria-label="Lobby dock">
         <div class="dock-left">
           <button type="button" class="dock-btn" id="shopBtn" aria-label="Royal Vault Shop"><svg class="ic"><use href="#ic-bag"/></svg><span>Shop</span><span class="shop-shimmer" aria-hidden="true"></span></button>
@@ -6026,11 +6150,6 @@ window.addEventListener('orientationchange',function(){setTimeout(set,150);});})
           </button>
           <button type="button" class="dock-btn dock-play-opt" id="publicChoiceBtn" aria-label="Public tables — watch live" title="Public tables · Watch live">
             <svg class="ic"><use href="#ic-eye"/></svg><span class="ha-name">Watch</span>
-          </button>
-          <button type="button" class="home-action primary dock-play" id="findMatchBtn" aria-label="Play — Quick Match">
-            <svg class="ic"><use href="#ic-globe"/></svg>
-            <span class="ha-text"><span class="ha-name">PLAY</span>
-            <span class="ha-sub">Quick Match</span></span>
           </button>
         </div>
       </nav>
@@ -7446,6 +7565,8 @@ function syncPlayerChip() {
     else if (av.startsWith('data:image/')) avaEl.innerHTML = '<img src="' + av + '" alt="">';
     else if (av) avaEl.textContent = av;
     else avaEl.innerHTML = '<svg class="ic"><use href="#ic-person"/></svg>';
+    const big = $('v97Avatar'); // v97 hero avatar presence
+    if (big) big.innerHTML = avaEl.innerHTML;
   }
 }
 const GAME_SUB = { court:'Rang · partners', bhabhi:'Thulla · last one loses', seep:'Houses · partners', teenpatti:'Free chips · no money', teen325:'3 players · targets 5·3·2', solitaire:'Solo · Klondike' };
@@ -7515,6 +7636,16 @@ function updateModeSwitcher(g) {
   if (ic) ic.innerHTML = '<svg class="ic"><use href="#' + (MODE_ICON[g] || 'ic-spade') + '"/></svg>';
   const lab = $('heroTrickLabel');
   if (lab) lab.textContent = GAME_SUB[g] || '';
+  // v97: premium home — theme, big title, arc selection follow mode
+  const stage = $('mlStage');
+  if (stage) stage.dataset.homeMode = g;
+  const ttl = $('v97Title');
+  if (ttl) ttl.textContent = (GAME_SHORT[g] || g).toUpperCase();
+  document.querySelectorAll('[data-arc-mode]').forEach((b) => {
+    const on = b.dataset.arcMode === g;
+    b.classList.toggle('sel', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
 }
 function cycleMode(dir) {
   const i = MODE_ORDER.indexOf(selectedGame);
@@ -14049,6 +14180,8 @@ document.querySelectorAll('#sarSeg button').forEach((b) =>
 $('createTableBtn').addEventListener('click', createFriendsTable);
 $('publicChoiceBtn').addEventListener('click', () => openPlayPanel('public'));
 // v36 perimeter HUD: new buttons delegate to existing handlers/panels.
+document.querySelectorAll('[data-arc-mode]').forEach((b) =>
+  b.addEventListener('click', () => selectGame(b.dataset.arcMode)));
 $('modePrevBtn').addEventListener('click', () => cycleMode(-1));
 $('modeNextBtn').addEventListener('click', () => cycleMode(1));
 $('modeCurrentBtn').addEventListener('click', () => cycleMode(1));
